@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from app.gui import MainWindow  # noqa: E402
+from app.gui import MainWindow, setup_app  # noqa: E402
 from app.registry import Registry  # noqa: E402
 
 
@@ -33,10 +33,13 @@ def main() -> int:
     reg = Registry(work / "games.json")
     reg.settings.output_root = str(work / "out")
     reg.settings.accepted_notice = True
+    setup_app(app, reg)
     win = MainWindow(reg)
     win.ed_out.setText(reg.settings.output_root)
     win.resize(1280, 820)
     win.show()
+    wait(app, lambda: False, 0.3)
+    win.grab().save(str(work / "empty.png"))
     ok = True
     for path in (unity_dir, ue_dir):
         win.register_path(str(path))
@@ -46,8 +49,10 @@ def main() -> int:
         win.game_list.setCurrentRow(row)
         win._start()
         assert wait(app, lambda: win.proc is None, 600), "추출 시간 초과"
-        print(reg.games[row].name, "→", win.lbl_status.text())
+        print(reg.games[row].name, "→", win.lbl_status.text(), "|", win.log.toPlainText().splitlines()[-1])
         ok &= win.lbl_status.text().startswith("완료")
+        wait(app, lambda: False, 0.3)
+        win.grab().save(str(work / f"done_{row}.png"))
     win.game_list.setCurrentRow(1)
     win.grab().save(str(work / "unreal_tab.png"))
     win.game_list.setCurrentRow(0)
@@ -59,6 +64,10 @@ def main() -> int:
     wait(app, lambda: not win._thumb_queue, 30)
     win.grab().save(str(work / "gallery_tab.png"))
     print("갤러리 항목:", win.gallery.count())
+    win.apply_theme(False)
+    win.tabs.setCurrentIndex(0)
+    wait(app, lambda: False, 0.3)
+    win.grab().save(str(work / "light.png"))
     win.close()
     return 0 if ok else 1
 

@@ -41,6 +41,7 @@ class Settings:
     types: list[str] = field(default_factory=lambda: ["texture", "sprite", "audio", "mesh", "animation", "fx", "font", "video", "loose"])
     mesh_format: str = "gltf"
     accepted_notice: bool = False
+    dark_mode: bool = True
 
 
 class Registry:
