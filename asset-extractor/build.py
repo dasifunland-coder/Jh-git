@@ -51,6 +51,7 @@ def main() -> None:
 
     run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--windowed",
          "--name", "GameAssetExtractor",
+         "--icon", str(ROOT / "assets" / "app.ico"),
          "--collect-all", "UnityPy", "--collect-all", "fmod_toolkit", "--collect-all", "texture2ddecoder",
          "--collect-all", "etcpak", "--collect-all", "astc_encoder", "--collect-all", "tpk_ar",
          "--collect-all", "archspec",

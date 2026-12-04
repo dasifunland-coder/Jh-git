@@ -1,24 +1,36 @@
-# 게임 아트 리소스 추출기 배포본 빌드 (수동 실행 전용)
-# Actions 탭 → "Asset Extractor build" → Run workflow 로 실행하면 Windows용 zip이 아티팩트로 올라갑니다.
+# 게임 아트 리소스 추출기 Windows 배포본 빌드
+# - 작업 브랜치에 asset-extractor 변경을 push하거나, Actions 탭에서 수동 실행하면 돕니다.
+# - 결과: 설치 파일(GameAssetExtractor-Setup-x.y.z.exe)과 설치 없이 쓰는 zip이 아티팩트로 올라갑니다.
 name: Asset Extractor build
 
 on:
   workflow_dispatch:
+  push:
+    branches: [ccr-d6c71b28-6l9o73]
+    paths:
+      - "asset-extractor/**"
+      - ".github/workflows/asset-extractor-build.yml"
+
+concurrency:
+  group: asset-extractor-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
-    strategy:
-      matrix:
-        os: [windows-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: asset-extractor
+    env:
+      APP_VERSION: 1.0.${{ github.run_number }}
+      PYTHONIOENCODING: utf-8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+          cache: pip
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
@@ -32,8 +44,41 @@ jobs:
           python -m pytest -q tests
       - name: 배포본 빌드
         run: python build.py
+      - name: 실행 확인 (Unity 워커)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force smoke_src | Out-Null
+          Set-Content smoke_src\x.bin "not a game"
+          $out = & dist\GameAssetExtractor\GameAssetExtractor.exe --unity-worker --src smoke_src --out smoke_out | Out-String
+          Write-Output $out
+          if ($out -notmatch '"type": "done"') { throw "배포본 워커가 실행되지 않았습니다." }
+      - name: 설치 프로그램 만들기 (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc "/DAppVersion=$env:APP_VERSION" installer\GameAssetExtractor.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC 실패" }
+      - name: 설치 확인 (조용히 설치 → 파일 확인 → 제거)
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist\GameAssetExtractor-Setup-*.exe | Select-Object -First 1
+          $dir = "$env:RUNNER_TEMP\gae_install"
+          Start-Process $setup.FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/CURRENTUSER","/DIR=`"$dir`"" -Wait
+          if (-not (Test-Path "$dir\GameAssetExtractor.exe")) { throw "설치 실패: exe 없음" }
+          if (-not (Test-Path "$dir\ue_helper\ue_helper.exe")) { throw "설치 실패: Unreal 헬퍼 없음" }
+          Start-Process "$dir\unins000.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES" -Wait
+          Write-Output "설치·제거 확인 완료"
+      - name: 휴대용 zip 만들기
+        shell: pwsh
+        run: Compress-Archive -Path dist\GameAssetExtractor\* -DestinationPath "dist\GameAssetExtractor-Portable-$env:APP_VERSION.zip"
       - uses: actions/upload-artifact@v4
         with:
-          name: GameAssetExtractor-${{ runner.os }}
-          path: asset-extractor/dist/GameAssetExtractor
-          retention-days: 14
+          name: GameAssetExtractor-Setup-${{ env.APP_VERSION }}
+          path: asset-extractor/dist/GameAssetExtractor-Setup-*.exe
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GameAssetExtractor-Portable-${{ env.APP_VERSION }}
+          path: asset-extractor/dist/GameAssetExtractor-Portable-*.zip
+          retention-days: 30

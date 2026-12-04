@@ -9,7 +9,7 @@ Unity·Unreal 게임 클라이언트를 등록하면 그 안의 텍스처, 스�
 
 ## 사용법
 
-1. `GameAssetExtractor.exe`를 실행합니다.
+1. `GameAssetExtractor-Setup-x.y.z.exe`로 설치하고 시작 메뉴에서 실행합니다. 관리자 권한 없이 현재 사용자에게 설치되며, 설치 없이 쓰려면 Portable zip을 풀고 `GameAssetExtractor.exe`를 실행하세요. (Windows 10 이상, 64비트)
 2. **폴더 등록**(게임 설치 폴더) 또는 **파일 등록**(APK, XAPK, IPA, ZIP, .pak 등)을 누릅니다. 창에 끌어다 놓아도 됩니다.
 3. 엔진과 버전이 자동으로 판별됩니다.
 4. 추출할 종류와 저장 폴더를 고르고 **추출 시작**을 누릅니다.
@@ -104,7 +104,12 @@ pip install pyinstaller
 python build.py        # dist/GameAssetExtractor 폴더 생성 (현재 OS용)
 ```
 
-GitHub에서는 **Actions → Asset Extractor build → Run workflow**를 누르면 Windows 배포본이 아티팩트(zip)로 올라갑니다. 이 워크플로는 수동으로 실행할 때만 돌고, Actions 사용 시간을 씁니다.
+Windows 설치 파일은 GitHub Actions(`Asset Extractor build`)가 만듭니다. 작업 브랜치에 `asset-extractor` 변경을 push하거나 Actions 탭에서 수동으로 실행하면 돌고, Actions 사용 시간을 씁니다. 결과는 실행 기록의 아티팩트로 올라갑니다.
+
+- `GameAssetExtractor-Setup-x.y.z` — 설치 프로그램(Inno Setup). 시작 메뉴·바탕화면 바로가기, 제어판에서 제거 가능
+- `GameAssetExtractor-Portable-x.y.z` — 설치 없이 쓰는 zip
+
+직접 만들려면 Windows에서 `python build.py` 후 `iscc installer\GameAssetExtractor.iss`를 실행합니다([Inno Setup 6](https://jrsoftware.org/isinfo.php) 필요). 제거해도 등록한 게임 목록(`%APPDATA%\GameAssetExtractor`)과 추출 결과는 남습니다.
 
 ## 오픈소스 라이선스
 
