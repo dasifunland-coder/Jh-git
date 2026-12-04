@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import os
 import platform
 import shutil
 import subprocess
@@ -44,12 +45,17 @@ def main() -> None:
     shutil.rmtree(ROOT / "dist", ignore_errors=True)
     shutil.rmtree(ROOT / "build", ignore_errors=True)
 
+    # 오픈소스 라이선스 고지는 실제로 묶이는 패키지 기준으로 매번 새로 만듭니다.
+    run(["dotnet", "restore", "ue_helper/UeHelper.csproj", "-r", rid()])
+    run([sys.executable, "tools/collect_licenses.py"])
+
     run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--windowed",
          "--name", "GameAssetExtractor",
          "--collect-all", "UnityPy", "--collect-all", "fmod_toolkit", "--collect-all", "texture2ddecoder",
          "--collect-all", "etcpak", "--collect-all", "astc_encoder", "--collect-all", "tpk_ar",
          "--collect-all", "archspec",
          "--collect-submodules", "app",
+         "--add-data", f"THIRD_PARTY_NOTICES.txt{os.pathsep}.",
          *[a for m in EXCLUDES for a in ("--exclude-module", m)],
          "run.py"])
 
@@ -61,6 +67,8 @@ def main() -> None:
         pdb.unlink()
     if (ROOT / "README.md").exists():
         shutil.copy2(ROOT / "README.md", DIST / "README.md")
+    shutil.copy2(ROOT / "THIRD_PARTY_NOTICES.txt", DIST / "THIRD_PARTY_NOTICES.txt")
+    shutil.copytree(ROOT / "licenses", DIST / "licenses", dirs_exist_ok=True)
     print(f"\n완료: {DIST}")
 
 

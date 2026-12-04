@@ -210,7 +210,7 @@ def test_unity_material_and_particle_json(tmp_path):
     mat = type("Mat", (), {})()
     mat.m_SavedProperties = type("S", (), {"m_TexEnvs": [(fpn, env), ("_Mask", type("E", (), {"m_Texture": _PPtr(None)})())]})()
     mat.m_Shader = _PPtr(_Named("Particles/Additive"))
-    ex._json(_Obj("Material", {"m_Name": "FX_Fire", "blob": b"\0" * 10}, mat), "bundle", "Material", "material")
+    ex._write("k1", "bundle", ex._json(_Obj("Material", {"m_Name": "FX_Fire", "blob": b"\0" * 10}, mat), "Material", "material"))
     out = json.loads((tmp_path / "머티리얼" / "bundle" / "FX_Fire.json").read_text(encoding="utf-8"))
     assert out["references"] == {"textures": {"_MainTex": "fire_tex"}, "shader": "Particles/Additive"}
     assert out["data"]["blob"] == {"__bytes__": 10}
@@ -220,11 +220,130 @@ def test_unity_material_and_particle_json(tmp_path):
     go.m_Component = [(4, _PPtr(None, _Reader("Transform", None))),
                       (199, _PPtr(None, _Reader("ParticleSystemRenderer", renderer)))]
     ps = type("PS", (), {"m_GameObject": _PPtr(go)})()
-    ex._json(_Obj("ParticleSystem", {"lengthInSec": 2.0}, ps), "bundle", "ParticleSystem", "fx")
+    ex._write("k2", "bundle", ex._json(_Obj("ParticleSystem", {"lengthInSec": 2.0}, ps), "ParticleSystem", "fx"))
     out = json.loads((tmp_path / "이펙트" / "bundle" / "Explosion.json").read_text(encoding="utf-8"))
     assert out["name"] == "Explosion"
     assert out["references"] == {"game_object": "Explosion", "materials": ["FX_Fire"]}
 
-    ex._json(_Obj("AnimationClip", {"m_Name": "Run", "m_SampleRate": 30.0}, None), "", "AnimationClip", "animation")
+    ex._write("k3", "", ex._json(_Obj("AnimationClip", {"m_Name": "Run", "m_SampleRate": 30.0}, None), "AnimationClip", "animation"))
     assert json.loads((tmp_path / "애니메이션" / "Run.json").read_text(encoding="utf-8"))["data"]["m_SampleRate"] == 30.0
     assert ex.counts == {"material": 1, "fx": 1, "animation": 1}
+
+
+# ---------- Spine · Live2D ----------
+def test_classify_text_asset():
+    from app.unity_worker import classify_text_asset
+
+    assert classify_text_asset("hero.skel", b"\x00\x01") == ("spine", "hero", ".skel")
+    assert classify_text_asset("hero.atlas", b"hero.png\nsize: 2,2") == ("spine", "hero", ".atlas")
+    assert classify_text_asset("hero", b'{"skeleton":{"spine":"4.1.00"}}') == ("spine", "hero", ".json")
+    assert classify_text_asset("hero_noext", b"\nhero.png\nsize: 1024,1024\nformat: RGBA8888\n")[2] == ".atlas"
+    assert classify_text_asset("chara.moc3", b"MOC3...") == ("live2d", "chara", ".moc3")
+    assert classify_text_asset("chara.model3", b"{}") == ("live2d", "chara.model3", ".json")
+    assert classify_text_asset("idle.motion3.json", b"{}") == ("live2d", "idle.motion3", ".json")
+    assert classify_text_asset("readme", b"hello") is None
+    assert classify_text_asset("config", b'{"a":1}') is None
+
+
+def test_atlas_pages():
+    from app.unity_worker import atlas_pages
+
+    old = "\nhero.png\nsize: 512,512\nformat: RGBA8888\nhead\n  rotate: false\n\nhero2.png\nsize: 256,256\nbody\n  xy: 1,1\n"
+    assert atlas_pages(old) == ["hero.png", "hero2.png"]
+    new = "hero.png\nsize:512,512\nfilter:Linear,Linear\nhead\nbounds:1,1,2,2\n"
+    assert atlas_pages(new) == ["hero.png"]
+
+
+def test_extract_moc3():
+    from app.unity_worker import extract_moc3
+
+    moc = b"MOC3" + bytes(range(100))
+    raw = b"\x00" * 20 + len(moc).to_bytes(4, "little") + moc + b"\x00" * 8
+    assert extract_moc3(raw) == moc
+    assert extract_moc3(b"no moc here") is None
+
+
+def test_unity_worker_spine_loose_files(tmp_path):
+    src = tmp_path / "StreamingAssets" / "spine"
+    src.mkdir(parents=True)
+    (src / "hero.skel").write_bytes(b"skel")
+    (src / "hero.atlas").write_text("hero.png\nsize: 2,2\n")
+    (src / "chara.moc3").write_bytes(b"MOC3" + b"\0" * 80)
+    (src / "chara.model3.json").write_text("{}")
+    msgs = run_lines([sys.executable, "-m", "app.unity_worker", "--src", str(tmp_path / "StreamingAssets"),
+                      "--out", str(tmp_path / "out"), "--types", "spine2d"])
+    done = [m for m in msgs if m["type"] == "done"][-1]
+    assert done["counts"] == {"spine": 2, "live2d": 2}
+    assert (tmp_path / "out" / "2D애니메이션" / "Spine" / "spine" / "hero.skel").exists()
+    assert (tmp_path / "out" / "2D애니메이션" / "Live2D" / "spine" / "chara.model3.json").exists()
+
+
+# ---------- 이어서 받기 · 중복 제거 ----------
+def test_unity_worker_resume_and_dedup(tmp_path):
+    src = tmp_path / "src"
+    (src / "a").mkdir(parents=True)
+    (src / "b").mkdir()
+    png = b"\x89PNG\r\n\x1a\n" + b"\1" * 40
+    (src / "a" / "icon.png").write_bytes(png)
+    (src / "b" / "icon_copy.png").write_bytes(png)  # 같은 내용
+    (src / "b" / "other.png").write_bytes(b"\x89PNG\r\n\x1a\n" + b"\2" * 40)
+    out = tmp_path / "out"
+    base = [sys.executable, "-m", "app.unity_worker", "--src", str(src), "--out", str(out), "--loose", "--types", ""]
+
+    def run(*extra):
+        msgs = run_lines(base + list(extra))
+        return [m for m in msgs if m["type"] == "done"][-1]
+
+    first = run()
+    assert first["counts"] == {"loose": 2} and first["duplicates"] == 1
+    second = run()
+    assert second["counts"] == {} and second["skipped_existing"] == 3
+    # 다시 받기: 같은 파일을 덮어쓰므로 파일 수가 늘지 않음
+    third = run("--no-resume")
+    assert third["counts"] == {"loose": 2} and third["duplicates"] == 1
+    files = sorted(p.name for p in out.rglob("*.png"))
+    assert files == ["icon.png", "other.png"]
+    # 중복 제거 끄기: 같은 내용도 따로 저장
+    run("--no-resume", "--no-dedup")
+    assert len(list(out.rglob("*.png"))) == 3
+
+
+def test_ue_helper_resume_dedup_spine(tmp_path):
+    helper = find_ue_helper()
+    if not helper:
+        pytest.skip("Unreal 헬퍼가 빌드되지 않음")
+    game = tmp_path / "game"
+    game.mkdir()
+    png = b"\x89PNG\r\n\x1a\n" + b"\0" * 16
+    make_pak(game / "A.pak", {"UI/Icon.png": png, "UI/IconCopy.png": png,
+                               "Spine/hero.skel": b"skel", "L2D/c.moc3": b"MOC3" + b"\0" * 70})
+    out = tmp_path / "out"
+
+    def run(*extra):
+        msgs = run_lines(helper + ["--game", str(game), "--out", str(out), "--version", "4.27", *extra])
+        return [m for m in msgs if m["type"] == "done"][-1]
+
+    first = run()
+    assert first["counts"] == {"loose": 1, "spine": 1, "live2d": 1} and first["duplicates"] == 1
+    assert (out / "2D애니메이션" / "Live2D" / "TestGame" / "Content" / "L2D" / "c.moc3").exists()
+    second = run()
+    assert second["counts"] == {} and second["skipped_existing"] == 4
+
+
+def test_runner_mode_flags(tmp_path):
+    from app.runner import unity_command
+
+    g = GameEntry(name="g", path=str(tmp_path), engine="unity")
+    cmd = unity_command(g, tmp_path, ["texture", "spine2d"], resume=False, dedup=False)
+    assert "--no-resume" in cmd and "--no-dedup" in cmd
+    assert cmd[cmd.index("--types") + 1] == "texture,spine2d"
+
+
+def test_collect_licenses(tmp_path):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("collect_licenses", ROOT / "tools" / "collect_licenses.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    text = mod.build(tmp_path / "N.txt").read_text(encoding="utf-8")
+    assert "UnityPy" in text and "PySide6" in text and "LGPL-3.0" in text and "FMOD" in text

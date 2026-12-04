@@ -12,7 +12,7 @@ from PySide6.QtGui import (
     QBrush, QColor, QDesktopServices, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPixmap,
 )
 from PySide6.QtWidgets import (
-    QAbstractItemView, QApplication, QComboBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
+    QAbstractItemView, QApplication, QComboBox, QDialog, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
     QListWidget, QListWidgetItem, QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QScrollArea,
     QSizePolicy, QStackedWidget, QTabWidget, QVBoxLayout, QWidget,
 )
@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
 from . import __version__, protocol, theme
 from .detect import GameInfo, detect
 from .registry import GameEntry, Registry
-from .runner import find_ue_helper, unity_command, unreal_command, worker_env
+from .runner import app_root, find_ue_helper, unity_command, unreal_command, worker_env
 
 TYPE_LABELS = [
     ("texture", "텍스처", ""),
@@ -29,13 +29,15 @@ TYPE_LABELS = [
     ("mesh", "3D 모델", ""),
     ("animation", "애니메이션", ""),
     ("fx", "이펙트 · 머티리얼", "JSON"),
+    ("spine2d", "Spine · Live2D", "2D 애니메이션"),
     ("font", "폰트", "Unity"),
     ("video", "영상", "Unity"),
     ("loose", "원본 파일", "png·ogg·bk2·wem"),
 ]
 COUNT_LABELS = {"texture": "텍스처", "sprite": "스프라이트", "audio": "오디오", "mesh": "3D 모델",
                 "font": "폰트", "video": "영상", "loose": "원본 파일",
-                "animation": "애니메이션", "material": "머티리얼", "fx": "이펙트"}
+                "animation": "애니메이션", "material": "머티리얼", "fx": "이펙트",
+                "spine": "Spine", "live2d": "Live2D"}
 UE_VERSIONS = ["auto"] + [f"GAME_UE4_{i}" for i in range(0, 28)] + [f"GAME_UE5_{i}" for i in range(0, 10)] + [
     "GAME_UE4_LATEST", "GAME_UE5_LATEST"]
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".bmp", ".tga", ".webp"}
@@ -258,6 +260,7 @@ class MainWindow(QMainWindow):
         foot = QHBoxLayout()
         self.btn_theme = button("라이트 모드", "ghost", lambda: self.apply_theme(not self.dark))
         foot.addWidget(self.btn_theme)
+        foot.addWidget(button("라이선스", "ghost", self._show_licenses, "오픈소스 라이선스 고지"))
         foot.addStretch(1)
         foot.addWidget(label(f"v{__version__}", "muted"))
         v.addLayout(foot)
@@ -372,6 +375,16 @@ class MainWindow(QMainWindow):
         row.addWidget(self.ed_out, 1)
         row.addWidget(button("변경", None, self._pick_out))
         cv.addLayout(row)
+        modes = QHBoxLayout()
+        modes.setSpacing(8)
+        self.chk_resume = self._toggle_chip("이어서 받기 · 이미 받은 건 건너뜀", self.reg.settings.resume,
+                                            "끄면 처음부터 다시 추출하고, 같은 이름의 파일은 덮어씁니다.")
+        self.chk_dedup = self._toggle_chip("중복 파일 제거 · 내용이 같으면 한 번만 저장", self.reg.settings.dedup,
+                                           "여러 번들에 같은 리소스가 들어 있을 때 한 번만 저장합니다.")
+        modes.addWidget(self.chk_resume)
+        modes.addWidget(self.chk_dedup)
+        modes.addStretch(1)
+        cv.addLayout(modes)
         v.addWidget(c)
 
         # Unreal 옵션
@@ -637,6 +650,15 @@ class MainWindow(QMainWindow):
         out = self.out_dir(g)
         self._set_status(f"저장 위치  {out}" + ("   ·   이전 추출 결과 있음" if out.exists() else ""))
 
+    @staticmethod
+    def _toggle_chip(text: str, checked: bool, tip: str) -> QPushButton:
+        chip = button(text, "chip", tip=tip)
+        chip.setCheckable(True)
+        chip.toggled.connect(lambda on, b=chip, t=text: b.setText(("✓  " if on else "    ") + t))
+        chip.setChecked(checked)
+        chip.setText(("✓  " if checked else "    ") + text)
+        return chip
+
     def _set_status(self, text: str) -> None:
         """상태 줄은 한 줄로 유지하고, 길면 가운데를 줄입니다(전체는 툴팁)."""
         width = max(200, self.lbl_status.width() or 500)
@@ -699,13 +721,14 @@ class MainWindow(QMainWindow):
             return
         s = self.reg.settings
         s.output_root, s.types, s.mesh_format = self.ed_out.text().strip(), types, self.cmb_mesh.currentData()
+        s.resume, s.dedup = self.chk_resume.isChecked(), self.chk_dedup.isChecked()
         self.reg.save()
         out = self.out_dir(g)
 
         if g.engine == "unity":
-            cmd = unity_command(g, out, types)
+            cmd = unity_command(g, out, types, s.resume, s.dedup)
         elif g.engine == "unreal":
-            cmd = unreal_command(g, out, types, s.mesh_format)
+            cmd = unreal_command(g, out, types, s.mesh_format, s.resume, s.dedup)
             if cmd is None:
                 QMessageBox.critical(self, "Unreal 헬퍼 없음",
                                      "Unreal 추출 헬퍼(ue_helper)를 찾지 못했습니다.\nREADME의 빌드 방법을 확인하세요.")
@@ -816,7 +839,8 @@ class MainWindow(QMainWindow):
             return
         counts = msg.get("counts") or {}
         total = sum(v for v in counts.values() if v)
-        extra = {"실패": msg.get("failed") or 0, "암호화로 건너뜀": msg.get("skipped_encrypted") or 0}
+        extra = {"이미 받음": msg.get("skipped_existing") or 0, "중복 제거": msg.get("duplicates") or 0,
+                 "실패": msg.get("failed") or 0, "암호화로 건너뜀": msg.get("skipped_encrypted") or 0}
         parts = [f"{COUNT_LABELS.get(k, k)} {v:,}개" for k, v in counts.items() if v]
         summary = ", ".join(parts) if parts else "추출된 리소스 없음"
         tail = [f"{k} {v:,}개" for k, v in extra.items() if v]
@@ -886,6 +910,26 @@ class MainWindow(QMainWindow):
                 it.setIcon(QIcon(pm.scaled(THUMB, THUMB, Qt.KeepAspectRatio, Qt.SmoothTransformation)))
 
     # ------------------------------------------------------------
+    def _show_licenses(self) -> None:
+        path = find_notices()
+        text = path.read_text(encoding="utf-8") if path else "라이선스 고지 파일(THIRD_PARTY_NOTICES.txt)을 찾지 못했습니다."
+        dlg = QDialog(self)
+        dlg.setWindowTitle("오픈소스 라이선스")
+        dlg.resize(760, 620)
+        v = QVBoxLayout(dlg)
+        v.setContentsMargins(20, 18, 20, 18)
+        v.addWidget(label("오픈소스 라이선스", "cardTitle"))
+        v.addWidget(label("이 프로그램이 사용하는 오픈소스 소프트웨어와 라이선스입니다.", "muted"))
+        view = QPlainTextEdit(text)
+        view.setObjectName("log")
+        view.setReadOnly(True)
+        v.addWidget(view, 1)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        row.addWidget(button("닫기", None, dlg.accept))
+        v.addLayout(row)
+        dlg.exec()
+
     def closeEvent(self, e):  # noqa: N802
         if self.proc:
             if QMessageBox.question(self, "추출 중", "추출이 진행 중입니다. 중단하고 닫을까요?") != QMessageBox.Yes:
@@ -897,6 +941,14 @@ class MainWindow(QMainWindow):
             th.quit()
             th.wait(3000)
         super().closeEvent(e)
+
+
+def find_notices() -> Path | None:
+    for base in (app_root(), Path(sys.executable).parent):
+        p = base / "THIRD_PARTY_NOTICES.txt"
+        if p.is_file():
+            return p
+    return None
 
 
 def show_notice(parent, reg: Registry) -> bool:

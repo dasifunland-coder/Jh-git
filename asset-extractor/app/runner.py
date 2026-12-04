@@ -10,8 +10,8 @@ from pathlib import Path
 from .detect import ue_version_to_egame
 from .registry import GameEntry
 
-UNITY_TYPES = {"texture", "sprite", "audio", "mesh", "font", "video", "animation", "fx"}
-UE_TYPES = {"texture", "audio", "mesh", "animation", "fx", "loose"}
+UNITY_TYPES = {"texture", "sprite", "audio", "mesh", "font", "video", "animation", "fx", "spine2d"}
+UE_TYPES = {"texture", "audio", "mesh", "animation", "fx", "spine2d", "loose"}
 
 
 def app_root() -> Path:
@@ -39,7 +39,7 @@ def find_ue_helper() -> list[str] | None:
     return None
 
 
-def unity_command(game: GameEntry, out_dir: Path, types: list[str]) -> list[str]:
+def unity_command(game: GameEntry, out_dir: Path, types: list[str], resume: bool = True, dedup: bool = True) -> list[str]:
     t = [x for x in types if x in UNITY_TYPES]
     if getattr(sys, "frozen", False):
         base = [sys.executable, "--unity-worker"]
@@ -48,10 +48,15 @@ def unity_command(game: GameEntry, out_dir: Path, types: list[str]) -> list[str]
     cmd = base + ["--src", game.path, "--out", str(out_dir), "--types", ",".join(t)]
     if "loose" in types:
         cmd.append("--loose")
-    return cmd
+    return cmd + _mode_flags(resume, dedup)
 
 
-def unreal_command(game: GameEntry, out_dir: Path, types: list[str], mesh_format: str) -> list[str] | None:
+def _mode_flags(resume: bool, dedup: bool) -> list[str]:
+    return ([] if resume else ["--no-resume"]) + ([] if dedup else ["--no-dedup"])
+
+
+def unreal_command(game: GameEntry, out_dir: Path, types: list[str], mesh_format: str,
+                   resume: bool = True, dedup: bool = True) -> list[str] | None:
     helper = find_ue_helper()
     if not helper:
         return None
@@ -64,6 +69,7 @@ def unreal_command(game: GameEntry, out_dir: Path, types: list[str], mesh_format
         cmd += ["--usmap", game.usmap]
     if game.oodle:
         cmd += ["--oodle", game.oodle]
+    cmd += _mode_flags(resume, dedup)
     return cmd
 
 

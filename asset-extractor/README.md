@@ -1,6 +1,6 @@
 # 게임 아트 리소스 추출기
 
-Unity·Unreal 게임 클라이언트를 등록하면 그 안의 텍스처, 스프라이트, 오디오(효과음·BGM), 3D 모델, 애니메이션, 이펙트·머티리얼 설정, 폰트, 영상을 추출해 주는 데스크톱 앱입니다.
+Unity·Unreal 게임 클라이언트를 등록하면 그 안의 텍스처, 스프라이트, 오디오(효과음·BGM), 3D 모델, 애니메이션, 이펙트·머티리얼 설정, Spine·Live2D 2D 애니메이션, 폰트, 영상을 추출해 주는 데스크톱 앱입니다.
 
 > **사용 전 안내**
 > - 본인이 정당하게 보유한 게임을 개인 학습·분석·모딩 목적으로 살펴볼 때만 쓰세요. 추출한 리소스의 저작권은 각 게임사에 있습니다. **재배포하거나 다른 프로젝트에 쓰면 저작권 침해**입니다.
@@ -28,9 +28,15 @@ Unity·Unreal 게임 클라이언트를 등록하면 그 안의 텍스처, 스�
 | 3D 모델 | OBJ | glTF 2.0 또는 ActorX(.psk) |
 | 애니메이션 | AnimationClip·Animator·Avatar 설정값 JSON (키프레임 포함) | 애니메이션 시퀀스 → ActorX(.psa), 몽타주·블렌드스페이스·스켈레톤 → JSON |
 | 머티리얼 | 설정값 JSON + 연결된 텍스처·셰이더 이름 | 머티리얼·머티리얼 인스턴스 설정값 JSON (텍스처 경로 포함) |
+| Spine · Live2D | `.skel`·`.atlas`·Spine JSON(아틀라스 페이지 텍스처를 같은 폴더에 함께 저장), `.moc3`·`model3/motion3/physics3.json` | 패키지 밖 일반 파일로 들어 있는 `.skel`·`.atlas`·`.moc3` |
 | 이펙트 | ParticleSystem·VFX Graph·Trail·Line 설정값 JSON + 연결된 머티리얼·메시 이름 | Niagara·Cascade 파티클 시스템 설정값 JSON |
 | 폰트·영상 | TTF/OTF, MP4 등 | 원본 파일로 복사 (ufont, bk2 등) |
 | 원본 파일 | png, ogg, mp4 등 이미 일반 포맷인 파일 | png, bk2, wem, bnk 등 |
+
+### 이어서 받기 · 중복 제거
+
+- **이어서 받기 (기본 켜짐)**: 결과 폴더의 `.asset_manifest.json`에 무엇을 어디에 저장했는지 기록합니다. 다시 추출하면 이미 받은 리소스는 건너뛰므로, 중간에 멈췄거나 게임이 업데이트됐을 때 새로 생긴 것만 받습니다. 끄면 처음부터 다시 추출하고, 같은 이름의 파일은 덮어씁니다.
+- **중복 파일 제거 (기본 켜짐)**: 여러 번들이나 pak에 같은 리소스가 들어 있으면 내용이 같은 파일을 한 번만 저장합니다. 같은 종류 안에서만 비교하고, 서로 이름으로 참조하는 Spine·Live2D 파일은 세트가 깨지지 않도록 제외합니다.
 
 ### 이펙트·애니메이션에 대해
 
@@ -93,6 +99,13 @@ python build.py        # dist/GameAssetExtractor 폴더 생성 (현재 OS용)
 ```
 
 GitHub에서는 **Actions → Asset Extractor build → Run workflow**를 누르면 Windows 배포본이 아티팩트(zip)로 올라갑니다. 이 워크플로는 수동으로 실행할 때만 돌고, Actions 사용 시간을 씁니다.
+
+## 오픈소스 라이선스
+
+배포본에는 `THIRD_PARTY_NOTICES.txt`(사용한 모든 Python·.NET 패키지의 라이선스)와 `licenses/` 폴더(표준 라이선스 전문)가 들어 있고, 앱의 사이드바 **라이선스** 버튼으로도 볼 수 있습니다. `build.py`가 실제로 묶이는 패키지를 기준으로 빌드할 때마다 새로 만듭니다(`python tools/collect_licenses.py`로 직접 만들 수도 있습니다).
+
+- Qt·PySide6는 LGPL-3.0입니다. 배포본에서 별도 파일로 동적 링크되어 있어 사용자가 교체할 수 있습니다.
+- **FMOD**: Unity 오디오 디코딩에 쓰는 FMOD 라이브러리는 오픈소스가 아니며 FMOD 자체 라이선스(https://www.fmod.com/legal)를 따릅니다. 배포본을 다른 사람에게 나눠 주기 전에 조건을 확인하세요.
 
 ## 사용한 오픈소스
 

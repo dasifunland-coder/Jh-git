@@ -38,10 +38,12 @@ class GameEntry:
 @dataclass
 class Settings:
     output_root: str = str(Path.home() / "GameAssetExtractor")
-    types: list[str] = field(default_factory=lambda: ["texture", "sprite", "audio", "mesh", "animation", "fx", "font", "video", "loose"])
+    types: list[str] = field(default_factory=lambda: ["texture", "sprite", "audio", "mesh", "animation", "fx", "spine2d", "font", "video", "loose"])
     mesh_format: str = "gltf"
     accepted_notice: bool = False
     dark_mode: bool = True
+    resume: bool = True  # 이어서 받기
+    dedup: bool = True  # 중복 파일 제거
 
 
 class Registry:

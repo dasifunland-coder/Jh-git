@@ -38,9 +38,11 @@ sealed class Options
     public string Version = "auto";
     public string? Usmap;
     public string? Oodle;
-    public HashSet<string> Types = new(StringComparer.OrdinalIgnoreCase) { "texture", "audio", "mesh", "animation", "fx", "loose" };
+    public HashSet<string> Types = new(StringComparer.OrdinalIgnoreCase) { "texture", "audio", "mesh", "animation", "fx", "spine2d", "loose" };
     public string MeshFormat = "gltf";
     public bool ListOnly;
+    public bool Resume = true; // 이미 받은 리소스 건너뛰기
+    public bool Dedup = true;  // 내용이 같은 파일은 한 번만 저장
     public int Threads = Math.Max(1, Environment.ProcessorCount - 1);
 
     public static Options Parse(string[] args)
@@ -60,6 +62,8 @@ sealed class Options
                 case "--mesh-format": o.MeshFormat = Next(); break;
                 case "--threads": o.Threads = Math.Max(1, int.Parse(Next())); break;
                 case "--list": o.ListOnly = true; break;
+                case "--no-resume": o.Resume = false; break;
+                case "--no-dedup": o.Dedup = false; break;
                 default: throw new ArgumentException($"알 수 없는 옵션: {args[i]}");
             }
         }
@@ -75,6 +79,7 @@ static class Program
     {
         ["texture"] = "텍스처", ["audio"] = "오디오", ["mesh"] = "3D모델", ["loose"] = "원본파일",
         ["animation"] = "애니메이션", ["material"] = "머티리얼", ["fx"] = "이펙트",
+        ["spine"] = Path.Combine("2D애니메이션", "Spine"), ["live2d"] = Path.Combine("2D애니메이션", "Live2D"),
     };
 
     // 패키지가 아닌 일반 파일 중 아트/사운드/영상으로 보는 확장자
@@ -83,6 +88,9 @@ static class Program
         "png", "jpg", "jpeg", "tga", "bmp", "dds", "ttf", "otf", "ufont", "bik", "bk2", "mp4", "webm",
         "wem", "bnk", "ogg", "wav", "mp3", "bank", "usm", "acb", "awb",
     };
+
+    // Spine·Live2D 원본 파일 (패키지가 아닌 일반 파일로 들어 있는 경우)
+    static readonly HashSet<string> Spine2DExts = new(StringComparer.OrdinalIgnoreCase) { "skel", "atlas", "moc3" };
 
     static int Main(string[] args)
     {
@@ -103,6 +111,8 @@ static class Program
                 Done(true, new(), 0, encrypted);
                 return 0;
             }
+            M = new Manifest(opt.OutDir);
+            if (opt.Resume) { M.Load(); if (M.Count > 0) Out.Log($"이어서 받기: 이전 기록 {M.Count:N0}건을 확인합니다."); }
             Extract(provider, opt, counts, ref failed);
             Done(true, new(counts), failed, encrypted);
             return 0;
@@ -115,8 +125,18 @@ static class Program
         }
     }
 
-    static void Done(bool ok, Dictionary<string, int> counts, int failed, int encrypted) =>
-        Out.Emit(new Dictionary<string, object> { ["type"] = "done", ["ok"] = ok, ["counts"] = counts, ["failed"] = failed, ["skipped_encrypted"] = encrypted });
+    static int SkippedExisting, Duplicates;
+    static Manifest M = new("");
+
+    static void Done(bool ok, Dictionary<string, int> counts, int failed, int encrypted)
+    {
+        try { if (!string.IsNullOrEmpty(M.OutDir)) M.Save(); } catch (Exception e) { Out.Log($"추출 기록 저장 실패: {e.Message}", "warn"); }
+        Out.Emit(new Dictionary<string, object>
+        {
+            ["type"] = "done", ["ok"] = ok, ["counts"] = counts, ["failed"] = failed, ["skipped_encrypted"] = encrypted,
+            ["skipped_existing"] = SkippedExisting, ["duplicates"] = Duplicates,
+        });
+    }
 
     static EGame ResolveGame(string version)
     {
@@ -218,7 +238,8 @@ static class Program
         var baseDir = Path.Combine(opt.OutDir, CategoryDirs[category], dir);
         Directory.CreateDirectory(baseDir);
         var path = Path.Combine(baseDir, stem + "." + ext);
-        for (int i = 1; !Used.TryAdd(path, 0) || File.Exists(path); i++)
+        // 이어서 받기: 기존 파일을 지키려고 새 이름을 씀 / 다시 받기: 같은 이름이면 덮어씀
+        for (int i = 1; !Used.TryAdd(path, 0) || (opt.Resume && File.Exists(path)); i++)
             path = Path.Combine(baseDir, $"{stem}_{i}.{ext}");
         return path;
     }
@@ -228,7 +249,8 @@ static class Program
         var exportOptions = MakeExportOptions(opt);
         var files = provider.Files.Values
             .Where(f => (f.IsUePackage && !f.Extension.Equals("umap", StringComparison.OrdinalIgnoreCase))
-                        || (opt.Types.Contains("loose") && LooseExts.Contains(f.Extension)))
+                        || (opt.Types.Contains("loose") && LooseExts.Contains(f.Extension))
+                        || (opt.Types.Contains("spine2d") && Spine2DExts.Contains(f.Extension)))
             .GroupBy(f => f.Path, StringComparer.OrdinalIgnoreCase).Select(g => g.First())
             .OrderBy(f => f.Path, StringComparer.OrdinalIgnoreCase)
             .ToList();
@@ -245,9 +267,12 @@ static class Program
             {
                 if (!file.IsUePackage)
                 {
+                    var lkey = "loose:" + file.Path;
+                    if (opt.Resume && M.IsDone(lkey)) { Interlocked.Increment(ref SkippedExisting); return; }
                     var data = provider.SaveAsset(file);
-                    File.WriteAllBytes(Target(opt, "loose", file.Path, file.Extension.ToLowerInvariant()), data);
-                    counts.AddOrUpdate("loose", 1, (_, v) => v + 1);
+                    var lcat = Spine2DExts.Contains(file.Extension)
+                        ? (file.Extension.Equals("moc3", StringComparison.OrdinalIgnoreCase) ? "live2d" : "spine") : "loose";
+                    Save(opt, lkey, lcat, file.Path, file.Extension.ToLowerInvariant(), "", data, counts);
                     return;
                 }
                 if (!provider.TryLoadPackage(file, out var pkg) || pkg == null) return;
@@ -258,13 +283,23 @@ static class Program
                     catch { continue; } // 관심 없는 클래스의 파싱 실패는 무시
                     try
                     {
+                        var key = file.Path + "#" + obj.Name;
+                        bool handled = obj switch
+                        {
+                            UTexture2D => opt.Types.Contains("texture"),
+                            USoundWave => opt.Types.Contains("audio"),
+                            _ => false,
+                        } || JsonCategory(obj, file, opt) != null;
+                        if (handled && opt.Resume && M.IsDone(key)) { Interlocked.Increment(ref SkippedExisting); continue; }
+                        if ((obj is UStaticMesh or USkeletalMesh && opt.Types.Contains("mesh") || obj is UAnimSequence && opt.Types.Contains("animation"))
+                            && opt.Resume && M.IsDone(SessionKey(obj))) { Interlocked.Increment(ref SkippedExisting); continue; }
                         switch (obj)
                         {
                             case UTexture2D tex when opt.Types.Contains("texture"):
-                                SaveTexture(opt, exportOptions, file, tex, counts);
+                                SaveTexture(opt, exportOptions, file, tex, key, counts);
                                 break;
                             case USoundWave wave when opt.Types.Contains("audio"):
-                                SaveSound(opt, file, wave, counts);
+                                SaveSound(opt, file, wave, key, counts);
                                 break;
                             case UStaticMesh or USkeletalMesh when opt.Types.Contains("mesh"):
                                 meshQueue.Enqueue(obj);
@@ -274,7 +309,7 @@ static class Program
                                 break;
                             default:
                                 var cat = JsonCategory(obj, file, opt);
-                                if (cat != null) SaveJson(opt, file, obj, cat, counts);
+                                if (cat != null) SaveJson(opt, file, obj, cat, key, counts);
                                 break;
                         }
                     }
@@ -318,6 +353,12 @@ static class Program
         try
         {
             var results = session.RunAsync(dir, options, progress, CancellationToken.None).GetAwaiter().GetResult();
+            foreach (var r in results.Where(r => r.Success))
+            {
+                var k = "session:" + r.ObjectPath;
+                M.Begin(k);
+                foreach (var p in r.DiskFilePaths) M.Record(k, p);
+            }
             counts.AddOrUpdate(key, results.Count(r => r.Success), (_, v) => v + results.Count(r => r.Success));
             failed = results.Count(r => !r.Success);
         }
@@ -351,7 +392,30 @@ static class Program
         return null;
     }
 
-    static void SaveJson(Options opt, GameFile file, UObject obj, string category, ConcurrentDictionary<string, int> counts)
+    static string SessionKey(UObject obj)
+    {
+        try { return "session:" + obj.GetPathName(); } catch { return "session:" + obj.Name; }
+    }
+
+    // 파일 하나를 저장합니다. 같은 내용이 이미 있으면(중복 제거) 기존 파일을 가리키게만 기록합니다.
+    static void Save(Options opt, string key, string category, string gamePath, string ext, string suffix, byte[] data,
+                     ConcurrentDictionary<string, int> counts)
+    {
+        var digest = Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(data)).ToLowerInvariant();
+        M.Begin(key);
+        if (opt.Dedup)
+        {
+            var dup = M.FindDuplicate(category, digest);
+            if (dup != null) { M.Record(key, dup); Interlocked.Increment(ref Duplicates); return; }
+        }
+        var path = Target(opt, category, gamePath, ext, suffix);
+        File.WriteAllBytes(path, data);
+        M.Record(key, path);
+        M.AddHash(category, digest, path);
+        counts.AddOrUpdate(category, 1, (_, v) => v + 1);
+    }
+
+    static void SaveJson(Options opt, GameFile file, UObject obj, string category, string key, ConcurrentDictionary<string, int> counts)
     {
         var json = JsonConvert.SerializeObject(new Dictionary<string, object?>
         {
@@ -361,26 +425,98 @@ static class Program
             ["data"] = obj,
         }, Formatting.Indented);
         var suffix = obj.Name.Equals(file.NameWithoutExtension, StringComparison.OrdinalIgnoreCase) ? "" : "_" + obj.Name;
-        File.WriteAllText(Target(opt, category, file.PathWithoutExtension, "json", suffix), json);
-        counts.AddOrUpdate(category, 1, (_, v) => v + 1);
+        Save(opt, key, category, file.PathWithoutExtension, "json", suffix, System.Text.Encoding.UTF8.GetBytes(json), counts);
     }
 
-    static void SaveTexture(Options opt, ExportOptions eo, GameFile file, UTexture2D tex, ConcurrentDictionary<string, int> counts)
+    static void SaveTexture(Options opt, ExportOptions eo, GameFile file, UTexture2D tex, string key, ConcurrentDictionary<string, int> counts)
     {
         var bitmap = TextureDecoder.Decode(tex, eo, CancellationToken.None);
         if (bitmap == null) return;
         var bytes = TextureEncoder.Encode(bitmap, eo, out var ext, CancellationToken.None);
         var suffix = tex.Name.Equals(file.NameWithoutExtension, StringComparison.OrdinalIgnoreCase) ? "" : "_" + tex.Name;
-        File.WriteAllBytes(Target(opt, "texture", file.PathWithoutExtension, ext, suffix), bytes);
-        counts.AddOrUpdate("texture", 1, (_, v) => v + 1);
+        Save(opt, key, "texture", file.PathWithoutExtension, ext, suffix, bytes, counts);
     }
 
-    static void SaveSound(Options opt, GameFile file, USoundWave wave, ConcurrentDictionary<string, int> counts)
+    static void SaveSound(Options opt, GameFile file, USoundWave wave, string key, ConcurrentDictionary<string, int> counts)
     {
         SoundDecoder.Decode(wave, true, out var format, out var data);
         if (data == null || string.IsNullOrEmpty(format)) return;
         var suffix = wave.Name.Equals(file.NameWithoutExtension, StringComparison.OrdinalIgnoreCase) ? "" : "_" + wave.Name;
-        File.WriteAllBytes(Target(opt, "audio", file.PathWithoutExtension, format.ToLowerInvariant(), suffix), data);
-        counts.AddOrUpdate("audio", 1, (_, v) => v + 1);
+        Save(opt, key, "audio", file.PathWithoutExtension, format.ToLowerInvariant(), suffix, data, counts);
+    }
+}
+
+// 추출 기록. Python 쪽 app/manifest.py 와 같은 형식(.asset_manifest.json)입니다.
+sealed class Manifest
+{
+    public const string FileName = ".asset_manifest.json";
+    public readonly string OutDir;
+    readonly ConcurrentDictionary<string, List<string>> _items = new();
+    readonly ConcurrentDictionary<string, string> _hashes = new();
+    int _dirty;
+
+    public Manifest(string outDir) { OutDir = outDir; }
+    public int Count => _items.Count;
+    string FilePath => Path.Combine(OutDir, FileName);
+
+    public void Load()
+    {
+        if (!File.Exists(FilePath)) return;
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(FilePath));
+            if (doc.RootElement.TryGetProperty("items", out var items))
+                foreach (var p in items.EnumerateObject())
+                    _items[p.Name] = p.Value.EnumerateArray().Select(x => x.GetString() ?? "").ToList();
+            if (doc.RootElement.TryGetProperty("hashes", out var hashes))
+                foreach (var p in hashes.EnumerateObject())
+                    _hashes[p.Name] = p.Value.GetString() ?? "";
+        }
+        catch { /* 깨진 기록은 무시 */ }
+    }
+
+    string Rel(string path) => Path.GetRelativePath(OutDir, path).Replace('\\', '/');
+    string Abs(string rel) => Path.Combine(OutDir, rel.Replace('/', Path.DirectorySeparatorChar));
+
+    public bool IsDone(string key) => _items.TryGetValue(key, out var l) && l.All(p => File.Exists(Abs(p)));
+
+    public void Begin(string key) { _items[key] = new List<string>(); Touch(); }
+
+    public void Record(string key, string path)
+    {
+        var rel = Rel(path);
+        var list = _items.GetOrAdd(key, _ => new List<string>());
+        lock (list) { if (!list.Contains(rel)) list.Add(rel); }
+        Touch();
+    }
+
+    public string? FindDuplicate(string category, string digest) =>
+        _hashes.TryGetValue(category + ":" + digest, out var rel) && File.Exists(Abs(rel)) ? Abs(rel) : null;
+
+    public void AddHash(string category, string digest, string path) { _hashes[category + ":" + digest] = Rel(path); Touch(); }
+
+    void Touch()
+    {
+        if (Interlocked.Increment(ref _dirty) >= 500) Save();
+    }
+
+    readonly object _saveLock = new();
+
+    public void Save()
+    {
+        lock (_saveLock)
+        {
+            Interlocked.Exchange(ref _dirty, 0);
+            Directory.CreateDirectory(OutDir);
+            var data = new Dictionary<string, object>
+            {
+                ["version"] = 1,
+                ["items"] = _items.ToDictionary(kv => kv.Key, kv => { lock (kv.Value) return kv.Value.ToList(); }),
+                ["hashes"] = _hashes.ToDictionary(kv => kv.Key, kv => kv.Value),
+            };
+            var tmp = FilePath + ".tmp";
+            File.WriteAllText(tmp, System.Text.Json.JsonSerializer.Serialize(data));
+            File.Move(tmp, FilePath, true);
+        }
     }
 }

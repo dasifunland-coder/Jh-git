@@ -64,6 +64,17 @@ def main() -> int:
     wait(app, lambda: not win._thumb_queue, 30)
     win.grab().save(str(work / "gallery_tab.png"))
     print("갤러리 항목:", win.gallery.count())
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QDialog
+
+    def grab_dialog():
+        for w in app.topLevelWidgets():
+            if isinstance(w, QDialog) and w.isVisible():
+                w.grab().save(str(work / "licenses.png"))
+                w.accept()
+
+    QTimer.singleShot(500, grab_dialog)
+    win._show_licenses()
     win.apply_theme(False)
     win.tabs.setCurrentIndex(0)
     wait(app, lambda: False, 0.3)
