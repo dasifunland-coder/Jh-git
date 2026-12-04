@@ -25,12 +25,15 @@ TYPE_LABELS = [
     ("sprite", "스프라이트 (Unity)"),
     ("audio", "오디오"),
     ("mesh", "3D 모델"),
+    ("animation", "애니메이션"),
+    ("fx", "이펙트·머티리얼 (설정값 JSON)"),
     ("font", "폰트 (Unity)"),
     ("video", "영상 (Unity)"),
     ("loose", "원본 파일 (png·ogg·bk2·wem 등)"),
 ]
 COUNT_LABELS = {"texture": "텍스처", "sprite": "스프라이트", "audio": "오디오", "mesh": "3D 모델",
-                "font": "폰트", "video": "영상", "loose": "원본 파일"}
+                "font": "폰트", "video": "영상", "loose": "원본 파일",
+                "animation": "애니메이션", "material": "머티리얼", "fx": "이펙트"}
 UE_VERSIONS = ["auto"] + [f"GAME_UE4_{i}" for i in range(0, 28)] + [f"GAME_UE5_{i}" for i in range(0, 10)] + [
     "GAME_UE4_LATEST", "GAME_UE5_LATEST"]
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".bmp", ".tga", ".webp"}

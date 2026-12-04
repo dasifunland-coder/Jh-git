@@ -38,7 +38,7 @@ class GameEntry:
 @dataclass
 class Settings:
     output_root: str = str(Path.home() / "GameAssetExtractor")
-    types: list[str] = field(default_factory=lambda: ["texture", "sprite", "audio", "mesh", "font", "video", "loose"])
+    types: list[str] = field(default_factory=lambda: ["texture", "sprite", "audio", "mesh", "animation", "fx", "font", "video", "loose"])
     mesh_format: str = "gltf"
     accepted_notice: bool = False
 

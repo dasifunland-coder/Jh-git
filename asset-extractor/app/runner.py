@@ -10,8 +10,8 @@ from pathlib import Path
 from .detect import ue_version_to_egame
 from .registry import GameEntry
 
-UNITY_TYPES = {"texture", "sprite", "audio", "mesh", "font", "video"}
-UE_TYPES = {"texture", "audio", "mesh", "loose"}
+UNITY_TYPES = {"texture", "sprite", "audio", "mesh", "font", "video", "animation", "fx"}
+UE_TYPES = {"texture", "audio", "mesh", "animation", "fx", "loose"}
 
 
 def app_root() -> Path:

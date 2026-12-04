@@ -9,6 +9,9 @@ using CUE4Parse.FileProvider;
 using CUE4Parse.FileProvider.Objects;
 using CUE4Parse.MappingsProvider.Usmap;
 using CUE4Parse.UE4.Assets.Exports;
+using CUE4Parse.UE4.Assets.Exports.Animation;
+using CUE4Parse.UE4.Assets.Exports.Material;
+using Newtonsoft.Json;
 using CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
 using CUE4Parse.UE4.Assets.Exports.Sound;
 using CUE4Parse.UE4.Assets.Exports.StaticMesh;
@@ -22,8 +25,8 @@ using CUE4Parse_Conversion.Textures;
 static class Out
 {
     static readonly object Lock = new();
-    static readonly JsonSerializerOptions Opts = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
-    public static void Emit(object msg) { var s = JsonSerializer.Serialize(msg, Opts); lock (Lock) { Console.Out.WriteLine(s); Console.Out.Flush(); } }
+    static readonly System.Text.Json.JsonSerializerOptions Opts = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    public static void Emit(object msg) { var s = System.Text.Json.JsonSerializer.Serialize(msg, Opts); lock (Lock) { Console.Out.WriteLine(s); Console.Out.Flush(); } }
     public static void Log(string msg, string level = "info") => Emit(new Dictionary<string, object> { ["type"] = "log", ["level"] = level, ["msg"] = msg });
     public static void Progress(int done, int total, string current) => Emit(new Dictionary<string, object> { ["type"] = "progress", ["done"] = done, ["total"] = total, ["current"] = current });
 }
@@ -35,7 +38,7 @@ sealed class Options
     public string Version = "auto";
     public string? Usmap;
     public string? Oodle;
-    public HashSet<string> Types = new(StringComparer.OrdinalIgnoreCase) { "texture", "audio", "mesh", "loose" };
+    public HashSet<string> Types = new(StringComparer.OrdinalIgnoreCase) { "texture", "audio", "mesh", "animation", "fx", "loose" };
     public string MeshFormat = "gltf";
     public bool ListOnly;
     public int Threads = Math.Max(1, Environment.ProcessorCount - 1);
@@ -71,6 +74,7 @@ static class Program
     static readonly Dictionary<string, string> CategoryDirs = new()
     {
         ["texture"] = "텍스처", ["audio"] = "오디오", ["mesh"] = "3D모델", ["loose"] = "원본파일",
+        ["animation"] = "애니메이션", ["material"] = "머티리얼", ["fx"] = "이펙트",
     };
 
     // 패키지가 아닌 일반 파일 중 아트/사운드/영상으로 보는 확장자
@@ -231,6 +235,7 @@ static class Program
         Out.Log($"검사할 파일 {files.Count}개");
         int done = 0, failed = 0;
         var meshQueue = new ConcurrentQueue<UObject>();
+        var animQueue = new ConcurrentQueue<UObject>();
 
         Parallel.ForEach(files, new ParallelOptions { MaxDegreeOfParallelism = opt.Threads }, file =>
         {
@@ -264,6 +269,13 @@ static class Program
                             case UStaticMesh or USkeletalMesh when opt.Types.Contains("mesh"):
                                 meshQueue.Enqueue(obj);
                                 break;
+                            case UAnimSequence when opt.Types.Contains("animation"):
+                                animQueue.Enqueue(obj);
+                                break;
+                            default:
+                                var cat = JsonCategory(obj, file, opt);
+                                if (cat != null) SaveJson(opt, file, obj, cat, counts);
+                                break;
                         }
                     }
                     catch (Exception e)
@@ -280,34 +292,77 @@ static class Program
             }
         });
 
-        if (!meshQueue.IsEmpty)
-        {
-            Out.Log($"3D 모델 {meshQueue.Count}개 변환 중...");
-            var session = new ExportSession(null);
-            foreach (var m in meshQueue) session.Add(m);
-            var meshDir = Path.Combine(opt.OutDir, CategoryDirs["mesh"]);
-            Directory.CreateDirectory(meshDir);
-            int meshDone = 0, total = meshQueue.Count;
-            var progress = new Progress<ExportProgress>(p =>
-            {
-                meshDone = p.Completed;
-                Out.Progress(p.Completed, p.Total, p.LastResult?.ObjectPath ?? "");
-                if (p.LastResult is { Success: false } r)
-                {
-                    Interlocked.Increment(ref failed);
-                    Out.Log($"모델 변환 실패 ({r.ObjectPath}): {r.Error?.Message}", "warn");
-                }
-            });
-            var results = session.RunAsync(meshDir, exportOptions, progress, CancellationToken.None).GetAwaiter().GetResult();
-            counts["mesh"] = CountSuccess(results);
-        }
+        // 3D 모델과 애니메이션은 CUE4Parse 변환기로 내보냅니다.
+        // 애니메이션은 ActorX(.psa) 형식 — Blender의 PSK/PSA 애드온 등에서 불러올 수 있습니다.
+        failed += RunSession(meshQueue, Path.Combine(opt.OutDir, CategoryDirs["mesh"]), exportOptions, "3D 모델", "mesh", counts);
+        var animOptions = new ExportOptions(meshFormat: EMeshFormat.ActorX, textureFormat: ETextureFormat.Png, exportMaterials: false);
+        failed += RunSession(animQueue, Path.Combine(opt.OutDir, CategoryDirs["animation"]), animOptions, "애니메이션", "animation", counts);
         failedRef = failed;
     }
 
-    static int CountSuccess(object? results)
+    static int RunSession(ConcurrentQueue<UObject> queue, string dir, ExportOptions options, string label, string key,
+                          ConcurrentDictionary<string, int> counts)
     {
-        if (results is IEnumerable<ExportResult> list) return list.Count(r => r.Success);
-        return 0;
+        if (queue.IsEmpty) return 0;
+        Out.Log($"{label} {queue.Count}개 변환 중...");
+        int failed = 0;
+        var session = new ExportSession(null);
+        foreach (var o in queue) session.Add(o);
+        Directory.CreateDirectory(dir);
+        var progress = new Progress<ExportProgress>(p =>
+        {
+            Out.Progress(p.Completed, p.Total, p.LastResult?.ObjectPath ?? "");
+            if (p.LastResult is { Success: false } r)
+                Out.Log($"{label} 변환 실패 ({r.ObjectPath}): {r.Error?.Message}", "warn");
+        });
+        try
+        {
+            var results = session.RunAsync(dir, options, progress, CancellationToken.None).GetAwaiter().GetResult();
+            counts.AddOrUpdate(key, results.Count(r => r.Success), (_, v) => v + results.Count(r => r.Success));
+            failed = results.Count(r => !r.Success);
+        }
+        catch (Exception e)
+        {
+            Out.Log($"{label} 변환 중 오류: {e.Message}", "warn");
+            failed = queue.Count;
+        }
+        return failed;
+    }
+
+    // 설정값을 JSON으로 꺼낼 클래스. 반환값은 저장 분류(없으면 null).
+    static string? JsonCategory(UObject obj, GameFile file, Options opt)
+    {
+        // 언리얼 에셋의 본체 오브젝트는 패키지(파일)와 이름이 같습니다.
+        var isMainAsset = obj.Name.Equals(file.NameWithoutExtension, StringComparison.OrdinalIgnoreCase);
+        var type = obj.ExportType ?? "";
+        if (opt.Types.Contains("fx"))
+        {
+            if (obj is UMaterialInterface) return "material";
+            if (type.StartsWith("Niagara", StringComparison.Ordinal) || type.StartsWith("ParticleSystem", StringComparison.Ordinal)
+                || type.StartsWith("ParticleModule", StringComparison.Ordinal) || type is "ParticleEmitter" or "ParticleSpriteEmitter")
+            {
+                // 이미터·모듈 같은 하위 오브젝트는 상위 시스템 JSON에 포함되므로 최상위만 저장
+                return isMainAsset ? "fx" : null;
+            }
+        }
+        if (opt.Types.Contains("animation") && obj is UAnimMontage or UAnimComposite or USkeleton
+            || opt.Types.Contains("animation") && (type.StartsWith("BlendSpace", StringComparison.Ordinal) || type == "AimOffsetBlendSpace"))
+            return "animation";
+        return null;
+    }
+
+    static void SaveJson(Options opt, GameFile file, UObject obj, string category, ConcurrentDictionary<string, int> counts)
+    {
+        var json = JsonConvert.SerializeObject(new Dictionary<string, object?>
+        {
+            ["class"] = obj.ExportType,
+            ["name"] = obj.Name,
+            ["path"] = obj.GetPathName(),
+            ["data"] = obj,
+        }, Formatting.Indented);
+        var suffix = obj.Name.Equals(file.NameWithoutExtension, StringComparison.OrdinalIgnoreCase) ? "" : "_" + obj.Name;
+        File.WriteAllText(Target(opt, category, file.PathWithoutExtension, "json", suffix), json);
+        counts.AddOrUpdate(category, 1, (_, v) => v + 1);
     }
 
     static void SaveTexture(Options opt, ExportOptions eo, GameFile file, UTexture2D tex, ConcurrentDictionary<string, int> counts)

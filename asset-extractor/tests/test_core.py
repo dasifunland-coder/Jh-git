@@ -100,10 +100,19 @@ def test_unreal_command_options(tmp_path):
     if not find_ue_helper():
         pytest.skip("Unreal 헬퍼가 빌드되지 않음")
     g = GameEntry(name="g", path=str(tmp_path), engine="unreal", version="5.1", usmap="m.usmap")
-    cmd = unreal_command(g, tmp_path / "out", ["texture", "sprite", "audio"], "gltf")
+    cmd = unreal_command(g, tmp_path / "out", ["texture", "sprite", "audio", "animation", "fx", "font"], "gltf")
     assert cmd[cmd.index("--version") + 1] == "GAME_UE5_1"
-    assert cmd[cmd.index("--types") + 1] == "audio,texture"
+    assert cmd[cmd.index("--types") + 1] == "animation,audio,fx,texture"
     assert "--usmap" in cmd
+
+
+def test_unity_command_types(tmp_path):
+    from app.runner import unity_command
+
+    g = GameEntry(name="g", path=str(tmp_path), engine="unity")
+    cmd = unity_command(g, tmp_path / "out", ["texture", "animation", "fx", "loose"])
+    assert cmd[cmd.index("--types") + 1] == "texture,animation,fx"
+    assert "--loose" in cmd
 
 
 def test_unity_worker_handles_non_unity(tmp_path):
@@ -150,3 +159,72 @@ def test_ue_helper_synthetic_pak(tmp_path):
     assert done["counts"] == {"loose": 2}
     assert done["skipped_encrypted"] == 1
     assert (tmp_path / "out" / "원본파일" / "TestGame" / "Content" / "UI" / "Icon.png").read_bytes() == png
+
+
+# ---------- Unity 설정값(JSON) 추출: 실제 파일 대신 UnityPy 객체 모양을 흉내 낸 가짜 객체로 확인 ----------
+class _Named:
+    def __init__(self, name):
+        self.m_Name = name
+
+
+class _PPtr:
+    def __init__(self, target, reader=None):
+        self.m_PathID = 1 if target is not None else 0
+        self._t = target
+        self._r = reader
+
+    def deref_parse_as_object(self):
+        return self._t
+
+    def deref(self):
+        return self._r
+
+
+class _Reader:
+    def __init__(self, type_name, inst):
+        self.type = type("T", (), {"name": type_name})()
+        self._i = inst
+
+    def parse_as_object(self):
+        return self._i
+
+
+class _Obj:
+    def __init__(self, type_name, data, inst, path_id=7):
+        self.type = type("T", (), {"name": type_name})()
+        self._d, self._i, self.path_id = data, inst, path_id
+
+    def parse_as_dict(self):
+        return self._d
+
+    def parse_as_object(self):
+        return self._i
+
+
+def test_unity_material_and_particle_json(tmp_path):
+    from app.unity_worker import UnityExtractor
+
+    ex = UnityExtractor(tmp_path, {"fx", "animation"}, False)
+    fpn = type("FPN", (), {"name": "_MainTex"})()
+    env = type("Env", (), {"m_Texture": _PPtr(_Named("fire_tex"))})()
+    mat = type("Mat", (), {})()
+    mat.m_SavedProperties = type("S", (), {"m_TexEnvs": [(fpn, env), ("_Mask", type("E", (), {"m_Texture": _PPtr(None)})())]})()
+    mat.m_Shader = _PPtr(_Named("Particles/Additive"))
+    ex._json(_Obj("Material", {"m_Name": "FX_Fire", "blob": b"\0" * 10}, mat), "bundle", "Material", "material")
+    out = json.loads((tmp_path / "머티리얼" / "bundle" / "FX_Fire.json").read_text(encoding="utf-8"))
+    assert out["references"] == {"textures": {"_MainTex": "fire_tex"}, "shader": "Particles/Additive"}
+    assert out["data"]["blob"] == {"__bytes__": 10}
+
+    renderer = type("R", (), {"m_Materials": [_PPtr(_Named("FX_Fire"))], "m_Mesh": _PPtr(None)})()
+    go = _Named("Explosion")
+    go.m_Component = [(4, _PPtr(None, _Reader("Transform", None))),
+                      (199, _PPtr(None, _Reader("ParticleSystemRenderer", renderer)))]
+    ps = type("PS", (), {"m_GameObject": _PPtr(go)})()
+    ex._json(_Obj("ParticleSystem", {"lengthInSec": 2.0}, ps), "bundle", "ParticleSystem", "fx")
+    out = json.loads((tmp_path / "이펙트" / "bundle" / "Explosion.json").read_text(encoding="utf-8"))
+    assert out["name"] == "Explosion"
+    assert out["references"] == {"game_object": "Explosion", "materials": ["FX_Fire"]}
+
+    ex._json(_Obj("AnimationClip", {"m_Name": "Run", "m_SampleRate": 30.0}, None), "", "AnimationClip", "animation")
+    assert json.loads((tmp_path / "애니메이션" / "Run.json").read_text(encoding="utf-8"))["data"]["m_SampleRate"] == 30.0
+    assert ex.counts == {"material": 1, "fx": 1, "animation": 1}

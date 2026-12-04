@@ -7,6 +7,7 @@ GUI가 별도 프로세스로 실행합니다. 진행 상황은 protocol 형식�
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import shutil
@@ -42,10 +43,38 @@ CATEGORY_DIRS = {
     "mesh": "3D모델",
     "font": "폰트",
     "video": "영상",
+    "animation": "애니메이션",
+    "material": "머티리얼",
+    "fx": "이펙트",
     "loose": "원본파일",
 }
 
-_bad_chars = re.compile(r'[<>:"|?*\x00-\x1f]')
+# 설정값을 JSON으로 꺼내는 클래스 → (종류 옵션, 저장 분류)
+JSON_CLASSES = {
+    "AnimationClip": ("animation", "animation"),
+    "AnimatorController": ("animation", "animation"),
+    "AnimatorOverrideController": ("animation", "animation"),
+    "Avatar": ("animation", "animation"),
+    "Material": ("fx", "material"),
+    "ParticleSystem": ("fx", "fx"),
+    "VisualEffectAsset": ("fx", "fx"),
+    "TrailRenderer": ("fx", "fx"),
+    "LineRenderer": ("fx", "fx"),
+}
+
+
+def _json_default(o):
+    if isinstance(o, (bytes, bytearray, memoryview)):
+        return {"__bytes__": len(o)}  # 바이너리 덩어리는 크기만 기록
+    if hasattr(o, "__dict__"):
+        return {k: v for k, v in vars(o).items() if not k.startswith("_")}
+    return str(o)
+
+
+def to_json(data) -> str:
+    return json.dumps(data, ensure_ascii=False, indent=1, default=_json_default)
+
+_bad_chars = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 
 
 def safe_name(name: str, fallback: str) -> str:
@@ -200,6 +229,8 @@ class UnityExtractor:
                     self._font(obj, sub)
                 elif tname == "VideoClip" and "video" in self.types:
                     self._video(obj, sub)
+                elif tname in JSON_CLASSES and JSON_CLASSES[tname][0] in self.types:
+                    self._json(obj, sub, tname, JSON_CLASSES[tname][1])
             except Exception as e:
                 self.failed += 1
                 protocol.log(f"{tname} 추출 실패 ({rel}): {e}", "warn")
@@ -256,6 +287,86 @@ class UnityExtractor:
         target.write_bytes(data)
         self.counts["font"] += 1
 
+    # ---------- 설정값(JSON) ----------
+    @staticmethod
+    def _deref_name(pptr) -> str | None:
+        """PPtr이 가리키는 오브젝트의 이름. 못 찾으면 None."""
+        try:
+            if not pptr or not getattr(pptr, "m_PathID", 0):
+                return None
+            target = pptr.deref_parse_as_object()
+            return getattr(target, "m_Name", None) or type(target).__name__
+        except Exception:
+            return None
+
+    def _owner_name(self, inst) -> str | None:
+        go = getattr(inst, "m_GameObject", None)
+        return self._deref_name(go) if go else None
+
+    def _json(self, obj, sub: str, tname: str, category: str) -> None:
+        data = obj.parse_as_dict()
+        inst = None
+        try:
+            inst = obj.parse_as_object()
+        except Exception:
+            pass
+        name = data.get("m_Name") or (self._owner_name(inst) if inst else None) or f"{tname}_{obj.path_id}"
+        refs: dict = {}
+        if inst is not None:
+            if tname == "Material":
+                refs["textures"] = self._material_textures(inst)
+                shader = self._deref_name(getattr(inst, "m_Shader", None))
+                if shader:
+                    refs["shader"] = shader
+            elif tname in ("ParticleSystem", "TrailRenderer", "LineRenderer"):
+                refs.update(self._renderer_refs(inst, tname))
+        payload = {"class": tname, "name": name, "source": sub}
+        if refs:
+            payload["references"] = refs
+        payload["data"] = data
+        target = self._target(category, sub, name, ".json")
+        target.write_text(to_json(payload), encoding="utf-8")
+        self.counts[category] += 1
+
+    def _material_textures(self, mat) -> dict:
+        out = {}
+        try:
+            envs = mat.m_SavedProperties.m_TexEnvs
+        except AttributeError:
+            return out
+        for item in envs or []:
+            key, env = (item if isinstance(item, tuple) else (getattr(item, "first", None), getattr(item, "second", None)))
+            tex_name = self._deref_name(getattr(env, "m_Texture", None))
+            key = getattr(key, "name", key)  # FastPropertyName 또는 문자열
+            if key and tex_name:
+                out[str(key)] = tex_name
+        return out
+
+    def _renderer_refs(self, inst, tname: str) -> dict:
+        """파티클이 붙은 게임오브젝트의 렌더러에서 머티리얼·메시 이름을 찾습니다."""
+        refs: dict = {}
+        try:
+            go = inst.m_GameObject.deref_parse_as_object()
+            refs["game_object"] = go.m_Name
+            comps = [c.component if hasattr(c, "component") else (c[1] if isinstance(c, tuple) else c)
+                     for c in go.m_Component]
+            for c in comps:
+                try:
+                    reader = c.deref()
+                except Exception:
+                    continue
+                if reader.type.name in ("ParticleSystemRenderer", "TrailRenderer", "LineRenderer"):
+                    r = reader.parse_as_object()
+                    mats = [n for n in (self._deref_name(m) for m in getattr(r, "m_Materials", []) or []) if n]
+                    if mats:
+                        refs["materials"] = mats
+                    mesh = self._deref_name(getattr(r, "m_Mesh", None))
+                    if mesh:
+                        refs["mesh"] = mesh
+        except Exception:
+            pass
+        return refs
+
     def _video(self, obj, sub: str) -> None:
         clip = obj.parse_as_object()
         res = clip.m_ExternalResources
@@ -274,7 +385,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="unity_worker")
     ap.add_argument("--src", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--types", default="texture,sprite,audio,mesh,font,video")
+    ap.add_argument("--types", default="texture,sprite,audio,mesh,font,video,animation,fx")
     ap.add_argument("--loose", action="store_true", help="이미 일반 포맷인 파일(png/ogg 등)도 복사")
     args = ap.parse_args(argv)
     protocol.ensure_utf8_stdout()
