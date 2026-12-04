@@ -26,6 +26,7 @@ from pathlib import Path
 from . import protocol
 from .detect import ARCHIVE_EXTS
 from .manifest import Manifest, sha1_bytes, sha1_file
+from .unity_index import BundleIndex
 
 # 유니티 파일이 아닌 게 확실한 확장자 (읽어볼 필요 없음)
 SKIP_EXTS = {
@@ -177,6 +178,9 @@ class UnityExtractor:
         self.skipped_existing = 0
         self.duplicates = 0
         self._used: set[str] = set()
+        self.index = BundleIndex()
+        self._local_files: list[str] = []
+        self._local_simple: list[str] = []
 
     # ---------- 파일 저장 ----------
     def _target(self, category: str, sub: str, name: str, ext: str, exact: bool = False) -> Path:
@@ -232,12 +236,24 @@ class UnityExtractor:
 
     def _unzip(self, archive: Path, dest: Path, depth: int = 0) -> None:
         protocol.log(f"압축 해제: {archive.name}")
+        dest.mkdir(parents=True, exist_ok=True)
+        root = dest.resolve()
         with zipfile.ZipFile(archive) as z:
-            for member in z.infolist():
-                target = (dest / member.filename).resolve()
-                if not str(target).startswith(str(dest.resolve())):
+            members = z.infolist()
+            # 압축 폭탄 방지: 풀었을 때 크기가 남은 디스크 공간을 넘거나, 압축률이 비정상이면 중단
+            total = sum(m.file_size for m in members)
+            free = shutil.disk_usage(root).free
+            if total > free * 0.9:
+                raise RuntimeError(f"압축을 풀면 {total / 2**30:.1f}GB가 필요한데 남은 공간이 {free / 2**30:.1f}GB뿐입니다.")
+            for member in members:
+                target = (root / member.filename).resolve()
+                if not target.is_relative_to(root) or target == root:
+                    protocol.log(f"폴더 밖을 가리키는 항목을 건너뜀: {member.filename}", "warn")
                     continue  # 경로 탈출 방지
-                z.extract(member, dest)
+                if member.file_size > 2**26 and member.compress_size and member.file_size / member.compress_size > 1000:
+                    protocol.log(f"압축률이 비정상인 항목을 건너뜀: {member.filename}", "warn")
+                    continue
+                z.extract(member, root)
         if depth < 2:  # XAPK 안의 APK/OBB
             for inner in list(dest.rglob("*")):
                 if inner.is_file() and inner.suffix.lower() in (".apk", ".obb") and zipfile.is_zipfile(inner):
@@ -273,6 +289,11 @@ class UnityExtractor:
             files = self.collect(src, tmp)
             root = src if src.is_dir() else (tmp / "unpacked" if (tmp / "unpacked").exists() else src.parent)
             protocol.log(f"파일 {len(files)}개를 검사합니다.")
+            candidates = [f for f in files if self.is_candidate(f)]
+            n = self.index.build(candidates)
+            if n:
+                protocol.log(f"번들 간 참조 색인: 내부 파일 {n:,}개")
+            self._prepare_local_files(root, files)
             total = len(files)
             for i, f in enumerate(files, 1):
                 rel = self._rel(f, root)
@@ -290,6 +311,8 @@ class UnityExtractor:
                     continue
                 self._process_file(UnityPy, f, rel)
             protocol.progress(total, total, "")
+            if self.index.attached:
+                protocol.log(f"다른 번들을 참조한 리소스를 위해 번들 {self.index.attached:,}번 연결했습니다.")
         finally:
             self.manifest.save()
             shutil.rmtree(tmp, ignore_errors=True)
@@ -320,19 +343,33 @@ class UnityExtractor:
         self.manifest.add_hash(category, digest, target)
         self.counts[category] += 1
 
+    def _prepare_local_files(self, root: Path, files: list[Path]) -> None:
+        """UnityPy가 참조 파일을 찾을 때마다 게임 폴더 전체를 다시 훑지 않도록 목록을 미리 만들어 둡니다."""
+        from UnityPy.environment import simplify_name
+
+        self._local_files = [str(f) for f in files]
+        self._local_simple = [os.path.join(str(f.parent), simplify_name(f.name)) for f in files]
+
+    def _attach(self, env, f: Path):
+        if self._local_files:
+            env.local_files = list(self._local_files)
+            env.local_files_simple = list(self._local_simple)
+        self.index.attach(env, f)
+        return env
+
     def _load_env(self, UnityPy, f: Path):
         with open(f, "rb") as fh:
             head = fh.read(64 * 1024)
         env = UnityPy.load(str(f))
         if env.objects:
-            return env
+            return self._attach(env, f)
         # 앞에 쓰레기 바이트를 붙여 둔 번들: 시그니처 위치부터 다시 읽기
         idx = head.find(b"UnityFS")
         if idx > 0:
             data = f.read_bytes()[idx:]
             env = UnityPy.Environment(path=str(f.parent))
             env.load_file(data, name=f.name)
-            return env
+            return self._attach(env, f)
         return env
 
     def _process_file(self, UnityPy, f: Path, rel: str) -> None:

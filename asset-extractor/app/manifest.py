@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import time
 from pathlib import Path
 
 MANIFEST_NAME = ".asset_manifest.json"
@@ -40,6 +41,7 @@ class Manifest:
         self.items: dict[str, list[str]] = {}
         self.hashes: dict[str, str] = {}
         self._dirty = 0
+        self._last_save = time.monotonic()
         if self.path.exists():
             try:
                 data = json.loads(self.path.read_text(encoding="utf-8"))
@@ -83,13 +85,17 @@ class Manifest:
         self.hashes[f"{category}:{digest}"] = self.rel(path)
         self._touch()
 
+    SAVE_INTERVAL = 10.0  # 초
+
     def _touch(self) -> None:
+        # 중간에 멈춰도 기록이 남도록 주기적으로 저장. 건수가 아니라 시간 기준이라 기록이 커져도 저장 횟수가 늘지 않음
         self._dirty += 1
-        if self._dirty >= 300:  # 중간에 멈춰도 기록이 남도록 주기적으로 저장
+        if time.monotonic() - self._last_save >= self.SAVE_INTERVAL:
             self.save()
 
     def save(self) -> None:
         self._dirty = 0
+        self._last_save = time.monotonic()
         self.out.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_suffix(".tmp")
         tmp.write_text(json.dumps({"version": 1, "items": self.items, "hashes": self.hashes}, ensure_ascii=False),

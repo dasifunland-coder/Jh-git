@@ -495,9 +495,17 @@ sealed class Manifest
 
     public void AddHash(string category, string digest, string path) { _hashes[category + ":" + digest] = Rel(path); Touch(); }
 
+    readonly System.Diagnostics.Stopwatch _sinceSave = System.Diagnostics.Stopwatch.StartNew();
+
+    // 건수가 아니라 시간 기준(10초)으로 저장해서, 기록이 커져도 저장 횟수가 늘지 않게 합니다.
     void Touch()
     {
-        if (Interlocked.Increment(ref _dirty) >= 500) Save();
+        Interlocked.Increment(ref _dirty);
+        if (_sinceSave.Elapsed.TotalSeconds >= 10 && Monitor.TryEnter(_saveLock))
+        {
+            try { if (_sinceSave.Elapsed.TotalSeconds >= 10) Save(); }
+            finally { Monitor.Exit(_saveLock); }
+        }
     }
 
     readonly object _saveLock = new();
@@ -507,6 +515,7 @@ sealed class Manifest
         lock (_saveLock)
         {
             Interlocked.Exchange(ref _dirty, 0);
+            _sinceSave.Restart();
             Directory.CreateDirectory(OutDir);
             var data = new Dictionary<string, object>
             {

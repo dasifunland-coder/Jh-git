@@ -347,3 +347,96 @@ def test_collect_licenses(tmp_path):
     spec.loader.exec_module(mod)
     text = mod.build(tmp_path / "N.txt").read_text(encoding="utf-8")
     assert "UnityPy" in text and "PySide6" in text and "LGPL-3.0" in text and "FMOD" in text
+
+
+def _fake_unityfs(names: list[str], version: int = 6, engine: str = "2018.4.0f1", junk: bytes = b"") -> bytes:
+    import struct
+
+    info = b"\0" * 16 + struct.pack(">i", 1) + struct.pack(">IIH", 0, 0, 0) + struct.pack(">i", len(names))
+    for n in names:
+        info += struct.pack(">qqI", 0, 0, 4) + n.encode() + b"\0"
+    head = b"UnityFS\0" + struct.pack(">I", version) + b"5.x.x\0" + engine.encode() + b"\0"
+    head += struct.pack(">qIII", 0, len(info), len(info), 0)  # 압축 없음, 블록 정보는 헤더 바로 뒤
+    if version >= 7:
+        head += b"\0" * (-len(head) % 16)
+    return junk + head + info
+
+
+def test_bundle_entries(tmp_path):
+    from app.unity_index import bundle_entries
+
+    a = tmp_path / "a.bundle"
+    a.write_bytes(_fake_unityfs(["CAB-aaa", "CAB-aaa.resS"]))
+    assert bundle_entries(a) == ["CAB-aaa", "CAB-aaa.resS"]
+    b = tmp_path / "b.bundle"
+    b.write_bytes(_fake_unityfs(["CAB-bbb"], version=8, engine="2022.3.1f1", junk=b"XYZW" * 3))
+    assert bundle_entries(b) == ["CAB-bbb"]
+    c = tmp_path / "c.bin"
+    c.write_bytes(os.urandom(256))
+    assert bundle_entries(c) == []
+
+
+def test_bundle_index_attach(tmp_path, monkeypatch):
+    from app import unity_index
+    from app.unity_index import BundleIndex
+
+    a = tmp_path / "a.bundle"
+    b = tmp_path / "b.bundle"
+    a.write_bytes(_fake_unityfs(["CAB-aaa"]))
+    b.write_bytes(_fake_unityfs(["CAB-bbb"]))
+    idx = BundleIndex()
+    assert idx.build([a, b]) == 2
+
+    class FakeEnv:
+        def __init__(self, cabs):
+            self.cabs = dict(cabs)
+
+        def get_cab(self, name):
+            return self.cabs.get(name.lower())
+
+        def register_cab(self, name, item):
+            self.cabs[name.lower()] = item
+
+        def find_file(self, name, is_dependency=True):
+            return None
+
+    opened = []
+    monkeypatch.setattr(idx, "_open", lambda p: opened.append(p) or FakeEnv({"cab-bbb": "B"}))
+    monkeypatch.setattr(unity_index.BundleIndex, "simplify", staticmethod(lambda n: n.lower()))
+    env = FakeEnv({"cab-aaa": "A"})
+    idx.attach(env, a)
+    assert env.find_file("archive:/CAB-bbb/CAB-bbb".split("/")[-1]) == "B"
+    assert opened == [b] and idx.attached == 1
+    assert env.find_file("CAB-bbb") == "B"  # 이미 연결됨 → 다시 열지 않음
+    assert opened == [b]
+    assert env.find_file("CAB-zzz") is None  # 모르는 이름은 원래 동작으로
+
+
+def test_unzip_blocks_prefix_escape(tmp_path):
+    from app.unity_worker import UnityExtractor
+
+    arc = tmp_path / "g.zip"
+    with zipfile.ZipFile(arc, "w") as z:
+        z.writestr("ok/a.txt", b"a")
+        z.writestr("../x_evil/b.txt", b"b")  # 'x'로 시작하는 형제 폴더 — 앞부분 비교로는 막지 못하던 경우
+        z.writestr("../../c.txt", b"c")
+    dest = tmp_path / "x"
+    UnityExtractor(tmp_path / "out", set(), False)._unzip(arc, dest)
+    assert (dest / "ok" / "a.txt").exists()
+    assert not (tmp_path / "x_evil").exists()
+    assert not (tmp_path.parent / "c.txt").exists()
+
+
+def test_manifest_time_based_save(tmp_path, monkeypatch):
+    from app import manifest as mf
+
+    clock = [100.0]
+    monkeypatch.setattr(mf.time, "monotonic", lambda: clock[0])
+    m = mf.Manifest(tmp_path)
+    for i in range(2000):
+        m.record(f"k{i}", tmp_path / f"{i}.png")
+    assert not m.path.exists()  # 건수가 많아도 시간이 안 지났으면 저장하지 않음
+    clock[0] += m.SAVE_INTERVAL + 1
+    m.record("last", tmp_path / "last.png")
+    data = json.loads(m.path.read_text(encoding="utf-8"))
+    assert len(data["items"]) == 2001
