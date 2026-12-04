@@ -1,0 +1,39 @@
+# 게임 아트 리소스 추출기 배포본 빌드 (수동 실행 전용)
+# Actions 탭 → "Asset Extractor build" → Run workflow 로 실행하면 Windows용 zip이 아티팩트로 올라갑니다.
+name: Asset Extractor build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: asset-extractor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: 의존성 설치
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller pytest cryptography
+      - name: 헬퍼 빌드 및 테스트
+        run: |
+          dotnet build ue_helper -c Release
+          python -m pytest -q tests
+      - name: 배포본 빌드
+        run: python build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GameAssetExtractor-${{ runner.os }}
+          path: asset-extractor/dist/GameAssetExtractor
+          retention-days: 14
