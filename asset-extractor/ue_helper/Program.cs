@@ -173,9 +173,30 @@ static class Program
             provider.MappingsContainer = new FileUsmapTypeMappingsProvider(usmap, StringComparer.OrdinalIgnoreCase);
             Out.Log($"매핑 파일 사용: {Path.GetFileName(usmap)}");
         }
-        provider.Initialize();
-        // 암호화되지 않은 컨테이너만 마운트합니다.
-        provider.Mount();
+        // provider.Initialize()는 폴더의 컨테이너를 하나씩 등록하는데, 그중 하나가 다른 프로그램(게임·런처·업데이터)에
+        // 잠겨 있으면 예외로 전체가 멈춥니다. 그래서 직접 등록하면서 잠겼거나 깨진 것만 건너뜁니다.
+        int skippedLocked = 0, skippedBad = 0;
+        var vfsExts = new[] { ".pak", ".utoc" };
+        foreach (var file in Directory.EnumerateFiles(dir, "*.*", SearchOption.AllDirectories)
+                     .Where(f => vfsExts.Contains(Path.GetExtension(f).ToLowerInvariant())))
+        {
+            try { provider.RegisterVfs(file); }
+            catch (IOException)
+            {
+                skippedLocked++;
+                Out.Log($"다른 프로그램이 사용 중이라 건너뜀: {Path.GetFileName(file)}", "warn");
+            }
+            catch (Exception e)
+            {
+                skippedBad++;
+                Out.Log($"컨테이너를 열지 못해 건너뜀 ({Path.GetFileName(file)}): {e.Message}", "warn");
+            }
+        }
+        if (skippedLocked > 0)
+            Out.Log($"사용 중인 컨테이너 {skippedLocked}개를 건너뛰었습니다. 게임과 런처(트레이 포함)를 완전히 끈 뒤 다시 시도하면 함께 추출됩니다.", "warn");
+        // 암호화되지 않은 컨테이너만 마운트합니다. 마운트 중 일부가 잠겨도 나머지는 살립니다.
+        try { provider.Mount(); }
+        catch (Exception e) { Out.Log($"일부 컨테이너 마운트 실패(사용 중이거나 손상): {e.Message}", "warn"); }
         foreach (var vfs in provider.UnloadedVfs)
         {
             encrypted++;
