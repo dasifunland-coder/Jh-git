@@ -321,6 +321,7 @@ public class PetView extends View {
 
     private void blob(Canvas c, RectF b, int col) {
         float rad = Math.max(b.width(), b.height()) * 0.8f;
+        fill.setColor(col); // 셰이더에도 페인트의 투명도가 적용되므로 불투명으로 되돌린다
         fill.setShader(new RadialGradient(b.left + b.width() * 0.35f, b.top + b.height() * 0.3f, rad,
                 new int[]{lighten(col, 0.4f), col, darken(col, 0.16f)}, new float[]{0f, 0.6f, 1f}, Shader.TileMode.CLAMP));
         c.drawOval(b, fill);
