@@ -1,0 +1,103 @@
+package com.jh.idlewarrior;
+
+import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+
+/** 상태 저장, 방치 보상 계산, 알림, 진동을 한곳에서 처리한다. */
+public final class Game {
+    static final String CH_CARE = "care", CH_SERVICE = "service";
+    static final int NOTI_CARE = 2, NOTI_SERVICE = 1;
+    private static GameState state;
+
+    private Game() {}
+
+    static SharedPreferences prefs(Context c) {
+        return c.getApplicationContext().getSharedPreferences("game", Context.MODE_PRIVATE);
+    }
+
+    public static synchronized GameState state(Context c) {
+        if (state == null) {
+            state = new GameState();
+            SharedPreferences p = prefs(c);
+            if (p.contains("lastSeen")) state.load(p.getAll());
+            else { state.lastSeen = System.currentTimeMillis(); save(c); }
+        }
+        return state;
+    }
+
+    public static synchronized void save(Context c) {
+        final SharedPreferences.Editor e = prefs(c).edit();
+        state(c).save(new GameState.Sink() {
+            @Override public void put(String k, String v) { e.putString(k, v); }
+        });
+        e.apply();
+    }
+
+    /** 화면이 꺼져 있던 시간만큼 방치 보상을 쌓고, 알릴 일이 있으면 알림을 보낸다. */
+    public static synchronized void catchUp(Context c) {
+        GameState s = state(c);
+        s.catchUp(System.currentTimeMillis());
+        int ev = s.events & (GameState.EV_HUNGRY | GameState.EV_BANK_FULL);
+        s.events &= ~(GameState.EV_HUNGRY | GameState.EV_BANK_FULL);
+        save(c);
+        if ((ev & GameState.EV_HUNGRY) != 0) notifyCare(c, "전사가 배고파서 힘을 못 써요! 고기를 먹여 주세요 🍖");
+        else if ((ev & GameState.EV_BANK_FULL) != 0) notifyCare(c, "방치 보상이 8시간치 가득 찼어요! 들어와서 받아 가세요 💰");
+    }
+
+    static void channels(Context c) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        NotificationChannel care = new NotificationChannel(CH_CARE, "전사 알림", NotificationManager.IMPORTANCE_HIGH);
+        care.setDescription("전사가 배고프거나 방치 보상이 가득 찼을 때 알려줘요");
+        care.enableVibration(true);
+        care.setVibrationPattern(new long[]{0, 120, 80, 120});
+        nm.createNotificationChannel(care);
+        NotificationChannel svc = new NotificationChannel(CH_SERVICE, "화면에 떠 있는 동안", NotificationManager.IMPORTANCE_MIN);
+        svc.setShowBadge(false);
+        nm.createNotificationChannel(svc);
+    }
+
+    static PendingIntent openApp(Context c) {
+        Intent i = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return PendingIntent.getActivity(c, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static void notifyCare(Context c, String text) {
+        channels(c);
+        Notification n = new Notification.Builder(c, CH_CARE)
+                .setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle("떠돌이 전사")
+                .setContentText(text)
+                .setContentIntent(openApp(c))
+                .setAutoCancel(true)
+                .build();
+        try {
+            c.getSystemService(NotificationManager.class).notify(NOTI_CARE, n);
+        } catch (SecurityException ignored) {
+        }
+    }
+
+    static void clearIfFine(Context c) {
+        if (state(c).hunger > 0) c.getSystemService(NotificationManager.class).cancel(NOTI_CARE);
+    }
+
+    static void vibrate(Context c, long ms) {
+        Vibrator v = c.getSystemService(Vibrator.class);
+        if (v != null && v.hasVibrator()) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+    }
+
+    /** 앱이 꺼져 있어도 15분마다 상태를 확인하도록 예약한다. */
+    static void schedule(Context c) {
+        AlarmManager am = c.getSystemService(AlarmManager.class);
+        PendingIntent pi = PendingIntent.getBroadcast(c, 0, new Intent(c, AlarmReceiver.class),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + 15 * 60000L, pi);
+    }
+}

@@ -1,0 +1,280 @@
+package com.jh.idlewarrior;
+
+import android.app.Notification;
+import android.app.Service;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.ServiceInfo;
+import android.content.res.Configuration;
+import android.graphics.PixelFormat;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.util.DisplayMetrics;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewConfiguration;
+import android.view.WindowManager;
+
+/** 다른 앱 위에 전투 장면을 띄우고 실시간으로 진행하는 서비스. */
+public class WarriorService extends Service implements MenuPanel.Host {
+    public static boolean running, fighting;
+
+    private final Handler h = new Handler(Looper.getMainLooper());
+    private WindowManager wm;
+    private BattleView view;
+    private WindowManager.LayoutParams lp, mlp;
+    private MenuPanel menu;
+    private boolean menuShown, dragging;
+    private long menuClosedAt, lastFrame, lastSave, lastMenuRefresh;
+    private float px, py, downX, downY, startX, startY;
+    private int sw, sh, vw, vh;
+    private GameState s;
+
+    private final Runnable loop = new Runnable() {
+        @Override public void run() {
+            if (!fighting) return;
+            frame();
+            h.postDelayed(this, 50);
+        }
+    };
+
+    private final BroadcastReceiver screen = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) stopLoop();
+            else startLoop();
+        }
+    };
+
+    @Override public IBinder onBind(Intent intent) { return null; }
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        running = true;
+        Game.channels(this);
+        Notification n = new Notification.Builder(this, Game.CH_SERVICE)
+                .setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle("떠돌이 전사가 싸우는 중이에요")
+                .setContentText("눌러서 앱을 열고 숨길 수 있어요")
+                .setContentIntent(Game.openApp(this))
+                .setOngoing(true)
+                .build();
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(Game.NOTI_SERVICE, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+        } else {
+            startForeground(Game.NOTI_SERVICE, n);
+        }
+
+        s = Game.state(this);
+        wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+        float d = getResources().getDisplayMetrics().density;
+        vw = Math.round(BattleView.W * 1.05f * d);
+        vh = Math.round(BattleView.H * 1.05f * d);
+        readScreen();
+
+        view = new BattleView(this);
+        view.state = s;
+        lp = new WindowManager.LayoutParams(vw, vh,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                PixelFormat.TRANSLUCENT);
+        lp.gravity = Gravity.TOP | Gravity.LEFT;
+        px = Game.prefs(this).getFloat("px", (sw - vw) / 2f);
+        py = Game.prefs(this).getFloat("py", sh * 0.6f);
+        clamp();
+        lp.x = (int) px;
+        lp.y = (int) py;
+        view.setOnTouchListener(new View.OnTouchListener() {
+            @Override public boolean onTouch(View v, MotionEvent e) { return touch(e); }
+        });
+        try {
+            wm.addView(view, lp);
+        } catch (RuntimeException e) {
+            stopSelf();
+            return;
+        }
+
+        menu = new MenuPanel(this, this);
+        mlp = new WindowManager.LayoutParams(Math.min(Math.round(340 * d), sw - Math.round(24 * d)),
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
+                PixelFormat.TRANSLUCENT);
+        menu.setOnTouchListener(new View.OnTouchListener() {
+            @Override public boolean onTouch(View v, MotionEvent e) {
+                if (e.getActionMasked() == MotionEvent.ACTION_OUTSIDE) { close(); return true; }
+                return false;
+            }
+        });
+
+        IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
+        f.addAction(Intent.ACTION_SCREEN_ON);
+        registerReceiver(screen, f);
+        Game.schedule(this);
+        startLoop();
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        return START_STICKY;
+    }
+
+    @Override
+    public void onDestroy() {
+        running = false;
+        stopLoop();
+        try { unregisterReceiver(screen); } catch (RuntimeException ignored) { }
+        if (menuShown) try { wm.removeView(menu); } catch (RuntimeException ignored) { }
+        if (view != null) try { wm.removeView(view); } catch (RuntimeException ignored) { }
+        Game.prefs(this).edit().putFloat("px", px).putFloat("py", py).apply();
+        super.onDestroy();
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        readScreen();
+        clamp();
+        apply();
+    }
+
+    private void readScreen() {
+        DisplayMetrics m = new DisplayMetrics();
+        wm.getDefaultDisplay().getRealMetrics(m);
+        sw = m.widthPixels;
+        sh = m.heightPixels;
+    }
+
+    private void clamp() {
+        px = Math.max(-vw * 0.2f, Math.min(sw - vw * 0.8f, px));
+        py = Math.max(vh * 0.3f, Math.min(sh - vh * 1.4f, py));
+    }
+
+    private void apply() {
+        lp.x = (int) px;
+        lp.y = (int) py;
+        try { wm.updateViewLayout(view, lp); } catch (RuntimeException ignored) { }
+    }
+
+    private void startLoop() {
+        if (fighting) return;
+        // 화면이 꺼져 있던 동안의 보상을 먼저 계산한다
+        Game.catchUp(this);
+        fighting = true;
+        lastFrame = SystemClock.uptimeMillis();
+        h.post(loop);
+    }
+
+    private void stopLoop() {
+        if (!fighting) return;
+        fighting = false;
+        h.removeCallbacks(loop);
+        s.lastSeen = System.currentTimeMillis();
+        Game.save(this);
+    }
+
+    // ---------- 매 프레임 ----------
+
+    private void frame() {
+        long now = SystemClock.uptimeMillis();
+        double dt = Math.min(0.2, (now - lastFrame) / 1000.0);
+        lastFrame = now;
+        s.update(dt);
+        s.touch(System.currentTimeMillis());
+
+        int ev = s.events;
+        s.events = 0;
+        if ((ev & (GameState.EV_ITEM | GameState.EV_STAGE)) != 0) Game.vibrate(this, 30);
+        if ((ev & GameState.EV_HUNGRY) != 0) Game.notifyCare(this, "전사가 배고파서 힘을 못 써요! 고기를 먹여 주세요 🍖");
+
+        if (now - lastSave > 10000) {
+            lastSave = now;
+            Game.save(this);
+        }
+        if (menuShown && now - lastMenuRefresh > 1000) {
+            lastMenuRefresh = now;
+            menu.refresh(s, null);
+        }
+    }
+
+    // ---------- 터치 ----------
+
+    private boolean touch(MotionEvent e) {
+        switch (e.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                dragging = false;
+                downX = e.getRawX(); downY = e.getRawY();
+                startX = px; startY = py;
+                return true;
+            case MotionEvent.ACTION_MOVE:
+                float mx = e.getRawX() - downX, my = e.getRawY() - downY;
+                if (!dragging && Math.hypot(mx, my) > ViewConfiguration.get(this).getScaledTouchSlop()) dragging = true;
+                if (dragging) {
+                    px = startX + mx; py = startY + my;
+                    clamp();
+                    apply();
+                }
+                return true;
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                if (dragging) {
+                    dragging = false;
+                    Game.prefs(this).edit().putFloat("px", px).putFloat("py", py).apply();
+                } else if (e.getActionMasked() == MotionEvent.ACTION_UP) {
+                    toggleMenu();
+                }
+                return true;
+        }
+        return false;
+    }
+
+    private void toggleMenu() {
+        if (menuShown) { close(); return; }
+        if (SystemClock.uptimeMillis() - menuClosedAt < 300) return;
+        Game.vibrate(this, 20);
+        menu.refresh(s, s.hasPending() ? s.takePending() : null);
+        lastMenuRefresh = SystemClock.uptimeMillis() + 4000;
+        // 전투 장면이 가려지지 않도록 카드를 반대편에 둔다
+        mlp.gravity = Gravity.CENTER_HORIZONTAL | (py + vh / 2f > sh / 2f ? Gravity.TOP : Gravity.BOTTOM);
+        mlp.y = Math.round(sh * 0.08f);
+        try {
+            wm.addView(menu, mlp);
+            menuShown = true;
+        } catch (RuntimeException ignored) {
+        }
+    }
+
+    // ---------- MenuPanel.Host ----------
+
+    @Override
+    public void close() {
+        if (!menuShown) return;
+        menuShown = false;
+        menuClosedAt = SystemClock.uptimeMillis();
+        try { wm.removeView(menu); } catch (RuntimeException ignored) { }
+    }
+
+    @Override
+    public void act(int id) {
+        String m;
+        switch (id) {
+            case MenuPanel.FEED: m = s.feed(); break;
+            case MenuPanel.CHEER: m = s.cheer(); break;
+            case MenuPanel.UP_ATK: m = s.upgrade(0); break;
+            case MenuPanel.UP_HP: m = s.upgrade(1); break;
+            case MenuPanel.UP_CRIT: m = s.upgrade(2); break;
+            default: return;
+        }
+        Game.vibrate(this, 20);
+        Game.save(this);
+        Game.clearIfFine(this);
+        menu.refresh(s, m);
+        lastMenuRefresh = SystemClock.uptimeMillis() + 2500;
+    }
+}

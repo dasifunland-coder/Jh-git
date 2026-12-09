@@ -1,0 +1,88 @@
+package com.jh.idlewarrior;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.view.View;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.util.Random;
+
+/** 전투 장면과 메뉴를 PNG로 그려 눈으로 확인하기 위한 테스트. */
+@RunWith(RobolectricTestRunner.class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = 34)
+public class RenderTest {
+    private static final int CW = 500, CH = 300;
+
+    private GameState make(int stage, boolean boss, double seconds) {
+        GameState s = new GameState();
+        s.rnd = new Random(7);
+        s.stage = stage; s.boss = boss; s.kills = 4; s.level = stage * 2; s.atkUp = stage * 2; s.hpUp = stage * 3;
+        for (double t = 0; t < seconds; t += 0.05) s.update(0.05);
+        return s;
+    }
+
+    private void cell(Canvas c, Context ctx, GameState s, int col, int row) {
+        BattleView v = new BattleView(ctx);
+        v.state = s;
+        v.measure(View.MeasureSpec.makeMeasureSpec(CW, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(CH, View.MeasureSpec.EXACTLY));
+        v.layout(0, 0, CW, CH);
+        c.save();
+        c.translate(col * CW, row * CH);
+        v.draw(c);
+        c.restore();
+    }
+
+    @Test
+    public void render() throws Exception {
+        Context ctx = RuntimeEnvironment.getApplication();
+        Bitmap bmp = Bitmap.createBitmap(CW * 3, CH * 2, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        c.drawColor(0xFFDCE8F2);
+        cell(c, ctx, make(1, false, 0.62), 0, 0);
+        cell(c, ctx, make(2, false, 1.1), 1, 0);
+        cell(c, ctx, make(3, false, 0.75), 2, 0);
+        cell(c, ctx, make(4, true, 1.65), 0, 1);
+        cell(c, ctx, make(5, true, 0.7), 1, 1);
+        GameState d = make(6, false, 0.3);
+        d.hp = 1; d.hunger = 0;
+        for (int i = 0; i < 60 && !d.dead; i++) { d.hp = 1; d.update(0.05); }
+        d.update(0.3);
+        cell(c, ctx, d, 2, 1);
+        save(bmp, "battle.png");
+
+        MenuPanel m = new MenuPanel(ctx, new MenuPanel.Host() {
+            @Override public void act(int id) { }
+            @Override public void close() { }
+        });
+        GameState s = make(12, false, 1);
+        s.gold = 15300; s.wLv = 11; s.wRar = 2; s.aLv = 9; s.aRar = 1; s.cLv = 12; s.cRar = 3;
+        m.refresh(s, null);
+        m.measure(View.MeasureSpec.makeMeasureSpec(680, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        m.layout(0, 0, m.getMeasuredWidth(), m.getMeasuredHeight());
+        Bitmap mb = Bitmap.createBitmap(m.getMeasuredWidth(), m.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
+        Canvas mc = new Canvas(mb);
+        mc.drawColor(0xFFDCE8F2);
+        m.draw(mc);
+        save(mb, "menu.png");
+    }
+
+    private void save(Bitmap b, String name) throws Exception {
+        File dir = new File("build/render");
+        dir.mkdirs();
+        try (FileOutputStream o = new FileOutputStream(new File(dir, name))) {
+            b.compress(Bitmap.CompressFormat.PNG, 100, o);
+        }
+    }
+}
