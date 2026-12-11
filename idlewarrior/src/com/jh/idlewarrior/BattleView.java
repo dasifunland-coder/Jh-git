@@ -1,14 +1,18 @@
 package com.jh.idlewarrior;
 
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LightingColorFilter;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
+import android.util.LruCache;
 import android.view.View;
 
 /** 전사와 몬스터의 전투를 일러스트풍으로 그린다. 200x120 좌표계를 뷰 크기에 맞춰 늘려 쓴다. */
@@ -22,6 +26,9 @@ public class BattleView extends View {
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
     private final Path path = new Path();
+    private final Paint bmp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private static final LightingColorFilter FLASH = new LightingColorFilter(0xFF808080, 0xFF7F7F7F);
+    private final LruCache<String, Bitmap> sprites = new LruCache<>(6);
 
     public GameState state;
 
@@ -71,12 +78,12 @@ public class BattleView extends View {
             c.scale(sc, sc, MX, GROUND);
             monster(c, s, t, hit > 0.3f);
             c.restore();
-            bar(c, MX, s.boss ? 22 : 46, 44, (float) (s.monHp / s.monMax), 0xFFFF5470);
+            bar(c, MX, s.boss ? 20 : 34, 44, (float) (s.monHp / s.monMax), 0xFFFF5470);
         }
         bar(c, WX, 34, 44, (float) (s.hp / s.maxHp()), 0xFF4CD080);
 
         // 스테이지 표시
-        String label = s.boss ? "STAGE " + s.stage + "  BOSS" : "STAGE " + s.stage + "  " + s.kills + "/" + GameState.KILLS_PER_STAGE;
+        String label = GameState.ZONE[s.zone()] + " " + s.stage + (s.boss ? "  BOSS" : "  " + s.kills + "/" + GameState.KILLS_PER_STAGE);
         text.setTextSize(9.5f);
         float tw = text.measureText(label) / 2 + 6;
         fill.setColor(s.boss ? 0xE6B3243C : 0xCC2B2540);
@@ -217,146 +224,18 @@ public class BattleView extends View {
     // ---------- 몬스터 ----------
 
     private void monster(Canvas c, GameState s, double t, boolean flash) {
-        int tier = ((s.stage - 1) / GameState.MONSTER.length) % 5;
-        int[] tints = {0, 0xFF5AA0FF, 0xFFFF7A59, 0xFFB56BFF, 0xFF3A3F5C};
-        float bob = (float) Math.sin(t * 4) * 1.5f;
-        int type = s.monsterType();
-        if (type == 0) {
-            int col = shade(0xFF6ED46A, tints[tier], flash);
-            float sq = 1 + (float) Math.sin(t * 5) * 0.05f;
-            c.save();
-            c.scale(sq, 1 / sq, MX, GROUND);
-            path.reset();
-            path.moveTo(MX - 22, GROUND);
-            path.cubicTo(MX - 24, 62, MX + 24, 62, MX + 22, GROUND);
-            path.close();
-            gradient(col, MX - 6, 76, 34);
-            c.drawPath(path, fill);
-            fill.setShader(null);
-            stroke(darken(col, 0.36f), 1.8f);
-            c.drawPath(path, line);
-            shine(c, MX - 9, 76);
-            eyes(c, MX - 3, 88, 7, 3.2f, s.boss);
-            stroke(INK, 1.6f);
-            r.set(MX - 6, 91, MX, 97);
-            c.drawArc(r, 20, 140, false, line);
-            c.restore();
-        } else if (type == 1) {
-            int col = shade(0xFF9A6BD9, tints[tier], flash);
-            float flap = (float) Math.sin(t * 14) * 14;
-            float y = 78 + bob * 2;
-            for (int d = -1; d <= 1; d += 2) {
-                c.save();
-                c.rotate(d * flap, MX + d * 8, y);
-                path.reset();
-                path.moveTo(MX + d * 8, y - 3);
-                path.lineTo(MX + d * 32, y - 14);
-                path.lineTo(MX + d * 27, y - 2);
-                path.lineTo(MX + d * 30, y + 8);
-                path.lineTo(MX + d * 19, y + 3);
-                path.lineTo(MX + d * 8, y + 7);
-                path.close();
-                fill.setColor(darken(col, 0.2f));
-                c.drawPath(path, fill);
-                stroke(darken(col, 0.45f), 1.5f);
-                c.drawPath(path, line);
-                c.restore();
-            }
-            for (int d = -1; d <= 1; d += 2) {
-                path.reset();
-                path.moveTo(MX + d * 4, y - 9);
-                path.lineTo(MX + d * 9, y - 20);
-                path.lineTo(MX + d * 11, y - 7);
-                path.close();
-                fill.setColor(col);
-                c.drawPath(path, fill);
-                stroke(darken(col, 0.4f), 1.5f);
-                c.drawPath(path, line);
-            }
-            r.set(MX - 12, y - 12, MX + 12, y + 12);
-            blob(c, r, col);
-            eyes(c, MX - 2, y - 1, 5, 2.8f, s.boss);
-            fill.setColor(Color.WHITE);
-            path.reset();
-            path.moveTo(MX - 5, y + 5); path.lineTo(MX - 3, y + 9); path.lineTo(MX - 1, y + 5);
-            path.moveTo(MX + 1, y + 5); path.lineTo(MX + 3, y + 9); path.lineTo(MX + 5, y + 5);
-            c.drawPath(path, fill);
-        } else if (type == 2) {
-            int col = shade(0xFF7FBF5A, tints[tier], flash);
-            c.save();
-            c.translate(0, bob * 0.6f);
-            // 몽둥이
-            c.save();
-            c.rotate(-25 - pulse(t - s.monAnim, 0.3f) * 50, MX - 16, 86);
-            r.set(MX - 20, 56, MX - 12, 88);
-            blob(c, r, 0xFF9A6B45);
-            c.restore();
-            for (int d = -1; d <= 1; d += 2) {
-                r.set(MX + d * 6 - 5, 96, MX + d * 6 + 5, GROUND + 1);
-                blob(c, r, darken(col, 0.15f));
-            }
-            r.set(MX - 12, 72, MX + 12, 100);
-            blob(c, r, 0xFF9A7B55);
-            // 뾰족한 귀
-            for (int d = -1; d <= 1; d += 2) {
-                path.reset();
-                path.moveTo(MX + d * 11, 56);
-                path.lineTo(MX + d * 27, 50);
-                path.lineTo(MX + d * 13, 65);
-                path.close();
-                fill.setColor(col);
-                c.drawPath(path, fill);
-                stroke(darken(col, 0.4f), 1.6f);
-                c.drawPath(path, line);
-            }
-            r.set(MX - 15, 46, MX + 15, 76);
-            blob(c, r, col);
-            eyes(c, MX - 3, 60, 6, 3f, true);
-            stroke(INK, 1.6f);
-            c.drawLine(MX - 8, 68, MX + 2, 68, line);
-            fill.setColor(Color.WHITE);
-            path.reset();
-            path.moveTo(MX - 6, 68); path.lineTo(MX - 4.5f, 64.5f); path.lineTo(MX - 3, 68);
-            c.drawPath(path, fill);
-            c.restore();
-        } else {
-            int col = shade(0xFFF2EEE2, tints[tier], flash);
-            c.save();
-            c.translate(0, bob * 0.5f);
-            // 뼈 검
-            c.save();
-            c.rotate(-30 - pulse(t - s.monAnim, 0.3f) * 55, MX - 15, 84);
-            fill.setColor(0xFFCBD3DF);
-            r.set(MX - 17, 52, MX - 13, 84);
-            c.drawRect(r, fill);
-            stroke(0xFF7C8799, 1.3f);
-            c.drawRect(r, line);
-            c.restore();
-            for (int d = -1; d <= 1; d += 2) {
-                r.set(MX + d * 6 - 3, 90, MX + d * 6 + 3, GROUND + 1);
-                blob(c, r, col);
-            }
-            r.set(MX - 10, 70, MX + 10, 94);
-            blob(c, r, col);
-            stroke(darken(col, 0.4f), 1.4f);
-            for (int i = 0; i < 3; i++) c.drawLine(MX - 7, 78 + i * 5, MX + 7, 78 + i * 5, line);
-            r.set(MX - 15, 44, MX + 15, 73);
-            blob(c, r, col);
-            fill.setColor(INK);
-            for (int d = -1; d <= 1; d += 2) {
-                r.set(MX - 3 + d * 6 - 3.6f, 54, MX - 3 + d * 6 + 3.6f, 63);
-                c.drawOval(r, fill);
-            }
-            fill.setColor(s.boss ? 0xFFFF4D5E : 0xFF7CE0FF);
-            c.drawCircle(MX - 9, 58.5f, 1.3f, fill);
-            c.drawCircle(MX + 3, 58.5f, 1.3f, fill);
-            stroke(INK, 1.4f);
-            for (int i = -2; i <= 2; i++) c.drawLine(MX - 3 + i * 3, 66, MX - 3 + i * 3, 70, line);
-            c.restore();
-        }
-        if (s.boss) {
-            // 보스 왕관
-            float top = type == 1 ? 50 : type == 0 ? 58 : 36;
+        Bitmap b = sprite(s.monsterKey());
+        float size = 62, bob = (float) Math.sin(t * 4) * 1.5f;
+        float sq = 1 + (float) Math.sin(t * 5) * 0.03f;
+        r.set(MX - size / 2, GROUND + 3 - size + bob, MX + size / 2, GROUND + 3 + bob);
+        c.save();
+        c.scale(sq, 1 / sq, MX, GROUND);
+        bmp.setColorFilter(flash ? FLASH : null);
+        if (b != null) c.drawBitmap(b, null, r, bmp);
+        c.restore();
+        if (s.boss && !s.zoneBoss()) {
+            // 일반 스테이지 보스는 왕관을 씌워 구분한다
+            float top = r.top - 4;
             path.reset();
             path.moveTo(MX - 10, top + 8);
             path.lineTo(MX - 11, top - 2);
@@ -373,19 +252,15 @@ public class BattleView extends View {
         }
     }
 
-    private void eyes(Canvas c, float cx, float y, float dx, float er, boolean angry) {
-        for (int d = -1; d <= 1; d += 2) {
-            float x = cx + d * dx;
-            fill.setColor(INK);
-            r.set(x - er * 0.82f, y - er, x + er * 0.82f, y + er);
-            c.drawOval(r, fill);
-            fill.setColor(Color.WHITE);
-            c.drawCircle(x - er * 0.3f, y - er * 0.35f, er * 0.32f, fill);
-            if (angry) {
-                stroke(INK, 1.8f);
-                c.drawLine(x - d * er * 1.5f, y - er * 1.9f, x + d * er * 1.1f, y - er * 1.0f, line);
-            }
+    private Bitmap sprite(String key) {
+        Bitmap b = sprites.get(key);
+        if (b == null) {
+            int id = getResources().getIdentifier("m_" + key, "drawable", getContext().getPackageName());
+            if (id == 0) return null;
+            b = BitmapFactory.decodeResource(getResources(), id);
+            if (b != null) sprites.put(key, b);
         }
+        return b;
     }
 
     // ---------- 부품 ----------
@@ -433,20 +308,6 @@ public class BattleView extends View {
         fill.setShader(null);
         stroke(darken(col, 0.36f), 1.7f);
         c.drawOval(b, line);
-    }
-
-    private void shine(Canvas c, float x, float y) {
-        fill.setColor(0x77FFFFFF);
-        c.save();
-        c.rotate(-30, x, y);
-        RectF o = new RectF(x - 5, y - 2.5f, x + 5, y + 2.5f);
-        c.drawOval(o, fill);
-        c.restore();
-    }
-
-    private static int shade(int base, int tint, boolean flash) {
-        int col = tint == 0 ? base : mix(base, tint, 0.55f);
-        return flash ? mix(col, Color.WHITE, 0.6f) : col;
     }
 
     private static int mix(int a, int b, float k) {

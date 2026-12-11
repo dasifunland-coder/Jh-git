@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="b" cx="0.4" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#FFF6B8"/>
+<stop offset="0.6" stop-color="#FFD84A"/>
+<stop offset="1" stop-color="#F2A225"/>
+</radialGradient>
+<radialGradient id="g" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#FFF3A0" stop-opacity="0.6"/>
+<stop offset="1" stop-color="#FFF3A0" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<ellipse cx="50" cy="92" rx="22" ry="3.5" fill="#2B2540" opacity="0.25"/>
+<circle cx="50" cy="52" r="40" fill="url(#g)"/>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M40 80 Q38 88 34 90 L44 91 Q45 85 46 80Z" fill="#F2A225"/>
+<path d="M58 80 Q60 88 62 90 L52 91 Q52 85 52 80Z" fill="#F2A225"/>
+<path d="M50 12 Q53 14 56 32 Q58 36 62 36 L80 38 Q83 40 81 43 L67 55 Q64 58 65 62 L70 80 Q70 84 66 83 L52 74 Q50 73 48 74 L33 83 Q29 84 30 80 L35 62 Q36 58 33 55 L19 43 Q17 40 20 38 L38 36 Q42 36 44 32 Q47 14 50 12Z" fill="url(#b)"/>
+<path d="M62 40 L72 41 L64 49Z" fill="#FFE98A" stroke-width="1.5"/>
+<path d="M28 46 Q22 50 18 48 Q16 52 22 55 Q27 55 30 51" fill="#FFD84A"/>
+<path d="M70 50 Q78 52 80 60 Q75 60 68 56" fill="#FFD84A"/>
+<path d="M30 46 L36 49" fill="none"/>
+<path d="M35 45 L43 48" fill="none"/>
+<ellipse cx="38" cy="54" rx="4" ry="5" fill="#2B2540"/>
+<ellipse cx="52" cy="54" rx="4" ry="5" fill="#2B2540"/>
+<path d="M33 48 L42 51" fill="none" stroke-width="2.5"/>
+<path d="M48 51 L57 48" fill="none" stroke-width="2.5"/>
+<path d="M38 64 Q43 61 48 64 Q43 68 38 64Z" fill="#8A2F3A"/>
+</g>
+<circle cx="37" cy="52.5" r="1.4" fill="#fff"/>
+<circle cx="51" cy="52.5" r="1.4" fill="#fff"/>
+<ellipse cx="31" cy="60" rx="3" ry="1.8" fill="#FF8A6A" opacity="0.6"/>
+<ellipse cx="58" cy="60" rx="3" ry="1.8" fill="#FF8A6A" opacity="0.6"/>
+<path d="M46 22 Q48 18 50 18" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.8"/>
+<g fill="#FFF3A0" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round">
+<polygon points="12,28 14,32 18,33 14,35 12,39 10,35 6,33 10,32"/>
+<polygon points="86,22 87.5,25 90,26 87.5,27 86,30 84.5,27 82,26 84.5,25"/>
+</g>
+</svg>

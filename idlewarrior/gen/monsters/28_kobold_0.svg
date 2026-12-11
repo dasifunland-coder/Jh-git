@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="skin" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#F28A52"/>
+      <stop offset="1" stop-color="#C24A2C"/>
+    </radialGradient>
+    <radialGradient id="belly" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#FFE2AE"/>
+      <stop offset="1" stop-color="#F0B776"/>
+    </radialGradient>
+    <linearGradient id="horn" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFF4DA"/>
+      <stop offset="1" stop-color="#D9C39A"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tail -->
+    <path d="M60,76 Q84,82 88,62 Q90,53 83,55 Q82,70 62,67 Z" fill="url(#skin)"/>
+    <!-- back horn -->
+    <path d="M52,24 Q62,10 74,11 Q64,15 60,26 Z" fill="url(#horn)"/>
+    <!-- back foot -->
+    <ellipse cx="64" cy="89" rx="8" ry="4" fill="#B8432A"/>
+    <!-- body -->
+    <ellipse cx="55" cy="70" rx="14" ry="15" fill="url(#skin)"/>
+    <ellipse cx="50" cy="72" rx="8" ry="10" fill="url(#belly)"/>
+    <!-- belt -->
+    <path d="M42,78 Q55,84 68,78 L67,82 Q55,88 43,82 Z" fill="#7A4A2A"/>
+    <!-- front foot -->
+    <ellipse cx="44" cy="89" rx="9" ry="4" fill="url(#skin)"/>
+    <path d="M36,90 L33,92 M40,91 L38,93" fill="none"/>
+    <!-- head -->
+    <path d="M50,20 C64,19 73,30 72,42 C71,54 62,60 50,60 L30,58 C20,57 15,52 16,47 C17,41 22,38 30,36 C33,27 40,21 50,20 Z" fill="url(#skin)"/>
+    <!-- ear frill -->
+    <path d="M66,38 L80,34 L74,42 L80,48 L66,48 Z" fill="#E87A45"/>
+    <!-- front horn -->
+    <path d="M58,24 Q72,13 84,17 Q73,19 66,30 Z" fill="url(#horn)"/>
+    <!-- mouth -->
+    <path d="M18,50 Q27,55 40,52" fill="none"/>
+    <polygon points="24,52 26,56 28,53" fill="#FFFFFF" stroke-width="1.2"/>
+    <polygon points="31,53 33,57 35,53" fill="#FFFFFF" stroke-width="1.2"/>
+    <circle cx="21" cy="44" r="1" fill="#2B2540" stroke="none"/>
+    <!-- eye -->
+    <ellipse cx="43" cy="39" rx="6" ry="7" fill="#FFFFFF"/>
+    <circle cx="40" cy="40" r="3.6" fill="#2B2540" stroke="none"/>
+    <circle cx="39" cy="38.5" r="1.2" fill="#FFFFFF" stroke="none"/>
+    <path d="M34,30 L50,34" stroke-width="3.2" fill="none"/>
+    <!-- cheek scales -->
+    <path d="M54,48 q2,-2 4,0 M58,52 q2,-2 4,0" fill="none" stroke-width="1.4"/>
+    <!-- spear -->
+    <g transform="translate(14,56) rotate(31)">
+      <rect x="0" y="-1.8" width="54" height="3.6" rx="1.5" fill="#9A6236"/>
+      <polygon points="-13,0 -1,-5 3,0 -1,5" fill="#C9D3E0"/>
+      <rect x="2" y="-2.6" width="4" height="5.2" fill="#6B3F22" stroke-width="1.4"/>
+    </g>
+    <!-- back arm -->
+    <path d="M62,66 Q58,76 49,77" fill="none" stroke-width="8"/>
+    <path d="M62,66 Q58,76 49,77" fill="none" stroke="#C24A2C" stroke-width="4.5"/>
+    <circle cx="48.5" cy="76.5" r="4" fill="#E87A45"/>
+    <!-- front arm -->
+    <path d="M52,62 Q43,69 34,67" fill="none" stroke-width="8"/>
+    <path d="M52,62 Q43,69 34,67" fill="none" stroke="#E87A45" stroke-width="4.5"/>
+    <circle cx="33" cy="67" r="4.2" fill="#F28A52"/>
+  </g>
+</svg>

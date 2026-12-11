@@ -5,6 +5,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -22,6 +23,7 @@ public class MenuPanel extends LinearLayout {
     private final TextView title, gold, stats, care, msg;
     private final TextView feedBtn, cheerBtn;
     private final TextView[] upBtn = new TextView[3], item = new TextView[3];
+    private final ImageView[] icon = new ImageView[3];
 
     public MenuPanel(Context c, Host h) {
         super(c);
@@ -77,12 +79,18 @@ public class MenuPanel extends LinearLayout {
         addView(section("장비 (더 좋은 것을 주우면 자동으로 바꿔요)"), top(10));
         for (int i = 0; i < 3; i++) {
             item[i] = label(13, 0xFF2B2540, true);
-            addView(item[i], top(3));
+            icon[i] = new ImageView(c);
+            LinearLayout ir = row();
+            ir.addView(icon[i], new LayoutParams(dp(34), dp(34)));
+            LayoutParams tl = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1);
+            tl.leftMargin = dp(8);
+            ir.addView(item[i], tl);
+            addView(ir, top(3));
         }
     }
 
     public void refresh(GameState s, String message) {
-        title.setText("Lv." + s.level + " 떠돌이 전사 · STAGE " + s.stage);
+        title.setText("Lv." + s.level + " 떠돌이 전사 · " + GameState.ZONE[s.zone()] + " " + s.stage);
         gold.setText("💰 " + GameState.fmt(s.gold) + " G     경험치 " + (int) (100 * s.exp / s.expNeed()) + "%");
         stats.setText("공격력 " + GameState.fmt(s.atk()) + "  ·  체력 " + GameState.fmt(s.maxHp())
                 + "  ·  치명타 " + Math.round(s.critChance() * 100) + "%");
@@ -100,6 +108,9 @@ public class MenuPanel extends LinearLayout {
             item[i].setText(s.itemText(i));
             int rar = s.itemRarity(i);
             item[i].setTextColor(rar < 0 ? 0xFF8A8399 : GameState.RARITY_COLOR[rar]);
+            int id = rar < 0 ? 0 : getResources().getIdentifier("i_" + "wac".charAt(i) + rar, "drawable", getContext().getPackageName());
+            icon[i].setImageResource(id);
+            icon[i].setAlpha(rar < 0 ? 0f : 1f);
         }
         feedBtn.setAlpha(s.gold >= s.feedCost() ? 1f : 0.45f);
     }

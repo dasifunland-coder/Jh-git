@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="helm" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#7a7699"/>
+      <stop offset="0.6" stop-color="#4a4668"/>
+      <stop offset="1" stop-color="#2f2b47"/>
+    </radialGradient>
+    <linearGradient id="armor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5d5980"/>
+      <stop offset="1" stop-color="#34304f"/>
+    </linearGradient>
+    <linearGradient id="cape" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7a2a52"/>
+      <stop offset="1" stop-color="#4a1838"/>
+    </linearGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c9c3ea"/>
+      <stop offset="0.5" stop-color="#9a8fd0"/>
+      <stop offset="1" stop-color="#6a5fa8"/>
+    </linearGradient>
+    <radialGradient id="eye" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff0a0"/>
+      <stop offset="0.5" stop-color="#ff5a5a"/>
+      <stop offset="1" stop-color="#c81e3c"/>
+    </radialGradient>
+  </defs>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- cape -->
+    <path d="M58 56 Q76 60 84 86 Q76 90 70 86 Q64 90 58 86 Q52 88 50 84 Z" fill="url(#cape)"/>
+    <!-- shield (back arm) -->
+    <path d="M66 58 L84 58 Q85 72 75 82 Q65 72 66 58 Z" fill="#3a3556"/>
+    <path d="M70 61 L80 61 Q80 70 75 76 Q70 70 70 61 Z" fill="#8b2e57"/>
+    <!-- legs -->
+    <rect x="44" y="76" width="9" height="12" rx="3" fill="#2f2b47"/>
+    <rect x="56" y="76" width="9" height="12" rx="3" fill="#2f2b47"/>
+    <!-- boots -->
+    <path d="M38 92 Q38 85 46 85 L53 85 L53 92 Z" fill="#4a4668"/>
+    <path d="M51 92 Q51 85 59 85 L65 85 L65 92 Z" fill="#4a4668"/>
+    <!-- torso -->
+    <path d="M42 64 Q42 56 50 56 L62 56 Q69 56 69 64 L68 80 Q55 83 43 80 Z" fill="url(#armor)"/>
+    <path d="M43 74 Q55 77 68 74" fill="none"/>
+    <circle cx="51" cy="66" r="3.5" fill="#c81e3c"/>
+    <!-- back shoulder pad -->
+    <ellipse cx="66" cy="59" rx="6" ry="5" fill="#4a4668"/>
+    <!-- plume -->
+    <path d="M56 20 Q70 12 82 22 Q74 22 78 30 Q68 24 62 30 Z" fill="#b8325f"/>
+    <!-- horns -->
+    <path d="M38 30 Q30 22 32 12 Q38 20 44 24 Z" fill="#d8cfb8"/>
+    <path d="M64 26 Q70 18 72 10 Q74 22 68 32 Z" fill="#d8cfb8"/>
+    <!-- helmet -->
+    <path d="M32 40 Q32 20 52 19 Q72 20 72 40 Q72 54 60 56 L44 56 Q32 54 32 40 Z" fill="url(#helm)"/>
+    <path d="M52 20 L52 32" fill="none" stroke-width="1.6"/>
+    <!-- visor -->
+    <path d="M32 36 Q43 32 56 35 L56 46 Q44 48 33 45 Z" fill="#15121f"/>
+    <ellipse cx="39" cy="40.5" rx="3" ry="2" fill="url(#eye)" stroke="none"/>
+    <ellipse cx="48" cy="40.5" rx="3" ry="2" fill="url(#eye)" stroke="none"/>
+    <path d="M44 48 L44 54 M39 48 L39 53" fill="none" stroke-width="1.5"/>
+    <!-- front shoulder pad -->
+    <ellipse cx="44" cy="60" rx="7" ry="5.5" fill="#5d5980"/>
+    <!-- sword -->
+    <g transform="rotate(-38 32 70)">
+      <path d="M29.5 66 L29.5 36 L32 30 L34.5 36 L34.5 66 Z" fill="url(#blade)"/>
+      <line x1="32" y1="38" x2="32" y2="62" stroke="#e8e4ff" stroke-width="1"/>
+      <rect x="25" y="65" width="14" height="4" rx="2" fill="#b8325f"/>
+      <rect x="30" y="69" width="4" height="8" rx="1.5" fill="#3a3556"/>
+      <circle cx="32" cy="79" r="2.5" fill="#b8325f"/>
+    </g>
+    <!-- front arm / gauntlet -->
+    <path d="M42 62 Q36 66 34 70" fill="none" stroke-width="6" stroke="#2B2540"/>
+    <path d="M42 62 Q36 66 34 70" fill="none" stroke-width="3" stroke="#4a4668"/>
+    <circle cx="34" cy="71" r="5" fill="#5d5980"/>
+  </g>
+</svg>

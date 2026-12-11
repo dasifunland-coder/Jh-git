@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="g" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#9BEA8E"/>
+      <stop offset="1" stop-color="#4DB86A"/>
+    </radialGradient>
+    <radialGradient id="w" cx="0.3" cy="0.6" r="0.8">
+      <stop offset="0" stop-color="#7AD0C8"/>
+      <stop offset="1" stop-color="#3E9A9A"/>
+    </radialGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF3C4"/>
+      <stop offset="1" stop-color="#FFD98A"/>
+    </linearGradient>
+    <radialGradient id="f" cx="0.7" cy="0.5" r="0.7">
+      <stop offset="0" stop-color="#FFF6A0"/>
+      <stop offset="1" stop-color="#FF8A3D"/>
+    </radialGradient>
+  </defs>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tail -->
+    <path d="M64,80 Q90,84 90,60 Q87,63 84,61 Q83,72 64,68 Z" fill="url(#g)"/>
+    <polygon points="83,60 89,45 97,57 90,63" fill="#3E9A9A"/>
+    <!-- wing -->
+    <path d="M60,54 Q64,30 86,24 Q81,33 88,38 Q79,40 84,47 Q73,46 70,58 Z" fill="url(#w)"/>
+    <path d="M66,50 L82,30 M68,53 L82,42" fill="none" stroke-width="1.5"/>
+    <!-- back spikes -->
+    <polygon points="62,52 68,46 68,55" fill="#3E9A9A"/>
+    <polygon points="70,57 77,53 74,62" fill="#3E9A9A"/>
+    <!-- back leg -->
+    <ellipse cx="68" cy="85" rx="9" ry="7" fill="#45A862"/>
+    <!-- body -->
+    <ellipse cx="57" cy="70" rx="18" ry="18" fill="url(#g)"/>
+    <ellipse cx="51" cy="73" rx="10" ry="13" fill="url(#b)"/>
+    <path d="M43,68 Q51,71 59,68 M42,75 Q51,78 60,75 M44,82 Q51,84 58,82" fill="none" stroke-width="1.5"/>
+    <!-- front leg -->
+    <ellipse cx="47" cy="86" rx="9" ry="6" fill="url(#g)"/>
+    <path d="M39,90 L39,92 M43,91 L43,92" stroke-width="2"/>
+    <circle cx="39" cy="89" r="1.6" fill="#FFF3C4"/>
+    <circle cx="43" cy="90" r="1.6" fill="#FFF3C4"/>
+    <!-- arm raised -->
+    <path d="M52,64 Q44,66 40,62" fill="none" stroke-width="7"/>
+    <path d="M52,64 Q44,66 40,62" fill="none" stroke="#6FD07C" stroke-width="3.5"/>
+    <circle cx="38" cy="61" r="4.5" fill="url(#g)"/>
+    <path d="M34,59 L32,58 M34,62 L32,63" stroke-width="1.8"/>
+    <!-- horns -->
+    <polygon points="38,27 47,12 46,30" fill="#FFF3C4"/>
+    <polygon points="27,27 29,14 34,26" fill="#FFF3C4"/>
+    <!-- head spike -->
+    <polygon points="50,34 58,34 52,42" fill="#3E9A9A"/>
+    <!-- head -->
+    <ellipse cx="35" cy="42" rx="19" ry="17" fill="url(#g)"/>
+    <!-- snout -->
+    <ellipse cx="19" cy="49" rx="12" ry="9" fill="#8EE08A"/>
+    <!-- mouth -->
+    <path d="M10,52 Q18,58 27,53 Q20,62 12,56 Z" fill="#8A2E4A"/>
+    <polygon points="22,54 25,53 23.5,57" fill="#FFFFFF" stroke-width="1.2"/>
+    <!-- nostril -->
+    <ellipse cx="12" cy="46" rx="1.2" ry="1.6" fill="#2B2540" stroke="none"/>
+    <!-- cheek -->
+    <ellipse cx="36" cy="51" rx="4" ry="2.3" fill="#FF9AA8" stroke="none" opacity="0.8"/>
+    <!-- eye -->
+    <ellipse cx="31" cy="41" rx="6" ry="7" fill="#FFFFFF"/>
+    <circle cx="29" cy="42" r="3.8" fill="#2B2540" stroke="none"/>
+    <circle cx="27.8" cy="40.4" r="1.4" fill="#FFFFFF" stroke="none"/>
+    <!-- angry brow -->
+    <path d="M22,33 L38,31" stroke-width="3"/>
+    <!-- flame puff -->
+    <path d="M9,54 Q2,50 4,44 Q6,48 8,47 Q5,52 10,53 Z" fill="url(#f)" stroke-width="1.5"/>
+  </g>
+</svg>

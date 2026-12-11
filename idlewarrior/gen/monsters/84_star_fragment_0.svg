@@ -1,0 +1,39 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="b" cx="0.4" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#FFF8C8"/>
+<stop offset="0.5" stop-color="#FFD84A"/>
+<stop offset="1" stop-color="#F29A1E"/>
+</radialGradient>
+<radialGradient id="g" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#FFF3A0" stop-opacity="0.6"/>
+<stop offset="1" stop-color="#FFF3A0" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<ellipse cx="50" cy="92" rx="22" ry="3.5" fill="#2B2540" opacity="0.25"/>
+<circle cx="50" cy="52" r="40" fill="url(#g)"/>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M40 78 L36 90 L46 90 L46 80 Z" fill="#F29A1E"/>
+<path d="M56 78 L58 90 L67 90 L62 78 Z" fill="#F29A1E"/>
+<path d="M44 14 Q47 10 50 15 L58 32 L80 30 Q86 31 82 36 L66 50 L74 72 Q75 78 69 75 L50 64 L31 77 Q25 80 27 73 L33 52 L14 40 Q10 35 17 34 L37 33 Z" fill="url(#b)"/>
+<path d="M58 32 L54 40 L66 50 M50 64 L52 56" fill="none" stroke-width="1.5" opacity="0.6"/>
+<path d="M22 50 Q14 52 12 58" fill="none"/>
+<circle cx="12" cy="59" r="4" fill="#FFD84A"/>
+<path d="M70 52 Q80 54 84 48" fill="none"/>
+<circle cx="85" cy="47" r="3.5" fill="#FFD84A"/>
+<ellipse cx="34" cy="45" rx="4" ry="5" fill="#2B2540"/>
+<ellipse cx="48" cy="45" rx="4" ry="5" fill="#2B2540"/>
+<path d="M29 37 L38 40" fill="none" stroke-width="2.5"/>
+<path d="M52 37 L44 40" fill="none" stroke-width="2.5"/>
+<path d="M35 55 Q40 51 45 55 Q40 58 35 55 Z" fill="#B8322E"/>
+</g>
+<circle cx="33" cy="43" r="1.5" fill="#fff"/>
+<circle cx="47" cy="43" r="1.5" fill="#fff"/>
+<ellipse cx="29" cy="52" rx="3" ry="1.8" fill="#FF8A6A" opacity="0.6"/>
+<ellipse cx="54" cy="52" rx="3" ry="1.8" fill="#FF8A6A" opacity="0.6"/>
+<path d="M45 22 L47 30" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+<g fill="#FFF3A0" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round">
+<polygon points="84,16 86,21 91,22 86,24 84,29 82,24 77,22 82,21"/>
+<polygon points="14,20 15.5,23 19,24 15.5,25 14,28 12.5,25 9,24 12.5,23"/>
+</g>
+</svg>

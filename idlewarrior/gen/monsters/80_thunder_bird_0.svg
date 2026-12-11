@@ -1,0 +1,38 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="b" cx="0.4" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#7FD3FF"/>
+<stop offset="1" stop-color="#2F6FD6"/>
+</radialGradient>
+<radialGradient id="w" cx="0.3" cy="0.3" r="0.8">
+<stop offset="0" stop-color="#5AA8F0"/>
+<stop offset="1" stop-color="#2A4FB0"/>
+</radialGradient>
+<linearGradient id="y" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFF27A"/>
+<stop offset="1" stop-color="#FFC21A"/>
+</linearGradient>
+</defs>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M70 62 L92 50 L86 60 L96 62 L86 68 L92 76 L72 72 Z" fill="url(#w)"/>
+<path d="M62 46 L76 20 L78 32 L90 18 L86 36 L96 34 L80 52 Z" fill="url(#w)"/>
+<path d="M76 24 L80 32 L76 33 L80 42" fill="none" stroke="#FFE45A" stroke-width="1.5"/>
+<path d="M40 84 L38 92 M40 92 L36 92 M40 92 L44 92" fill="none" stroke="#2B2540" stroke-width="3"/>
+<path d="M56 84 L56 92 M56 92 L52 92 M56 92 L60 92" fill="none" stroke="#2B2540" stroke-width="3"/>
+<path d="M40 84 L38 92 M56 84 L56 92" fill="none" stroke="#FFC21A" stroke-width="1.5"/>
+<ellipse cx="50" cy="66" rx="24" ry="20" fill="url(#b)"/>
+<ellipse cx="46" cy="72" rx="13" ry="11" fill="#DDF3FF"/>
+<path d="M30 30 L26 14 L36 24 L40 8 L45 24 L54 12 L52 28 Z" fill="url(#y)"/>
+<circle cx="42" cy="42" r="17" fill="url(#b)"/>
+<path d="M28 42 L12 47 L26 52 Z" fill="url(#y)"/>
+<path d="M26 47 L14 47" fill="none" stroke-width="1.2"/>
+<path d="M30 36 L40 40" fill="none" stroke-width="2.5"/>
+<ellipse cx="35" cy="43" rx="3.6" ry="4.4" fill="#fff"/>
+<circle cx="34" cy="44" r="2.2" fill="#2B2540"/>
+<circle cx="33.3" cy="42.8" r="0.8" fill="#fff" stroke="none"/>
+<ellipse cx="38" cy="51" rx="3" ry="1.8" fill="#FF9AC8" stroke="none" opacity="0.7"/>
+<path d="M58 60 Q72 58 74 70 Q66 66 64 76 Q60 70 52 74 Q54 64 58 60 Z" fill="url(#w)"/>
+<path d="M22 64 L30 56 L28 63 L36 60 L26 72 L28 66 Z" fill="url(#y)" stroke-width="1.6"/>
+<path d="M10 30 L16 24 L15 29 L20 28 L13 36 L14 31 Z" fill="url(#y)" stroke-width="1.4"/>
+</g>
+</svg>

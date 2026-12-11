@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="fur" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.6" stop-color="#D6EEFF"/>
+      <stop offset="1" stop-color="#9CCBEB"/>
+    </radialGradient>
+    <linearGradient id="ice" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E9FBFF"/>
+      <stop offset="1" stop-color="#5FC3EE"/>
+    </linearGradient>
+    <radialGradient id="eye" cx="50%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#B8FBFF"/>
+      <stop offset="1" stop-color="#1E9BD7"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="55" cy="92" rx="34" ry="3.5" fill="#2B2540" opacity="0.18"/>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tail -->
+    <path d="M74,66 C88,64 97,52 94,34 C91,41 88,44 84,45 C87,39 86,33 82,28 C80,40 73,50 66,56 Z" fill="url(#fur)"/>
+    <polygon points="88,40 93,30 92,41" fill="url(#ice)"/>
+
+    <!-- far legs -->
+    <path d="M74,72 L73,89 Q73,92 76,92 L82,92 Q84,92 83,89 L81,70 Z" fill="#9CCBEB"/>
+    <path d="M48,72 L47,89 Q47,92 50,92 L56,92 Q58,92 57,89 L56,72 Z" fill="#9CCBEB"/>
+
+    <!-- ice crystals on back -->
+    <polygon points="52,58 56,43 62,56" fill="url(#ice)"/>
+    <polygon points="60,56 66,38 72,56" fill="url(#ice)"/>
+    <polygon points="69,58 75,46 78,61" fill="url(#ice)"/>
+
+    <!-- body -->
+    <ellipse cx="60" cy="68" rx="22" ry="14" fill="url(#fur)"/>
+
+    <!-- near legs -->
+    <path d="M64,74 L62,89 Q62,92 65,92 L72,92 Q75,92 74,89 L73,73 Z" fill="url(#fur)"/>
+    <path d="M38,70 L36,89 Q36,92 39,92 L46,92 Q49,92 48,89 L48,70 Z" fill="url(#fur)"/>
+
+    <!-- neck fluff -->
+    <path d="M28,58 L33,66 L36,61 L40,70 L43,62 L48,68 L49,58 Z" fill="#FFFFFF"/>
+
+    <!-- ears -->
+    <polygon points="19,36 16,13 32,28" fill="url(#fur)"/>
+    <polygon points="37,28 48,10 51,35" fill="url(#fur)"/>
+
+    <!-- head -->
+    <path d="M16,44 C16,30 26,24 35,24 C46,24 53,32 53,44 C53,50 51,54 48,57 L50,61 L44,59 L42,63 L38,59 C30,61 20,58 16,44 Z" fill="url(#fur)"/>
+
+    <!-- snout -->
+    <ellipse cx="19" cy="51" rx="10" ry="7" fill="#FFFFFF"/>
+
+    <!-- mouth -->
+    <path d="M12,55 Q19,63 27,55 Q19,58 12,55 Z" fill="#5A2A4A"/>
+
+    <!-- eyes -->
+    <ellipse cx="26" cy="42" rx="3.6" ry="4.4" fill="url(#eye)"/>
+    <ellipse cx="39" cy="41" rx="4.2" ry="5" fill="url(#eye)"/>
+    <line x1="20" y1="36" x2="30" y2="39.5" stroke-width="2.6"/>
+    <line x1="34" y1="38.5" x2="45" y2="34.5" stroke-width="2.6"/>
+
+    <!-- nose -->
+    <ellipse cx="11" cy="49" rx="3" ry="2.3" fill="#2B2540"/>
+  </g>
+
+  <!-- inner ears -->
+  <polygon points="21,31 19,19 28,28" fill="#7FD3F5"/>
+  <polygon points="40,28 47,16 48,32" fill="#7FD3F5"/>
+
+  <!-- fangs -->
+  <polygon points="15,56 16.5,60 18,56.8" fill="#FFFFFF" stroke="#2B2540" stroke-width="1"/>
+  <polygon points="22,57 23.5,60.5 25,56.5" fill="#FFFFFF" stroke="#2B2540" stroke-width="1"/>
+
+  <!-- eye shines -->
+  <circle cx="25" cy="41.5" r="1.2" fill="#FFFFFF"/>
+  <circle cx="38" cy="40.5" r="1.4" fill="#FFFFFF"/>
+  <circle cx="10" cy="48.2" r="0.8" fill="#FFFFFF"/>
+
+  <!-- frost markings -->
+  <path d="M44,47 L49,45 M45,51 L50,50" stroke="#5FC3EE" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M54,74 L58,72 M54,78 L59,77" stroke="#7FB8DE" stroke-width="1.4" stroke-linecap="round"/>
+
+  <!-- sparkles -->
+  <path d="M8,30 L9,33 L12,34 L9,35 L8,38 L7,35 L4,34 L7,33 Z" fill="#BFF3FF" stroke="#2B2540" stroke-width="1"/>
+  <path d="M88,74 L88.8,76.2 L91,77 L88.8,77.8 L88,80 L87.2,77.8 L85,77 L87.2,76.2 Z" fill="#BFF3FF" stroke="#2B2540" stroke-width="0.8"/>
+</svg>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFB347" stop-opacity="0.75"/>
+      <stop offset="0.55" stop-color="#FF8A1F" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#FF7A00" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE27A"/>
+      <stop offset="0.5" stop-color="#FFB627"/>
+      <stop offset="1" stop-color="#E07A10"/>
+    </linearGradient>
+    <linearGradient id="setting" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE9A0"/>
+      <stop offset="1" stop-color="#F0A020"/>
+    </linearGradient>
+    <radialGradient id="gem" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#FFF3C4"/>
+      <stop offset="0.35" stop-color="#FFA53A"/>
+      <stop offset="1" stop-color="#E0480E"/>
+    </radialGradient>
+  </defs>
+
+  <circle cx="50" cy="52" r="48" fill="url(#glow)"/>
+
+  <!-- band -->
+  <path fill-rule="evenodd" fill="url(#band)" stroke="#2B2540" stroke-width="2.2" stroke-linejoin="round"
+        d="M19,64 a31,28 0 1,0 62,0 a31,28 0 1,0 -62,0 Z M30,64 a20,17 0 1,0 40,0 a20,17 0 1,0 -40,0 Z"/>
+  <!-- band highlights -->
+  <path d="M24,70 Q28,84 42,88" fill="none" stroke="#FFF6C8" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M72,56 Q75,62 75,68" fill="none" stroke="#FFF6C8" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+  <path d="M33,74 Q42,82 56,81" fill="none" stroke="#B85A08" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+
+  <!-- setting base -->
+  <path d="M34,40 Q50,48 66,40 L62,50 Q50,55 38,50 Z" fill="url(#setting)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <!-- prongs -->
+  <path d="M34,40 L31,30 L38,36 Z" fill="#FFD25A" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M66,40 L69,30 L62,36 Z" fill="#FFD25A" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- gem -->
+  <polygon points="50,10 66,24 60,42 40,42 34,24" fill="url(#gem)" stroke="#2B2540" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="50,17 59,25 55,36 45,36 41,25" fill="#FFB24A" opacity="0.75"/>
+  <path d="M50,10 L50,17 M66,24 L59,25 M60,42 L55,36 M40,42 L45,36 M34,24 L41,25" stroke="#C2410C" stroke-width="1.2" opacity="0.7"/>
+  <path d="M42,22 L47,17" stroke="#FFFBEA" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="44" cy="28" r="1.5" fill="#FFFBEA"/>
+
+  <!-- sparkles -->
+  <polygon points="80,18 82,24 88,26 82,28 80,34 78,28 72,26 78,24" fill="#FFF3B0" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="18,34 19.5,38 23.5,39.5 19.5,41 18,45 16.5,41 12.5,39.5 16.5,38" fill="#FFF3B0" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="86" cy="50" r="2" fill="#FFD25A"/>
+  <circle cx="14" cy="60" r="1.8" fill="#FFD25A"/>
+</svg>

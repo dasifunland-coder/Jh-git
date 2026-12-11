@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c47a3f"/>
+      <stop offset="1" stop-color="#8f4f24"/>
+    </linearGradient>
+    <linearGradient id="woodLid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d88c4a"/>
+      <stop offset="1" stop-color="#a35c2b"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe17a"/>
+      <stop offset="1" stop-color="#e0a92e"/>
+    </linearGradient>
+    <radialGradient id="mouth" cx="0.4" cy="0.6" r="0.7">
+      <stop offset="0" stop-color="#7a2a4a"/>
+      <stop offset="1" stop-color="#3a1630"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="52" cy="92" rx="32" ry="3.5" fill="#2B2540" opacity="0.25"/>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="33" cy="88" rx="7" ry="4" fill="#8f4f24"/>
+    <ellipse cx="71" cy="88" rx="7" ry="4" fill="#8f4f24"/>
+    <path d="M24,60 Q16,48 25,38 L80,55 L80,60 Z" fill="url(#mouth)"/>
+    <path d="M24,58 L80,58 L80,84 Q80,88 76,88 L28,88 Q24,88 24,84 Z" fill="url(#wood)"/>
+    <line x1="25" y1="73" x2="79" y2="73" stroke-width="1.5" opacity="0.6"/>
+    <rect x="29" y="58" width="5" height="30" fill="url(#gold)"/>
+    <rect x="71" y="58" width="5" height="30" fill="url(#gold)"/>
+    <rect x="45" y="60" width="13" height="13" rx="3" fill="url(#gold)"/>
+    <circle cx="51.5" cy="65" r="1.6" fill="#2B2540" stroke="none"/>
+    <path d="M51.5,66 L51.5,69" stroke-width="1.6"/>
+    <polygon points="36,58 39,51 42,58" fill="#fffaf0"/>
+    <polygon points="56,58 59,52 62,58" fill="#fffaf0"/>
+    <polygon points="64,58 67,53 70,58" fill="#fffaf0"/>
+    <path d="M44,58 Q30,55 22,62 Q16,68 19,73 Q24,76 27,70 Q30,63 46,61 Z" fill="#ff7fa3"/>
+    <path d="M23,66 Q26,64 30,63" fill="none" stroke-width="1.2" opacity="0.6"/>
+    <g transform="rotate(20 80 56)">
+      <polygon points="27,58 30,65 33,58" fill="#fffaf0"/>
+      <polygon points="35,58 38,64 41,58" fill="#fffaf0"/>
+      <polygon points="60,58 63,63 66,58" fill="#fffaf0"/>
+      <path d="M22,58 L22,46 Q22,36 32,36 L72,36 Q82,36 82,46 L82,58 Z" fill="url(#woodLid)"/>
+      <rect x="22" y="53" width="60" height="5" fill="url(#gold)"/>
+      <rect x="29" y="37" width="5" height="16" fill="url(#gold)"/>
+      <rect x="71" y="37" width="5" height="16" fill="url(#gold)"/>
+      <ellipse cx="42" cy="46" rx="5" ry="5" fill="#fff"/>
+      <ellipse cx="58" cy="46" rx="5" ry="5" fill="#fff"/>
+      <circle cx="40.5" cy="47" r="2.6" fill="#2B2540" stroke="none"/>
+      <circle cx="56.5" cy="47" r="2.6" fill="#2B2540" stroke="none"/>
+      <circle cx="39.6" cy="46" r="0.9" fill="#fff" stroke="none"/>
+      <circle cx="55.6" cy="46" r="0.9" fill="#fff" stroke="none"/>
+      <path d="M36,40 L47,43" stroke-width="2.4"/>
+      <path d="M53,43 L64,40" stroke-width="2.4"/>
+    </g>
+  </g>
+</svg>

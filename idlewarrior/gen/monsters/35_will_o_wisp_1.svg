@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="g1" cx="0.45" cy="0.55" r="0.6">
+<stop offset="0" stop-color="#F4FFFF"/>
+<stop offset="0.45" stop-color="#8EF0FF"/>
+<stop offset="1" stop-color="#3AA8E8"/>
+</radialGradient>
+<radialGradient id="g2" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#9FF4FF" stop-opacity="0.55"/>
+<stop offset="1" stop-color="#9FF4FF" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="g3" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#FFFFFF"/>
+<stop offset="1" stop-color="#B8F6FF"/>
+</radialGradient>
+</defs>
+<ellipse cx="52" cy="92" rx="16" ry="3" fill="#2B2540" opacity="0.25"/>
+<circle cx="50" cy="55" r="40" fill="url(#g2)"/>
+<path d="M30 60 C26 42 36 24 50 14 C49 22 54 24 58 18 C60 26 66 28 70 24 C76 36 78 52 72 64 C68 74 64 78 68 86 C60 84 58 88 52 86 C46 88 40 84 36 86 C38 78 33 70 30 60 Z" fill="url(#g1)" stroke="#2B2540" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M38 58 C36 46 42 36 50 30 C50 36 54 38 58 34 C64 42 64 54 60 62 C56 70 44 70 38 58 Z" fill="#E6FFFF" opacity="0.7"/>
+<path d="M24 56 C20 52 21 46 25 44 C26 48 29 49 31 47 C32 52 29 57 24 56 Z" fill="url(#g1)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<path d="M76 58 C80 55 80 49 77 47 C76 50 73 51 72 50 C71 54 72 58 76 58 Z" fill="url(#g1)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<path d="M33 45 L43 48" stroke="#2B2540" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M49 48 L57 45" stroke="#2B2540" stroke-width="2.4" stroke-linecap="round"/>
+<ellipse cx="39" cy="54" rx="4.2" ry="5.2" fill="#2B2540"/>
+<ellipse cx="53" cy="54" rx="4" ry="5" fill="#2B2540"/>
+<circle cx="37.8" cy="52" r="1.6" fill="#FFFFFF"/>
+<circle cx="51.8" cy="52" r="1.5" fill="#FFFFFF"/>
+<path d="M41 63 Q45 60 49 63 Q45 66 41 63 Z" fill="#2B2540"/>
+<path d="M43 62.6 L44 64 L45 62.4" fill="#FFFFFF"/>
+<ellipse cx="33" cy="60" rx="3" ry="1.6" fill="#FF9EC8" opacity="0.6"/>
+<circle cx="16" cy="40" r="5" fill="url(#g3)" stroke="#2B2540" stroke-width="2"/>
+<circle cx="15" cy="39" r="1.5" fill="#FFFFFF"/>
+<circle cx="22" cy="30" r="2.2" fill="#C8FAFF" stroke="#2B2540" stroke-width="1.5"/>
+<circle cx="80" cy="30" r="2.5" fill="#C8FAFF" stroke="#2B2540" stroke-width="1.5"/>
+<circle cx="84" cy="72" r="2" fill="#C8FAFF" stroke="#2B2540" stroke-width="1.5"/>
+<path d="M44 26 C46 22 48 20 50 18" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.8"/>
+</svg>

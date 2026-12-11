@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="skin" cx="0.4" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#9FD487"/>
+<stop offset="1" stop-color="#5A9A4E"/>
+</radialGradient>
+<radialGradient id="belly" cx="0.5" cy="0.4" r="0.6">
+<stop offset="0" stop-color="#CFE8B0"/>
+<stop offset="1" stop-color="#A8CF8C"/>
+</radialGradient>
+<linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#B07A48"/>
+<stop offset="1" stop-color="#7A4E2C"/>
+</linearGradient>
+</defs>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<!-- club behind -->
+<path d="M73 60 L79 58 L91 22 Q92 12 84 12 Q76 13 77 22 Z" fill="url(#wood)"/>
+<circle cx="80" cy="20" r="1.5" fill="#5E3A20" stroke="none"/>
+<circle cx="86" cy="27" r="1.5" fill="#5E3A20" stroke="none"/>
+<path d="M78 17 L74 15 M89 30 L93 31" fill="none"/>
+<!-- legs and feet -->
+<rect x="35" y="78" width="11" height="10" rx="4" fill="url(#skin)"/>
+<rect x="56" y="78" width="11" height="10" rx="4" fill="url(#skin)"/>
+<ellipse cx="38" cy="88" rx="10" ry="4" fill="#6FAE5C"/>
+<ellipse cx="62" cy="88" rx="9" ry="4" fill="#6FAE5C"/>
+<!-- body -->
+<ellipse cx="52" cy="68" rx="24" ry="17" fill="url(#skin)"/>
+<ellipse cx="48" cy="70" rx="13" ry="10" fill="url(#belly)" stroke="none"/>
+<!-- loincloth -->
+<path d="M30 74 Q52 82 74 74 L72 82 L64 80 L58 86 L50 81 L42 86 L36 80 L31 82 Z" fill="#9A6A3E"/>
+<path d="M30 74 Q52 82 74 74" fill="none" stroke-width="3"/>
+<!-- back arm holding club -->
+<path d="M68 62 Q78 62 78 56" fill="none" stroke-width="9"/>
+<path d="M68 62 Q78 62 78 56" fill="none" stroke="#7CBA68" stroke-width="5"/>
+<circle cx="77" cy="56" r="6" fill="url(#skin)"/>
+<path d="M73 54 L80 53 M73 58 L80 57" fill="none" stroke-width="1.2"/>
+<!-- head -->
+<path d="M26 36 L14 30 L22 44 Z" fill="#7CBA68"/>
+<path d="M66 32 L78 26 L70 42 Z" fill="#7CBA68"/>
+<ellipse cx="46" cy="40" rx="23" ry="20" fill="url(#skin)"/>
+<!-- hair tuft -->
+<path d="M40 21 Q38 12 44 14 Q46 8 50 14 Q56 11 54 21" fill="#C0533A"/>
+<!-- brows -->
+<path d="M30 31 L41 34 M46 34 L56 30" fill="none" stroke-width="3"/>
+<!-- eyes -->
+<ellipse cx="36" cy="38" rx="4.5" ry="5" fill="#FFFFFF"/>
+<ellipse cx="51" cy="38" rx="4.5" ry="5" fill="#FFFFFF"/>
+<circle cx="34.5" cy="39" r="2.3" fill="#2B2540" stroke="none"/>
+<circle cx="49.5" cy="39" r="2.3" fill="#2B2540" stroke="none"/>
+<circle cx="33.8" cy="38" r="0.8" fill="#FFFFFF" stroke="none"/>
+<circle cx="48.8" cy="38" r="0.8" fill="#FFFFFF" stroke="none"/>
+<!-- mouth -->
+<path d="M32 51 Q46 58 58 50 Q46 54 32 51 Z" fill="#5B2A3A"/>
+<polygon points="35,52 37,46 39,53" fill="#FFF6DC"/>
+<polygon points="52,53 54,46 56,52" fill="#FFF6DC"/>
+<!-- nose -->
+<ellipse cx="29" cy="45" rx="7" ry="5.5" fill="#8CC774"/>
+<circle cx="27" cy="43.5" r="1.5" fill="#C9EBB0" stroke="none"/>
+<!-- cheek -->
+<ellipse cx="58" cy="46" rx="3.5" ry="2" fill="#E59A8A" stroke="none" opacity="0.7"/>
+<!-- front arm with fist -->
+<path d="M38 62 Q28 64 24 70" fill="none" stroke-width="10"/>
+<path d="M38 62 Q28 64 24 70" fill="none" stroke="#7CBA68" stroke-width="6"/>
+<circle cx="22" cy="71" r="7" fill="url(#skin)"/>
+<path d="M17 68 L21 68 M16 72 L20 72" fill="none" stroke-width="1.2"/>
+</g>
+</svg>

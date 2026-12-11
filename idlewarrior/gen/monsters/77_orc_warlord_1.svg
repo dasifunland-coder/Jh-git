@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="skin" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#9BDB6A"/>
+      <stop offset="1" stop-color="#4E9A3A"/>
+    </radialGradient>
+    <radialGradient id="armor" cx="40%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#B9B4C9"/>
+      <stop offset="1" stop-color="#6E6886"/>
+    </radialGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F2F0F7"/>
+      <stop offset="1" stop-color="#9A96AE"/>
+    </linearGradient>
+    <radialGradient id="cloth" cx="40%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#C9473F"/>
+      <stop offset="1" stop-color="#7E2229"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="52" cy="92" rx="26" ry="4" fill="#2B2540" opacity="0.25"/>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- cape -->
+    <path d="M60 52 Q80 60 78 86 L64 84 Q66 70 58 60 Z" fill="url(#cloth)"/>
+
+    <!-- back leg -->
+    <rect x="58" y="76" width="10" height="13" rx="3" fill="#5A4636"/>
+    <ellipse cx="64" cy="89.5" rx="7" ry="3.5" fill="#3E3348"/>
+
+    <!-- back arm -->
+    <path d="M66 58 Q76 64 74 74" fill="none" stroke-width="7"/>
+    <path d="M66 58 Q76 64 74 74" fill="none" stroke="url(#skin)" stroke-width="4.5"/>
+    <circle cx="74" cy="75" r="4.5" fill="url(#skin)"/>
+
+    <!-- torso -->
+    <ellipse cx="55" cy="67" rx="16" ry="14" fill="url(#armor)"/>
+    <path d="M44 62 Q55 58 66 62" fill="none" stroke-width="1.5"/>
+    <rect x="40" y="71" width="30" height="6" rx="2" fill="#6B4A2F"/>
+    <rect x="51" y="70" width="8" height="8" rx="1.5" fill="#F2C14E"/>
+
+    <!-- front leg -->
+    <rect x="44" y="76" width="10" height="13" rx="3" fill="#6B5240"/>
+    <ellipse cx="46" cy="89.5" rx="8" ry="3.5" fill="#4A3E55"/>
+
+    <!-- axe handle -->
+    <line x1="40" y1="84" x2="22" y2="30" stroke-width="6"/>
+    <line x1="40" y1="84" x2="22" y2="30" stroke="#8B5E3C" stroke-width="3.2"/>
+    <!-- axe blade -->
+    <path d="M24 34 Q10 28 8 42 Q16 40 28 46 Z" fill="url(#blade)"/>
+    <path d="M23 30 Q30 24 36 30 L28 38 Z" fill="url(#blade)"/>
+    <circle cx="22" cy="30" r="2.5" fill="#F2C14E"/>
+
+    <!-- head -->
+    <ellipse cx="50" cy="40" rx="21" ry="18" fill="url(#skin)"/>
+    <!-- ear -->
+    <path d="M69 38 L80 33 L70 46 Z" fill="url(#skin)"/>
+    <!-- jaw -->
+    <path d="M32 46 Q38 58 52 57 Q62 56 64 48" fill="#6FB84D"/>
+    <!-- tusks -->
+    <path d="M37 50 L35 42 L41 48 Z" fill="#FFF6DC"/>
+    <path d="M47 53 L47 45 L51 51 Z" fill="#FFF6DC"/>
+    <!-- mouth -->
+    <path d="M36 51 Q44 55 54 52" fill="none" stroke-width="1.8"/>
+    <!-- nose -->
+    <ellipse cx="38" cy="42" rx="3.5" ry="2.5" fill="#5FA445"/>
+    <!-- eyes -->
+    <ellipse cx="38" cy="35" rx="3" ry="3.4" fill="#FFF"/>
+    <ellipse cx="49" cy="35" rx="3" ry="3.4" fill="#FFF"/>
+    <circle cx="37" cy="35.5" r="1.6" fill="#D23B2E" stroke="none"/>
+    <circle cx="48" cy="35.5" r="1.6" fill="#D23B2E" stroke="none"/>
+    <!-- brows -->
+    <path d="M33 30 L42 33" fill="none" stroke-width="2.6"/>
+    <path d="M45 33 L54 30" fill="none" stroke-width="2.6"/>
+    <!-- scar -->
+    <path d="M53 38 L57 44" fill="none" stroke="#B23A3A" stroke-width="1.4"/>
+
+    <!-- helmet -->
+    <path d="M30 32 Q31 14 50 13 Q69 14 70 32 Q50 26 30 32 Z" fill="url(#armor)"/>
+    <path d="M31 31 Q50 25 69 31" fill="none" stroke="#F2C14E" stroke-width="2"/>
+    <!-- horns -->
+    <path d="M34 20 Q24 16 22 6 Q30 12 38 16 Z" fill="#FFF6DC"/>
+    <path d="M64 18 Q76 14 80 4 Q70 9 60 14 Z" fill="#FFF6DC"/>
+    <path d="M44 14 L50 3 L56 14 Z" fill="#F2C14E"/>
+
+    <!-- shoulder pauldron -->
+    <path d="M58 52 Q66 46 74 52 Q76 58 70 60 Q63 60 58 56 Z" fill="url(#armor)"/>
+    <path d="M62 49 L60 42 L66 48 Z" fill="#E8E4F2"/>
+    <path d="M69 48 L71 41 L73 50 Z" fill="#E8E4F2"/>
+
+    <!-- front arm -->
+    <path d="M44 58 Q36 62 34 68" fill="none" stroke-width="8"/>
+    <path d="M44 58 Q36 62 34 68" fill="none" stroke="url(#skin)" stroke-width="5"/>
+    <circle cx="34" cy="68" r="5" fill="url(#skin)"/>
+    <path d="M30 67 L38 66" fill="none" stroke-width="1.4"/>
+    <!-- bracer -->
+    <rect x="37" y="59" width="7" height="5" rx="1.5" fill="#6B4A2F" transform="rotate(-30 40 61)"/>
+  </g>
+</svg>

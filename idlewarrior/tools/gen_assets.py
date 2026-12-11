@@ -82,7 +82,7 @@ def job(a, path, prompt, max_tokens, kind):
         return
     if kind == "svg":
         m = re.search(r"<svg.*?</svg>", out, re.S)
-        if not m or re.search(r"<script|<image|<foreignObject|href=", m.group(0), re.I):
+        if not m or re.search(r"<script|<image|<foreignObject|href=[\"'](?!#)|\son\w+=", m.group(0), re.I):
             print(f"버림 {path}: 허용하지 않는 내용", file=sys.stderr)
             return
         out = m.group(0)

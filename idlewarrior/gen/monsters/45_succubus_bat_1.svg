@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="body" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#E08BEA"/>
+      <stop offset="1" stop-color="#9A47B8"/>
+    </radialGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D2479A"/>
+      <stop offset="1" stop-color="#7C2A78"/>
+    </linearGradient>
+    <radialGradient id="eye" cx="0.5" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#FFF6A8"/>
+      <stop offset="1" stop-color="#FFC23D"/>
+    </radialGradient>
+  </defs>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- back wing -->
+    <path d="M68,50 Q82,26 96,20 Q93,32 95,42 Q89,40 87,48 Q82,45 79,55 Q74,52 68,60 Z" fill="url(#wing)"/>
+    <path d="M70,52 L94,23 M74,55 L88,46 M72,53 L80,53" fill="none" stroke-width="1.2"/>
+    <!-- tail -->
+    <path d="M70,76 Q86,86 90,72 Q91,67 88,64" fill="none" stroke-width="5"/>
+    <path d="M70,76 Q86,86 90,72 Q91,67 88,64" fill="none" stroke="#9A47B8" stroke-width="2.4"/>
+    <path d="M88,65 C81,60 82,52 88,56 C94,52 95,60 88,65 Z" fill="#FF4F8B"/>
+    <!-- feet -->
+    <ellipse cx="44" cy="88.5" rx="6.5" ry="3.5" fill="#7E3A9A"/>
+    <ellipse cx="59" cy="88.5" rx="6.5" ry="3.5" fill="#7E3A9A"/>
+    <!-- ears -->
+    <path d="M36,44 L28,18 L48,38 Z" fill="#9A47B8"/>
+    <path d="M37,39 L32,25 L43,37 Z" fill="#F29BCB" stroke="none"/>
+    <path d="M58,37 L72,18 L69,45 Z" fill="#9A47B8"/>
+    <path d="M61,37 L69,26 L67,41 Z" fill="#F29BCB" stroke="none"/>
+    <!-- body -->
+    <ellipse cx="52" cy="62" rx="22" ry="24" fill="url(#body)"/>
+    <ellipse cx="49" cy="73" rx="12" ry="10" fill="#F6B8E0" stroke="none"/>
+    <!-- horns -->
+    <path d="M42,42 Q36,34 40,26 Q44,34 48,40 Z" fill="#3E2A5A"/>
+    <path d="M56,40 Q59,31 66,27 Q64,36 61,42 Z" fill="#3E2A5A"/>
+    <!-- hair tuft -->
+    <path d="M46,40 Q50,33 52,39 Q55,34 57,40" fill="none"/>
+    <!-- front wing -->
+    <path d="M36,52 Q20,30 5,27 Q10,37 7,46 Q14,44 15,53 Q21,49 25,59 Q30,55 36,62 Z" fill="url(#wing)"/>
+    <path d="M34,55 L8,30 M30,57 L15,51 M32,58 L26,57" fill="none" stroke-width="1.2"/>
+    <!-- eyes -->
+    <ellipse cx="42" cy="58" rx="6" ry="7" fill="url(#eye)"/>
+    <ellipse cx="57" cy="58" rx="5.5" ry="6.5" fill="url(#eye)"/>
+    <ellipse cx="40" cy="59" rx="2.6" ry="4" fill="#2B2540" stroke="none"/>
+    <ellipse cx="55" cy="59" rx="2.4" ry="3.8" fill="#2B2540" stroke="none"/>
+    <circle cx="39" cy="57" r="1.2" fill="#FFFFFF" stroke="none"/>
+    <circle cx="54" cy="57" r="1.1" fill="#FFFFFF" stroke="none"/>
+    <!-- angry brows -->
+    <path d="M36,49 L47,52" fill="none" stroke-width="2.4"/>
+    <path d="M52,52 L62,49" fill="none" stroke-width="2.4"/>
+    <!-- blush -->
+    <ellipse cx="36" cy="66" rx="3" ry="1.6" fill="#FF6FA8" stroke="none" opacity="0.7"/>
+    <ellipse cx="63" cy="66" rx="3" ry="1.6" fill="#FF6FA8" stroke="none" opacity="0.7"/>
+    <!-- mouth with fangs -->
+    <path d="M42,68 Q47,73 52,68 Z" fill="#5A1E46"/>
+    <path d="M43.5,68.5 L45,71.5 L46.5,69 Z" fill="#FFFFFF" stroke-width="1"/>
+    <path d="M48.5,69 L50,71.5 L51,68.5 Z" fill="#FFFFFF" stroke-width="1"/>
+    <!-- raised fists -->
+    <circle cx="33" cy="73" r="4.2" fill="#C66AD8"/>
+    <circle cx="66" cy="75" r="3.8" fill="#B058C8"/>
+    <!-- belly heart -->
+    <path d="M50,81 C46,78 47,75 50,77 C53,75 54,78 50,81 Z" fill="#FF4F8B" stroke-width="1.2"/>
+  </g>
+</svg>

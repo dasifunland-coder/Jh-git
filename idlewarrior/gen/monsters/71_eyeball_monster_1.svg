@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="sclera" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.7" stop-color="#F3ECF7"/>
+      <stop offset="1" stop-color="#D9C6E6"/>
+    </radialGradient>
+    <radialGradient id="iris" cx="0.45" cy="0.45" r="0.6">
+      <stop offset="0" stop-color="#FFD25A"/>
+      <stop offset="0.45" stop-color="#F08A2C"/>
+      <stop offset="1" stop-color="#C2362F"/>
+    </radialGradient>
+    <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9B6BD6"/>
+      <stop offset="1" stop-color="#6E43A8"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8C5CC9"/>
+      <stop offset="1" stop-color="#5A3590"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- back wing -->
+    <path d="M74 42 Q88 22 96 26 Q92 32 95 38 Q88 38 90 46 Q84 44 80 52 Z" fill="url(#wing)"/>
+    <!-- tail -->
+    <path d="M78 66 Q92 70 90 80 Q88 86 94 86 Q86 90 84 82 Q84 74 74 72 Z" fill="#7A4DB8"/>
+    <!-- legs -->
+    <path d="M38 76 L36 88 L48 88 L48 78 Z" fill="#7A4DB8"/>
+    <path d="M58 78 L58 88 L70 88 L68 76 Z" fill="#7A4DB8"/>
+    <ellipse cx="40" cy="88.5" rx="9" ry="3.5" fill="#6E43A8"/>
+    <ellipse cx="65" cy="88.5" rx="9" ry="3.5" fill="#6E43A8"/>
+    <!-- back arm -->
+    <path d="M72 60 Q80 58 82 52" fill="none" stroke-width="5"/>
+    <path d="M72 60 Q80 58 82 52" fill="none" stroke="#7A4DB8" stroke-width="2.5"/>
+    <circle cx="82.5" cy="50.5" r="4.5" fill="#8C5CC9"/>
+    <!-- body eyeball -->
+    <circle cx="52" cy="52" r="30" fill="url(#sclera)"/>
+    <!-- veins -->
+    <path d="M70 70 Q66 64 68 60 M68 64 L64 62" fill="none" stroke="#E0607A" stroke-width="1.2"/>
+    <path d="M76 52 Q71 54 70 49" fill="none" stroke="#E0607A" stroke-width="1.2"/>
+    <!-- iris -->
+    <circle cx="39" cy="50" r="14" fill="url(#iris)"/>
+    <ellipse cx="37" cy="50" rx="5" ry="7.5" fill="#2B2540"/>
+    <circle cx="34" cy="45" r="3" fill="#FFFFFF" stroke="none"/>
+    <circle cx="44" cy="56" r="1.5" fill="#FFFFFF" stroke="none"/>
+    <!-- angry eyelid -->
+    <path d="M22.8 45 A30 30 0 0 1 80 41 Q62 38 50 40 Q36 41 22.8 45 Z" fill="url(#lid)"/>
+    <path d="M30 42 Q42 36 58 38" fill="none" stroke="#B994EA" stroke-width="1.5"/>
+    <!-- horns -->
+    <path d="M44 23 L40 12 L52 22 Z" fill="#FFE7A8"/>
+    <path d="M62 23 L68 13 L70 27 Z" fill="#FFE7A8"/>
+    <!-- mouth -->
+    <path d="M30 68 Q40 76 52 70 Q42 80 30 68 Z" fill="#7A2340"/>
+    <path d="M34 70.5 L36 74 L38 72 Z" fill="#FFFFFF" stroke-width="1"/>
+    <path d="M46 72.5 L47 75.5 L49 71.5 Z" fill="#FFFFFF" stroke-width="1"/>
+    <!-- front arm with fist raised -->
+    <path d="M30 60 Q22 62 18 56" fill="none" stroke-width="5"/>
+    <path d="M30 60 Q22 62 18 56" fill="none" stroke="#7A4DB8" stroke-width="2.5"/>
+    <circle cx="17" cy="54" r="5.5" fill="#8C5CC9"/>
+    <path d="M14 52 Q16 51 18 53" fill="none" stroke-width="1.2"/>
+    <!-- cheek blush -->
+    <ellipse cx="58" cy="64" rx="3.5" ry="2" fill="#F7A3C0" stroke="none"/>
+  </g>
+</svg>

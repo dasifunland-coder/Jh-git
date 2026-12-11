@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="wing" cx="40%" cy="40%" r="70%"><stop offset="0" stop-color="#b9a4f0"/><stop offset="1" stop-color="#7a5cc9"/></radialGradient>
+<radialGradient id="wing2" cx="60%" cy="40%" r="70%"><stop offset="0" stop-color="#9a82e0"/><stop offset="1" stop-color="#5d44a8"/></radialGradient>
+<radialGradient id="skin" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffe3cf"/><stop offset="1" stop-color="#f3b79a"/></radialGradient>
+<radialGradient id="hair" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#ff8fc4"/><stop offset="1" stop-color="#c9468f"/></radialGradient>
+<linearGradient id="leg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc85a"/><stop offset="1" stop-color="#f0962e"/></linearGradient>
+</defs>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<!-- back wing -->
+<path d="M56 56 C62 40 74 22 94 14 C92 22 96 26 92 32 C95 36 93 42 88 45 C91 49 88 55 82 57 C84 62 79 67 72 66 C70 70 63 70 58 66 Z" fill="url(#wing2)"/>
+<path d="M62 52 L84 30 M64 58 L84 46" fill="none" stroke-width="1.5"/>
+<!-- legs -->
+<path d="M45 72 L43 86 M56 72 L57 86" fill="none" stroke-width="5"/>
+<path d="M45 72 L43 86 M56 72 L57 86" fill="none" stroke="url(#leg)" stroke-width="2.6"/>
+<path d="M43 85 L37 92 L41 91 L43 88 L45 92 L47 88 L50 91 L46 85 Z" fill="url(#leg)"/>
+<path d="M57 85 L52 92 L55 91 L57 88 L59 92 L61 88 L64 91 L60 85 Z" fill="url(#leg)"/>
+<!-- body -->
+<ellipse cx="50" cy="63" rx="12" ry="13" fill="url(#wing)"/>
+<path d="M43 62 C46 58 54 58 57 62 C56 70 52 74 50 74 C48 74 44 70 43 62 Z" fill="#ece4ff" stroke-width="1.5"/>
+<path d="M46 66 L48 68 L50 66 L52 68 L54 66" fill="none" stroke-width="1.2"/>
+<!-- hair back -->
+<path d="M30 34 C30 18 46 14 58 20 C66 22 72 28 78 26 C76 32 72 34 70 36 C76 38 78 42 74 46 C70 46 66 46 64 50 C60 48 58 52 54 50 L36 46 Z" fill="url(#hair)"/>
+<!-- head -->
+<circle cx="45" cy="38" r="15" fill="url(#skin)"/>
+<!-- fringe -->
+<path d="M29 37 C27 24 38 18 48 20 C56 21 62 26 61 34 C57 31 55 28 54 26 C52 31 47 32 44 28 C42 32 37 33 35 30 C33 33 31 35 29 37 Z" fill="url(#hair)"/>
+<!-- head crest feathers -->
+<path d="M50 21 C52 12 58 8 64 8 C60 12 59 16 58 21 Z" fill="url(#hair)"/>
+<path d="M44 20 C43 13 46 8 50 6 C49 11 50 15 51 20 Z" fill="#ffb3d9"/>
+<!-- eyes -->
+<ellipse cx="36" cy="40" rx="3" ry="4" fill="#2B2540" stroke="none"/>
+<ellipse cx="47" cy="40" rx="3" ry="4" fill="#2B2540" stroke="none"/>
+<circle cx="35" cy="38.5" r="1.2" fill="#fff" stroke="none"/>
+<circle cx="46" cy="38.5" r="1.2" fill="#fff" stroke="none"/>
+<path d="M32 34 L39 36.5 M50 34 L44 36.5" fill="none" stroke-width="2"/>
+<!-- cheeks -->
+<ellipse cx="33" cy="45" rx="2.2" ry="1.2" fill="#ff9fb4" stroke="none"/>
+<ellipse cx="51" cy="45" rx="2.2" ry="1.2" fill="#ff9fb4" stroke="none"/>
+<!-- mouth -->
+<path d="M38 47 Q41 45 44 47 Q41 50 38 47 Z" fill="#8a2a4a" stroke-width="1.5"/>
+<path d="M39 46.6 L40 48 L41 46.4" fill="#fff" stroke-width="0.8"/>
+<!-- front wing raised -->
+<path d="M42 58 C34 52 22 40 6 36 C9 40 6 44 9 47 C6 50 8 55 13 56 C11 60 15 64 21 63 C21 67 27 69 32 66 C36 69 42 67 44 63 Z" fill="url(#wing)"/>
+<path d="M38 60 L16 46 M36 63 L22 58" fill="none" stroke-width="1.5"/>
+<!-- wing claw -->
+<path d="M8 37 L3 33 L6 39 Z" fill="#ffc85a" stroke-width="1.5"/>
+</g>
+</svg>

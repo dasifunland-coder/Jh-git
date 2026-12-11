@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="gem" cx="0.4" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#BFE6FF"/>
+<stop offset="0.45" stop-color="#3D8BFF"/>
+<stop offset="1" stop-color="#1A3FA8"/>
+</radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFE9A0"/>
+<stop offset="0.5" stop-color="#F2C14E"/>
+<stop offset="1" stop-color="#C98A2B"/>
+</linearGradient>
+<linearGradient id="chain" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#9FB8E8"/>
+<stop offset="1" stop-color="#6E86C4"/>
+</linearGradient>
+</defs>
+<path d="M30 14 Q18 30 34 50 M70 14 Q82 30 66 50" fill="none" stroke="#2B2540" stroke-width="7" stroke-linecap="round"/>
+<path d="M30 14 Q18 30 34 50 M70 14 Q82 30 66 50" fill="none" stroke="url(#chain)" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M30 14 Q50 4 70 14" fill="none" stroke="#2B2540" stroke-width="7" stroke-linecap="round"/>
+<path d="M30 14 Q50 4 70 14" fill="none" stroke="url(#chain)" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="50" cy="44" r="6" fill="url(#gold)" stroke="#2B2540" stroke-width="2"/>
+<path d="M50 46 C70 46 80 58 76 72 C72 86 60 92 50 92 C40 92 28 86 24 72 C20 58 30 46 50 46 Z" fill="url(#gold)" stroke="#2B2540" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M22 62 L14 58 L18 68 Z M78 62 L86 58 L82 68 Z" fill="url(#gold)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<path d="M50 52 L66 66 L50 86 L34 66 Z" fill="url(#gem)" stroke="#2B2540" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M50 52 L56 66 L50 86 L44 66 Z" fill="#7EC3FF" opacity="0.45"/>
+<path d="M34 66 L66 66" stroke="#1A3FA8" stroke-width="1" opacity="0.6"/>
+<path d="M41 62 L48 56" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
+<circle cx="44" cy="70" r="1.5" fill="#FFFFFF" opacity="0.8"/>
+<circle cx="50" cy="44" r="2" fill="#FFF6D0"/>
+<path d="M80 40 L82 44 L86 46 L82 48 L80 52 L78 48 L74 46 L78 44 Z" fill="#D6EEFF" stroke="#2B2540" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M22 36 L23.5 39 L26.5 40 L23.5 41 L22 44 L20.5 41 L17.5 40 L20.5 39 Z" fill="#D6EEFF" stroke="#2B2540" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

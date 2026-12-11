@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%">
+<stop offset="0" stop-color="#FFB13B" stop-opacity="0.75"/>
+<stop offset="0.6" stop-color="#FF8A1F" stop-opacity="0.3"/>
+<stop offset="1" stop-color="#FF7A00" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="wax" cx="40%" cy="35%" r="70%">
+<stop offset="0" stop-color="#FFC266"/>
+<stop offset="0.55" stop-color="#FF8C2A"/>
+<stop offset="1" stop-color="#D9480F"/>
+</radialGradient>
+<linearGradient id="rib" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#E8590C"/>
+<stop offset="1" stop-color="#B83A0A"/>
+</linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFF3A8"/>
+<stop offset="1" stop-color="#FFC233"/>
+</linearGradient>
+</defs>
+<circle cx="50" cy="48" r="47" fill="url(#glow)"/>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round">
+<path d="M40,60 L25,90 L32,87 L36,92 L51,66 Z" fill="url(#rib)"/>
+<path d="M60,60 L75,90 L68,87 L64,92 L49,66 Z" fill="url(#rib)"/>
+<path d="M81,46 Q84.8,36.7 76.8,30.5 Q75.5,20.5 65.5,19.2 Q59.3,11.2 50,15 Q40.7,11.2 34.5,19.2 Q24.5,20.5 23.2,30.5 Q15.2,36.7 19,46 Q15.2,55.3 23.2,61.5 Q24.5,71.5 34.5,72.8 Q40.7,80.8 50,77 Q59.3,80.8 65.5,72.8 Q75.5,71.5 76.8,61.5 Q84.8,55.3 81,46 Z" fill="url(#wax)"/>
+<circle cx="50" cy="46" r="21" fill="#FF9A3C" stroke="#B83A0A"/>
+<path d="M37,55 L35,37 L43,44 L50,32 L57,44 L65,37 L63,55 Z" fill="url(#gold)"/>
+<rect x="36.5" y="51" width="27" height="6" rx="2" fill="#FFC233"/>
+<circle cx="50" cy="54" r="2.2" fill="#E03131" stroke-width="1.5"/>
+<circle cx="35" cy="36" r="2" fill="#FFF3A8" stroke-width="1.5"/>
+<circle cx="50" cy="31" r="2.2" fill="#FFF3A8" stroke-width="1.5"/>
+<circle cx="65" cy="36" r="2" fill="#FFF3A8" stroke-width="1.5"/>
+</g>
+<path d="M30,34 Q34,24 44,21" fill="none" stroke="#FFE4B0" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+<polygon points="84,14 85.5,18.5 90,20 85.5,21.5 84,26 82.5,21.5 78,20 82.5,18.5" fill="#FFF3A8"/>
+<polygon points="15,66 16,69 19,70 16,71 15,74 14,71 11,70 14,69" fill="#FFE066"/>
+<polygon points="88,62 89,64.5 91.5,65.5 89,66.5 88,69 87,66.5 84.5,65.5 87,64.5" fill="#FFF3A8"/>
+</svg>

@@ -50,14 +50,11 @@ public class RenderTest {
         Canvas c = new Canvas(bmp);
         c.drawColor(0xFFDCE8F2);
         cell(c, ctx, make(1, false, 0.62), 0, 0);
-        cell(c, ctx, make(2, false, 1.1), 1, 0);
-        cell(c, ctx, make(3, false, 0.75), 2, 0);
+        cell(c, ctx, make(13, false, 0.3), 1, 0);
+        cell(c, ctx, make(27, false, 0.3), 2, 0);
         cell(c, ctx, make(4, true, 1.65), 0, 1);
-        cell(c, ctx, make(5, true, 0.7), 1, 1);
-        GameState d = make(6, false, 0.3);
-        d.hp = 1; d.hunger = 0;
-        for (int i = 0; i < 60 && !d.dead; i++) { d.hp = 1; d.update(0.05); }
-        d.update(0.3);
+        cell(c, ctx, make(15, true, 0.3), 1, 1);
+        GameState d = make(85, true, 0.3);
         cell(c, ctx, d, 2, 1);
         save(bmp, "battle.png");
 

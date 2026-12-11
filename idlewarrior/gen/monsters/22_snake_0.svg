@@ -1,0 +1,32 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="b" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#9BE38A"/><stop offset="1" stop-color="#4FAE5C"/></radialGradient>
+<radialGradient id="h" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#A8EC93"/><stop offset="1" stop-color="#55B562"/></radialGradient>
+<linearGradient id="bl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3B8"/><stop offset="1" stop-color="#F2D47A"/></linearGradient>
+</defs>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="55" cy="92" rx="34" ry="3" fill="#2B2540" opacity="0.2" stroke="none"/>
+<path d="M78 80 Q92 76 94 66 Q95 60 90 62 Q88 70 78 72 Z" fill="url(#b)"/>
+<ellipse cx="58" cy="82" rx="26" ry="10" fill="url(#b)"/>
+<path d="M40 84 Q58 90 76 84" fill="none" stroke="#3E8A4A" stroke-width="1.5"/>
+<path d="M50 80 Q40 70 44 56 Q48 44 40 38 L30 46 Q36 52 32 62 Q28 76 40 86 Z" fill="url(#b)"/>
+<path d="M40 82 Q32 74 35 62 Q38 54 35 48" fill="none" stroke="#F2D47A" stroke-width="4"/>
+<circle cx="64" cy="78" r="2.5" fill="#3E8A4A" stroke="none"/>
+<circle cx="72" cy="81" r="2" fill="#3E8A4A" stroke="none"/>
+<circle cx="54" cy="76" r="2" fill="#3E8A4A" stroke="none"/>
+<path d="M14 44 Q8 34 16 24 Q26 14 40 18 Q54 22 52 36 Q50 48 36 50 Q22 52 14 44 Z" fill="url(#h)"/>
+<path d="M44 20 L50 13 L51 24 Z" fill="#E86A6A"/>
+<path d="M36 18 L38 10 L44 19 Z" fill="#E86A6A"/>
+<path d="M12 40 Q22 48 34 44" fill="url(#bl)"/>
+<path d="M12 40 Q24 50 36 45" fill="#C2414E"/>
+<path d="M16 42 L18 46 L20 43" fill="#fff" stroke-width="1.2"/>
+<path d="M27 46 L28 49 L30 46" fill="#fff" stroke-width="1.2"/>
+<path d="M12 41 Q6 44 3 42 M6 43 Q4 47 1 47" fill="none" stroke="#E24B5B" stroke-width="2"/>
+<ellipse cx="24" cy="31" rx="6" ry="7" fill="#fff"/>
+<ellipse cx="22.5" cy="32" rx="3.5" ry="4.5" fill="#2B2540"/>
+<circle cx="21.5" cy="30" r="1.3" fill="#fff" stroke="none"/>
+<path d="M17 23 L29 27" fill="none" stroke-width="2.5"/>
+<ellipse cx="38" cy="38" rx="4" ry="2.5" fill="#F48FA0" opacity="0.6" stroke="none"/>
+<circle cx="13" cy="35" r="0.8" fill="#2B2540" stroke="none"/>
+</g>
+</svg>

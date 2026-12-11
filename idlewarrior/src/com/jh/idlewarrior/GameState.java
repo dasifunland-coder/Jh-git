@@ -19,7 +19,27 @@ public class GameState {
             {"낡은 검", "강철 검", "룬 대검", "용살자의 검"},
             {"가죽 갑옷", "사슬 갑옷", "기사 갑옷", "용비늘 갑옷"},
             {"구리 반지", "은 목걸이", "마력의 부적", "왕의 인장"}};
-    public static final String[] MONSTER = {"슬라임", "박쥐", "고블린", "해골 병사"};
+    public static final int STAGES_PER_ZONE = 5;
+    public static final String[] ZONE = {"초원", "숲", "고블린 소굴", "늪지", "묘지", "오크 요새", "사막", "피라미드", "해안", "광산", "설원", "폐허 성", "화산", "폭풍 봉우리", "마계", "심연", "용의 둥지"};
+    static final String[][] ZONE_MON = {
+            {"mushroom", "bee", "boar"},
+            {"wolf_pup", "spider", "snake"},
+            {"kobold", "goblin_archer", "goblin_shaman"},
+            {"man_eating_flower", "plant_monster", "lizardman"},
+            {"zombie", "ghost", "crow"},
+            {"orc_grunt", "gnoll", "troll"},
+            {"scorpion", "sand_worm", "desert_bandit"},
+            {"mummy", "mimic_chest", "djinn"},
+            {"crab", "jellyfish", "pirate_skeleton"},
+            {"mine_bat", "mole", "rock_turtle"},
+            {"snowman", "ice_wolf", "ice_spirit"},
+            {"living_armor", "gargoyle", "cursed_doll"},
+            {"fire_imp", "lava_slime", "baby_dragon"},
+            {"thunder_bird", "storm_elemental", "griffin"},
+            {"demon", "succubus_bat", "cerberus_pup"},
+            {"wraith", "eyeball_monster", "shadow_assassin"},
+            {"bone_dragon", "unicorn_corrupted", "angel_fallen"}};
+    static final String[] ZONE_BOSS = {"mushroom_king", "treant", "goblin_king", "hydra", "vampire", "orc_warlord", "anubis_guard", "sphinx", "kraken_tentacle", "cyclops", "yeti", "dark_knight", "wyvern", "phoenix_chick", "demon_lord", "lich", "ancient_dragon"};
 
     // 저장되는 값
     public long lastSeen;
@@ -79,7 +99,15 @@ public class GameState {
 
     public double feedCost() { return Math.ceil(goldAt(stage) * 12); }
 
-    public int monsterType() { return (stage - 1) % MONSTER.length; }
+    public int zone() { return ((stage - 1) / STAGES_PER_ZONE) % ZONE.length; }
+
+    /** 지역의 마지막 스테이지 보스는 전용 보스 몬스터가 나온다. */
+    public boolean zoneBoss() { return boss && stage % STAGES_PER_ZONE == 0; }
+
+    /** 지금 싸우는 몬스터의 그림 이름. */
+    public String monsterKey() {
+        return zoneBoss() ? ZONE_BOSS[zone()] : ZONE_MON[zone()][(stage - 1) % 3];
+    }
 
     // ---------- 실시간 전투 ----------
 

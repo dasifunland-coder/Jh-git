@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="fur" cx="0.4" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#6b5a92"/>
+<stop offset="1" stop-color="#3d3258"/>
+</radialGradient>
+<radialGradient id="head" cx="0.4" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#7563a0"/>
+<stop offset="1" stop-color="#433761"/>
+</radialGradient>
+<radialGradient id="flame" cx="0.5" cy="0.7" r="0.7">
+<stop offset="0" stop-color="#fff2a0"/>
+<stop offset="0.5" stop-color="#ffa53a"/>
+<stop offset="1" stop-color="#e8442e"/>
+</radialGradient>
+<radialGradient id="eye" cx="0.5" cy="0.5" r="0.6">
+<stop offset="0" stop-color="#fff6b0"/>
+<stop offset="1" stop-color="#ff7a2a"/>
+</radialGradient>
+</defs>
+<ellipse cx="56" cy="92" rx="32" ry="3" fill="#2B2540" opacity="0.2"/>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M80,66 Q92,62 90,50" fill="none" stroke-width="6"/>
+<path d="M80,66 Q92,62 90,50" fill="none" stroke="#4a3d6b" stroke-width="3"/>
+<path d="M90,52 Q83,46 88,38 Q89,43 92,42 Q91,36 95,32 Q99,42 96,48 Q94,53 90,52 Z" fill="url(#flame)"/>
+<path d="M70,72 L68,88 L80,88 L80,72 Z" fill="#3d3258"/>
+<ellipse cx="74" cy="89" rx="6" ry="3" fill="#5a4a80"/>
+<ellipse cx="62" cy="70" rx="24" ry="17" fill="url(#fur)"/>
+<path d="M44,74 Q56,86 72,80 Q60,82 50,72 Z" fill="#8a7ab3" stroke="none"/>
+<path d="M82,70 L83,88 L92,88 Q91,76 86,66 Z" fill="#4a3d6b"/>
+<ellipse cx="87" cy="89" rx="6" ry="3" fill="#6b5a92"/>
+<path d="M50,74 L48,88 L58,88 L59,74 Z" fill="#4a3d6b"/>
+<ellipse cx="52" cy="89" rx="6" ry="3" fill="#6b5a92"/>
+<path d="M36,70 L30,88 L41,88 L45,72 Z" fill="#5a4a80"/>
+<ellipse cx="34" cy="89" rx="6.5" ry="3" fill="#7563a0"/>
+<line x1="31" y1="88" x2="31" y2="91" stroke-width="1.2"/>
+<line x1="35" y1="88" x2="35" y2="91" stroke-width="1.2"/>
+<g transform="translate(56,32) scale(0.85)">
+<path d="M2,-8 L9,-19 L12,-4 Z" fill="#3d3258"/>
+<path d="M-6,-7 L-7,-19 L2,-9 Z" fill="#433761"/>
+<circle cx="0" cy="0" r="10" fill="url(#head)"/>
+<ellipse cx="-9" cy="3" rx="7" ry="5" fill="#8a7ab3"/>
+<ellipse cx="-15" cy="1" rx="2.6" ry="2" fill="#2B2540"/>
+<ellipse cx="-3" cy="-2" rx="2.6" ry="3" fill="url(#eye)"/>
+<circle cx="-3.6" cy="-2" r="1" fill="#2B2540" stroke="none"/>
+<line x1="-7" y1="-7" x2="0" y2="-4.5"/>
+<path d="M-14,6 Q-9,9 -5,6" fill="none"/>
+<polygon points="-12,6.5 -10.5,10 -9.5,7" fill="#fff" stroke-width="1.2"/>
+<path d="M-6,9 Q2,14 9,8 L9,11 Q2,17 -6,12 Z" fill="#c8384a"/>
+</g>
+<g transform="translate(40,44) scale(0.95)">
+<path d="M2,-8 L9,-19 L12,-4 Z" fill="#3d3258"/>
+<path d="M-6,-7 L-7,-19 L2,-9 Z" fill="#433761"/>
+<circle cx="0" cy="0" r="10" fill="url(#head)"/>
+<ellipse cx="-9" cy="3" rx="7" ry="5" fill="#8a7ab3"/>
+<ellipse cx="-15" cy="1" rx="2.6" ry="2" fill="#2B2540"/>
+<ellipse cx="-3" cy="-2" rx="2.6" ry="3" fill="url(#eye)"/>
+<circle cx="-3.6" cy="-2" r="1" fill="#2B2540" stroke="none"/>
+<line x1="-7" y1="-7" x2="0" y2="-4.5"/>
+<path d="M-15,5 Q-10,11 -5,6 Z" fill="#7a2140"/>
+<polygon points="-13,5.5 -11.8,8.5 -10.8,6" fill="#fff" stroke-width="1.2"/>
+<path d="M-6,9 Q2,14 9,8 L9,11 Q2,17 -6,12 Z" fill="#c8384a"/>
+<polygon points="0,12 1.5,16 3,12" fill="#e6e0f0" stroke-width="1.2"/>
+</g>
+<g transform="translate(26,56)">
+<path d="M2,-8 L9,-19 L12,-4 Z" fill="#3d3258"/>
+<path d="M-6,-7 L-7,-19 L2,-9 Z" fill="#4a3d6b"/>
+<circle cx="0" cy="0" r="10" fill="url(#head)"/>
+<ellipse cx="-9" cy="3" rx="7" ry="5" fill="#8a7ab3"/>
+<ellipse cx="-15" cy="1" rx="2.6" ry="2" fill="#2B2540"/>
+<ellipse cx="-3" cy="-2" rx="2.8" ry="3.2" fill="url(#eye)"/>
+<circle cx="-3.8" cy="-2" r="1.1" fill="#2B2540" stroke="none"/>
+<circle cx="-2.4" cy="-3.2" r="0.6" fill="#fff" stroke="none"/>
+<line x1="-7.5" y1="-7.5" x2="0.5" y2="-4.5"/>
+<path d="M-15,5 Q-10,12 -4,6 Z" fill="#7a2140"/>
+<polygon points="-13,5.5 -11.6,9 -10.4,6" fill="#fff" stroke-width="1.2"/>
+<polygon points="-7.5,6 -6.5,9 -5.5,6" fill="#fff" stroke-width="1.2"/>
+<path d="M-6,9 Q2,14 9,8 L9,11 Q2,17 -6,12 Z" fill="#c8384a"/>
+<polygon points="0,12 1.5,16 3,12" fill="#e6e0f0" stroke-width="1.2"/>
+</g>
+</g>
+</svg>

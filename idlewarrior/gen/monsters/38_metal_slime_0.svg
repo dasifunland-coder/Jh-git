@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="body" cx="0.38" cy="0.35" r="0.75">
+<stop offset="0" stop-color="#FFFFFF"/>
+<stop offset="0.25" stop-color="#DDE3EE"/>
+<stop offset="0.65" stop-color="#9AA5BC"/>
+<stop offset="1" stop-color="#5E6884"/>
+</radialGradient>
+<linearGradient id="tip" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#F4F7FC"/>
+<stop offset="1" stop-color="#8E99B2"/>
+</linearGradient>
+<radialGradient id="eye" cx="0.4" cy="0.4" r="0.6">
+<stop offset="0" stop-color="#3A3352"/>
+<stop offset="1" stop-color="#15111F"/>
+</radialGradient>
+</defs>
+<ellipse cx="52" cy="92" rx="34" ry="4" fill="#2B2540" opacity="0.25"/>
+<path d="M18 90 C10 90 10 82 16 79 C14 66 22 54 34 46 C40 40 44 32 46 22 C48 17 52 17 53 22 C55 34 60 42 70 48 C82 55 88 66 86 79 C92 82 92 90 84 90 Z" fill="url(#body)" stroke="#2B2540" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M44 30 C46 25 48 22 50 22 C50 28 49 34 46 38 Z" fill="url(#tip)" opacity="0.8"/>
+<path d="M26 60 C30 52 36 48 42 46" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+<circle cx="26" cy="68" r="2" fill="#FFFFFF" opacity="0.9"/>
+<path d="M24 86 C40 89 64 89 80 86" fill="none" stroke="#5E6884" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+<ellipse cx="33" cy="68" rx="5" ry="6.5" fill="url(#eye)" stroke="#2B2540" stroke-width="1.5"/>
+<ellipse cx="50" cy="68" rx="5" ry="6.5" fill="url(#eye)" stroke="#2B2540" stroke-width="1.5"/>
+<circle cx="31.5" cy="65.5" r="1.8" fill="#FFFFFF"/>
+<circle cx="48.5" cy="65.5" r="1.8" fill="#FFFFFF"/>
+<path d="M27 59 L37 62" stroke="#2B2540" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M56 59 L46 62" stroke="#2B2540" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M33 77 C37 82 45 82 49 77 C45 79 37 79 33 77 Z" fill="#7A2E4A" stroke="#2B2540" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M37 79 L38 81 L39.5 79.4" fill="#FFFFFF" stroke="#2B2540" stroke-width="0.6" stroke-linejoin="round"/>
+<path d="M45 79.4 L44 81.2 L43 79.6" fill="#FFFFFF" stroke="#2B2540" stroke-width="0.6" stroke-linejoin="round"/>
+<path d="M64 58 C68 60 72 64 74 70" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+<polygon points="14,48 16,44 18,48 22,50 18,52 16,56 14,52 10,50" fill="#FFFFFF" stroke="#2B2540" stroke-width="1"/>
+<polygon points="78,34 79.5,31 81,34 84,35.5 81,37 79.5,40 78,37 75,35.5" fill="#FFFFFF" stroke="#2B2540" stroke-width="1"/>
+</svg>

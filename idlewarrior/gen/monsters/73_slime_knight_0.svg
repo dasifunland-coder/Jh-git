@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="slime" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#B6F5A0"/>
+      <stop offset="0.55" stop-color="#5FD47A"/>
+      <stop offset="1" stop-color="#2E9C63"/>
+    </radialGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F2F5FA"/>
+      <stop offset="0.5" stop-color="#B9C3D6"/>
+      <stop offset="1" stop-color="#7C88A3"/>
+    </linearGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#A9B6CC"/>
+    </linearGradient>
+    <radialGradient id="shield" cx="0.4" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#6FA8FF"/>
+      <stop offset="1" stop-color="#2F5BC4"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="50" cy="92" rx="32" ry="4" fill="#2B2540" opacity="0.25"/>
+
+  <!-- plume -->
+  <path d="M52,30 Q58,16 74,18 Q70,22 72,26 Q64,24 60,32 Z" fill="#E8485A" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- slime body -->
+  <path d="M22,89 Q18,70 30,58 Q40,46 52,46 Q66,46 74,58 Q84,72 80,89 Q79,92 75,92 L27,92 Q23,92 22,89 Z" fill="url(#slime)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M28,84 Q26,72 33,64" fill="none" stroke="#E9FFE0" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+  <circle cx="72" cy="80" r="2" fill="#E9FFE0" opacity="0.6"/>
+
+  <!-- sword -->
+  <g transform="rotate(-28 24 72)">
+    <polygon points="20,42 24,34 28,42 28,64 20,64" fill="url(#blade)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="24" y1="40" x2="24" y2="62" stroke="#8C98B2" stroke-width="1.2"/>
+    <rect x="15" y="64" width="18" height="5" rx="2.5" fill="#F2C14E" stroke="#2B2540" stroke-width="2"/>
+    <rect x="21.5" y="69" width="5" height="8" rx="1.5" fill="#7A4A2E" stroke="#2B2540" stroke-width="2"/>
+    <circle cx="24" cy="79" r="2.6" fill="#F2C14E" stroke="#2B2540" stroke-width="2"/>
+  </g>
+  <!-- sword hand -->
+  <ellipse cx="25" cy="72" rx="5.5" ry="5" fill="#5FD47A" stroke="#2B2540" stroke-width="2"/>
+
+  <!-- helmet -->
+  <path d="M31,55 Q29,30 52,29 Q73,30 71,55 Q51,51 31,55 Z" fill="url(#steel)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M30,55 Q51,50 72,55 L72,58 Q51,54 30,58 Z" fill="#F2C14E" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M51,30 L51,52" stroke="#7C88A3" stroke-width="1.5"/>
+  <path d="M37,40 Q40,33 47,32" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="51" cy="29.5" r="2.5" fill="#F2C14E" stroke="#2B2540" stroke-width="2"/>
+
+  <!-- face (looking left) -->
+  <ellipse cx="36" cy="67" rx="3.6" ry="4.6" fill="#2B2540"/>
+  <ellipse cx="48" cy="67" rx="3.6" ry="4.6" fill="#2B2540"/>
+  <circle cx="35" cy="65.5" r="1.4" fill="#FFFFFF"/>
+  <circle cx="47" cy="65.5" r="1.4" fill="#FFFFFF"/>
+  <path d="M31,61 L39,63" stroke="#2B2540" stroke-width="2" stroke-linecap="round"/>
+  <path d="M51,61 L44,63" stroke="#2B2540" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="31" cy="74" rx="3" ry="1.6" fill="#FF8FA3" opacity="0.7"/>
+  <ellipse cx="52" cy="74" rx="3" ry="1.6" fill="#FF8FA3" opacity="0.7"/>
+  <path d="M38,75 Q41,78 45,75" fill="none" stroke="#2B2540" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- shield -->
+  <path d="M58,64 Q67,60 77,64 L77,74 Q76,84 67.5,89 Q59,84 58,74 Z" fill="url(#shield)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M61,66 Q67.5,63.5 74,66 L74,74 Q73,81 67.5,85 Q62,81 61,74 Z" fill="none" stroke="#F2C14E" stroke-width="1.8"/>
+  <path d="M67.5,68 L67.5,81 M62.5,73 L72.5,73" stroke="#F2C14E" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

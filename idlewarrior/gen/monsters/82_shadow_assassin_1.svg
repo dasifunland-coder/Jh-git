@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="hood" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#6A5A9E"/>
+      <stop offset="1" stop-color="#3B3166"/>
+    </radialGradient>
+    <radialGradient id="body" cx="0.4" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#5A4C8C"/>
+      <stop offset="1" stop-color="#2F2752"/>
+    </radialGradient>
+    <radialGradient id="eye" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.5" stop-color="#9FF3FF"/>
+      <stop offset="1" stop-color="#2FC9E8"/>
+    </radialGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#8FB8D8"/>
+    </linearGradient>
+    <linearGradient id="scarf" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#C2405E"/>
+      <stop offset="1" stop-color="#8A2346"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="50" cy="92" rx="28" ry="4" fill="#2B2540" opacity="0.25"/>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- trailing scarf -->
+    <path d="M58 56 Q72 50 80 44 Q86 40 92 44 Q86 46 84 52 Q78 58 66 64 Z" fill="url(#scarf)"/>
+    <path d="M60 62 Q74 62 82 60 Q88 60 90 66 Q84 64 78 68 Q70 70 62 68 Z" fill="url(#scarf)"/>
+
+    <!-- back dagger -->
+    <polygon points="68,74 80,86 76,74" fill="url(#blade)"/>
+    <rect x="64" y="70" width="6" height="3" rx="1" fill="#2B2540"/>
+
+    <!-- back leg & foot -->
+    <path d="M54 80 L60 80 L62 88 L54 88 Z" fill="#2F2752"/>
+    <ellipse cx="62" cy="88.5" rx="8" ry="3.5" fill="#241D3E"/>
+
+    <!-- back arm -->
+    <path d="M58 64 Q66 66 66 72" fill="none" stroke-width="6"/>
+    <path d="M58 64 Q66 66 66 72" fill="none" stroke="#3B3166" stroke-width="3"/>
+    <circle cx="66" cy="72" r="4" fill="#3B3166"/>
+
+    <!-- body -->
+    <path d="M38 58 Q32 72 35 84 L63 84 Q67 70 60 58 Z" fill="url(#body)"/>
+    <path d="M35 84 L40 78 L45 84 L50 78 L55 84 L60 78 L63 84 Z" fill="#2F2752"/>
+    <rect x="35" y="72" width="29" height="5" rx="2" fill="#8A2346"/>
+    <rect x="46" y="71" width="6" height="7" rx="1.5" fill="#E8C35A"/>
+
+    <!-- front leg & foot -->
+    <path d="M38 80 L45 80 L44 88 L37 88 Z" fill="#3B3166"/>
+    <ellipse cx="36" cy="88.5" rx="8" ry="3.5" fill="#2F2752"/>
+
+    <!-- front dagger -->
+    <polygon points="22,63 5,55 9,60 22,68" fill="url(#blade)"/>
+    <line x1="22" y1="60" x2="22" y2="71" stroke-width="3"/>
+    <line x1="22" y1="60" x2="22" y2="71" stroke="#E8C35A" stroke-width="1.5"/>
+
+    <!-- front arm -->
+    <path d="M40 64 Q32 68 26 66" fill="none" stroke-width="7"/>
+    <path d="M40 64 Q32 68 26 66" fill="none" stroke="#4A3E7C" stroke-width="4"/>
+    <circle cx="25" cy="66" r="4.5" fill="#4A3E7C"/>
+
+    <!-- hood tip -->
+    <path d="M60 16 Q74 8 84 14 Q76 18 72 26 Z" fill="#3B3166"/>
+
+    <!-- hood / head -->
+    <path d="M24 44 Q22 18 46 14 Q64 11 72 24 Q80 34 74 48 Q68 61 48 61 Q28 61 24 44 Z" fill="url(#hood)"/>
+
+    <!-- face opening -->
+    <ellipse cx="42" cy="42" rx="15" ry="12" fill="#1A1428"/>
+
+    <!-- mask -->
+    <path d="M27 46 Q42 52 57 45 L56 52 Q42 59 29 53 Z" fill="url(#scarf)"/>
+  </g>
+
+  <!-- eyes -->
+  <ellipse cx="35" cy="41" rx="3.6" ry="3" fill="url(#eye)"/>
+  <ellipse cx="47" cy="41" rx="3.6" ry="3" fill="url(#eye)"/>
+  <line x1="31" y1="36" x2="38" y2="38.5" stroke="#9FF3FF" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="51" y1="36" x2="44" y2="38.5" stroke="#9FF3FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- hood highlight -->
+  <path d="M32 24 Q40 18 50 18" fill="none" stroke="#8C7CC4" stroke-width="2" stroke-linecap="round"/>
+  <!-- blade shine -->
+  <line x1="19" y1="63" x2="10" y2="58.5" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round"/>
+</svg>

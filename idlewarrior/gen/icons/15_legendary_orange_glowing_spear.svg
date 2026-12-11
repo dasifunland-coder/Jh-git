@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFB347" stop-opacity="0.75"/>
+      <stop offset="0.5" stop-color="#FF8A1F" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#FF7A00" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFE7A3"/>
+      <stop offset="0.45" stop-color="#FFB13B"/>
+      <stop offset="1" stop-color="#E8650F"/>
+    </linearGradient>
+    <linearGradient id="shaft" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#B9623A"/>
+      <stop offset="0.4" stop-color="#8A3F22"/>
+      <stop offset="1" stop-color="#5E2716"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF0A8"/>
+      <stop offset="0.5" stop-color="#FFC93C"/>
+      <stop offset="1" stop-color="#D98A12"/>
+    </linearGradient>
+    <radialGradient id="gem" cx="0.35" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#FFFBE0"/>
+      <stop offset="0.35" stop-color="#FF9B2E"/>
+      <stop offset="1" stop-color="#C2410C"/>
+    </radialGradient>
+  </defs>
+
+  <circle cx="70" cy="30" r="30" fill="url(#glow)"/>
+  <circle cx="50" cy="50" r="46" fill="url(#glow)" opacity="0.5"/>
+
+  <g transform="rotate(45 50 50)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- shaft -->
+    <rect x="46.5" y="34" width="7" height="68" rx="3.5" fill="url(#shaft)"/>
+    <line x1="48.5" y1="44" x2="48.5" y2="96" stroke="#D9875A" stroke-width="1.2" opacity="0.8"/>
+    <!-- grip wraps -->
+    <rect x="45.5" y="62" width="9" height="16" rx="3" fill="#E8650F"/>
+    <line x1="45.8" y1="66" x2="54.2" y2="68" stroke-width="1.5"/>
+    <line x1="45.8" y1="70" x2="54.2" y2="72" stroke-width="1.5"/>
+    <line x1="45.8" y1="74" x2="54.2" y2="76" stroke-width="1.5"/>
+    <!-- butt cap -->
+    <path d="M45.5 98 L54.5 98 L53 104 Q50 108 47 104 Z" fill="url(#gold)"/>
+    <!-- blade -->
+    <path d="M50 -4 C59 6 63 18 60 30 L50 37 L40 30 C37 18 41 6 50 -4 Z" fill="url(#blade)"/>
+    <path d="M50 2 L50 32" stroke="#C2410C" stroke-width="1.5"/>
+    <path d="M46 10 C44 16 44 22 45 27" fill="none" stroke="#FFF6D6" stroke-width="2" opacity="0.9"/>
+    <!-- guard wings -->
+    <path d="M50 33 C44 33 38 30 34 26 C35 33 39 40 46 42 L54 42 C61 40 65 33 66 26 C62 30 56 33 50 33 Z" fill="url(#gold)"/>
+    <rect x="45" y="41" width="10" height="5" rx="2" fill="url(#gold)"/>
+    <!-- gem -->
+    <circle cx="50" cy="37" r="4.5" fill="url(#gem)"/>
+    <circle cx="48.5" cy="35.5" r="1.2" fill="#FFFFFF" stroke="none"/>
+  </g>
+
+  <!-- sparkles -->
+  <g fill="#FFF3C4" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M88 40 L89.5 44 L93.5 45.5 L89.5 47 L88 51 L86.5 47 L82.5 45.5 L86.5 44 Z"/>
+    <path d="M56 9 L57.2 12 L60 13.2 L57.2 14.4 L56 17.4 L54.8 14.4 L52 13.2 L54.8 12 Z"/>
+  </g>
+  <circle cx="30" cy="40" r="1.8" fill="#FFC93C"/>
+  <circle cx="78" cy="62" r="1.5" fill="#FFC93C"/>
+</svg>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="fur" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#b3bbdc"/>
+      <stop offset="1" stop-color="#7a83ad"/>
+    </radialGradient>
+    <radialGradient id="head" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#bcc4e4"/>
+      <stop offset="1" stop-color="#8089b4"/>
+    </radialGradient>
+    <linearGradient id="belly" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2f4fb"/>
+      <stop offset="1" stop-color="#d3d8ec"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="55" cy="92" rx="32" ry="3.5" fill="#2B2540" opacity="0.2"/>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tail -->
+    <path d="M72 70 C84 70 93 60 91 42 C88 48 84 49 82 45 C82 52 79 55 76 54 C78 60 74 64 68 64 Z" fill="url(#fur)"/>
+    <path d="M88 47 C88 50 86 52 84 51 C86 49 87 47 88 47 Z" fill="#e6e9f6" stroke="none"/>
+    <!-- back legs -->
+    <path d="M66 76 L64 90 Q64 92 67 92 L73 92 Q75 92 74 89 L74 78 Z" fill="#6c7499"/>
+    <path d="M74 72 L76 90 Q76 92 79 92 L84 92 Q86 92 85 89 L82 74 Z" fill="url(#fur)"/>
+    <!-- body -->
+    <ellipse cx="60" cy="72" rx="20" ry="13" fill="url(#fur)"/>
+    <path d="M44 64 Q52 70 50 82 Q44 84 40 78 Z" fill="url(#belly)" stroke="none"/>
+    <!-- front legs -->
+    <path d="M52 78 L52 90 Q52 92 55 92 L60 92 Q62 92 61 89 L60 78 Z" fill="#6c7499"/>
+    <path d="M38 74 L36 89 Q35 92 38 92 L45 92 Q48 92 47 89 L47 76 Z" fill="url(#fur)"/>
+    <line x1="40" y1="92" x2="40" y2="89.5"/>
+    <line x1="43.5" y1="92" x2="43.5" y2="89.5"/>
+    <!-- ears -->
+    <path d="M27 36 L24 12 L42 28 Z" fill="url(#head)"/>
+    <path d="M44 28 L58 12 L57 38 Z" fill="url(#head)"/>
+    <path d="M29 31 L27.5 18 L37 27 Z" fill="#f2a6b8" stroke="none"/>
+    <path d="M48 28 L55 19 L54.5 33 Z" fill="#f2a6b8" stroke="none"/>
+    <!-- head -->
+    <path d="M40 26 C54 26 62 36 60 48 C59 56 56 60 50 63 L54 66 L46 66 L47 69 L38 66 C28 66 20 60 20 50 C20 36 28 26 40 26 Z" fill="url(#head)"/>
+    <!-- snout -->
+    <path d="M30 47 C22 44 14 46 13 50 C12 55 18 59 26 59 C32 59 35 55 34 51 Z" fill="url(#belly)"/>
+    <ellipse cx="14.5" cy="49" rx="3.6" ry="2.6" fill="#2B2540"/>
+    <path d="M17 55 Q22 58 28 55" fill="none"/>
+    <path d="M22 56.5 L23.5 60 L25 56.3 Z" fill="#ffffff" stroke-width="1.2"/>
+    <!-- eyes -->
+    <ellipse cx="31" cy="42" rx="3.4" ry="4.2" fill="#2B2540"/>
+    <ellipse cx="45" cy="41" rx="3.8" ry="4.6" fill="#2B2540"/>
+    <circle cx="30" cy="40.5" r="1.3" fill="#ffffff" stroke="none"/>
+    <circle cx="44" cy="39.3" r="1.5" fill="#ffffff" stroke="none"/>
+    <!-- angry brows -->
+    <path d="M26 34 L35 37.5" fill="none" stroke-width="2.6"/>
+    <path d="M50 33 L41 36.5" fill="none" stroke-width="2.6"/>
+    <!-- cheek blush -->
+    <ellipse cx="51" cy="50" rx="3.5" ry="2" fill="#f2a6b8" stroke="none" opacity="0.7"/>
+  </g>
+</svg>

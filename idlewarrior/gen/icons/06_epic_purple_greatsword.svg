@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<linearGradient id="bl" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#E9E4FF"/>
+<stop offset="0.5" stop-color="#C9B8FF"/>
+<stop offset="0.5" stop-color="#9F86F0"/>
+<stop offset="1" stop-color="#7E63D8"/>
+</linearGradient>
+<linearGradient id="gd" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFE38A"/>
+<stop offset="1" stop-color="#E0A23A"/>
+</linearGradient>
+<linearGradient id="hd" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#8A4FC9"/>
+<stop offset="1" stop-color="#5A2E94"/>
+</linearGradient>
+<radialGradient id="gm" cx="0.35" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#FFD6FF"/>
+<stop offset="0.45" stop-color="#C45BF0"/>
+<stop offset="1" stop-color="#6A1FA8"/>
+</radialGradient>
+<radialGradient id="gl" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#B98AFF" stop-opacity="0.55"/>
+<stop offset="1" stop-color="#B98AFF" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<ellipse cx="50" cy="45" rx="34" ry="44" fill="url(#gl)"/>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M50 5 L60 18 L59 64 L41 64 L40 18 Z" fill="url(#bl)"/>
+<path d="M50 10 L50 62" fill="none" stroke="#7E63D8" stroke-width="1.2"/>
+<path d="M44 20 L44 58" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.8"/>
+<path d="M26 62 Q24 66 28 70 L40 70 Q44 72 50 72 Q56 72 60 70 L72 70 Q76 66 74 62 Q70 64 62 63 L38 63 Q30 64 26 62 Z" fill="url(#gd)"/>
+<circle cx="25" cy="65" r="4" fill="url(#gm)"/>
+<circle cx="75" cy="65" r="4" fill="url(#gm)"/>
+<rect x="45" y="71" width="10" height="13" rx="3" fill="url(#hd)"/>
+<line x1="45.5" y1="75" x2="54.5" y2="78" stroke-width="1.5"/>
+<line x1="45.5" y1="79" x2="54.5" y2="82" stroke-width="1.5"/>
+<circle cx="50" cy="87" r="5" fill="url(#gd)"/>
+<path d="M50 59 L55 66 L50 71 L45 66 Z" fill="url(#gm)"/>
+</g>
+<circle cx="48.5" cy="64.5" r="1.2" fill="#FFFFFF"/>
+<circle cx="23.8" cy="63.6" r="1" fill="#FFFFFF"/>
+<circle cx="73.8" cy="63.6" r="1" fill="#FFFFFF"/>
+<circle cx="48.5" cy="85.5" r="1.2" fill="#FFF6D0"/>
+<path d="M68 14 L69.5 18 L73.5 19.5 L69.5 21 L68 25 L66.5 21 L62.5 19.5 L66.5 18 Z" fill="#FFFFFF" stroke="#2B2540" stroke-width="1"/>
+<path d="M30 34 L31 36.5 L33.5 37.5 L31 38.5 L30 41 L29 38.5 L26.5 37.5 L29 36.5 Z" fill="#E6CCFF"/>
+</svg>
