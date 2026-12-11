@@ -66,6 +66,9 @@ public class GameState {
     public double gold, exp;
     public float hunger = 80, mood = 80;
     public boolean boss;
+    // 전직과 파티 (환생해도 남는다)
+    public int job = -1, topLevel = 1;
+    public int ally0, ally1, ally2;   // 동료 레벨. 0이면 아직 합류하지 않았다
     public boolean roam = true;   // 싸우는 사이사이 화면 안을 돌아다닌다
     // 환생해도 남는 값
     public int souls, rebirths, bestStage = 1;
@@ -134,6 +137,147 @@ public class GameState {
         return "환생 완료! 영혼석 +" + gain + "." + pet;
     }
 
+    // ---------- 전직 ----------
+
+    public static final int JOB_LV = 20;
+    public static final String[] JOB = {"기사", "광전사", "성기사", "마검사"};
+    public static final String[] JOB_TIER = {"", "견습", "정예", "영웅", "전설"};
+    static final int[] TIER_LV = {20, 40, 70, 100};
+
+    /** 직업 단계(1~4). 지금까지 찍어 본 최고 레벨로 정해져서 환생해도 내려가지 않는다. 전직 전에는 0. */
+    public int tier() {
+        if (job < 0) return 0;
+        int t = 0;
+        for (int lv : TIER_LV) if (topLevel >= lv) t++;
+        return t;
+    }
+
+    public boolean canJob() { return topLevel >= JOB_LV; }
+
+    public String jobTitle() { return job < 0 ? "떠돌이 전사" : JOB_TIER[tier()] + " " + JOB[job]; }
+
+    /** 전투 화면에서 쓰는 그림 이름의 앞부분. */
+    public String look() { return job < 0 || tier() == 0 ? "w" : "c" + job + tier(); }
+
+    public String jobDesc(int j) {
+        int t = Math.max(1, job == j ? tier() : 1);
+        switch (j) {
+            case 0: return "체력 +" + 15 * t + "%, 받는 피해 -" + 6 * t + "%";
+            case 1: return "공격력 +" + 12 * t + "%, 공격속도 +" + 5 * t + "%";
+            case 2: return "체력 +" + 8 * t + "%, 공격력 +" + 5 * t + "%, 처치 회복 +" + 50 * t + "%";
+            default: return "기술 피해 +" + 20 * t + "%, 기술 대기 -" + 8 * t + "%, 치명타 +" + 2 * t + "%";
+        }
+    }
+
+    public String setJob(int j) {
+        if (!canJob()) return "레벨 " + JOB_LV + "부터 전직할 수 있어요";
+        if (job == j) return "이미 " + JOB[j] + "예요";
+        double k = hp / maxHp();
+        job = j;
+        hp = maxHp() * k;
+        if (ready) { fx("fx_levelup", WX, GROUND - 34, 70, 0.9, true, false); flashAt = time; pop(jobTitle() + "!", 0xFF7CE0FF, WX, true); }
+        return jobTitle() + "(으)로 전직했어요! " + jobDesc(j);
+    }
+
+    private double jobAtk() { int t = tier(); return job == 1 ? 1 + 0.12 * t : job == 2 ? 1 + 0.05 * t : 1; }
+    private double jobHp() { int t = tier(); return job == 0 ? 1 + 0.15 * t : job == 2 ? 1 + 0.08 * t : 1; }
+    private double jobTaken() { return job == 0 ? 1 - 0.06 * tier() : 1; }
+    private double jobSpeed() { return job == 1 ? 1 + 0.05 * tier() : 1; }
+    private double jobSkillDmg() { return job == 3 ? 1 + 0.2 * tier() : 1; }
+    private double jobSkillCd() { return job == 3 ? 1 - 0.08 * tier() : 1; }
+    private double jobHeal() { return job == 2 ? 1 + 0.5 * tier() : 1; }
+
+    // ---------- 파티 ----------
+
+    public static final String[] ALLY = {"궁수", "마법사", "사제"};
+    public static final int[] ALLY_STAGE = {10, 25, 45};
+    static final double[] ALLY_COST = {150, 600, 2500};
+    public transient double[] allyT = {1, 2, 3}, allyAnim = {-9, -9, -9};
+    public transient int[] allyFace = {1, 1, 1};
+
+    public int allyLv(int i) { return i == 0 ? ally0 : i == 1 ? ally1 : ally2; }
+    private void setAlly(int i, int v) { if (i == 0) ally0 = v; else if (i == 1) ally1 = v; else ally2 = v; }
+    public double allyCost(int i) { return ALLY_COST[i] * Math.pow(1.16, allyLv(i)); }
+    double allyPow(int i) { return 1 + 0.1 * (allyLv(i) - 1); }
+
+    public String allyDesc(int i) {
+        if (allyLv(i) == 0) return "스테이지 " + ALLY_STAGE[i] + " 도달 시 합류";
+        if (i == 0) return "멀리 있는 몬스터를 활로 쏜다 (공격력의 " + Math.round(35 * allyPow(0)) + "%)";
+        if (i == 1) return "몬스터 무리를 폭발로 날린다 (공격력의 " + Math.round(60 * allyPow(1)) + "%)";
+        return "전사의 체력을 회복시킨다 (" + String.format(java.util.Locale.US, "%.1f", 5 * (1 + 0.06 * (allyLv(2) - 1))) + "%)";
+    }
+
+    public String allyUp(int i) {
+        if (allyLv(i) == 0) return "스테이지 " + ALLY_STAGE[i] + "에 도달하면 " + ALLY[i] + "가 합류해요";
+        double c = allyCost(i);
+        if (gold < c) return "골드가 부족해요 (" + fmt(c) + "G 필요)";
+        gold -= c;
+        setAlly(i, allyLv(i) + 1);
+        return ALLY[i] + " Lv." + allyLv(i) + "! " + allyDesc(i);
+    }
+
+    /** 최고 스테이지에 따라 동료가 합류하고, 각자 알아서 싸운다. */
+    private void party(double dt) {
+        for (int i = 0; i < 3; i++) {
+            if (allyLv(i) == 0) {
+                if (bestStage < ALLY_STAGE[i]) continue;
+                setAlly(i, 1);
+                pop(ALLY[i] + " 합류!", 0xFF7CE0FF, WX, true);
+                fx("fx_levelup", allyX(i), GROUND - 34, 50, 0.9, true, false);
+            }
+            allyT[i] -= dt;
+            if (allyT[i] > 0) continue;
+            if (i == 2) {
+                if (hp >= maxHp() * 0.9) continue;
+                allyT[i] = 4;
+                double h = maxHp() * 0.05 * (1 + 0.06 * (allyLv(2) - 1));
+                hp = Math.min(maxHp(), hp + h);
+                allyAnim[i] = time;
+                fx("fx_holy", WX, GROUND - 30, 50, 0.7, true, false);
+                pop("+" + fmt(h), 0xFF7CF29C, WX, false);
+                continue;
+            }
+            // 화면에 나온 몬스터 중 하나를 고른다 (궁수는 멀리 있는 쪽, 마법사는 아무나)
+            Mon pick = null;
+            for (Mon m : mons) {
+                if (time - m.born < ENTRY_SEC || m.hp <= 0 || Math.abs(m.x - WX) > 105) continue;
+                if (pick == null || (i == 0 ? Math.abs(m.x - WX) > Math.abs(pick.x - WX) : rnd.nextInt(3) == 0)) pick = m;
+            }
+            if (pick == null) { allyT[i] = 0.2; continue; }
+            allyAnim[i] = time;
+            allyFace[i] = pick.side;
+            double dmg = atk() / (time < berserkUntil ? 1.8 : 1) * (0.9 + 0.2 * rnd.nextDouble()) * allyPow(i);
+            if (i == 0) {
+                allyT[i] = 1.1;
+                shot("fx_arrow", allyX(0), GROUND - 30, (float) pick.x, GROUND - 22, 0.14);
+                hit(pick, dmg * 0.35, false, null, 4.5);
+            } else {
+                allyT[i] = 3.5;
+                shot("fx_orb", allyX(1), GROUND - 34, (float) pick.x, GROUND - 22, 0.2);
+                fx("fx_boom", (float) pick.x, GROUND - 22, 56, 0.4, false, false);
+                double cx = pick.x;
+                for (Mon m : new ArrayList<>(mons)) if (time - m.born >= ENTRY_SEC && Math.abs(m.x - cx) <= 28) hit(m, dmg * 0.6, false, null, m == pick ? 8 : 4);
+            }
+        }
+    }
+
+    /** 동료가 서 있는 자리: 전사 뒤쪽 줄. */
+    public static float allyX(int i) { return WX + (i == 0 ? -17 : i == 1 ? 17 : 0); }
+
+    /** 동료에게서 몬스터로 날아가는 화살·마법. */
+    public static class Shot { public String key; public float x0, y0, x1, y1; public double born, dur; }
+    public transient ArrayList<Shot> shots = new ArrayList<>();
+
+    private void shot(String key, float x0, float y0, float x1, float y1, double dur) {
+        Shot h = new Shot();
+        h.key = key; h.x0 = x0; h.y0 = y0; h.x1 = x1; h.y1 = y1; h.dur = dur; h.born = time;
+        shots.add(h);
+        if (shots.size() > 12) shots.remove(0);
+    }
+
+    /** 자리를 비운 동안의 사냥 속도에 동료의 몫을 어림해 더한다. */
+    double partyMult() { return 1 + (ally0 > 0 ? 0.3 * allyPow(0) : 0) + (ally1 > 0 ? 0.25 * allyPow(1) : 0); }
+
     public double hungerMult() { return hunger <= 0 ? 0.5 : hunger < 30 ? 0.8 : 1.0; }
     public double moodMult() { return mood >= 50 ? 1.2 : mood <= 0 ? 0.8 : 1.0; }
 
@@ -142,19 +286,19 @@ public class GameState {
 
     public double atk() {
         return (10 + 3 * (level - 1) + 4 * atkUp) * levelMult() * (1 + itemBonus(wLv, wRar)) * (1 + 0.5 * itemBonus(cLv, cRar)) * hungerMult()
-                * soulMult() * (1 + 0.03 * pets()) * (time < berserkUntil ? 1.8 : 1);
+                * soulMult() * (1 + 0.03 * pets()) * jobAtk() * (time < berserkUntil ? 1.8 : 1);
     }
 
     public double maxHp() {
-        return (120 + 20 * (level - 1) + 30 * hpUp) * levelMult() * (1 + itemBonus(aLv, aRar)) * (1 + 0.5 * itemBonus(cLv, cRar)) * soulMult();
+        return (120 + 20 * (level - 1) + 30 * hpUp) * levelMult() * (1 + itemBonus(aLv, aRar)) * (1 + 0.5 * itemBonus(cLv, cRar)) * soulMult() * jobHp();
     }
 
-    public double critChance() { return 0.05 + 0.01 * critUp; }
+    public double critChance() { return 0.05 + 0.01 * critUp + (job == 3 ? 0.02 * tier() : 0); }
 
     public static final int SPD_MAX = 30;
 
     /** 한 번 휘두르는 데 걸리는 시간(초). 공격속도 훈련 한 번에 3%씩 빨라진다. */
-    public double atkInterval() { return 0.5 / (1 + 0.03 * spdUp); }
+    public double atkInterval() { return 0.5 / (1 + 0.03 * spdUp) / jobSpeed(); }
 
     /** 1초에 휘두르는 횟수. */
     public double atkSpeed() { return 1 / atkInterval(); }
@@ -276,6 +420,12 @@ public class GameState {
         decay(dt);
         for (int i = fxs.size() - 1; i >= 0; i--) if (time - fxs.get(i).born > fxs.get(i).dur) fxs.remove(i);
         for (int i = corpses.size() - 1; i >= 0; i--) if (time - corpses.get(i).born > 0.8) corpses.remove(i);
+        for (int i = shots.size() - 1; i >= 0; i--) if (time - shots.get(i).born > shots.get(i).dur) shots.remove(i);
+        if (level > topLevel) {
+            int before = tier();
+            topLevel = level;
+            if (tier() > before) { flashAt = time; pop(jobTitle() + " 승급!", 0xFF7CE0FF, WX, true); fx("fx_levelup", WX, GROUND - 34, 80, 0.9, true, false); }
+        }
         if (!dead && time >= nextIdle) say(hunger <= 0 ? Lines.STARVING : hunger < 30 ? Lines.HUNGRY : Lines.IDLE);
         if (dead) {
             reviveT -= dt;
@@ -305,7 +455,7 @@ public class GameState {
             m.tAtk -= dt;
             if (m.tAtk > 0) continue;
             m.tAtk = 1.4;
-            double dmg = monAtkAt(stage) * (m.boss ? 1.8 : 0.75) * (0.9 + 0.2 * rnd.nextDouble());
+            double dmg = monAtkAt(stage) * (m.boss ? 1.8 : 0.75) * (0.9 + 0.2 * rnd.nextDouble()) * jobTaken();
             hp -= dmg;
             m.atkAt = time; hurtAnim = time + 0.12;
             pop(fmt(dmg), 0xFFFF6B6B, WX, false);
@@ -319,6 +469,7 @@ public class GameState {
             }
         }
 
+        party(dt);
         Mon t = pickTarget();
         castSkills(dt, t);
         if (t != null && t.hp <= 0) t = pickTarget();
@@ -386,7 +537,7 @@ public class GameState {
             if (cast || skillT[i] > 0) continue;
             if (i == HEAL && hp > maxHp() * 0.6) continue;   // 치유는 체력이 깎였을 때만
             if (i != HEAL && i != BERSERK && (t == null || t.hp <= 0)) continue;
-            skillT[i] = SKILL_CD[i];
+            skillT[i] = SKILL_CD[i] * jobSkillCd();
             cast = true;
             castSkill = i; castAt = time;
             if (i == HEAL) {
@@ -399,7 +550,7 @@ public class GameState {
                 fx("fx_rage", WX, GROUND - 24, 70, 0.7, false, false);
                 pop("광폭화!", 0xFFFF6B6B, WX, true);
             } else {
-                double dmg = atk() * SKILL_DMG[i] * (0.9 + 0.2 * rnd.nextDouble());
+                double dmg = atk() * SKILL_DMG[i] * jobSkillDmg() * (0.9 + 0.2 * rnd.nextDouble());
                 atkAnim = time;
                 hitStop = Math.max(hitStop, 0.08);
                 if (i == METEOR || i == BOLT) flashAt = time;
@@ -453,7 +604,7 @@ public class GameState {
         if (m.boss || m.golden || mons.size() < 6 || rnd.nextInt(3) == 0) pop("+" + fmt(g) + "G", 0xFFFFD34D, (float) m.x, m.golden);
         gainExp(e);
         if (rnd.nextDouble() < (m.boss ? 0.35 : 0.08)) drop(m.boss, true);
-        hp = Math.min(maxHp(), hp + maxHp() * (m.boss ? 1 : 0.08 * sw));
+        hp = Math.min(maxHp(), hp + maxHp() * (m.boss ? 1 : 0.08 * sw * jobHeal()));
         if (m.boss) {
             if (!boss) return;   // 쓰러졌다 일어난 뒤에 남아 있던 보스
             boss = false; kills = 0; stage++;
@@ -549,7 +700,7 @@ public class GameState {
         bankSec += sec;
         // 평균 공격력으로 한 마리 잡는 시간을 어림한다 (스테이지는 올리지 않는다)
         double mult = (m0 + hungerMult()) / 2 / hungerMult();
-        double avg = atk() * mult * (1 + critChance());
+        double avg = atk() * mult * (1 + critChance()) * partyMult();
         double hits = Math.ceil(monHpAt(stage) / avg);
         double killTime = hits * atkInterval() + 0.6;
         // 버티지 못하는 스테이지라면 쓰러지는 시간만큼 느려진다

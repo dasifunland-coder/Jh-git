@@ -20,7 +20,7 @@ public class MenuPanel extends LinearLayout {
         void close();
     }
 
-    public static final int FEED = 0, CHEER = 1, UP_ATK = 2, UP_HP = 3, UP_CRIT = 4, REBIRTH = 5, UP_SPD = 6, ROAM = 7;
+    public static final int FEED = 0, CHEER = 1, UP_ATK = 2, UP_HP = 3, UP_CRIT = 4, REBIRTH = 5, UP_SPD = 6, ROAM = 7, JOB0 = 10, ALLY0 = 20;
 
     private final Host host;
     private final float d;
@@ -28,6 +28,9 @@ public class MenuPanel extends LinearLayout {
     private final TextView feedBtn, cheerBtn, rebirthBtn, rebirthInfo, roamBtn;
     private final TextView[] upBtn = new TextView[4], item = new TextView[3];
     private final ImageView[] icon = new ImageView[3], skill = new ImageView[GameState.SKILL.length];
+    private final LinearLayout[] page = new LinearLayout[3];
+    private final TextView[] tab = new TextView[3], jobBtn = new TextView[4], allyBtn = new TextView[3];
+    private TextView jobInfo, allyInfo;
     private final TextView[] skillLabel = new TextView[GameState.SKILL.length];
 
     public MenuPanel(Context c, Host h) {
@@ -73,15 +76,37 @@ public class MenuPanel extends LinearLayout {
         msg.setMinHeight(dp(36));
         addView(msg, top(6));
 
-        addView(section("돌봄"), top(2));
+        // 내용이 많아서 세 쪽으로 나눈다
+        LinearLayout tb = row();
+        final String[] tn = {"성장", "전직·파티", "장비·환생"};
+        for (int i = 0; i < 3; i++) {
+            final int n = i;
+            page[i] = new LinearLayout(c);
+            page[i].setOrientation(VERTICAL);
+            tab[i] = label(13, 0xFF2B2540, true);
+            tab[i].setText(tn[i]);
+            tab[i].setGravity(Gravity.CENTER);
+            tab[i].setPadding(dp(4), dp(7), dp(4), dp(7));
+            tab[i].setOnClickListener(new OnClickListener() {
+                @Override public void onClick(View v) { show(n); }
+            });
+            LayoutParams tl = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1);
+            tl.leftMargin = tl.rightMargin = dp(3);
+            tb.addView(tab[i], tl);
+        }
+        addView(tb, top(2));
+        for (int i = 0; i < 3; i++) addView(page[i], top(6));
+        LinearLayout pg = page[0];
+
+        pg.addView(section("돌봄"), top(2));
         LinearLayout r1 = row();
         feedBtn = button(r1, FEED, 0xFFFFE9B8);
         cheerBtn = button(r1, CHEER, 0xFFFFE9B8);
         iconTop(feedBtn, "i_meat");
         iconTop(cheerBtn, "i_cheer");
-        addView(r1, top(4));
+        pg.addView(r1, top(4));
 
-        addView(section("훈련 (골드 사용 · 누르고 있으면 계속 올라요)"), top(10));
+        pg.addView(section("훈련 (골드 사용 · 누르고 있으면 계속 올라요)"), top(10));
         LinearLayout r2 = row();
         upBtn[0] = button(r2, UP_ATK, 0xFFE3ECFF);
         upBtn[1] = button(r2, UP_HP, 0xFFE3ECFF);
@@ -93,9 +118,9 @@ public class MenuPanel extends LinearLayout {
         iconTop(upBtn[0], "i_atk");
         iconTop(upBtn[1], "i_hp");
         iconTop(upBtn[2], "i_crit");
-        addView(r2, top(4));
+        pg.addView(r2, top(4));
 
-        addView(section("기술 (레벨이 오르면 배우고, 알아서 써요)"), top(10));
+        pg.addView(section("기술 (레벨이 오르면 배우고, 알아서 써요)"), top(10));
         LinearLayout rs = row();
         for (int i = 0; i < skill.length; i++) {
             LinearLayout col = new LinearLayout(c);
@@ -109,9 +134,34 @@ public class MenuPanel extends LinearLayout {
             col.addView(skillLabel[i]);
             rs.addView(col, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
         }
-        addView(rs, top(4));
+        pg.addView(rs, top(4));
 
-        addView(section("환생 (처음부터 다시 시작하고 영구 보너스를 받아요)"), top(10));
+        pg = page[1];
+        pg.addView(section("전직 (레벨 " + GameState.JOB_LV + "부터 · 언제든 바꿀 수 있어요)"), top(2));
+        LinearLayout rj = row();
+        for (int i = 0; i < 4; i++) {
+            jobBtn[i] = button(rj, JOB0 + i, 0xFFEDE6FF);
+            iconTop(jobBtn[i], "c" + i + "1_icon", 40);
+        }
+        pg.addView(rj, top(4));
+        jobInfo = label(12, 0xFF4A4460, false);
+        jobInfo.setMinLines(2);
+        pg.addView(jobInfo, top(4));
+
+        pg.addView(section("파티 (스테이지를 올리면 합류 · 골드로 강화 · 누르고 있으면 계속)"), top(10));
+        LinearLayout ra = row();
+        for (int i = 0; i < 3; i++) {
+            allyBtn[i] = button(ra, ALLY0 + i, 0xFFDFF3E4);
+            iconTop(allyBtn[i], "a" + i + "_icon", 40);
+            holdRepeat(allyBtn[i], ALLY0 + i);
+        }
+        pg.addView(ra, top(4));
+        allyInfo = label(12, 0xFF4A4460, false);
+        allyInfo.setMinLines(3);
+        pg.addView(allyInfo, top(4));
+
+        pg = page[2];
+        pg.addView(section("환생 (처음부터 다시 시작하고 영구 보너스를 받아요)"), top(2));
         LinearLayout r3 = row();
         ImageView emblem = new ImageView(c);
         emblem.setImageResource(res("i_rebirth"));
@@ -121,7 +171,7 @@ public class MenuPanel extends LinearLayout {
         il.leftMargin = dp(8);
         r3.addView(rebirthInfo, il);
         rebirthBtn = button(r3, REBIRTH, 0xFFFFD9C7);
-        addView(r3, top(4));
+        pg.addView(r3, top(4));
 
         LinearLayout rr = row();
         TextView rl = label(12, 0xFF8A8399, true);
@@ -129,9 +179,9 @@ public class MenuPanel extends LinearLayout {
         rr.addView(rl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 2.2f));
         roamBtn = button(rr, ROAM, 0xFFDFF3E4);
         roamBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
-        addView(rr, top(10));
+        pg.addView(rr, top(10));
 
-        addView(section("장비 (더 좋은 것을 주우면 자동으로 바꿔요)"), top(10));
+        pg.addView(section("장비 (더 좋은 것을 주우면 자동으로 바꿔요)"), top(10));
         for (int i = 0; i < 3; i++) {
             item[i] = label(13, 0xFF2B2540, true);
             icon[i] = new ImageView(c);
@@ -140,12 +190,24 @@ public class MenuPanel extends LinearLayout {
             LayoutParams tl = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1);
             tl.leftMargin = dp(8);
             ir.addView(item[i], tl);
-            addView(ir, top(3));
+            pg.addView(ir, top(3));
+        }
+        show(0);
+    }
+
+    public void show(int n) {
+        for (int i = 0; i < 3; i++) {
+            page[i].setVisibility(i == n ? VISIBLE : GONE);
+            GradientDrawable g = new GradientDrawable();
+            g.setColor(i == n ? 0xFF2B2540 : 0xFFECE8F4);
+            g.setCornerRadius(dp(12));
+            tab[i].setBackground(g);
+            tab[i].setTextColor(i == n ? 0xFFFFFFFF : 0xFF4A4460);
         }
     }
 
     public void refresh(GameState s, String message) {
-        title.setText("Lv." + s.level + " 떠돌이 전사 · " + GameState.ZONE[s.zone()] + " " + s.stage);
+        title.setText("Lv." + s.level + " " + s.jobTitle() + " · " + GameState.ZONE[s.zone()] + " " + s.stage);
         gold.setText(GameState.fmt(s.gold) + " G     경험치 " + (int) (100 * s.exp / s.expNeed()) + "%");
         stats.setText("공격력 " + GameState.fmt(s.atk()) + "  ·  체력 " + GameState.fmt(s.maxHp())
                 + "  ·  치명타 " + Math.round(s.critChance() * 100) + "%"
@@ -181,6 +243,23 @@ public class MenuPanel extends LinearLayout {
             skill[i].setAlpha(has ? 1f : 0.3f);
             skillLabel[i].setText(has ? GameState.SKILL[i] : "Lv." + GameState.SKILL_LV[i]);
         }
+        for (int i = 0; i < 4; i++) {
+            jobBtn[i].setText(GameState.JOB[i] + (s.job == i ? " ✓" : ""));
+            jobBtn[i].setAlpha(!s.canJob() ? 0.45f : s.job == i || s.job < 0 ? 1f : 0.7f);
+            // 고른 직업은 지금 단계의 모습으로 보여준다
+            if (s.job == i && s.tier() != shownTier[i]) { shownTier[i] = s.tier(); iconTop(jobBtn[i], "c" + i + s.tier() + "_icon", 40); }
+        }
+        jobInfo.setText(!s.canJob() ? "레벨 " + GameState.JOB_LV + "이 되면 네 가지 길 중 하나를 고를 수 있어요.\n레벨 40·70·100에 한 단계씩 승급해요."
+                : s.job < 0 ? "직업을 골라 보세요. 레벨 40·70·100에 한 단계씩 승급하며 모습과 능력이 바뀌어요."
+                : s.jobTitle() + ": " + s.jobDesc(s.job));
+        StringBuilder ad = new StringBuilder();
+        for (int i = 0; i < 3; i++) {
+            int lv = s.allyLv(i);
+            allyBtn[i].setText(lv == 0 ? GameState.ALLY[i] + "\n스테이지 " + GameState.ALLY_STAGE[i] : GameState.ALLY[i] + " Lv." + lv + "\n" + GameState.fmt(s.allyCost(i)) + " G");
+            allyBtn[i].setAlpha(lv > 0 && s.gold >= s.allyCost(i) ? 1f : 0.45f);
+            ad.append(i > 0 ? "\n" : "").append(GameState.ALLY[i]).append(": ").append(s.allyDesc(i));
+        }
+        allyInfo.setText(ad);
         int gain = s.rebirthGain();
         rebirthInfo.setText("영혼석 " + s.souls + "개 (능력치·골드 +" + (s.souls * 5) + "%)\n동료 펫 " + s.pets() + "/" + GameState.PET.length
                 + (s.pets() > 0 ? " · " + GameState.PET[s.pets() - 1] : ""));
@@ -192,6 +271,7 @@ public class MenuPanel extends LinearLayout {
 
     private final Handler hold = new Handler(Looper.getMainLooper());
     private Runnable holdTask;
+    private final int[] shownTier = {1, 1, 1, 1};
     private boolean repeating;
 
     /** 지금 실행 중인 동작이 누르고 있어서 반복된 것인지. */
@@ -242,9 +322,13 @@ public class MenuPanel extends LinearLayout {
     }
 
     /** 버튼 글자 위에 그림 아이콘을 올린다. */
-    private void iconTop(TextView b, String name) {
-        Drawable d = getResources().getDrawable(res(name), null);
-        d.setBounds(0, 0, dp(30), dp(30));
+    private void iconTop(TextView b, String name) { iconTop(b, name, 30); }
+
+    private void iconTop(TextView b, String name, int size) {
+        int id = res(name);
+        if (id == 0) return;
+        Drawable d = getResources().getDrawable(id, null);
+        d.setBounds(0, 0, dp(size), dp(size));
         b.setCompoundDrawables(null, d, null, null);
         b.setCompoundDrawablePadding(dp(2));
     }

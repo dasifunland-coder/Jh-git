@@ -27,6 +27,8 @@ public class RenderTest {
         GameState s = new GameState();
         s.rnd = new Random(7);
         s.stage = stage; s.boss = boss; s.kills = 4; s.level = stage * 2; s.atkUp = stage * 2; s.hpUp = stage * 3;
+        s.topLevel = s.level; s.bestStage = stage;
+        if (stage >= 13) s.job = stage % 4;
         for (double t = 0; t < seconds; t += 0.05) s.update(0.05);
         return s;
     }
@@ -81,6 +83,18 @@ public class RenderTest {
         mc.drawColor(0xFFDCE8F2);
         m.draw(mc);
         save(mb, "menu.png");
+        for (int pgN = 1; pgN <= 2; pgN++) {
+            m.show(pgN);
+            m.refresh(s, null);
+            m.measure(View.MeasureSpec.makeMeasureSpec(680, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            m.layout(0, 0, m.getMeasuredWidth(), m.getMeasuredHeight());
+            Bitmap pb = Bitmap.createBitmap(m.getMeasuredWidth(), m.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
+            Canvas pc = new Canvas(pb);
+            pc.drawColor(0xFFDCE8F2);
+            m.draw(pc);
+            save(pb, "menu" + (pgN + 1) + ".png");
+        }
     }
 
     private void save(Bitmap b, String name) throws Exception {

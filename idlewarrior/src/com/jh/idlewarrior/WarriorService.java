@@ -317,7 +317,10 @@ public class WarriorService extends Service implements MenuPanel.Host {
                     m = s.rebirth();
                 }
                 break;
-            default: return;
+            default:
+                if (id >= MenuPanel.ALLY0 && id < MenuPanel.ALLY0 + 3) m = s.allyUp(id - MenuPanel.ALLY0);
+                else if (id >= MenuPanel.JOB0 && id < MenuPanel.JOB0 + 4) m = s.setJob(id - MenuPanel.JOB0);
+                else return;
         }
         // 누르고 있어서 반복되는 훈련은 처음 한 번만 진동한다
         if (!menu.repeating()) Game.vibrate(this, 20);

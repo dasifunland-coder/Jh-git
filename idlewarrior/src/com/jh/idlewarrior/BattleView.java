@@ -107,6 +107,8 @@ public class BattleView extends View {
             c.restore();
         }
 
+        for (int i = 2; i >= 0; i--) if (s.allyLv(i) > 0) ally(c, s, i, t);
+
         // 몬스터: 뒷줄부터 그려서 앞줄이 위에 오게 한다
         order.clear();
         order.addAll(s.mons);
@@ -151,6 +153,19 @@ public class BattleView extends View {
         fill.setColor(s.feverOn() ? 0xFFFF8A1F : 0xFFFFD34D);
         r.set(WX - 18, GROUND - 54, WX - 18 + 36 * Math.max(0, Math.min(1, fk)), GROUND - 51.5f);
         c.drawRoundRect(r, 1.5f, 1.5f, fill);
+
+        // 동료가 쏜 화살과 마법
+        for (GameState.Shot h : s.shots) {
+            float k = (float) ((t - h.born) / h.dur);
+            if (k < 0 || k >= 1) continue;
+            float x = h.x0 + (h.x1 - h.x0) * k, y = h.y0 + (h.y1 - h.y0) * k - (float) Math.sin(k * Math.PI) * 8;
+            r.set(x - 11, y - 11, x + 11, y + 11);
+            bmp.setColorFilter(null);
+            c.save();
+            c.scale(h.x1 < h.x0 ? -1 : 1, 1, x, y);
+            draw(c, h.key);
+            c.restore();
+        }
 
         // 이펙트
         for (GameState.Fx f : s.fxs) {
@@ -250,12 +265,30 @@ public class BattleView extends View {
         c.translate(0, bob);
         r.set(left, top, left + 100 * k, top + 100 * k);
         bmp.setColorFilter(null);
-        draw(c, "w_body");
+        String look = s.look();
+        draw(c, look + "_body");
         boolean sad = s.hunger <= 0 || s.mood <= 0;
-        draw(c, s.dead ? "w_face_dead" : sad ? "w_face_sad" : "w_face_normal");
+        draw(c, look + (s.dead ? "_face_dead" : sad ? "_face_sad" : "_face_normal"));
         float swing = s.dead ? 40 : pulse(t - s.atkAnim, 0.2f) * 95;
         c.rotate(swing, left + 64 * k, top + 66 * k);
-        draw(c, "w_weapon");
+        draw(c, look + "_weapon");
+        c.restore();
+    }
+
+    /** 파티 동료: 전사 뒤쪽 줄에 조금 작게 서서 각자 싸운다. */
+    private void ally(Canvas c, GameState s, int i, double t) {
+        final float k = 0.46f, x = GameState.allyX(i), gy = GROUND - 9;
+        float left = x - 45 * k, top = gy + 2 - 92 * k;
+        float bob = (float) Math.sin(t * 3 + i * 2) * 1f;
+        c.save();
+        c.scale(s.dead ? 1 : s.allyFace[i], 1, x, 0);
+        c.translate(0, s.travel ? -Math.abs((float) Math.sin(t * 11 + i)) * 2.5f : bob);
+        r.set(left, top, left + 100 * k, top + 100 * k);
+        bmp.setColorFilter(null);
+        draw(c, "a" + i + "_body");
+        draw(c, "a" + i + (s.dead ? "_face_sad" : "_face_normal"));
+        c.rotate(pulse(t - s.allyAnim[i], 0.25f) * (i == 0 ? 25 : 60), left + 64 * k, top + 66 * k);
+        draw(c, "a" + i + "_weapon");
         c.restore();
     }
 
