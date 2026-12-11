@@ -1,0 +1,47 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="fur" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#4A4560"/><stop offset="1" stop-color="#2E2A42"/></radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE27A"/><stop offset="1" stop-color="#E0A42A"/></linearGradient>
+<linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6DCC4"/></linearGradient>
+</defs>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="52" cy="92" rx="28" ry="3.5" fill="#2B2540" opacity="0.2" stroke="none"/>
+<line x1="20" y1="20" x2="20" y2="91" stroke-width="5"/>
+<line x1="20" y1="20" x2="20" y2="91" stroke="#E0A42A" stroke-width="2.5"/>
+<path d="M20 10 L14 22 L20 19 L26 22 Z" fill="url(#gold)"/>
+<path d="M70 70 Q84 66 86 54 Q80 60 72 62 Z" fill="url(#fur)"/>
+<rect x="40" y="80" width="9" height="11" rx="3" fill="url(#fur)"/>
+<rect x="56" y="80" width="9" height="11" rx="3" fill="url(#fur)"/>
+<path d="M38 91 h13 v-3 h-13 Z M54 91 h13 v-3 h-13 Z" fill="url(#gold)"/>
+<path d="M38 58 Q37 82 52 83 Q68 82 67 58 Z" fill="url(#fur)"/>
+<path d="M38 70 L67 70 L64 84 L41 84 Z" fill="url(#cloth)"/>
+<path d="M48 70 L57 70 L55 86 L50 86 Z" fill="url(#gold)"/>
+<path d="M36 58 Q52 66 69 58 L67 65 Q52 72 38 65 Z" fill="url(#gold)"/>
+<line x1="44" y1="61" x2="44" y2="67" stroke-width="1.2"/>
+<line x1="52" y1="63" x2="52" y2="69" stroke-width="1.2"/>
+<line x1="60" y1="61" x2="60" y2="67" stroke-width="1.2"/>
+<path d="M66 60 Q74 66 70 74" fill="none" stroke-width="6"/>
+<path d="M66 60 Q74 66 70 74" fill="none" stroke="#3A3550" stroke-width="3.5"/>
+<path d="M58 22 L66 2 L70 26 Z" fill="url(#fur)"/>
+<path d="M62 20 L66 8 L67.5 23 Z" fill="#E0A42A" stroke-width="1"/>
+<path d="M38 24 L38 4 L50 22 Z" fill="url(#fur)"/>
+<path d="M41 21 L40 10 L46 20 Z" fill="#E0A42A" stroke-width="1"/>
+<path d="M33 30 Q36 18 54 18 Q74 18 74 36 Q74 52 56 54 Q46 55 40 50 L22 44 Q16 40 22 36 L32 34 Z" fill="url(#fur)"/>
+<path d="M30 36 Q50 22 74 34 L74 46 Q66 42 64 54 L56 54 Q48 36 30 36 Z" fill="url(#gold)"/>
+<path d="M30 36 Q50 22 74 34" fill="none"/>
+<line x1="68" y1="40" x2="74" y2="42" stroke-width="1.2"/>
+<line x1="66" y1="46" x2="72" y2="48" stroke-width="1.2"/>
+<circle cx="52" cy="27" r="3" fill="#3AB8C4"/>
+<ellipse cx="19" cy="40" rx="3.5" ry="2.8" fill="#2B2540"/>
+<path d="M22 44 Q30 48 38 46" fill="none"/>
+<path d="M29 46 L30 49 L32 46.5 Z" fill="#FFFFFF" stroke-width="1"/>
+<path d="M36 40 L48 36 L46 42 Z" fill="#FFF2B0"/>
+<path d="M38 40 L46 37.5" stroke="#E04040" stroke-width="2.5"/>
+<path d="M34 34 L48 31" stroke-width="2.5"/>
+<path d="M30 62 Q24 58 21 60" fill="none" stroke-width="7"/>
+<path d="M30 62 Q24 58 21 60" fill="none" stroke="#3A3550" stroke-width="4.5"/>
+<circle cx="20" cy="60" r="4.5" fill="url(#fur)"/>
+<path d="M30 58 Q36 54 40 60 L38 66 Q32 66 30 58 Z" fill="url(#fur)"/>
+<rect x="24" y="57" width="6" height="6" rx="1.5" fill="url(#gold)"/>
+</g>
+</svg>

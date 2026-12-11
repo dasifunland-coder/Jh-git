@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="b" cx="0.4" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#5a6fb0"/>
+<stop offset="1" stop-color="#2e3a78"/>
+</radialGradient>
+<radialGradient id="l" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#fffbd0"/>
+<stop offset="0.5" stop-color="#9ff5ff"/>
+<stop offset="1" stop-color="#3fc8e0" stop-opacity="0.3"/>
+</radialGradient>
+<linearGradient id="f" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#4fb6b0"/>
+<stop offset="1" stop-color="#2d7c86"/>
+</linearGradient>
+</defs>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="52" cy="92" rx="30" ry="3" fill="#2B2540" opacity="0.25" stroke="none"/>
+<path d="M78 58 L95 44 Q92 58 96 72 Z" fill="url(#f)"/>
+<path d="M50 30 Q58 20 66 28 Q72 24 74 32 Z" fill="url(#f)"/>
+<path d="M44 82 L36 91 L52 91 Z" fill="url(#f)"/>
+<path d="M66 82 L62 91 L76 91 Z" fill="url(#f)"/>
+<path d="M18 56 Q20 30 50 30 Q80 30 82 58 Q82 84 52 86 Q22 86 18 66 Z" fill="url(#b)"/>
+<path d="M20 60 Q38 76 62 60 Q60 80 44 82 Q24 80 20 60 Z" fill="#e8dcc0"/>
+<path d="M20 60 Q38 70 62 60 Q44 66 22 63 Z" fill="#7a1f3d"/>
+<path d="M24 61 L26 67 L29 62 L32 68 L35 63 L38 69 L41 63 L45 68 L48 62 L52 66 L56 61" fill="#fff" stroke-width="1.5"/>
+<path d="M27 74 L30 70 L33 75 L37 70 L41 75 L45 70 L49 74" fill="#fff" stroke-width="1.5"/>
+<path d="M36 32 Q28 14 16 16" fill="none"/>
+<circle cx="14" cy="18" r="6" fill="url(#l)"/>
+<circle cx="13" cy="16.5" r="1.5" fill="#fff" stroke="none"/>
+<circle cx="40" cy="46" r="8" fill="#fff"/>
+<circle cx="38" cy="47" r="4.5" fill="#2B2540"/>
+<circle cx="36.5" cy="45.5" r="1.6" fill="#fff" stroke="none"/>
+<path d="M31 38 L46 41" fill="none"/>
+<path d="M60 46 Q66 50 60 54 M66 44 Q72 50 66 56" fill="none" stroke-width="1.5"/>
+<circle cx="60" cy="38" r="1.8" fill="#9ff5ff" stroke="none"/>
+<circle cx="70" cy="44" r="1.4" fill="#9ff5ff" stroke="none"/>
+<circle cx="66" cy="70" r="1.6" fill="#9ff5ff" stroke="none"/>
+<path d="M54 74 Q60 78 58 84 Q52 80 54 74 Z" fill="url(#f)"/>
+</g>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="slash" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.45" stop-color="#CFF1FF"/>
+      <stop offset="1" stop-color="#6EC3FF"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.55">
+      <stop offset="0" stop-color="#BFE8FF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#6EC3FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="50" cy="92" rx="22" ry="3" fill="#6EC3FF" opacity="0.25"/>
+  <ellipse cx="50" cy="42" rx="46" ry="34" fill="url(#glow)"/>
+  <path d="M8 70 C 6 -4, 94 -4, 92 70 C 82 22, 18 22, 8 70 Z" fill="#9FDBFF" opacity="0.35"/>
+  <path d="M12 62 C 12 4, 88 4, 88 62 C 78 30, 22 30, 12 62 Z" fill="url(#slash)" stroke="#2B2540" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M20 50 C 26 18, 74 18, 80 50 C 70 28, 30 28, 20 50 Z" fill="#FFFFFF" opacity="0.85"/>
+  <path d="M30 34 C 40 24, 60 24, 70 34" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+  <path d="M18 72 C 22 54, 30 44, 38 40" fill="none" stroke="#9FDBFF" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+  <path d="M82 72 C 78 54, 70 44, 62 40" fill="none" stroke="#9FDBFF" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+  <polygon points="86,14 88,20 94,22 88,24 86,30 84,24 78,22 84,20" fill="#FFFFFF" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="14,24 15.5,28 19.5,29.5 15.5,31 14,35 12.5,31 8.5,29.5 12.5,28" fill="#DFF5FF" stroke="#2B2540" stroke-width="1.3" stroke-linejoin="round"/>
+  <circle cx="50" cy="8" r="2" fill="#FFFFFF" stroke="#2B2540" stroke-width="1.2"/>
+  <circle cx="26" cy="78" r="1.6" fill="#BFE8FF" opacity="0.8"/>
+  <circle cx="74" cy="80" r="1.6" fill="#BFE8FF" opacity="0.8"/>
+</svg>

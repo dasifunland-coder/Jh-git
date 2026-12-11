@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="body" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#6E82C9"/>
+      <stop offset="1" stop-color="#34407A"/>
+    </radialGradient>
+    <radialGradient id="head" cx="35%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#7A8ED4"/>
+      <stop offset="1" stop-color="#3A4684"/>
+    </radialGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8E5BB8"/>
+      <stop offset="1" stop-color="#43296E"/>
+    </linearGradient>
+    <linearGradient id="bone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBF3DE"/>
+      <stop offset="1" stop-color="#CDBB92"/>
+    </linearGradient>
+    <radialGradient id="eye" cx="50%" cy="50%" r="60%">
+      <stop offset="0" stop-color="#FFF6A8"/>
+      <stop offset="1" stop-color="#FF9A2E"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#7FF6FF"/>
+      <stop offset="1" stop-color="#2BB3D9"/>
+    </radialGradient>
+  </defs>
+
+  <!-- ground shadow -->
+  <ellipse cx="54" cy="92" rx="38" ry="4" fill="#2B2540" opacity="0.3"/>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- back wing -->
+    <path d="M60 54 L72 18 Q82 11 97 13 Q91 22 95 31 Q86 31 88 41 Q79 39 78 49 Q70 47 66 57 Z" fill="url(#wing)"/>
+    <path d="M60 54 L72 18 L97 13 M72 18 L95 31 M72 18 L88 41 M72 18 L78 49" fill="none" stroke="#E9DDBE" stroke-width="1.6"/>
+    <circle cx="72" cy="18" r="2.2" fill="url(#bone)"/>
+
+    <!-- tail -->
+    <path d="M72 70 Q84 76 88 68 Q92 60 88 53 Q96 60 95 70 Q92 84 76 84 Z" fill="url(#body)"/>
+    <polygon points="88,53 97,44 94,58" fill="url(#bone)"/>
+    <polygon points="92,64 99,62 94,70" fill="url(#bone)"/>
+    <polygon points="86,78 92,82 84,83" fill="url(#bone)"/>
+
+    <!-- front wing -->
+    <path d="M52 56 L46 16 Q40 6 26 7 Q32 15 28 22 Q37 23 35 32 Q43 32 42 42 Q48 44 46 52 Z" fill="url(#wing)"/>
+    <path d="M52 56 L46 16 L26 7 M46 16 L28 22 M46 16 L35 32 M46 16 L42 42" fill="none" stroke="#E9DDBE" stroke-width="1.6"/>
+    <circle cx="46" cy="16" r="2.2" fill="url(#bone)"/>
+
+    <!-- back spikes -->
+    <polygon points="58,51 62,41 66,50" fill="url(#bone)"/>
+    <polygon points="66,52 72,44 73,55" fill="url(#bone)"/>
+    <polygon points="73,57 80,52 78,62" fill="url(#bone)"/>
+
+    <!-- body -->
+    <ellipse cx="58" cy="68" rx="22" ry="19" fill="url(#body)"/>
+
+    <!-- back leg -->
+    <ellipse cx="70" cy="78" rx="11" ry="10" fill="url(#body)"/>
+    <path d="M60 92 Q58 84 67 83 L79 83 Q85 85 83 92 Z" fill="#3A4684"/>
+    <polygon points="60,92 57,89 61,88" fill="url(#bone)"/>
+    <polygon points="65,92 63,88 67,88" fill="url(#bone)"/>
+
+    <!-- belly plates -->
+    <path d="M38 62 Q46 54 55 60 Q59 76 51 88 Q39 87 36 75 Z" fill="url(#bone)"/>
+    <path d="M39 67 Q47 64 56 66 M38 73 Q47 70 57 72 M39 79 Q47 77 55 79 M42 84 Q48 83 53 84" fill="none" stroke-width="1.2"/>
+    <!-- chest rune glow -->
+    <path d="M47 70 L49 66 L51 70 L49 75 Z" fill="url(#glow)" stroke-width="1.2"/>
+
+    <!-- front leg -->
+    <path d="M40 70 Q29 74 31 85 L29 92 L47 92 Q47 83 45 77 Z" fill="url(#body)"/>
+    <polygon points="29,92 25,90 29,87" fill="url(#bone)"/>
+    <polygon points="34,92 31,88 35,88" fill="url(#bone)"/>
+    <polygon points="39,92 37,88 41,88" fill="url(#bone)"/>
+
+    <!-- neck -->
+    <path d="M46 58 Q37 52 35 43 L47 38 Q50 48 56 53 Z" fill="url(#body)"/>
+
+    <!-- horns -->
+    <path d="M42 33 Q53 23 64 25 Q54 28 47 38 Z" fill="url(#bone)"/>
+    <path d="M33 28 Q39 13 57 8 Q46 16 42 31 Z" fill="url(#bone)"/>
+    <path d="M38 22 L42 21 M41 17 L45 17" fill="none" stroke-width="1.2"/>
+
+    <!-- cheek frills -->
+    <polygon points="44,44 54,45 46,49" fill="url(#bone)"/>
+    <polygon points="42,49 50,54 42,53" fill="url(#bone)"/>
+
+    <!-- head -->
+    <path d="M12 40 Q10 32 18 30 Q24 22 34 24 Q47 24 48 36 Q50 48 40 52 Q30 56 20 52 L10 50 Q5 46 12 40 Z" fill="url(#head)"/>
+    <!-- lower jaw -->
+    <path d="M10 50 Q20 59 35 54 Q28 50 20 50 Z" fill="#2E3870"/>
+    <!-- fangs -->
+    <polygon points="13,50 15,54 17,50" fill="#FFFFFF" stroke-width="1.2"/>
+    <polygon points="20,51 22,55 24,51" fill="#FFFFFF" stroke-width="1.2"/>
+    <!-- nose horn -->
+    <polygon points="14,33 11,26 19,30" fill="url(#bone)"/>
+    <!-- nostril -->
+    <ellipse cx="11" cy="41" rx="1.2" ry="1.6" fill="#2B2540" stroke="none"/>
+    <!-- brow ridge -->
+    <path d="M19 33 Q26 29 34 33 L32 35 Q26 32 20 35 Z" fill="url(#bone)" stroke-width="1.5"/>
+    <!-- eye -->
+    <ellipse cx="26" cy="40" rx="5.2" ry="4.3" fill="url(#eye)"/>
+    <ellipse cx="25" cy="40" rx="1.2" ry="3.2" fill="#2B2540" stroke="none"/>
+    <circle cx="27.5" cy="38.3" r="1.1" fill="#FFFFFF" stroke="none"/>
+    <!-- forehead gem -->
+    <circle cx="36" cy="30" r="2.4" fill="url(#glow)" stroke-width="1.5"/>
+    <!-- scale marks -->
+    <path d="M38 40 Q40 42 38 44 M42 38 Q44 40 42 42" fill="none" stroke="#2B2540" stroke-width="1" opacity="0.6"/>
+    <path d="M62 62 Q65 64 62 66 M68 66 Q71 68 68 70" fill="none" stroke="#2B2540" stroke-width="1" opacity="0.6"/>
+
+    <!-- small bones on ground -->
+    <path d="M84 91 L94 89" stroke="#2B2540" stroke-width="3.5"/>
+    <path d="M84 91 L94 89" stroke="#F2E8D0" stroke-width="1.6"/>
+    <circle cx="84" cy="91" r="1.5" fill="url(#bone)" stroke-width="1"/>
+    <circle cx="94" cy="89" r="1.5" fill="url(#bone)" stroke-width="1"/>
+  </g>
+</svg>

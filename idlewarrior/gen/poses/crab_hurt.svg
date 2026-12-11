@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <radialGradient id="shell" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#FF9A72"/>
+      <stop offset="0.6" stop-color="#F0603F"/>
+      <stop offset="1" stop-color="#C83A2A"/>
+    </radialGradient>
+    <radialGradient id="claw" cx="0.4" cy="0.35" r="0.8">
+      <stop offset="0" stop-color="#FFA27C"/>
+      <stop offset="1" stop-color="#D9472F"/>
+    </radialGradient>
+    <linearGradient id="belly" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE3C4"/>
+      <stop offset="1" stop-color="#F7B98E"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="58" cy="92" rx="34" ry="3.5" fill="#2B2540" opacity="0.2"/>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- back legs -->
+    <path d="M74 74 Q85 78 86 92" fill="none" stroke-width="5"/>
+    <path d="M74 74 Q85 78 86 92" fill="none" stroke="#D9472F" stroke-width="2.5"/>
+    <path d="M80 72 Q93 75 94 90" fill="none" stroke-width="5"/>
+    <path d="M80 72 Q93 75 94 90" fill="none" stroke="#D9472F" stroke-width="2.5"/>
+    <!-- front legs (braced) -->
+    <path d="M45 76 Q34 82 30 92" fill="none" stroke-width="5"/>
+    <path d="M45 76 Q34 82 30 92" fill="none" stroke="#E85638" stroke-width="2.5"/>
+    <path d="M53 79 Q45 85 42 92" fill="none" stroke-width="5"/>
+    <path d="M53 79 Q45 85 42 92" fill="none" stroke="#E85638" stroke-width="2.5"/>
+    <path d="M66 79 Q66 86 63 92" fill="none" stroke-width="5"/>
+    <path d="M66 79 Q66 86 63 92" fill="none" stroke="#E85638" stroke-width="2.5"/>
+
+    <g transform="translate(4,0) rotate(8 56 80)">
+      <!-- back claw arm + claw (flung up) -->
+      <g transform="rotate(15 74 56)">
+        <path d="M74 56 Q82 50 82 42" fill="none" stroke-width="7"/>
+        <path d="M74 56 Q82 50 82 42" fill="none" stroke="#D9472F" stroke-width="4"/>
+        <path d="M80 44 C72 40 72 28 78 22 L84 30 L86 20 C94 22 96 34 90 42 C87 45 83 46 80 44 Z" fill="url(#claw)"/>
+      </g>
+
+      <!-- eye stalks -->
+      <line x1="42" y1="48" x2="38" y2="34" stroke-width="6"/>
+      <line x1="42" y1="48" x2="38" y2="34" stroke="#E85638" stroke-width="3"/>
+      <line x1="56" y1="47" x2="56" y2="33" stroke-width="6"/>
+      <line x1="56" y1="47" x2="56" y2="33" stroke="#E85638" stroke-width="3"/>
+
+      <!-- body -->
+      <path d="M26 64 C26 48 42 42 56 42 C72 42 84 50 84 63 C84 74 72 80 55 80 C38 80 26 74 26 64 Z" fill="url(#shell)"/>
+      <path d="M36 70 C42 76 66 77 74 70 C68 74 44 75 36 70 Z" fill="url(#belly)" stroke-width="1.5"/>
+
+      <!-- eyes squeezed shut -->
+      <circle cx="37" cy="30" r="7" fill="#FFFFFF"/>
+      <circle cx="56" cy="29" r="7" fill="#FFFFFF"/>
+      <path d="M33.5 26.5 L40 30 L33.5 33.5" fill="none" stroke-width="2.4"/>
+      <path d="M59.5 25.5 L53 29 L59.5 32.5" fill="none" stroke-width="2.4"/>
+      <!-- worried brows -->
+      <path d="M30 22 L41 19" fill="none" stroke-width="2.6"/>
+      <path d="M51 18 L62 21" fill="none" stroke-width="2.6"/>
+
+      <!-- pained wobbly mouth -->
+      <path d="M34 61 Q37 58 40 61 Q43 58 46 61 Q40 66 34 61 Z" fill="#7A2A3A"/>
+      <!-- cheeks / shell spots -->
+      <ellipse cx="50" cy="61" rx="3" ry="1.8" fill="#FF8FA0" stroke="none" opacity="0.8"/>
+      <circle cx="66" cy="52" r="2.2" fill="#FFB08F" stroke="none"/>
+      <circle cx="74" cy="58" r="1.6" fill="#FFB08F" stroke="none"/>
+
+      <!-- front claw arm + big pincer (flinched outward) -->
+      <g transform="rotate(-15 32 62)">
+        <path d="M32 62 Q22 58 20 46" fill="none" stroke-width="8"/>
+        <path d="M32 62 Q22 58 20 46" fill="none" stroke="#E85638" stroke-width="5"/>
+        <path d="M22 50 C8 50 3 36 9 26 L18 34 L15 20 C27 13 38 24 33 38 C31 45 27 50 22 50 Z" fill="url(#claw)"/>
+        <path d="M24 26 Q29 29 29 35" fill="none" stroke="#FFD0B8" stroke-width="2" opacity="0.9"/>
+      </g>
+    </g>
+
+    <!-- sweat drop -->
+    <path d="M72 18 C70 22 66 27 68 30 C70 33 75 32 75 28 C75 25 73 22 72 18 Z" fill="#9FDCFF" stroke-width="1.8"/>
+    <path d="M70 27 Q70 29 71.5 30" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
+
+    <!-- impact stars -->
+    <polygon points="10,58 12,62 16.5,62.5 13,65.5 14,70 10,67.5 6,70 7,65.5 3.5,62.5 8,62" fill="#FFD84A" stroke-width="1.8"/>
+    <polygon points="20,70 21.2,72.5 24,72.8 21.8,74.6 22.5,77.5 20,76 17.5,77.5 18.2,74.6 16,72.8 18.8,72.5" fill="#FFD84A" stroke-width="1.5"/>
+    <polygon points="6,44 7,46 9,46.3 7.5,47.6 8,49.8 6,48.6 4,49.8 4.5,47.6 3,46.3 5,46" fill="#FFD84A" stroke-width="1.3"/>
+  </g>
+</svg>

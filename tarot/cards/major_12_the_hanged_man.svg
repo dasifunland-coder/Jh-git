@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a1236"/>
+      <stop offset="0.6" stop-color="#1b2560"/>
+      <stop offset="1" stop-color="#3a3f8c"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff6cf" stop-opacity="0.95"/>
+      <stop offset="0.7" stop-color="#fbe39a" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#f6d77a" stop-opacity="0.15"/>
+    </radialGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b98f6e"/>
+      <stop offset="0.5" stop-color="#d4ae88"/>
+      <stop offset="1" stop-color="#b08663"/>
+    </linearGradient>
+    <linearGradient id="tunic" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fa4ea"/>
+      <stop offset="1" stop-color="#a9c6f7"/>
+    </linearGradient>
+    <clipPath id="card">
+      <rect x="0" y="0" width="300" height="500"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#card)">
+    <rect x="0" y="0" width="300" height="500" fill="url(#sky)"/>
+
+    <!-- stars -->
+    <g fill="#fdf1c2">
+      <circle cx="30" cy="100" r="1.3"/>
+      <circle cx="52" cy="200" r="1.1"/>
+      <circle cx="78" cy="250" r="1.4"/>
+      <circle cx="40" cy="300" r="1"/>
+      <circle cx="64" cy="350" r="1.3"/>
+      <circle cx="28" cy="395" r="1.1"/>
+      <circle cx="90" cy="410" r="1"/>
+      <circle cx="100" cy="110" r="1.1"/>
+      <circle cx="118" cy="140" r="0.9"/>
+      <circle cx="200" cy="105" r="1.2"/>
+      <circle cx="236" cy="130" r="1"/>
+      <circle cx="270" cy="170" r="1.4"/>
+      <circle cx="222" cy="215" r="1"/>
+      <circle cx="262" cy="255" r="1.2"/>
+      <circle cx="230" cy="310" r="1"/>
+      <circle cx="274" cy="340" r="1.3"/>
+      <circle cx="240" cy="395" r="1.1"/>
+      <circle cx="210" cy="425" r="0.9"/>
+      <circle cx="60" cy="28" r="1"/>
+      <circle cx="150" cy="26" r="1.2"/>
+      <circle cx="240" cy="30" r="1"/>
+      <circle cx="275" cy="95" r="1"/>
+      <circle cx="24" cy="240" r="0.9"/>
+      <circle cx="278" cy="415" r="1"/>
+    </g>
+    <g fill="#c9b8ff">
+      <circle cx="46" cy="160" r="1.2"/>
+      <circle cx="252" cy="200" r="1.2"/>
+      <circle cx="84" cy="320" r="1.1"/>
+      <circle cx="216" cy="360" r="1.1"/>
+    </g>
+    <g fill="#f6d77a">
+      <polygon points="244,150 246,157 253,159 246,161 244,168 242,161 235,159 242,157"/>
+      <polygon points="50,255 51.5,260.5 57,262 51.5,263.500 50,269 48.5,263.500 43,262 48.500,260.500"/>
+      <polygon points="258,300 259.500,305 264.500,306.500 259.500,308 258,313 256.500,308 251.500,306.500 256.500,305"/>
+      <polygon points="38,345 39.500,350 44.500,351.500 39.500,353 38,358 36.500,353 31.500,351.500 36.500,350"/>
+      <polygon points="110,28 111.200,32 115.200,33.200 111.200,34.400 110,38.400 108.800,34.400 104.800,33.200 108.800,32"/>
+      <polygon points="196,24 197.200,28 201.200,29.200 197.200,30.400 196,34.400 194.800,30.400 190.800,29.200 194.800,28"/>
+    </g>
+    <g fill="#ffc9de">
+      <polygon points="232,260 233.200,264 237.200,265.200 233.200,266.400 232,270.400 230.800,266.400 226.800,265.200 230.800,264"/>
+      <polygon points="76,180 77.200,184 81.200,185.200 77.200,186.400 76,190.400 74.800,186.400 70.800,185.200 74.800,184"/>
+    </g>
+
+    <!-- crescent moon -->
+    <path d="M70 122 A18 18 0 1 0 80 152 A14 14 0 1 1 70 122 Z" fill="#fbe9a8" stroke="#0a1030" stroke-width="1.5" stroke-linejoin="round"/>
+
+    <!-- back hill -->
+    <path d="M0 455 Q75 425 150 450 Q225 470 300 440 L300 500 L0 500 Z" fill="#2a3877" stroke="#0a1030" stroke-width="2"/>
+
+    <!-- leaves behind wood -->
+    <g fill="#9fe0b8" stroke="#0a1030" stroke-width="1.5">
+      <ellipse cx="32" cy="48" rx="10" ry="5" transform="rotate(40 32 48)"/>
+      <ellipse cx="27" cy="60" rx="10" ry="5"/>
+      <ellipse cx="33" cy="72" rx="10" ry="5" transform="rotate(-40 33 72)"/>
+      <ellipse cx="268" cy="48" rx="10" ry="5" transform="rotate(-40 268 48)"/>
+      <ellipse cx="273" cy="60" rx="10" ry="5"/>
+      <ellipse cx="267" cy="72" rx="10" ry="5" transform="rotate(40 267 72)"/>
+      <ellipse cx="84" cy="43" rx="9" ry="4.500" transform="rotate(50 84 43)"/>
+      <ellipse cx="98" cy="43" rx="9" ry="4.500" transform="rotate(-50 98 43)"/>
+      <ellipse cx="202" cy="43" rx="9" ry="4.500" transform="rotate(50 202 43)"/>
+      <ellipse cx="216" cy="43" rx="9" ry="4.500" transform="rotate(-50 216 43)"/>
+      <ellipse cx="124" cy="428" rx="9" ry="4.500" transform="rotate(35 124 428)"/>
+      <ellipse cx="176" cy="416" rx="9" ry="4.500" transform="rotate(-35 176 416)"/>
+      <ellipse cx="143" cy="42" rx="8" ry="4" transform="rotate(60 143 42)"/>
+      <ellipse cx="157" cy="42" rx="8" ry="4" transform="rotate(-60 157 42)"/>
+    </g>
+    <g fill="#c9f2d6" stroke="#0a1030" stroke-width="1.5">
+      <ellipse cx="91" cy="38" rx="7" ry="3.500" transform="rotate(90 91 38)"/>
+      <ellipse cx="209" cy="38" rx="7" ry="3.500" transform="rotate(90 209 38)"/>
+    </g>
+
+    <!-- trunk of the living Tau cross -->
+    <rect x="132" y="58" width="36" height="424" fill="url(#wood)" stroke="#0a1030" stroke-width="2"/>
+    <g stroke="#f6d77a" stroke-width="1" fill="none" opacity="0.7" stroke-linecap="round">
+      <path d="M140 405 Q143 430 139 460"/>
+      <path d="M152 410 Q155 435 151 465"/>
+      <path d="M161 402 Q159 428 162 452"/>
+    </g>
+
+    <!-- cross beam -->
+    <rect x="38" y="48" width="224" height="24" rx="9" fill="url(#wood)" stroke="#0a1030" stroke-width="2"/>
+    <g stroke="#f6d77a" stroke-width="1" fill="none" opacity="0.7" stroke-linecap="round">
+      <path d="M52 57 Q80 54 118 58"/>
+      <path d="M60 65 Q95 62 126 66"/>
+      <path d="M178 57 Q215 54 248 58"/>
+      <path d="M174 65 Q205 62 238 65"/>
+    </g>
+
+    <!-- front hill -->
+    <path d="M0 476 Q100 454 190 472 Q250 482 300 466 L300 500 L0 500 Z" fill="#3b4c94" stroke="#0a1030" stroke-width="2"/>
+    <g stroke="#9fe0b8" stroke-width="1.5" fill="none" stroke-linecap="round">
+      <path d="M126 470 L123 462 M129 470 L130 461"/>
+      <path d="M172 472 L171 463 M175 472 L178 464"/>
+      <path d="M60 474 L58 467 M63 474 L65 467"/>
+      <path d="M236 478 L234 471 M239 478 L241 471"/>
+    </g>
+
+    <!-- halo -->
+    <circle cx="150" cy="356" r="46" fill="url(#halo)"/>
+    <circle cx="150" cy="356" r="42" fill="none" stroke="#f6d77a" stroke-width="1.5"/>
+    <g stroke="#f6d77a" stroke-width="1.5" stroke-linecap="round">
+      <line x1="197" y1="356" x2="204" y2="356"/>
+      <line x1="190.700" y1="379.500" x2="196.800" y2="383"/>
+      <line x1="173.500" y1="396.700" x2="177" y2="402.800"/>
+      <line x1="150" y1="403" x2="150" y2="410"/>
+      <line x1="126.500" y1="396.700" x2="123" y2="402.800"/>
+      <line x1="109.300" y1="379.500" x2="103.200" y2="383"/>
+      <line x1="103" y1="356" x2="96" y2="356"/>
+      <line x1="109.300" y1="332.500" x2="103.200" y2="329"/>
+      <line x1="190.700" y1="332.500" x2="196.800" y2="329"/>
+    </g>
+
+    <!-- rope from beam -->
+    <rect x="142" y="45" width="16" height="30" rx="4" fill="#ecd29a" stroke="#0a1030" stroke-width="2"/>
+    <g stroke="#0a1030" stroke-width="1" opacity="0.6">
+      <line x1="143" y1="53" x2="157" y2="50"/>
+      <line x1="143" y1="61" x2="157" y2="58"/>
+      <line x1="143" y1="69" x2="157" y2="66"/>
+    </g>
+    <line x1="150" y1="75" x2="150" y2="112" stroke="#0a1030" stroke-width="7" stroke-linecap="round"/>
+    <line x1="150" y1="75" x2="150" y2="112" stroke="#ecd29a" stroke-width="3.500" stroke-linecap="round"/>
+
+    <!-- arms folded behind the back (triangle) -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="128,312 100,275 136,248" stroke="#0a1030" stroke-width="17"/>
+      <polyline points="128,312 100,275 136,248" stroke="#7397e0" stroke-width="13"/>
+      <polyline points="172,312 200,275 164,248" stroke="#0a1030" stroke-width="17"/>
+      <polyline points="172,312 200,275 164,248" stroke="#7397e0" stroke-width="13"/>
+    </g>
+
+    <!-- bent leg crossing behind -->
+    <ellipse cx="180" cy="155" rx="14" ry="8" transform="rotate(-16 180 155)" fill="#f6d77a" stroke="#0a1030" stroke-width="2"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="145,228 104,178 170,158" stroke="#0a1030" stroke-width="21"/>
+      <polyline points="145,228 104,178 170,158" stroke="#f08f95" stroke-width="17"/>
+    </g>
+
+    <!-- straight hanging leg -->
+    <path d="M142 112 Q138 90 150 87 Q162 90 158 112 Z" fill="#f6d77a" stroke="#0a1030" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M143 110 L139 230 L161 230 L157 110 Z" fill="#f4a0a4" stroke="#0a1030" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="139" y="106" width="22" height="9" rx="3.500" fill="#ecd29a" stroke="#0a1030" stroke-width="2"/>
+    <line x1="146" y1="107" x2="146" y2="114" stroke="#0a1030" stroke-width="1" opacity="0.6"/>
+    <line x1="154" y1="107" x2="154" y2="114" stroke="#0a1030" stroke-width="1" opacity="0.6"/>
+
+    <!-- neck -->
+    <rect x="143" y="316" width="14" height="16" fill="#ffd9c2" stroke="#0a1030" stroke-width="2"/>
+
+    <!-- tunic -->
+    <path d="M126 318 Q121 298 130 255 L119 212 Q150 200 181 212 L170 255 Q179 298 174 318 Q150 329 126 318 Z" fill="url(#tunic)" stroke="#0a1030" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M121 218 Q150 206 179 218" fill="none" stroke="#f6d77a" stroke-width="1.5"/>
+    <path d="M129 250 Q150 244 171 250 L170 259 Q150 253 130 259 Z" fill="#f6d77a" stroke="#0a1030" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M136 320 Q150 308 164 320" fill="none" stroke="#f6d77a" stroke-width="1.5"/>
+    <g fill="#fdf1c2" stroke="#0a1030" stroke-width="1">
+      <circle cx="150" cy="270" r="2.500"/>
+      <circle cx="150" cy="283" r="2.500"/>
+      <circle cx="150" cy="296" r="2.500"/>
+    </g>
+
+    <!-- hair hanging down -->
+    <path d="M126 346 Q120 380 134 392 Q150 400 166 392 Q180 380 174 346 Z" fill="#e2b56b" stroke="#0a1030" stroke-width="2" stroke-linejoin="round"/>
+
+    <!-- head -->
+    <circle cx="150" cy="350" r="24" fill="#ffe1cc" stroke="#0a1030" stroke-width="2"/>
+    <path d="M127 356 Q150 364 173 356 Q172 372 150 375 Q128 372 127 356 Z" fill="#e2b56b" stroke="#0a1030" stroke-width="2" stroke-linejoin="round"/>
+    <g fill="none" stroke="#0a1030" stroke-width="1.200" stroke-linecap="round" opacity="0.6">
+      <path d="M140 378 Q141 386 138 391"/>
+      <path d="M150 378 L150 394"/>
+      <path d="M160 378 Q159 386 162 391"/>
+    </g>
+
+    <!-- serene inverted face -->
+    <circle cx="135" cy="344" r="4" fill="#ffb3c7" opacity="0.7"/>
+    <circle cx="165" cy="344" r="4" fill="#ffb3c7" opacity="0.7"/>
+    <g fill="none" stroke="#0a1030" stroke-width="2" stroke-linecap="round">
+      <path d="M138 351 Q142 346 146 351"/>
+      <path d="M154 351 Q158 346 162 351"/>
+      <path d="M145 338 Q150 333 155 338"/>
+    </g>
+
+    <!-- soft sparkle on halo -->
+    <polygon points="186,340 187,343 190,344 187,345 186,348 185,345 182,344 185,343" fill="#ffffff" opacity="0.9"/>
+    <polygon points="116,372 117,375 120,376 117,377 116,380 115,377 112,376 115,375" fill="#ffffff" opacity="0.9"/>
+  </g>
+
+  <!-- gold inner border -->
+  <rect x="10" y="10" width="280" height="480" rx="12" fill="none" stroke="#f6d77a" stroke-width="1.500"/>
+  <rect x="14" y="14" width="272" height="472" rx="9" fill="none" stroke="#f6d77a" stroke-width="0.600" opacity="0.6"/>
+</svg>

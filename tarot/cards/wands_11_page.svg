@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a1034"/>
+      <stop offset="0.55" stop-color="#1e2863"/>
+      <stop offset="0.82" stop-color="#4b3f82"/>
+      <stop offset="1" stop-color="#7a5a94"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f1c9a2"/>
+      <stop offset="1" stop-color="#c98d92"/>
+    </linearGradient>
+    <linearGradient id="sandBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b693c4"/>
+      <stop offset="1" stop-color="#8f74ad"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffe9a8" stop-opacity="0.85"/>
+      <stop offset="0.5" stop-color="#ffd98a" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="card">
+      <rect x="0" y="0" width="300" height="500"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#card)">
+    <!-- Sky -->
+    <rect x="0" y="0" width="300" height="500" fill="url(#sky)"/>
+
+    <!-- Small stars -->
+    <g fill="#fff6d6">
+      <circle cx="30" cy="40" r="1.2"/>
+      <circle cx="95" cy="30" r="1"/>
+      <circle cx="130" cy="55" r="1.3"/>
+      <circle cx="165" cy="28" r="1"/>
+      <circle cx="245" cy="40" r="1.4"/>
+      <circle cx="272" cy="85" r="1"/>
+      <circle cx="255" cy="130" r="1.2"/>
+      <circle cx="230" cy="180" r="1"/>
+      <circle cx="270" cy="220" r="1.3"/>
+      <circle cx="245" cy="270" r="1"/>
+      <circle cx="275" cy="310" r="1.1"/>
+      <circle cx="35" cy="130" r="1.2"/>
+      <circle cx="60" cy="175" r="1"/>
+      <circle cx="28" cy="225" r="1.3"/>
+      <circle cx="55" cy="265" r="1"/>
+      <circle cx="30" cy="305" r="1.1"/>
+      <circle cx="85" cy="120" r="1"/>
+      <circle cx="232" cy="95" r="1"/>
+      <circle cx="150" cy="80" r="0.9"/>
+      <circle cx="225" cy="320" r="1"/>
+      <circle cx="70" cy="310" r="0.9"/>
+    </g>
+    <g fill="#c9b8ff">
+      <circle cx="110" cy="85" r="1.1"/>
+      <circle cx="285" cy="160" r="1"/>
+      <circle cx="20" cy="180" r="1"/>
+      <circle cx="240" cy="230" r="1.1"/>
+      <circle cx="45" cy="345" r="1"/>
+    </g>
+    <!-- Four-point gold stars -->
+    <g fill="#f5d27a">
+      <polygon points="250,60 252,66 258,68 252,70 250,76 248,70 242,68 248,66"/>
+      <polygon points="40,90 41.500,94.500 46,96 41.500,97.500 40,102 38.500,97.500 34,96 38.500,94.500"/>
+      <polygon points="268,185 269.500,189.500 274,191 269.500,192.500 268,197 266.500,192.500 262,191 266.500,189.500"/>
+      <polygon points="45,205 46.200,208.800 50,210 46.200,211.200 45,215 43.800,211.200 40,210 43.800,208.800"/>
+      <polygon points="120,35 121.200,38.800 125,40 121.200,41.200 120,45 118.800,41.200 115,40 118.800,38.800"/>
+    </g>
+    <!-- Constellation -->
+    <g stroke="#f5d27a" stroke-width="0.8" fill="none" opacity="0.8">
+      <polyline points="222,112 246,100 268,118 262,145"/>
+      <polyline points="26,262 44,244 66,250"/>
+    </g>
+    <g fill="#f5d27a">
+      <circle cx="222" cy="112" r="1.8"/>
+      <circle cx="246" cy="100" r="1.8"/>
+      <circle cx="268" cy="118" r="1.8"/>
+      <circle cx="262" cy="145" r="1.8"/>
+      <circle cx="26" cy="262" r="1.6"/>
+      <circle cx="44" cy="244" r="1.6"/>
+      <circle cx="66" cy="250" r="1.6"/>
+    </g>
+
+    <!-- Crescent moon -->
+    <path d="M58 44 A22 22 0 1 0 84 72 A17 17 0 1 1 58 44 Z" fill="#ffe9a8" stroke="#141a45" stroke-width="2" stroke-linejoin="round"/>
+
+    <!-- Pyramids -->
+    <g stroke="#141a45" stroke-width="2" stroke-linejoin="round">
+      <polygon points="60,328 18,402 108,402" fill="#9a8ad0"/>
+      <polygon points="60,328 78,402 108,402" fill="#6d5fae"/>
+      <polygon points="108,362 82,402 138,402" fill="#a999dc"/>
+      <polygon points="108,362 118,402 138,402" fill="#7668b8"/>
+      <polygon points="252,342 214,402 292,402" fill="#9a8ad0"/>
+      <polygon points="252,342 266,402 292,402" fill="#6d5fae"/>
+    </g>
+    <g stroke="#f5d27a" stroke-width="0.8" opacity="0.7" fill="none">
+      <line x1="48" y1="362" x2="66" y2="362"/>
+      <line x1="38" y1="380" x2="71" y2="380"/>
+      <line x1="240" y1="372" x2="258" y2="372"/>
+    </g>
+
+    <!-- Dunes -->
+    <path d="M0 398 Q70 384 150 398 Q230 412 300 390 L300 500 L0 500 Z" fill="url(#sandBack)" stroke="#141a45" stroke-width="2"/>
+    <path d="M0 428 Q90 408 170 424 Q240 436 300 420 L300 500 L0 500 Z" fill="url(#sand)" stroke="#141a45" stroke-width="2"/>
+    <g stroke="#f5d27a" stroke-width="1" fill="none" opacity="0.8">
+      <path d="M24 462 Q60 452 96 462"/>
+      <path d="M200 470 Q236 460 270 468"/>
+      <path d="M110 476 Q140 470 170 478"/>
+    </g>
+
+    <!-- Wand glow -->
+    <circle cx="200" cy="88" r="52" fill="url(#glow)"/>
+
+    <!-- Shadow -->
+    <ellipse cx="158" cy="446" rx="56" ry="6" fill="#141a45" opacity="0.25"/>
+
+    <!-- Cloak -->
+    <path d="M122 194 Q96 230 86 296 Q80 334 68 354 Q100 352 124 332 L130 200 Z" fill="#f29b8b" stroke="#141a45" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M112 226 Q98 270 92 316 Q88 334 82 344" fill="none" stroke="#f5d27a" stroke-width="1.2"/>
+
+    <!-- Legs -->
+    <rect x="124" y="314" width="16" height="84" fill="#b7a6ea" stroke="#141a45" stroke-width="2"/>
+    <rect x="151" y="314" width="16" height="84" fill="#b7a6ea" stroke="#141a45" stroke-width="2"/>
+
+    <!-- Boots -->
+    <g stroke="#141a45" stroke-width="2" stroke-linejoin="round">
+      <path d="M121 394 L143 394 L143 428 Q160 430 160 443 L121 443 Z" fill="#f4b76a"/>
+      <path d="M148 394 L170 394 L170 428 Q187 430 187 443 L148 443 Z" fill="#f4b76a"/>
+      <path d="M119 393 L123 384 L128 392 L132 383 L137 392 L141 384 L145 393 L145 400 L119 400 Z" fill="#ffe2a0"/>
+      <path d="M146 393 L150 384 L155 392 L159 383 L164 392 L168 384 L172 393 L172 400 L146 400 Z" fill="#ffe2a0"/>
+    </g>
+
+    <!-- Tunic -->
+    <path d="M118 198 Q145 188 172 198 L181 318 Q145 331 109 318 Z" fill="#ffe9ad" stroke="#141a45" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M112 310 L120 304 L128 312 L137 306 L145 314 L153 306 L162 312 L170 304 L178 310" fill="none" stroke="#f0b95a" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M115 268 Q145 277 177 268" fill="none" stroke="#e8a94e" stroke-width="2.500" stroke-linecap="round"/>
+
+    <!-- Salamanders on tunic -->
+    <g stroke="#e07a4f" stroke-linecap="round" fill="none">
+      <g transform="translate(128,302)">
+        <path d="M0 0 q5 -4 0 -9 q-5 -5 0 -10" stroke-width="3"/>
+        <line x1="-4" y1="-5" x2="5" y2="-6" stroke-width="1.5"/>
+        <line x1="-5" y1="-15" x2="4" y2="-14" stroke-width="1.5"/>
+        <circle cx="0" cy="-21" r="2.400" fill="#e07a4f" stroke="none"/>
+      </g>
+      <g transform="translate(150,306) rotate(12)">
+        <path d="M0 0 q5 -4 0 -9 q-5 -5 0 -10" stroke-width="3"/>
+        <line x1="-4" y1="-5" x2="5" y2="-6" stroke-width="1.5"/>
+        <line x1="-5" y1="-15" x2="4" y2="-14" stroke-width="1.5"/>
+        <circle cx="0" cy="-21" r="2.400" fill="#e07a4f" stroke="none"/>
+      </g>
+      <g transform="translate(168,300) rotate(-10)">
+        <path d="M0 0 q5 -4 0 -9 q-5 -5 0 -10" stroke-width="3"/>
+        <line x1="-4" y1="-5" x2="5" y2="-6" stroke-width="1.5"/>
+        <line x1="-5" y1="-15" x2="4" y2="-14" stroke-width="1.5"/>
+        <circle cx="0" cy="-21" r="2.400" fill="#e07a4f" stroke="none"/>
+      </g>
+    </g>
+
+    <!-- Far arm reaching across to wand -->
+    <path d="M122 204 Q150 240 196 245 L196 260 Q146 260 116 224 Z" fill="#fff4d2" stroke="#141a45" stroke-width="2" stroke-linejoin="round"/>
+
+    <!-- Neck -->
+    <rect x="140" y="180" width="13" height="16" fill="#ffd9c2" stroke="#141a45" stroke-width="2"/>
+
+    <!-- Hair back -->
+    <circle cx="142" cy="162" r="28" fill="#d98f6a" stroke="#141a45" stroke-width="2"/>
+    <!-- Face -->
+    <circle cx="149" cy="163" r="23" fill="#ffe0cc" stroke="#141a45" stroke-width="2"/>
+    <!-- Fringe -->
+    <path d="M124 152 Q142 140 171 146 Q162 155 151 150 Q141 159 127 160 Z" fill="#d98f6a" stroke="#141a45" stroke-width="2" stroke-linejoin="round"/>
+    <!-- Eyes looking up toward the wand -->
+    <ellipse cx="151" cy="161" rx="2.600" ry="3.400" fill="#141a45"/>
+    <ellipse cx="165" cy="159" rx="2.600" ry="3.400" fill="#141a45"/>
+    <circle cx="152" cy="159.500" r="0.900" fill="#ffffff"/>
+    <circle cx="166" cy="157.500" r="0.900" fill="#ffffff"/>
+    <path d="M153 172 Q159 177 165 171" fill="none" stroke="#141a45" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="144" cy="170" r="4" fill="#ff9aa8" opacity="0.55"/>
+    <circle cx="169" cy="167" r="3.500" fill="#ff9aa8" opacity="0.55"/>
+
+    <!-- Feather (flame-like) -->
+    <path d="M130 124 Q98 108 104 64 Q111 80 120 84 Q118 70 127 58 Q142 92 138 120 Z" fill="#ff8f8f" stroke="#141a45" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M130 118 Q117 100 123 82 Q131 98 133 115 Z" fill="#ffd27a"/>
+
+    <!-- Hat -->
+    <path d="M122 141 Q119 110 148 108 Q175 108 175 137 Z" fill="#cdd6f7" stroke="#141a45" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M106 147 Q145 124 184 136 Q191 142 183 147 Q146 136 113 155 Q104 153 106 147 Z" fill="#dfe5fb" stroke="#141a45" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M123 134 Q148 123 174 130" fill="none" stroke="#f5d27a" stroke-width="2"/>
+
+    <!-- Collar -->
+    <path d="M115 197 Q145 180 175 197 Q160 210 146 204 Q130 210 115 197 Z" fill="#f7b0a0" stroke="#141a45" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="146" cy="199" r="3.500" fill="#f5d27a" stroke="#141a45" stroke-width="1.5"/>
+
+    <!-- Near arm -->
+    <path d="M163 198 Q186 195 202 212 L196 226 Q182 214 164 217 Z" fill="#fff4d2" stroke="#141a45" stroke-width="2" stroke-linejoin="round"/>
+
+    <!-- Wand with sprouting leaves -->
+    <g stroke="#141a45" stroke-width="2" stroke-linejoin="round">
+      <path d="M196 105 Q180 92 175 103 Q185 114 196 110 Z" fill="#a8e6b0"/>
+      <path d="M204 126 Q221 114 225 125 Q215 135 204 131 Z" fill="#a8e6b0"/>
+      <path d="M196 152 Q183 142 178 151 Q187 160 196 157 Z" fill="#bff0c4"/>
+      <path d="M200 92 Q190 76 200 62 Q210 76 200 92 Z" fill="#bff0c4"/>
+      <path d="M196 450 L195 96 Q200 86 205 96 L204 450 Z" fill="#c98f5a"/>
+    </g>
+    <g stroke="#f5d27a" stroke-width="1" fill="none" opacity="0.9">
+      <line x1="198" y1="120" x2="198" y2="200"/>
+      <line x1="198" y1="275" x2="198" y2="430"/>
+    </g>
+    <!-- Sparkles near wand top -->
+    <g fill="#fff3c4">
+      <polygon points="222,78 223.500,82.500 228,84 223.500,85.500 222,90 220.500,85.500 216,84 220.500,82.500"/>
+      <polygon points="178,70 179.200,73.800 183,75 179.200,76.200 178,80 176.800,76.200 173,75 176.800,73.800"/>
+      <circle cx="214" cy="58" r="1.500"/>
+      <circle cx="186" cy="52" r="1.200"/>
+    </g>
+
+    <!-- Hands gripping the wand -->
+    <circle cx="200" cy="221" r="7.500" fill="#ffd9c2" stroke="#141a45" stroke-width="2"/>
+    <circle cx="200" cy="253" r="7.500" fill="#ffd9c2" stroke="#141a45" stroke-width="2"/>
+    <path d="M196 219 L204 219 M196 223 L204 223" stroke="#141a45" stroke-width="1" opacity="0.5"/>
+    <path d="M196 251 L204 251 M196 255 L204 255" stroke="#141a45" stroke-width="1" opacity="0.5"/>
+
+    <!-- Gold inner border -->
+    <rect x="10" y="10" width="280" height="480" rx="12" ry="12" fill="none" stroke="#f5d27a" stroke-width="1.500"/>
+    <g fill="#f5d27a">
+      <polygon points="22,18 23,21 26,22 23,23 22,26 21,23 18,22 21,21"/>
+      <polygon points="278,18 279,21 282,22 279,23 278,26 277,23 274,22 277,21"/>
+      <polygon points="22,474 23,477 26,478 23,479 22,482 21,479 18,478 21,477"/>
+      <polygon points="278,474 279,477 282,478 279,479 278,482 277,479 274,478 277,477"/>
+    </g>
+  </g>
+</svg>

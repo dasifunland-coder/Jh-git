@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#C8FFB0" stop-opacity="0.85"/>
+      <stop offset="55%" stop-color="#7EEA7A" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#4FD46A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="plusFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9BFF8A"/>
+      <stop offset="100%" stop-color="#2FC25A"/>
+    </linearGradient>
+    <radialGradient id="ground" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#A8F79A" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#4FD46A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- ground glow -->
+  <ellipse cx="50" cy="88" rx="34" ry="4" fill="url(#ground)"/>
+  <ellipse cx="50" cy="88" rx="26" ry="4" fill="none" stroke="#5BE07A" stroke-width="2" opacity="0.6"/>
+
+  <!-- soft aura -->
+  <circle cx="50" cy="48" r="40" fill="url(#glow)"/>
+
+  <!-- rising light streaks -->
+  <g stroke="#B6FFA6" stroke-width="3" stroke-linecap="round" opacity="0.55">
+    <line x1="30" y1="84" x2="30" y2="74"/>
+    <line x1="70" y1="82" x2="70" y2="70"/>
+    <line x1="50" y1="86" x2="50" y2="78"/>
+  </g>
+
+  <!-- bubbles -->
+  <g stroke="#2B2540" stroke-width="1.5" opacity="0.85">
+    <circle cx="38" cy="80" r="2.5" fill="#D9FFCF"/>
+    <circle cx="62" cy="77" r="2" fill="#D9FFCF"/>
+    <circle cx="84" cy="44" r="2" fill="#D9FFCF"/>
+  </g>
+
+  <!-- big center plus -->
+  <path d="M42,28 L58,28 L58,40 L70,40 L70,56 L58,56 L58,68 L42,68 L42,56 L30,56 L30,40 L42,40 Z"
+        fill="url(#plusFill)" stroke="#2B2540" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M45,31 L50,31 L50,42" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+  <path d="M33,43 L39,43" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+
+  <!-- small plus top-left -->
+  <path d="M20.5,20 L27.5,20 L27.5,26.5 L34,26.5 L34,33.5 L27.5,33.5 L27.5,40 L20.5,40 L20.5,33.5 L14,33.5 L14,26.5 L20.5,26.5 Z"
+        fill="url(#plusFill)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="22.5" y1="23" x2="22.5" y2="27" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- small plus right -->
+  <path d="M75,56 L81,56 L81,61 L86,61 L86,67 L81,67 L81,72 L75,72 L75,67 L70,67 L70,61 L75,61 Z"
+        fill="url(#plusFill)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round" opacity="0.9"/>
+
+  <!-- tiny plus top-right, faded -->
+  <path d="M74,14 L78,14 L78,18 L82,18 L82,22 L78,22 L78,26 L74,26 L74,22 L70,22 L70,18 L74,18 Z"
+        fill="#8CF58A" stroke="#2B2540" stroke-width="1.8" stroke-linejoin="round" opacity="0.7"/>
+
+  <!-- four-point sparkles -->
+  <path d="M60,8 Q60,16 68,16 Q60,16 60,24 Q60,16 52,16 Q60,16 60,8 Z"
+        fill="#F4FFE0" stroke="#2B2540" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M22,56 Q22,63 29,63 Q22,63 22,70 Q22,63 15,63 Q22,63 22,56 Z"
+        fill="#F4FFE0" stroke="#2B2540" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M86,30 Q86,34 90,34 Q86,34 86,38 Q86,34 82,34 Q86,34 86,30 Z"
+        fill="#F4FFE0" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round" opacity="0.85"/>
+
+  <!-- dot sparkles -->
+  <circle cx="40" cy="14" r="1.8" fill="#FFFFFF" opacity="0.9"/>
+  <circle cx="12" cy="46" r="1.5" fill="#FFFFFF" opacity="0.8"/>
+  <circle cx="64" cy="74" r="1.5" fill="#FFFFFF" opacity="0.8"/>
+</svg>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="arm" cx="0.4" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#8E89A8"/>
+<stop offset="0.6" stop-color="#5A5670"/>
+<stop offset="1" stop-color="#3D3953"/>
+</radialGradient>
+<linearGradient id="cape" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#7A2140"/>
+<stop offset="1" stop-color="#3E1024"/>
+</linearGradient>
+<linearGradient id="blade" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#D9D4EA"/>
+<stop offset="1" stop-color="#7C7796"/>
+</linearGradient>
+<radialGradient id="eye" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#FFE0E3"/>
+<stop offset="0.4" stop-color="#FF3B4E"/>
+<stop offset="1" stop-color="#B0102A"/>
+</radialGradient>
+</defs>
+<ellipse cx="52" cy="92" rx="22" ry="3.5" fill="#2B2540" opacity="0.3"/>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M58 54 Q76 58 86 88 L80 84 L77 90 L72 84 L68 90 L64 82 L60 70 Z" fill="url(#cape)"/>
+<circle cx="65" cy="59" r="6" fill="url(#arm)"/>
+<rect x="42" y="78" width="8" height="11" rx="2" fill="#4A4660"/>
+<rect x="56" y="78" width="8" height="11" rx="2" fill="#4A4660"/>
+<ellipse cx="44" cy="90" rx="7" ry="3" fill="#3D3953"/>
+<ellipse cx="59" cy="90" rx="6.5" ry="3" fill="#3D3953"/>
+<path d="M40 56 Q53 52 66 56 L64 81 Q53 84 42 81 Z" fill="url(#arm)"/>
+<rect x="41" y="72" width="24" height="5" rx="2" fill="#5C1A2E"/>
+<path d="M53 60 L56 64 L53 69 L50 64 Z" fill="#B0102A"/>
+<path d="M53 61 L54 64 L52.5 66" fill="none" stroke-width="1"/>
+<path d="M40 30 Q52 20 62 26 L66 16 L69 24 L74 18 L72 30 L78 28 L70 36 Z" fill="#8B1E3F"/>
+<path d="M33 40 Q32 18 52 18 Q72 18 72 40 Q72 56 52 57 Q33 56 33 40 Z" fill="url(#arm)"/>
+<path d="M38 20 L33 10 L42 18 Z" fill="#6E6A86"/>
+<path d="M34 36 L60 36 Q62 41 60 45 L34 45 Q32 41 34 36 Z" fill="#1A1528"/>
+<circle cx="40" cy="40.5" r="3" fill="url(#eye)" stroke="none"/>
+<circle cx="50" cy="40.5" r="3" fill="url(#eye)" stroke="none"/>
+<line x1="45" y1="47" x2="45" y2="54" stroke-width="1.5"/>
+<path d="M60 22 L63 28 L60 31" fill="none" stroke-width="1.2"/>
+<polygon points="30.3,64.1 25.7,67.9 10.7,48.9 9,42 15.3,45.1" fill="url(#blade)"/>
+<line x1="27" y1="64.5" x2="13" y2="46.5" stroke="#FF3B4E" stroke-width="1.2"/>
+<line x1="33.2" y1="62.8" x2="23.8" y2="70.2" stroke-width="3.5" stroke="#2B2540"/>
+<line x1="33.2" y1="62.8" x2="23.8" y2="70.2" stroke-width="1.8" stroke="#8B1E3F"/>
+<line x1="28.5" y1="66.5" x2="32.5" y2="71.5" stroke-width="3"/>
+<circle cx="33.5" cy="72.5" r="2" fill="#B0102A"/>
+<circle cx="31" cy="69" r="4" fill="#4A4660"/>
+<circle cx="42" cy="59" r="7" fill="url(#arm)"/>
+<path d="M37 56 L35 52 L40 54" fill="#6E6A86"/>
+</g>
+</svg>

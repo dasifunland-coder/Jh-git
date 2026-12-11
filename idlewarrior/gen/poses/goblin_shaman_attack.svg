@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="skin" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#b4e06a"/>
+      <stop offset="1" stop-color="#5fa83a"/>
+    </radialGradient>
+    <radialGradient id="robe" cx="40%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#9b6ad6"/>
+      <stop offset="1" stop-color="#5a3a96"/>
+    </radialGradient>
+    <radialGradient id="orb" cx="40%" cy="35%" r="65%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.4" stop-color="#8ff7ff"/>
+      <stop offset="1" stop-color="#25b7d6"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#8ff7ff" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#8ff7ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b07a45"/>
+      <stop offset="1" stop-color="#7a4f2a"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="48" cy="92" rx="28" ry="3.5" fill="#2B2540" opacity="0.25"/>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- motion lines -->
+    <path d="M80 62 L92 62 M78 70 L94 70 M82 78 L91 78" fill="none" stroke-width="1.6" opacity="0.4"/>
+
+    <!-- back arm swung back, fist raised -->
+    <path d="M59 60 C67 58 71 54 73 50" fill="none" stroke-width="7"/>
+    <path d="M59 60 C67 58 71 54 73 50" fill="none" stroke="#7a52b8" stroke-width="4"/>
+    <circle cx="74.5" cy="48.5" r="3.8" fill="url(#skin)"/>
+
+    <!-- feet: wide lunge stance -->
+    <ellipse cx="29" cy="89" rx="7" ry="3" fill="url(#skin)"/>
+    <ellipse cx="67" cy="89" rx="6" ry="3" fill="url(#skin)"/>
+
+    <!-- robe leaning forward -->
+    <path d="M37 57 C31 66 27 76 24 87 L30 84 L36 88 L42 84 L48 88 L54 84 L60 88 L67 85 C66 74 64 64 60 56 Z" fill="url(#robe)"/>
+    <path d="M47 59 L44 84" fill="none" stroke-width="1.5" opacity="0.6"/>
+    <path d="M29 72 C39 76 53 76 64 72" fill="none" stroke="#2B2540" stroke-width="4"/>
+    <path d="M29 72 C39 76 53 76 64 72" fill="none" stroke="#c08a4a" stroke-width="2"/>
+
+    <!-- bone necklace -->
+    <path d="M38 58 C43 64 53 64 58 58" fill="none" stroke-width="1.5"/>
+    <circle cx="41" cy="61" r="2" fill="#f4ecd6"/>
+    <circle cx="48" cy="63" r="2.4" fill="#f4ecd6"/>
+    <circle cx="55" cy="61" r="2" fill="#f4ecd6"/>
+
+    <!-- staff thrust forward -->
+    <g transform="translate(3 0) rotate(-20 30 60)">
+      <rect x="20" y="22" width="5" height="62" rx="2.5" fill="url(#wood)"/>
+      <path d="M22.5 24 C14 22 13 12 18 8 M22.5 24 C31 22 32 12 27 8" fill="none" stroke-width="3"/>
+      <path d="M22.5 24 C14 22 13 12 18 8 M22.5 24 C31 22 32 12 27 8" fill="none" stroke="#9a6638" stroke-width="1.2"/>
+      <circle cx="22.5" cy="15" r="12" fill="url(#glow)" stroke="none"/>
+      <circle cx="22.5" cy="15" r="6" fill="url(#orb)"/>
+      <circle cx="20.5" cy="13" r="1.6" fill="#ffffff" stroke="none"/>
+    </g>
+    <!-- magic sparks -->
+    <path d="M3 14 L7 16 M4 24 L8 23 M12 6 L13 10" fill="none" stroke="#25b7d6" stroke-width="1.6"/>
+    <circle cx="18" cy="9" r="1.2" fill="#8ff7ff" stroke="none"/>
+
+    <!-- front arm gripping staff -->
+    <path d="M41 60 C36 61 31 62 27 62.5" fill="none" stroke-width="7"/>
+    <path d="M41 60 C36 61 31 62 27 62.5" fill="none" stroke="#8a5fcc" stroke-width="4"/>
+    <circle cx="26" cy="62.5" r="4.2" fill="url(#skin)"/>
+
+    <!-- head group, lunging forward -->
+    <g transform="translate(-7 3) rotate(-8 51 40)">
+      <path d="M66 26 C72 14 80 12 88 14 C82 20 75 26 66 28 Z" fill="#e8574a"/>
+      <path d="M62 24 C64 11 71 6 78 6 C74 14 69 20 63 26 Z" fill="#f2c94c"/>
+
+      <path d="M36 36 C28 30 18 26 10 26 C16 34 26 44 36 46 Z" fill="url(#skin)"/>
+      <path d="M33 37 C26 33 20 31 16 30 C21 35 27 40 33 42 Z" fill="#e89a8a" stroke="none"/>
+      <path d="M67 34 C74 28 82 24 90 23 C86 32 78 42 68 45 Z" fill="url(#skin)"/>
+      <path d="M70 36 C76 32 81 29 85 28 C82 33 77 38 71 41 Z" fill="#e89a8a" stroke="none"/>
+
+      <ellipse cx="51" cy="40" rx="18" ry="16" fill="url(#skin)"/>
+
+      <path d="M34 32 C42 25 60 25 68 32" fill="none" stroke-width="5"/>
+      <path d="M34 32 C42 25 60 25 68 32" fill="none" stroke="#c0392b" stroke-width="2.6"/>
+      <path d="M47 28 L50 22 L53 28 Z" fill="#f4ecd6" stroke-width="1.5"/>
+
+      <path d="M58 44 L64 43 M58 47 L63 47" fill="none" stroke="#3a7bd5" stroke-width="1.8"/>
+
+      <ellipse cx="41" cy="40" rx="4.5" ry="4.2" fill="#ffe14d"/>
+      <ellipse cx="53" cy="40" rx="4.5" ry="4.2" fill="#ffe14d"/>
+      <circle cx="39" cy="40.5" r="2" fill="#2B2540" stroke="none"/>
+      <circle cx="51" cy="40.5" r="2" fill="#2B2540" stroke="none"/>
+      <circle cx="39.7" cy="39.6" r="0.7" fill="#ffffff" stroke="none"/>
+      <circle cx="51.7" cy="39.6" r="0.7" fill="#ffffff" stroke="none"/>
+      <path d="M35 33 L45 37.5 M49 37.5 L59 33" fill="none" stroke-width="2.8"/>
+
+      <path d="M46 43 C42 45 38 47 36 48 C40 50 44 50 47 48 Z" fill="#7cc24a" stroke-width="1.8"/>
+
+      <!-- open roaring mouth -->
+      <path d="M39 50 C42 59 53 60 58 50 C53 49 45 49 39 50 Z" fill="#7a2a3a" stroke-width="1.8"/>
+      <path d="M44 56 C47 54.5 51 54.5 54 56 C51 58 47 58 44 56 Z" fill="#e8574a" stroke="none"/>
+      <path d="M42 50.2 L43.5 53.5 L45 50.2 Z M51.5 50.2 L53 53.5 L54.5 50.2 Z" fill="#ffffff" stroke-width="1"/>
+      <path d="M45 57 L46 55 L47 57.3 Z M50 57.3 L51 55 L52 57 Z" fill="#ffffff" stroke-width="0.8"/>
+    </g>
+  </g>
+</svg>

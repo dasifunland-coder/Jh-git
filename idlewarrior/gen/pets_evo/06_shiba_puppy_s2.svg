@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="fur" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#F6A955"/>
+      <stop offset="1" stop-color="#D9782A"/>
+    </radialGradient>
+    <radialGradient id="cream" cx="0.5" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#FFF8EC"/>
+      <stop offset="1" stop-color="#F7E2C4"/>
+    </radialGradient>
+    <linearGradient id="scarf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E8485A"/>
+      <stop offset="1" stop-color="#B92F45"/>
+    </linearGradient>
+    <radialGradient id="steel" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#EEF2F8"/>
+      <stop offset="1" stop-color="#8E9AB3"/>
+    </radialGradient>
+  </defs>
+
+  <!-- ground shadow -->
+  <ellipse cx="50" cy="92" rx="34" ry="4" fill="#2B2540" opacity="0.2"/>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- big proud curled tail -->
+    <path d="M24 64 C8 64 2 46 10 36 C18 26 32 30 31 40 C30 47 22 47 21 41" fill="url(#fur)"/>
+    <path d="M19 40 C19 35 26 34 27 39" fill="none" stroke="#FFF1DC" stroke-width="2.5"/>
+
+    <!-- back legs (far side) -->
+    <rect x="24" y="74" width="11" height="18" rx="5.5" fill="#C96E25"/>
+    <rect x="53" y="74" width="11" height="18" rx="5.5" fill="#C96E25"/>
+
+    <!-- body -->
+    <ellipse cx="44" cy="68" rx="27" ry="17" fill="url(#fur)"/>
+    <!-- chest -->
+    <ellipse cx="60" cy="72" rx="8" ry="10" fill="url(#cream)" stroke="none"/>
+
+    <!-- front legs -->
+    <rect x="33" y="75" width="12" height="17" rx="6" fill="url(#fur)"/>
+    <rect x="62" y="75" width="12" height="17" rx="6" fill="url(#fur)"/>
+    <path d="M34.5 89 H43.5 M63.5 89 H72.5" stroke="#FFF1DC" stroke-width="2.5"/>
+
+    <!-- shoulder pauldron -->
+    <path d="M57 66 C58 57 74 56 77 64 C78 69 75 72 71 72 L62 73 C58 73 56 70 57 66 Z" fill="url(#steel)"/>
+    <path d="M58.5 69 C64 67 71 67 75.5 68" fill="none" stroke="#F5C542" stroke-width="2"/>
+    <circle cx="67" cy="62.5" r="1.7" fill="#F5C542" stroke-width="1.2"/>
+
+    <!-- scarf -->
+    <path d="M42 50 C52 60 70 60 80 51 L81 57 C70 66 52 66 41 57 Z" fill="url(#scarf)"/>
+    <path d="M47 58 L40 70 L48 69 L53 61 Z" fill="url(#scarf)"/>
+
+    <!-- ears -->
+    <path d="M44 28 L47 3 L64 18 Z" fill="url(#fur)"/>
+    <path d="M48 23 L49.5 9 L59 18 Z" fill="#F3B0A6" stroke="none"/>
+    <path d="M68 19 L85 1 L86 29 Z" fill="url(#fur)"/>
+    <path d="M72 18 L82 8 L83 22 Z" fill="#F3B0A6" stroke="none"/>
+
+    <!-- head -->
+    <ellipse cx="64" cy="36" rx="24" ry="19" fill="url(#fur)"/>
+
+    <!-- cheeks & muzzle -->
+    <path d="M54 46 C58 55 76 57 86 49 C90 45 90 37 84 35 C78 33 72 39 64 39 C57 39 52 41 54 46 Z" fill="url(#cream)" stroke="none"/>
+    <ellipse cx="81" cy="43" rx="11" ry="7.5" fill="url(#cream)"/>
+
+    <!-- brow spots -->
+    <ellipse cx="66" cy="22.5" rx="3" ry="2" fill="#FFF1DC" stroke="none"/>
+    <ellipse cx="80" cy="22.5" rx="2.5" ry="1.8" fill="#FFF1DC" stroke="none"/>
+
+    <!-- confident eyes -->
+    <path d="M61 27.5 L70.5 26 C71 31 70 36 66 36 C62 36 60.5 32 61 27.5 Z" fill="#2B2540" stroke="none"/>
+    <circle cx="67.5" cy="29.5" r="1.6" fill="#FFFFFF" stroke="none"/>
+    <path d="M77 27 L83.5 26.5 C84 30.5 83 34.5 80.3 34.5 C77.5 34.5 76.5 31 77 27 Z" fill="#2B2540" stroke="none"/>
+    <circle cx="81.2" cy="29" r="1.2" fill="#FFFFFF" stroke="none"/>
+
+    <!-- nose -->
+    <ellipse cx="90" cy="40" rx="3.8" ry="3" fill="#2B2540"/>
+    <ellipse cx="89.2" cy="39" rx="1.3" ry="0.75" fill="#FFFFFF" stroke="none"/>
+
+    <!-- smirk with little fang -->
+    <path d="M89 43.5 C88 47 83 48 81 45.5" fill="none" stroke-width="1.8"/>
+    <path d="M84 46.8 L85 49.5 L86.3 46.9" fill="#FFFFFF" stroke-width="1.2"/>
+
+    <!-- blush -->
+    <ellipse cx="63" cy="42" rx="3.5" ry="2" fill="#F48A8A" opacity="0.6" stroke="none"/>
+  </g>
+</svg>

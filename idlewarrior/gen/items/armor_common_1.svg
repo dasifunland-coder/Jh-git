@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<linearGradient id="lv" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#B58A5E"/>
+<stop offset="1" stop-color="#8A6240"/>
+</linearGradient>
+<radialGradient id="hl" cx="0.35" cy="0.3" r="0.7">
+<stop offset="0" stop-color="#C99D6E"/>
+<stop offset="1" stop-color="#9A6E48"/>
+</radialGradient>
+</defs>
+<ellipse cx="50" cy="92" rx="30" ry="3.5" fill="#2B2540" opacity="0.2"/>
+<path d="M34 10 L44 12 Q50 34 50 34 L50 88 L24 88 Q17 88 17 81 L17 50 Q17 38 25 33 Q31 28 30 18 Z" fill="url(#hl)" stroke="#2B2540" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M66 10 L56 12 Q50 34 50 34 L50 88 L76 88 Q83 88 83 81 L83 50 Q83 38 75 33 Q69 28 70 18 Z" fill="url(#lv)" stroke="#2B2540" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M44 12 Q50 34 50 34 Q50 34 56 12" fill="none" stroke="#2B2540" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M30 18 Q31 28 25 33" fill="none" stroke="#6E4C30" stroke-width="1.5"/>
+<path d="M70 18 Q69 28 75 33" fill="none" stroke="#6E4C30" stroke-width="1.5"/>
+<path d="M21 78 L46 78 M54 78 L79 78" stroke="#6E4C30" stroke-width="1.5" stroke-dasharray="3 2.5" fill="none"/>
+<path d="M33 16 Q38 30 46 38 L46 84 M67 16 Q62 30 54 38 L54 84" fill="none" stroke="#D4B08A" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
+<rect x="44" y="44" width="12" height="6" rx="2" fill="#9BA0A8" stroke="#2B2540" stroke-width="1.8"/>
+<rect x="44" y="58" width="12" height="6" rx="2" fill="#9BA0A8" stroke="#2B2540" stroke-width="1.8"/>
+<rect x="44" y="72" width="12" height="6" rx="2" fill="#9BA0A8" stroke="#2B2540" stroke-width="1.8"/>
+<path d="M26 42 Q24 52 25 62" stroke="#E0C29E" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.7"/>
+<rect x="28" y="62" width="11" height="10" rx="2" fill="#7A5434" stroke="#2B2540" stroke-width="1.6"/>
+<line x1="28" y1="65" x2="39" y2="65" stroke="#2B2540" stroke-width="1.2"/>
+</svg>

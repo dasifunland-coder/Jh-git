@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="b" cx="0.4" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#f2fdff"/>
+<stop offset="0.6" stop-color="#9fe3f7"/>
+<stop offset="1" stop-color="#5fb4e0"/>
+</radialGradient>
+<linearGradient id="c" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#e8fbff"/>
+<stop offset="1" stop-color="#7ccbec"/>
+</linearGradient>
+</defs>
+<ellipse cx="48" cy="92" rx="24" ry="3.5" fill="#2B2540" opacity="0.2"/>
+<path d="M84,40 L92,40 M82,50 L94,52 M84,62 L92,66" stroke="#9fe3f7" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+<g transform="rotate(-12 50 90)">
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="40,30 44,10 52,26 58,6 63,26 72,12 70,32" fill="url(#c)"/>
+<path d="M30,50 C30,32 44,24 56,24 C70,24 78,34 78,50 C78,62 74,70 70,76 L74,90 L64,84 L58,92 L52,82 L44,90 L42,78 C34,72 30,62 30,50 Z" fill="url(#b)"/>
+<path d="M72,56 C82,58 90,54 94,46 C88,50 82,51 76,50" fill="url(#c)"/>
+<path d="M34,58 C26,58 18,54 12,48 L18,46 L12,40 L20,42 L20,36 L30,46" fill="url(#c)"/>
+<polygon points="2,40 8,30 16,38 8,48" fill="#e8fbff"/>
+<ellipse cx="42" cy="47" rx="6" ry="6" fill="#2B2540"/>
+<ellipse cx="58" cy="47" rx="5" ry="5.5" fill="#2B2540"/>
+<path d="M34,37 L48,43" fill="none"/>
+<path d="M52,43 L64,37" fill="none"/>
+<path d="M38,58 Q48,54 58,58 Q56,70 48,70 Q40,70 38,58 Z" fill="#7a2c4a"/>
+<path d="M39,58 Q48,55 57,58 L55,62 L52,58.5 L49,62 L46,58.5 L43,62 L41,58.5 Z" fill="#fff"/>
+<path d="M44,66 Q48,63 52,66 Q48,69 44,66 Z" fill="#ff8fb8" stroke-width="1.2"/>
+</g>
+<circle cx="40" cy="45" r="2" fill="#fff"/>
+<circle cx="56.5" cy="45" r="1.7" fill="#fff"/>
+<ellipse cx="34" cy="55" rx="3" ry="1.6" fill="#ffb3d1" opacity="0.7"/>
+<ellipse cx="65" cy="55" rx="3" ry="1.6" fill="#ffb3d1" opacity="0.7"/>
+<path d="M60,30 Q68,32 72,40" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.8"/>
+</g>
+<circle cx="6" cy="22" r="1.5" fill="#e8fbff" stroke="#2B2540" stroke-width="1"/>
+<circle cx="14" cy="58" r="1.2" fill="#e8fbff" stroke="#2B2540" stroke-width="1"/>
+<circle cx="4" cy="52" r="1" fill="#e8fbff" stroke="#2B2540" stroke-width="1"/>
+</svg>

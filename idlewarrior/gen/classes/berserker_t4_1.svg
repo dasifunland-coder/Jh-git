@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="aura" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFE98A" stop-opacity="0.55"/>
+      <stop offset="0.6" stop-color="#FFC94A" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#FFC94A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="skin" cx="0.45" cy="0.4" r="0.65">
+      <stop offset="0" stop-color="#FFE3CC"/>
+      <stop offset="1" stop-color="#F5B896"/>
+    </radialGradient>
+    <radialGradient id="hair" cx="0.5" cy="0.7" r="0.7">
+      <stop offset="0" stop-color="#FF7A3D"/>
+      <stop offset="1" stop-color="#D42A1E"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF3A6"/>
+      <stop offset="0.5" stop-color="#FFC93C"/>
+      <stop offset="1" stop-color="#D98A1C"/>
+    </linearGradient>
+    <linearGradient id="armor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE27A"/>
+      <stop offset="1" stop-color="#E0902A"/>
+    </linearGradient>
+    <radialGradient id="fur" cx="0.5" cy="0.3" r="0.7">
+      <stop offset="0" stop-color="#FFF6E8"/>
+      <stop offset="1" stop-color="#D9BFA0"/>
+    </radialGradient>
+    <linearGradient id="cape" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C4283A"/>
+      <stop offset="1" stop-color="#7A1638"/>
+    </linearGradient>
+    <radialGradient id="gem" cx="0.35" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.4" stop-color="#7FF6FF"/>
+      <stop offset="1" stop-color="#1FA6D8"/>
+    </radialGradient>
+    <radialGradient id="shield" cx="0.4" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#8E5BD6"/>
+      <stop offset="1" stop-color="#4A2A8A"/>
+    </radialGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.5" stop-color="#CFF4FF"/>
+      <stop offset="1" stop-color="#7FC8E8"/>
+    </linearGradient>
+  </defs>
+
+  <g id="body">
+    <!-- radiant aura -->
+    <ellipse cx="46" cy="58" rx="40" ry="40" fill="url(#aura)"/>
+    <ellipse cx="45" cy="92" rx="18" ry="3" fill="#2B2540" opacity="0.2"/>
+    <!-- cape -->
+    <path d="M34 58 Q24 74 26 88 L36 86 L40 89 L46 86 L52 89 Q56 74 56 58 Z" fill="url(#cape)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M27 86 L36 84.5 L40 87 L46 84.5 L51 87" fill="none" stroke="#FFC93C" stroke-width="1.2"/>
+    <!-- legs -->
+    <rect x="37" y="76" width="7.5" height="12" rx="2" fill="#6B4A3A" stroke="#2B2540" stroke-width="2"/>
+    <rect x="47.5" y="76" width="7.5" height="12" rx="2" fill="#6B4A3A" stroke="#2B2540" stroke-width="2"/>
+    <!-- boots -->
+    <path d="M35 92 L35 86 Q35 84 37.5 84 L44 84 Q46 84 46 86 L46 92 Z" fill="url(#armor)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M46.5 92 L46.5 86 Q46.5 84 49 84 L55 84 Q59 85 59 89 L59 92 Z" fill="url(#armor)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M36 86.5 H45 M47.5 86.5 H57" stroke="#FFF3A6" stroke-width="1"/>
+    <!-- torso armor -->
+    <path d="M35 60 Q34 56 39 55 L53 55 Q58 56 57 60 L57 76 Q57 80 53 80 L39 80 Q35 80 35 76 Z" fill="url(#armor)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M46 59 L51 65 L46 72 L41 65 Z" fill="url(#gem)" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="44.8" cy="63.5" r="1" fill="#FFFFFF"/>
+    <!-- belt -->
+    <rect x="34.5" y="74" width="23" height="5" rx="1.5" fill="#7A3E2A" stroke="#2B2540" stroke-width="2"/>
+    <rect x="43" y="73.5" width="6" height="6" rx="1.5" fill="url(#gold)" stroke="#2B2540" stroke-width="1.5"/>
+    <!-- front upper arm -->
+    <path d="M53 60 Q60 60 63 64 L60 68 Q56 65 53 66 Z" fill="url(#skin)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M58 61.5 L56 67" stroke="#2E7FD6" stroke-width="1.3" stroke-linecap="round"/>
+    <!-- gold bracer -->
+    <path d="M58.5 63.5 L62.5 62 L64 66 L60 67.5 Z" fill="url(#gold)" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- back arm and shield -->
+    <path d="M37 60 Q31 62 30 67" fill="none" stroke="#2B2540" stroke-width="6" stroke-linecap="round"/>
+    <path d="M37 60 Q31 62 30 67" fill="none" stroke="#F5B896" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="27" cy="69" r="12.5" fill="url(#gold)" stroke="#2B2540" stroke-width="2"/>
+    <circle cx="27" cy="69" r="9.5" fill="url(#shield)" stroke="#2B2540" stroke-width="1.5"/>
+    <path d="M27 60.5 L27 77.5 M18.5 69 L35.5 69" stroke="#FFC93C" stroke-width="1.5"/>
+    <circle cx="27" cy="69" r="3.5" fill="url(#gem)" stroke="#2B2540" stroke-width="1.5"/>
+    <circle cx="26" cy="68" r="0.9" fill="#FFFFFF"/>
+    <circle cx="27" cy="57.8" r="0.9" fill="#FFF3A6"/>
+    <circle cx="16" cy="69" r="0.9" fill="#FFF3A6"/>
+    <circle cx="27" cy="80.2" r="0.9" fill="#FFF3A6"/>
+    <circle cx="38" cy="69" r="0.9" fill="#FFF3A6"/>
+    <!-- fur shoulder pelt -->
+    <path d="M31 60 Q30 55 35 54 Q37 51 41 53 Q44 50 48 53 Q52 50 55 53 Q60 53 60 58 Q62 61 58 62 Q56 64 53 62 Q50 64 47 62 Q44 64 41 62 Q38 64 36 62 Q32 63 31 60 Z" fill="url(#fur)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M38 57 l1 2 M45 56 l1 2 M52 56 l1 2" stroke="#B89A78" stroke-width="1" stroke-linecap="round"/>
+    <circle cx="46" cy="60" r="2" fill="url(#gold)" stroke="#2B2540" stroke-width="1.2"/>
+    <!-- head -->
+    <circle cx="30" cy="40" r="4" fill="url(#skin)" stroke="#2B2540" stroke-width="2"/>
+    <circle cx="46" cy="36" r="20" fill="url(#skin)" stroke="#2B2540" stroke-width="2"/>
+    <!-- spiky hair -->
+    <path d="M26 38 Q24 30 27 25 L21 20 L30 19 L28 11 L36 15 L38 5 L44 13 L50 4 L53 13 L61 7 L60 16 L69 15 L64 22 L68 28 Q62 24 56 24 L54 29 L50 24 Q44 27 38 25 L37 30 Q32 29 30 34 Z" fill="url(#hair)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M38 12 L40 18 M50 9 L51 16 M60 11 L58 17" stroke="#FFB070" stroke-width="1.2" stroke-linecap="round"/>
+    <!-- glowing gold headband accents -->
+    <circle cx="44" cy="25.5" r="1.6" fill="url(#gem)" stroke="#2B2540" stroke-width="1"/>
+    <!-- war paint -->
+    <path d="M42 44 L47 43.2 M42.5 46.5 L47 45.7" stroke="#2E7FD6" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M61 43 L64.5 43.6 M61 45.5 L64 46" stroke="#2E7FD6" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M54 28 L53 34" stroke="#2E7FD6" stroke-width="1.4" stroke-linecap="round"/>
+    <!-- blush -->
+    <ellipse cx="45" cy="49" rx="3" ry="1.6" fill="#FF8FA8" opacity="0.7"/>
+    <ellipse cx="63" cy="48.5" rx="2.2" ry="1.4" fill="#FF8FA8" opacity="0.7"/>
+  </g>
+
+  <g id="face-normal">
+    <path d="M45.5 34.5 L52 36.5 M56.5 36.5 L62 34.5" stroke="#2B2540" stroke-width="1.8" stroke-linecap="round"/>
+    <ellipse cx="50" cy="40.5" rx="2.4" ry="3" fill="#2B2540"/>
+    <ellipse cx="59.5" cy="40.5" rx="2.1" ry="3" fill="#2B2540"/>
+    <circle cx="50.8" cy="39.4" r="0.9" fill="#FFFFFF"/>
+    <circle cx="60.2" cy="39.4" r="0.8" fill="#FFFFFF"/>
+    <path d="M52 47.5 Q55.5 52 59.5 47.5 Z" fill="#B0303E" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M53.2 47.8 H58.3" stroke="#FFFFFF" stroke-width="1"/>
+  </g>
+
+  <g id="face-sad">
+    <path d="M46 35.5 L51.5 34 M57 34 L62 35.5" stroke="#2B2540" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M47.5 40.5 Q50 42.5 52.5 40.5" fill="none" stroke="#2B2540" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M57.3 40.5 Q59.5 42.5 61.7 40.5" fill="none" stroke="#2B2540" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M52.5 50 Q55.5 47 58.5 50" fill="none" stroke="#2B2540" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+
+  <g id="face-dead">
+    <path d="M48 38.5 L52 42.5 M52 38.5 L48 42.5" stroke="#2B2540" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M57.5 38.5 L61.5 42.5 M61.5 38.5 L57.5 42.5" stroke="#2B2540" stroke-width="1.8" stroke-linecap="round"/>
+    <ellipse cx="55.5" cy="48.5" rx="1.6" ry="1.3" fill="#2B2540"/>
+  </g>
+
+  <g id="weapon">
+    <!-- haft -->
+    <line x1="60.5" y1="75" x2="79" y2="27.5" stroke="#2B2540" stroke-width="5" stroke-linecap="round"/>
+    <line x1="60.5" y1="75" x2="79" y2="27.5" stroke="#8A5A32" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M62.6 69.5 L66 60.8" stroke="#E0B060" stroke-width="2.6"/>
+    <!-- pommel gem -->
+    <circle cx="60.3" cy="75.5" r="2.3" fill="url(#gem)" stroke="#2B2540" stroke-width="1.3"/>
+    <!-- top spike -->
+    <path d="M77 28 L80 18.5 L81.5 29 Z" fill="url(#gold)" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- back spike -->
+    <path d="M74.5 35 L66 31 L72.8 39.5 Z" fill="url(#gold)" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- big glowing blade -->
+    <path d="M76.5 31 Q83 28.5 87 24 Q94 35 85 48.5 Q82 43 72.5 41.5 Z" fill="url(#blade)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M86.5 27.5 Q91 35.5 85.5 45" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/>
+    <!-- gold socket -->
+    <path d="M74 30 L80 32.5 L77 42 L71.5 39.5 Z" fill="url(#gold)" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="75.8" cy="36" r="1.8" fill="url(#gem)" stroke="#2B2540" stroke-width="1"/>
+    <circle cx="82.5" cy="36.5" r="0.9" fill="#7FF6FF"/>
+    <circle cx="84" cy="32" r="0.7" fill="#7FF6FF"/>
+    <circle cx="83.5" cy="41" r="0.7" fill="#7FF6FF"/>
+    <!-- hand -->
+    <circle cx="64" cy="66" r="4.2" fill="url(#skin)" stroke="#2B2540" stroke-width="2"/>
+    <path d="M61.5 64.5 Q64 65.5 66.5 64.5 M61.8 67.3 Q64 68.3 66.2 67.3" fill="none" stroke="#2B2540" stroke-width="1" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,302 @@
+[
+ {
+  "name": "첫 칼질의 추억",
+  "desc": "몬스터 1마리 처치",
+  "type": "kills",
+  "goal": 1
+ },
+ {
+  "name": "슬라임 장례식장",
+  "desc": "몬스터 10마리 처치",
+  "type": "kills",
+  "goal": 10
+ },
+ {
+  "name": "동네 해결사",
+  "desc": "몬스터 50마리 처치",
+  "type": "kills",
+  "goal": 50
+ },
+ {
+  "name": "백 마리의 원혼",
+  "desc": "몬스터 100마리 처치",
+  "type": "kills",
+  "goal": 100
+ },
+ {
+  "name": "칼날이 춤춘다",
+  "desc": "몬스터 300마리 처치",
+  "type": "kills",
+  "goal": 300
+ },
+ {
+  "name": "고블린 공공의 적",
+  "desc": "몬스터 500마리 처치",
+  "type": "kills",
+  "goal": 500
+ },
+ {
+  "name": "천인참 아니 천마참",
+  "desc": "몬스터 1,000마리 처치",
+  "type": "kills",
+  "goal": 1000
+ },
+ {
+  "name": "몬스터 도감 파괴자",
+  "desc": "몬스터 2,500마리 처치",
+  "type": "kills",
+  "goal": 2500
+ },
+ {
+  "name": "숲이 조용해졌다",
+  "desc": "몬스터 5,000마리 처치",
+  "type": "kills",
+  "goal": 5000
+ },
+ {
+  "name": "만 마리의 비명",
+  "desc": "몬스터 1만 마리 처치",
+  "type": "kills",
+  "goal": 10000
+ },
+ {
+  "name": "학살 자격증 취득",
+  "desc": "몬스터 2만 5천 마리 처치",
+  "type": "kills",
+  "goal": 25000
+ },
+ {
+  "name": "몬스터 노조 결성",
+  "desc": "몬스터 5만 마리 처치",
+  "type": "kills",
+  "goal": 50000
+ },
+ {
+  "name": "십만 대군 퇴치",
+  "desc": "몬스터 10만 마리 처치",
+  "type": "kills",
+  "goal": 100000
+ },
+ {
+  "name": "생태계 교란종",
+  "desc": "몬스터 25만 마리 처치",
+  "type": "kills",
+  "goal": 250000
+ },
+ {
+  "name": "몬스터 멸종위기",
+  "desc": "몬스터 50만 마리 처치",
+  "type": "kills",
+  "goal": 500000
+ },
+ {
+  "name": "백만 킬 전설",
+  "desc": "몬스터 100만 마리 처치",
+  "type": "kills",
+  "goal": 1000000
+ },
+ {
+  "name": "던전의 재앙",
+  "desc": "몬스터 500만 마리 처치",
+  "type": "kills",
+  "goal": 5000000
+ },
+ {
+  "name": "천만 영혼 수집가",
+  "desc": "몬스터 1,000만 마리 처치",
+  "type": "kills",
+  "goal": 10000000
+ },
+ {
+  "name": "모험의 첫걸음",
+  "desc": "스테이지 5 도달",
+  "type": "stage",
+  "goal": 5
+ },
+ {
+  "name": "마을 밖은 위험해",
+  "desc": "스테이지 10 도달",
+  "type": "stage",
+  "goal": 10
+ },
+ {
+  "name": "초보 딱지 떼기",
+  "desc": "스테이지 20 도달",
+  "type": "stage",
+  "goal": 20
+ },
+ {
+  "name": "숲길 산책 완료",
+  "desc": "스테이지 30 도달",
+  "type": "stage",
+  "goal": 30
+ },
+ {
+  "name": "반백 스테이지",
+  "desc": "스테이지 50 도달",
+  "type": "stage",
+  "goal": 50
+ },
+ {
+  "name": "길을 잃진 않았어",
+  "desc": "스테이지 75 도달",
+  "type": "stage",
+  "goal": 75
+ },
+ {
+  "name": "백 층의 정복자",
+  "desc": "스테이지 100 도달",
+  "type": "stage",
+  "goal": 100
+ },
+ {
+  "name": "지도가 모자라",
+  "desc": "스테이지 150 도달",
+  "type": "stage",
+  "goal": 150
+ },
+ {
+  "name": "멈추지 않는 발걸음",
+  "desc": "스테이지 200 도달",
+  "type": "stage",
+  "goal": 200
+ },
+ {
+  "name": "삼백 계단 돌파",
+  "desc": "스테이지 300 도달",
+  "type": "stage",
+  "goal": 300
+ },
+ {
+  "name": "세계의 절반",
+  "desc": "스테이지 500 도달",
+  "type": "stage",
+  "goal": 500
+ },
+ {
+  "name": "끝이 보이지 않아",
+  "desc": "스테이지 750 도달",
+  "type": "stage",
+  "goal": 750
+ },
+ {
+  "name": "천 층의 지배자",
+  "desc": "스테이지 1,000 도달",
+  "type": "stage",
+  "goal": 1000
+ },
+ {
+  "name": "차원을 넘는 자",
+  "desc": "스테이지 1,500 도달",
+  "type": "stage",
+  "goal": 1500
+ },
+ {
+  "name": "신화 속 원정대",
+  "desc": "스테이지 2,000 도달",
+  "type": "stage",
+  "goal": 2000
+ },
+ {
+  "name": "지도 밖의 전설",
+  "desc": "스테이지 3,000 도달",
+  "type": "stage",
+  "goal": 3000
+ },
+ {
+  "name": "첫 보스, 첫 떨림",
+  "desc": "보스 1회 처치",
+  "type": "bosses",
+  "goal": 1
+ },
+ {
+  "name": "보스 단골손님",
+  "desc": "보스 5회 처치",
+  "type": "bosses",
+  "goal": 5
+ },
+ {
+  "name": "보스 킬러 견습생",
+  "desc": "보스 10회 처치",
+  "type": "bosses",
+  "goal": 10
+ },
+ {
+  "name": "왕관 수집 취미",
+  "desc": "보스 25회 처치",
+  "type": "bosses",
+  "goal": 25
+ },
+ {
+  "name": "보스방 VIP",
+  "desc": "보스 50회 처치",
+  "type": "bosses",
+  "goal": 50
+ },
+ {
+  "name": "보스들의 악몽",
+  "desc": "보스 100회 처치",
+  "type": "bosses",
+  "goal": 100
+ },
+ {
+  "name": "용 잡는 사람",
+  "desc": "보스 200회 처치",
+  "type": "bosses",
+  "goal": 200
+ },
+ {
+  "name": "마왕 면접관",
+  "desc": "보스 300회 처치",
+  "type": "bosses",
+  "goal": 300
+ },
+ {
+  "name": "보스 전문 해체업",
+  "desc": "보스 500회 처치",
+  "type": "bosses",
+  "goal": 500
+ },
+ {
+  "name": "왕좌 청소부",
+  "desc": "보스 750회 처치",
+  "type": "bosses",
+  "goal": 750
+ },
+ {
+  "name": "천 개의 왕관",
+  "desc": "보스 1,000회 처치",
+  "type": "bosses",
+  "goal": 1000
+ },
+ {
+  "name": "마왕군 구조조정",
+  "desc": "보스 2,000회 처치",
+  "type": "bosses",
+  "goal": 2000
+ },
+ {
+  "name": "보스 멸종 선언",
+  "desc": "보스 3,000회 처치",
+  "type": "bosses",
+  "goal": 3000
+ },
+ {
+  "name": "보스가 도망친다",
+  "desc": "보스 5,000회 처치",
+  "type": "bosses",
+  "goal": 5000
+ },
+ {
+  "name": "최종보스의 최종보스",
+  "desc": "보스 7,500회 처치",
+  "type": "bosses",
+  "goal": 7500
+ },
+ {
+  "name": "만왕의 왕",
+  "desc": "보스 1만 회 처치",
+  "type": "bosses",
+  "goal": 10000
+ }
+]

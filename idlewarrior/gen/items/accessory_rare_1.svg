@@ -1,0 +1,39 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="gem" cx="0.4" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#BFE4FF"/>
+<stop offset="0.45" stop-color="#3A7BE0"/>
+<stop offset="1" stop-color="#1A3A9A"/>
+</radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFE89A"/>
+<stop offset="1" stop-color="#D99A2B"/>
+</linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#8FD0FF" stop-opacity="0.6"/>
+<stop offset="1" stop-color="#8FD0FF" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<ellipse cx="50" cy="90" rx="18" ry="3" fill="#2B2540" opacity="0.2"/>
+<circle cx="50" cy="66" r="26" fill="url(#glow)"/>
+<path d="M22 12 C18 34 30 50 44 54 M78 12 C82 34 70 50 56 54" fill="none" stroke="#2B2540" stroke-width="7" stroke-linecap="round"/>
+<path d="M22 12 C18 34 30 50 44 54 M78 12 C82 34 70 50 56 54" fill="none" stroke="url(#gold)" stroke-width="3.5" stroke-linecap="round"/>
+<g stroke="#2B2540" stroke-width="2" fill="url(#gold)">
+<circle cx="21" cy="22" r="3"/>
+<circle cx="79" cy="22" r="3"/>
+<circle cx="25" cy="36" r="3"/>
+<circle cx="75" cy="36" r="3"/>
+<circle cx="34" cy="47" r="3"/>
+<circle cx="66" cy="47" r="3"/>
+</g>
+<path d="M50 50 L60 56 L57 62 L43 62 L40 56 Z" fill="url(#gold)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="50" cy="56" r="2.5" fill="#5FA8FF" stroke="#2B2540" stroke-width="1.5"/>
+<path d="M50 60 C62 60 68 68 66 76 C64 84 56 89 50 89 C44 89 36 84 34 76 C32 68 38 60 50 60 Z" fill="url(#gold)" stroke="#2B2540" stroke-width="2"/>
+<path d="M50 63 L61 70 L59 81 L50 86 L41 81 L39 70 Z" fill="url(#gem)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<path d="M50 63 L50 86 M39 70 L61 70 M41 81 L50 74 L59 81" fill="none" stroke="#1A3A9A" stroke-width="1" opacity="0.6"/>
+<path d="M44 67 L48 66 L45 74 Z" fill="#FFFFFF" opacity="0.8"/>
+<g fill="#FFFFFF" stroke="#2B2540" stroke-width="1">
+<path d="M70 58 L71.5 61.5 L75 63 L71.5 64.5 L70 68 L68.5 64.5 L65 63 L68.5 61.5 Z" fill="#CFEAFF"/>
+<path d="M30 80 L31 82 L33 83 L31 84 L30 86 L29 84 L27 83 L29 82 Z" fill="#CFEAFF"/>
+</g>
+</svg>

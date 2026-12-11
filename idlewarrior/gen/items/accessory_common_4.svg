@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#D3CCBF"/>
+<stop offset="1" stop-color="#A39B8E"/>
+</linearGradient>
+<radialGradient id="steel" cx="0.35" cy="0.3" r="0.8">
+<stop offset="0" stop-color="#E6E8EC"/>
+<stop offset="1" stop-color="#8C919B"/>
+</radialGradient>
+<radialGradient id="pouch" cx="0.4" cy="0.35" r="0.8">
+<stop offset="0" stop-color="#B58A63"/>
+<stop offset="1" stop-color="#7E5A3E"/>
+</radialGradient>
+</defs>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path fill-rule="evenodd" fill="url(#cloth)" d="M50 28C74 28 92 39 92 54C92 69 74 80 50 80C26 80 8 69 8 54C8 39 26 28 50 28ZM50 40C33 40 20 46 20 54C20 62 33 68 50 68C67 68 80 62 80 54C80 46 67 40 50 40Z"/>
+<path fill="none" stroke="#7A7266" stroke-width="1.2" stroke-dasharray="3 3" d="M13 54C13 66 30 75 50 75C70 75 87 66 87 54"/>
+<path fill="none" stroke="#7A7266" stroke-width="1.2" stroke-dasharray="3 3" d="M14 49C18 39 33 33 50 33C67 33 82 39 86 49"/>
+<path fill="url(#cloth)" d="M56 74L66 76L70 90L60 91Z"/>
+<circle cx="29" cy="73" r="4" fill="none" stroke="#2B2540" stroke-width="4.5"/>
+<circle cx="29" cy="73" r="4" fill="none" stroke="#A9AEB7" stroke-width="2"/>
+<path fill="url(#pouch)" d="M21 78C24 76 34 76 37 78L39 88C39 91 35 92 29 92C23 92 19 91 19 88Z"/>
+<path fill="#9A7350" d="M20 79C24 77 34 77 38 79L37 83C33 85 25 85 21 83Z"/>
+<circle cx="29" cy="83" r="1.8" fill="url(#steel)" stroke-width="1.4"/>
+<rect x="39" y="64" width="22" height="20" rx="5" fill="url(#steel)"/>
+<rect x="44" y="69" width="12" height="10" rx="2.5" fill="url(#cloth)"/>
+<line x1="44" y1="74" x2="54" y2="74" stroke-width="2.4"/>
+</g>
+<path d="M30 33C38 31 46 30.5 52 30.5" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="2" fill="none" stroke-linecap="round"/>
+<circle cx="43" cy="67.5" r="1.2" fill="#FFFFFF" opacity="0.8"/>
+</svg>

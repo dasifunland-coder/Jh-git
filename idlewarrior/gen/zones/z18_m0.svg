@@ -1,0 +1,39 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="b" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#E8F4FF"/><stop offset="0.5" stop-color="#9FC8F2"/><stop offset="1" stop-color="#6A79D6"/></radialGradient>
+<linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBE6FF"/><stop offset="0.5" stop-color="#C79BF2"/><stop offset="1" stop-color="#7D5BD0"/></linearGradient>
+<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E8AA8"/><stop offset="1" stop-color="#5E5878"/></linearGradient>
+</defs>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="52" cy="92" rx="30" ry="3.5" fill="#2B2540" opacity="0.2" stroke="none"/>
+<path d="M60 74 L74 74 L76 90 Q68 93 60 90 Z" fill="url(#s)"/>
+<path d="M32 74 L46 74 L47 90 Q38 93 30 90 Z" fill="url(#s)"/>
+<path d="M72 44 Q86 48 84 62 L80 70 Q74 72 72 66 Z" fill="url(#s)"/>
+<polygon points="78,66 86,64 88,74 80,77" fill="url(#c)"/>
+<path d="M26 32 Q50 20 74 32 Q82 52 74 74 Q50 82 28 74 Q20 52 26 32 Z" fill="url(#b)"/>
+<polygon points="40,28 44,8 50,26" fill="url(#c)"/>
+<polygon points="50,26 58,4 62,28" fill="url(#c)"/>
+<polygon points="62,28 72,14 72,32" fill="url(#c)"/>
+<polygon points="66,56 76,50 74,64" fill="url(#c)"/>
+<path d="M30 50 Q38 44 46 48 Q44 58 34 58 Q28 56 30 50 Z" fill="#E8F4FF" stroke="none" opacity="0.5"/>
+<path d="M28 46 Q16 46 12 56 L14 64 Q22 66 26 60 Z" fill="url(#s)"/>
+<polygon points="6,56 14,50 20,58 16,68 8,66" fill="url(#c)"/>
+<line x1="9" y1="58" x2="15" y2="56" stroke="#FFFFFF" stroke-width="1.5"/>
+<path d="M30 40 Q42 34 58 40 L56 52 Q44 56 32 52 Z" fill="#3B3360"/>
+<ellipse cx="38" cy="45" rx="4.5" ry="4" fill="#7FF6FF"/>
+<ellipse cx="51" cy="45" rx="4.5" ry="4" fill="#7FF6FF"/>
+<circle cx="37" cy="44" r="1.4" fill="#FFFFFF" stroke="none"/>
+<circle cx="50" cy="44" r="1.4" fill="#FFFFFF" stroke="none"/>
+<line x1="33" y1="39" x2="42" y2="42"/>
+<line x1="56" y1="39" x2="47" y2="42"/>
+<path d="M40 60 Q44 57 48 60" fill="none"/>
+<line x1="56" y1="62" x2="62" y2="58" stroke="#5B6FC8" stroke-width="1.5"/>
+<line x1="34" y1="66" x2="40" y2="70" stroke="#5B6FC8" stroke-width="1.5"/>
+</g>
+<g fill="#FFFFFF" stroke="none">
+<polygon points="45,12 46,20 44,20"/>
+<polygon points="58,10 59,18 57,18"/>
+<circle cx="22" cy="30" r="1.5"/>
+<circle cx="82" cy="38" r="1.2"/>
+</g>
+</svg>

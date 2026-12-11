@@ -1,0 +1,302 @@
+[
+ {
+  "giver": "대장장이 브론",
+  "line": "요즘 늑대가 들끓어서 쇠를 캐러 갈 수가 없어!",
+  "type": "kills",
+  "goal": 100
+ },
+ {
+  "giver": "빵집 주인 마렐",
+  "line": "갓 구운 빵이야. 전사님께 꼭 먹여 줘!",
+  "type": "feeds",
+  "goal": 5
+ },
+ {
+  "giver": "경비대장 하르트",
+  "line": "동굴의 우두머리를 쓰러뜨려 주게.",
+  "type": "bosses",
+  "goal": 3
+ },
+ {
+  "giver": "음유시인 리안",
+  "line": "전사님을 위한 노래를 함께 불러 줘요!",
+  "type": "cheers",
+  "goal": 20
+ },
+ {
+  "giver": "무기상 토르반",
+  "line": "내 검이 얼마나 좋은지 강화해서 보여 줘!",
+  "type": "upgrades",
+  "goal": 5
+ },
+ {
+  "giver": "지도 제작자 엘라",
+  "line": "새 지도를 그리려면 더 멀리 가 봐야 해요.",
+  "type": "stages",
+  "goal": 5
+ },
+ {
+  "giver": "약초꾼 미라",
+  "line": "숲의 슬라임 때문에 약초를 못 캐요.",
+  "type": "kills",
+  "goal": 150
+ },
+ {
+  "giver": "여관 주인 고든",
+  "line": "든든한 스튜 한 그릇 먹고 가시게!",
+  "type": "feeds",
+  "goal": 8
+ },
+ {
+  "giver": "촌장 알베르트",
+  "line": "마을을 노리는 오우거를 막아 주시오.",
+  "type": "bosses",
+  "goal": 2
+ },
+ {
+  "giver": "꼬마 견습생 피포",
+  "line": "전사님 최고! 저도 힘껏 응원할게요!",
+  "type": "cheers",
+  "goal": 30
+ },
+ {
+  "giver": "마법사 세레나",
+  "line": "마력이 깃든 장비로 강화해 보세요.",
+  "type": "upgrades",
+  "goal": 3
+ },
+ {
+  "giver": "탐험가 로웰",
+  "line": "북쪽 고개 너머가 궁금하지 않나?",
+  "type": "stages",
+  "goal": 10
+ },
+ {
+  "giver": "사냥꾼 카일",
+  "line": "고블린 놈들이 덫을 다 망가뜨렸어.",
+  "type": "kills",
+  "goal": 200
+ },
+ {
+  "giver": "농부 베티",
+  "line": "올해 첫 수확한 사과예요. 드셔 보세요!",
+  "type": "feeds",
+  "goal": 3
+ },
+ {
+  "giver": "성직자 오스윈",
+  "line": "망령의 왕을 잠재워 주십시오.",
+  "type": "bosses",
+  "goal": 1
+ },
+ {
+  "giver": "무희 라나",
+  "line": "춤추며 응원하면 힘이 솟을 거예요!",
+  "type": "cheers",
+  "goal": 15
+ },
+ {
+  "giver": "갑옷장인 그렐다",
+  "line": "갑옷 이음새를 단단히 손봐 줄게.",
+  "type": "upgrades",
+  "goal": 7
+ },
+ {
+  "giver": "상인 페드로",
+  "line": "다음 마을까지 길을 뚫어 주면 사례하지.",
+  "type": "stages",
+  "goal": 3
+ },
+ {
+  "giver": "어부 한스",
+  "line": "강가의 거대 게들을 좀 치워 주게.",
+  "type": "kills",
+  "goal": 80
+ },
+ {
+  "giver": "요리사 콜린",
+  "line": "특제 고기 꼬치! 힘이 불끈 날 거야.",
+  "type": "feeds",
+  "goal": 10
+ },
+ {
+  "giver": "기사단장 레오나",
+  "line": "용의 새끼를 처치하고 실력을 증명하라.",
+  "type": "bosses",
+  "goal": 5
+ },
+ {
+  "giver": "학자 이반",
+  "line": "응원이 전투력에 미치는 영향을 연구 중이오.",
+  "type": "cheers",
+  "goal": 25
+ },
+ {
+  "giver": "보석공 니나",
+  "line": "보석을 박으려면 장비부터 강화해야 해요.",
+  "type": "upgrades",
+  "goal": 10
+ },
+ {
+  "giver": "순례자 테오",
+  "line": "성지로 가는 길을 함께 열어 주세요.",
+  "type": "stages",
+  "goal": 8
+ },
+ {
+  "giver": "양치기 소녀 루루",
+  "line": "늑대가 양을 물어 가요! 도와주세요!",
+  "type": "kills",
+  "goal": 50
+ },
+ {
+  "giver": "양봉가 버트",
+  "line": "꿀 한 숟갈이면 피로가 싹 풀린다네.",
+  "type": "feeds",
+  "goal": 4
+ },
+ {
+  "giver": "퇴역 용병 가렛",
+  "line": "내가 못 쓰러뜨린 놈을 대신 잡아 줘.",
+  "type": "bosses",
+  "goal": 4
+ },
+ {
+  "giver": "고아원 원장 마사",
+  "line": "아이들이 전사님을 응원하고 싶대요.",
+  "type": "cheers",
+  "goal": 50
+ },
+ {
+  "giver": "연금술사 퀸",
+  "line": "새 강화 촉매를 시험해 볼 사람이 필요해.",
+  "type": "upgrades",
+  "goal": 4
+ },
+ {
+  "giver": "우편배달부 젠",
+  "line": "산 너머 마을에 편지를 전해야 해요.",
+  "type": "stages",
+  "goal": 6
+ },
+ {
+  "giver": "광부 두갈",
+  "line": "갱도에 박쥐 떼가 가득하다고!",
+  "type": "kills",
+  "goal": 300
+ },
+ {
+  "giver": "치즈 장인 헬가",
+  "line": "숙성 치즈야. 한 입이면 기운이 날걸.",
+  "type": "feeds",
+  "goal": 6
+ },
+ {
+  "giver": "점술가 이졸데",
+  "line": "오늘 별이 거인과의 싸움을 예언했어요.",
+  "type": "bosses",
+  "goal": 3
+ },
+ {
+  "giver": "북치기 소년 탐",
+  "line": "둥둥! 내 북소리에 맞춰 응원해요!",
+  "type": "cheers",
+  "goal": 10
+ },
+ {
+  "giver": "목수 에드릭",
+  "line": "방패 손잡이를 튼튼하게 고쳐 드리리다.",
+  "type": "upgrades",
+  "goal": 6
+ },
+ {
+  "giver": "등대지기 올라프",
+  "line": "해안 절벽 끝까지 가 보게나.",
+  "type": "stages",
+  "goal": 12
+ },
+ {
+  "giver": "정원사 플로라",
+  "line": "꽃밭을 갉아먹는 버섯 괴물을 없애 줘요.",
+  "type": "kills",
+  "goal": 120
+ },
+ {
+  "giver": "주점 주인 바르그",
+  "line": "오늘 첫 잔은 공짜! 마시고 힘내라고!",
+  "type": "feeds",
+  "goal": 5
+ },
+ {
+  "giver": "왕실 전령 세드릭",
+  "line": "국왕께서 마왕군 장수 토벌을 명하셨소.",
+  "type": "bosses",
+  "goal": 6
+ },
+ {
+  "giver": "꽃집 아가씨 엘린",
+  "line": "꽃다발과 함께 응원을 보내요!",
+  "type": "cheers",
+  "goal": 12
+ },
+ {
+  "giver": "룬 조각사 비요른",
+  "line": "무기에 룬을 새기려면 강화가 먼저야.",
+  "type": "upgrades",
+  "goal": 8
+ },
+ {
+  "giver": "고고학자 아델",
+  "line": "고대 유적의 깊은 곳까지 안내해 줘요.",
+  "type": "stages",
+  "goal": 15
+ },
+ {
+  "giver": "경비병 마르코",
+  "line": "성벽 아래 해골 병사들이 몰려와요!",
+  "type": "kills",
+  "goal": 250
+ },
+ {
+  "giver": "수녀 클라라",
+  "line": "축복받은 수프로 상처를 달래세요.",
+  "type": "feeds",
+  "goal": 7
+ },
+ {
+  "giver": "현상금 사냥꾼 바이퍼",
+  "line": "현상금 걸린 산적 두목, 같이 잡자고.",
+  "type": "bosses",
+  "goal": 2
+ },
+ {
+  "giver": "광대 핍스",
+  "line": "웃으면서 응원하면 두 배로 강해진대!",
+  "type": "cheers",
+  "goal": 40
+ },
+ {
+  "giver": "재단사 로잘린",
+  "line": "망토에 마법 실을 덧대 드릴게요.",
+  "type": "upgrades",
+  "goal": 5
+ },
+ {
+  "giver": "기상관측사 윈",
+  "line": "폭풍의 고원 너머를 관측하고 싶어요.",
+  "type": "stages",
+  "goal": 20
+ },
+ {
+  "giver": "사냥터 관리인 오웬",
+  "line": "멧돼지 떼가 밭을 엉망으로 만들었소.",
+  "type": "kills",
+  "goal": 500
+ },
+ {
+  "giver": "대장장이 견습생 미카",
+  "line": "스승님 몰래 만든 칼, 강화해 볼래요?",
+  "type": "upgrades",
+  "goal": 15
+ }
+]

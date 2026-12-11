@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="stone" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#D9C8A8"/>
+      <stop offset="0.6" stop-color="#B49E7C"/>
+      <stop offset="1" stop-color="#8A755A"/>
+    </radialGradient>
+    <radialGradient id="stoneDark" cx="0.4" cy="0.35" r="0.8">
+      <stop offset="0" stop-color="#B8A383"/>
+      <stop offset="1" stop-color="#7A664E"/>
+    </radialGradient>
+    <radialGradient id="gem" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#E6FFFF"/>
+      <stop offset="0.5" stop-color="#5EE6E0"/>
+      <stop offset="1" stop-color="#1F9AA8"/>
+    </radialGradient>
+    <linearGradient id="moss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9BE06A"/>
+      <stop offset="1" stop-color="#4FA23E"/>
+    </linearGradient>
+    <radialGradient id="aura" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#5EE6E0" stop-opacity="0.45"/>
+      <stop offset="0.6" stop-color="#5EE6E0" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#5EE6E0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#E6FFFF" stop-opacity="0.9"/>
+      <stop offset="0.5" stop-color="#5EE6E0" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#5EE6E0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- aura -->
+  <ellipse cx="50" cy="52" rx="49" ry="46" fill="url(#aura)"/>
+
+  <!-- ground shadow -->
+  <ellipse cx="50" cy="92" rx="38" ry="4" fill="#2B2540" opacity="0.22"/>
+
+  <!-- crystal wings -->
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="30,46 6,22 10,38 2,40 20,54" fill="url(#gem)" opacity="0.95"/>
+    <polygon points="26,56 4,50 10,58 4,66 22,64" fill="url(#gem)" opacity="0.95"/>
+  </g>
+  <g stroke="#E6FFFF" stroke-width="1.2" stroke-linecap="round" opacity="0.8">
+    <line x1="10" y1="28" x2="24" y2="46"/>
+    <line x1="9" y1="54" x2="20" y2="58"/>
+  </g>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- back arm -->
+    <ellipse cx="18" cy="66" rx="9" ry="12" fill="url(#stoneDark)"/>
+    <!-- back foot -->
+    <ellipse cx="34" cy="88" rx="12" ry="4.5" fill="url(#stoneDark)"/>
+
+    <!-- body -->
+    <path d="M18 66 C16 44 32 36 50 36 C70 36 84 46 83 66 C82 84 70 90 50 90 C30 90 19 84 18 66 Z" fill="url(#stone)"/>
+
+    <!-- shoulder crystals -->
+    <polygon points="22,46 24,34 30,44" fill="url(#gem)"/>
+    <polygon points="28,43 33,31 36,42" fill="url(#gem)"/>
+
+    <!-- front foot -->
+    <ellipse cx="64" cy="88" rx="13" ry="4.5" fill="url(#stone)"/>
+  </g>
+
+  <!-- chest glow -->
+  <circle cx="56" cy="65" r="15" fill="url(#glow)"/>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round">
+    <polygon points="56,53 65,65 56,78 47,65" fill="url(#gem)"/>
+  </g>
+
+  <!-- glowing veins -->
+  <g stroke="#5EE6E0" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M45 65 L38 68 L36 74"/>
+    <path d="M67 65 L73 69 L76 76"/>
+    <path d="M56 79 L56 85"/>
+  </g>
+
+  <!-- stone cracks -->
+  <g stroke="#6E5C46" stroke-width="1.5" fill="none" stroke-linecap="round">
+    <path d="M26 74 L30 77 L29 81"/>
+    <path d="M40 27 L43 29"/>
+    <path d="M68 46 L71 48"/>
+  </g>
+
+  <!-- head -->
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M34 31 C33 17 44 10 57 10 C71 10 80 18 79 31 C78 43 69 47 57 47 C45 47 35 43 34 31 Z" fill="url(#stone)"/>
+
+    <!-- crystal crown -->
+    <polygon points="48,15 51,4 56,13" fill="url(#gem)"/>
+    <polygon points="57,12 62,1 67,12" fill="url(#gem)"/>
+    <polygon points="68,14 72,6 74,16" fill="url(#gem)"/>
+
+    <!-- moss cap -->
+    <path d="M38 20 C42 12 54 8 63 9 C71 10 78 15 78 22 C74 20 72 23 68 21 C64 19 61 23 57 20 C53 18 50 22 46 20 C43 19 41 22 38 20 Z" fill="url(#moss)"/>
+  </g>
+
+  <!-- sprout with flower -->
+  <g stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M43 15 C42 11 41 9 39 8" fill="none"/>
+    <ellipse cx="36" cy="9" rx="3.5" ry="2" fill="#9BE06A" transform="rotate(20 36 9)"/>
+    <ellipse cx="44" cy="8" rx="3" ry="1.8" fill="#7CCB55" transform="rotate(-25 44 8)"/>
+    <circle cx="39" cy="6" r="2" fill="#F29A8E"/>
+  </g>
+
+  <!-- front arm raised fist -->
+  <circle cx="88" cy="42" r="12" fill="url(#glow)"/>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="79" cy="55" rx="9" ry="6.5" fill="url(#stone)" transform="rotate(-45 79 55)"/>
+    <circle cx="87" cy="44" r="9.5" fill="url(#stone)"/>
+    <polygon points="87,38 91,42 87,47 83,42" fill="url(#gem)"/>
+  </g>
+  <circle cx="84" cy="39" r="1.6" fill="#FFFFFF" opacity="0.4"/>
+
+  <!-- eyes (facing right) -->
+  <g>
+    <ellipse cx="63" cy="30" rx="4" ry="5" fill="#2B2540"/>
+    <ellipse cx="73.5" cy="30" rx="3.5" ry="4.8" fill="#2B2540"/>
+    <circle cx="64.3" cy="28.2" r="1.7" fill="#E6FFFF"/>
+    <circle cx="74.6" cy="28.2" r="1.4" fill="#E6FFFF"/>
+    <circle cx="62.2" cy="32.2" r="0.8" fill="#5EE6E0"/>
+    <circle cx="72.7" cy="32.2" r="0.7" fill="#5EE6E0"/>
+  </g>
+
+  <!-- determined brows -->
+  <g stroke="#2B2540" stroke-width="2" stroke-linecap="round">
+    <line x1="59" y1="22.5" x2="65.5" y2="24"/>
+    <line x1="71" y1="24" x2="77" y2="22.5"/>
+  </g>
+
+  <!-- smile -->
+  <path d="M66 38 Q69.5 41.5 73 38" fill="none" stroke="#2B2540" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- cheeks -->
+  <ellipse cx="58.5" cy="37.5" rx="2.8" ry="1.6" fill="#F29A8E" opacity="0.7"/>
+  <ellipse cx="77" cy="37" rx="2" ry="1.3" fill="#F29A8E" opacity="0.7"/>
+
+  <!-- highlights -->
+  <ellipse cx="40" cy="24" rx="3" ry="1.5" fill="#FFFFFF" opacity="0.35" transform="rotate(-30 40 24)"/>
+  <ellipse cx="29" cy="52" rx="4.5" ry="2.2" fill="#FFFFFF" opacity="0.3" transform="rotate(-40 29 52)"/>
+  <circle cx="53.5" cy="58" r="1.4" fill="#FFFFFF" opacity="0.85"/>
+  <circle cx="60.5" cy="5" r="0.9" fill="#FFFFFF" opacity="0.85"/>
+
+  <!-- sparkles -->
+  <g fill="#E6FFFF" stroke="#5EE6E0" stroke-width="0.6" stroke-linejoin="round">
+    <polygon points="92,20 93.2,23.8 97,25 93.2,26.2 92,30 90.8,26.2 87,25 90.8,23.8"/>
+    <polygon points="14,12 14.8,14.2 17,15 14.8,15.8 14,18 13.2,15.8 11,15 13.2,14.2"/>
+    <polygon points="94,70 94.8,72.2 97,73 94.8,73.8 94,76 93.2,73.8 91,73 93.2,72.2"/>
+    <polygon points="8,78 8.7,79.8 10.5,80.5 8.7,81.2 8,83 7.3,81.2 5.5,80.5 7.3,79.8"/>
+  </g>
+</svg>

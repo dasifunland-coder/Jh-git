@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="skin" cx="40%" cy="35%" r="70%">
+<stop offset="0" stop-color="#A8EA74"/>
+<stop offset="1" stop-color="#4E9E3A"/>
+</radialGradient>
+<radialGradient id="robe" cx="45%" cy="30%" r="75%">
+<stop offset="0" stop-color="#9C6BE0"/>
+<stop offset="1" stop-color="#5A3496"/>
+</radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFE98A"/>
+<stop offset="1" stop-color="#E8A824"/>
+</linearGradient>
+<radialGradient id="club" cx="35%" cy="30%" r="70%">
+<stop offset="0" stop-color="#B98352"/>
+<stop offset="1" stop-color="#7A4A26"/>
+</radialGradient>
+</defs>
+<ellipse cx="50" cy="92" rx="28" ry="3.5" fill="#2B2540" opacity="0.25"/>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M56,60 C74,56 88,66 94,82 L66,89 Z" fill="#D6384A"/>
+<ellipse cx="32" cy="88.5" rx="8" ry="4" fill="#5A3A2A"/>
+<ellipse cx="66" cy="88.5" rx="8" ry="4" fill="#5A3A2A"/>
+<path d="M33,63 C26,72 25,82 27,87 L68,87 C70,80 69,70 63,62 Z" fill="url(#robe)"/>
+<rect x="28" y="73" width="38" height="5" rx="2" fill="#6B4024" transform="rotate(-6 47 75)"/>
+<rect x="43" y="71.5" width="7" height="7" rx="1.5" fill="url(#gold)" transform="rotate(-6 46 75)"/>
+<circle cx="68" cy="69" r="5" fill="url(#skin)"/>
+<ellipse cx="46" cy="61" rx="18" ry="5" fill="#F4EEE4" transform="rotate(-6 46 61)"/>
+<g transform="rotate(-10 42 44) translate(-6 2)">
+<path d="M30,40 L8,31 L28,51 Z" fill="url(#skin)"/>
+<path d="M27,42 L15,35 L27,47 Z" fill="#E88A8A" stroke-width="1"/>
+<path d="M62,38 L88,29 L64,51 Z" fill="url(#skin)"/>
+<path d="M65,41 L80,34 L66,47 Z" fill="#E88A8A" stroke-width="1"/>
+<ellipse cx="46" cy="42" rx="19" ry="16" fill="url(#skin)"/>
+<polygon points="32,30 29,14 37,21 42,9 47,20 53,9 57,21 63,14 60,30" fill="url(#gold)"/>
+<circle cx="46" cy="25" r="2.5" fill="#E2344A" stroke-width="1.5"/>
+<circle cx="36" cy="26" r="1.6" fill="#3FA8E0" stroke-width="1.2"/>
+<circle cx="56" cy="26" r="1.6" fill="#3FA8E0" stroke-width="1.2"/>
+<ellipse cx="38" cy="39.5" rx="4.5" ry="4" fill="#FFF3A6"/>
+<ellipse cx="52" cy="39.5" rx="4.5" ry="4" fill="#FFF3A6"/>
+<circle cx="35.8" cy="40.5" r="2" fill="#2B2540" stroke="none"/>
+<circle cx="49.8" cy="40.5" r="2" fill="#2B2540" stroke="none"/>
+<path d="M32,32 L43,37" stroke-width="3"/>
+<path d="M46,37 L57,32" stroke-width="3"/>
+<ellipse cx="31" cy="47" rx="5.5" ry="3.8" fill="#5FB044"/>
+<path d="M35,48 Q45,46 56,48 Q55,58 45,59 Q36,58 35,48 Z" fill="#7A2E3A"/>
+<path d="M40,55 Q45,52.5 50,55 Q45,58 40,55 Z" fill="#E88A8A" stroke-width="1"/>
+<polygon points="38,48.2 40,52 41.5,48" fill="#FFFFFF" stroke-width="1"/>
+<polygon points="49.5,48 51,52 53,48.3" fill="#FFFFFF" stroke-width="1"/>
+</g>
+<line x1="24" y1="68" x2="10" y2="78" stroke-width="8"/>
+<line x1="24" y1="68" x2="10" y2="78" stroke="#8A5A30" stroke-width="4.5"/>
+<polygon points="2,74 -1,70 4,71" fill="#D8D8E8" stroke-width="1.5"/>
+<polygon points="7,63 6,58 10,63" fill="#D8D8E8" stroke-width="1.5"/>
+<polygon points="0,86 -2,90 4,88" fill="#D8D8E8" stroke-width="1.5"/>
+<polygon points="15,84 19,87 13,88" fill="#D8D8E8" stroke-width="1.5"/>
+<ellipse cx="6" cy="76" rx="8" ry="9.5" fill="url(#club)" transform="rotate(60 6 76)"/>
+<circle cx="24" cy="67" r="5.5" fill="url(#skin)"/>
+<path d="M18,52 Q10,58 9,66" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.8"/>
+<path d="M24,50 Q14,56 13,64" fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity="0.6"/>
+</g>
+</svg>

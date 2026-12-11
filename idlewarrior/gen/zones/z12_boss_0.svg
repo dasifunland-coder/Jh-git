@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="gown" cx="45%" cy="30%" r="75%"><stop offset="0" stop-color="#E4F6FF"/><stop offset="0.5" stop-color="#8FC8F0"/><stop offset="1" stop-color="#4A6FC4"/></radialGradient>
+<linearGradient id="cape" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4B4A9E"/><stop offset="1" stop-color="#2E3478"/></linearGradient>
+<linearGradient id="hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9C6F2"/></linearGradient>
+<linearGradient id="ice" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.5" stop-color="#A8E6FF"/><stop offset="1" stop-color="#4FA8E8"/></linearGradient>
+<radialGradient id="skin" cx="40%" cy="40%" r="70%"><stop offset="0" stop-color="#FFF6F8"/><stop offset="1" stop-color="#DCE2F5"/></radialGradient>
+<radialGradient id="orb" cx="40%" cy="35%" r="65%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.6" stop-color="#7FE0FF"/><stop offset="1" stop-color="#2F86D6"/></radialGradient>
+</defs>
+<ellipse cx="50" cy="92" rx="34" ry="4" fill="#2B2540" opacity="0.25"/>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="8,18 11,12 14,18 11,24" fill="url(#ice)" stroke-width="1.5"/>
+<polygon points="86,22 90,15 94,22 90,29" fill="url(#ice)" stroke-width="1.5"/>
+<polygon points="90,52 93,47 96,52 93,57" fill="url(#ice)" stroke-width="1.5"/>
+<path d="M32 42 Q14 60 15 88 L22 83 L28 90 L35 84 L50 88 L65 84 L72 90 L78 83 L86 88 Q88 60 68 42 Z" fill="url(#cape)"/>
+<polygon points="32,46 18,26 30,34 28,20 38,38" fill="url(#ice)"/>
+<polygon points="64,46 80,26 68,34 72,18 60,38" fill="url(#ice)"/>
+<path d="M32 30 Q28 50 30 64 L36 58 L38 66 L44 56 L56 56 L62 66 L64 58 L70 64 Q72 48 66 30 Z" fill="url(#hair)"/>
+<path d="M38 55 Q28 72 22 89 Q50 96 78 89 Q72 72 62 55 Z" fill="url(#gown)"/>
+<path d="M25 85 L30 80 L35 86 L40 80 L45 87 L50 80 L55 87 L60 80 L65 86 L70 80 L75 85" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<path d="M40 48 L60 48 L62 58 L38 58 Z" fill="#6E9EE0"/>
+<polygon points="50,50 53,54 50,58 47,54" fill="url(#orb)" stroke-width="1.5"/>
+<path d="M60 50 Q68 58 64 66 L59 64 Q61 58 56 54 Z" fill="#8FC8F0"/>
+<path d="M40 50 Q30 54 26 60 L30 64 Q35 60 42 57 Z" fill="#8FC8F0"/>
+<line x1="21" y1="36" x2="21" y2="91" stroke-width="3.5"/>
+<line x1="21" y1="36" x2="21" y2="91" stroke="#BFD8F2" stroke-width="1.5"/>
+<polygon points="21,22 27,31 21,40 15,31" fill="url(#orb)"/>
+<polygon points="14,30 10,26 13,34" fill="url(#ice)" stroke-width="1.5"/>
+<polygon points="28,30 32,26 29,34" fill="url(#ice)" stroke-width="1.5"/>
+<circle cx="25" cy="62" r="4" fill="url(#skin)"/>
+<circle cx="48" cy="36" r="15" fill="url(#skin)"/>
+<path d="M33 36 Q34 20 50 20 Q64 21 64 36 Q58 30 54 27 Q50 32 44 30 Q40 33 33 36 Z" fill="url(#hair)"/>
+<polygon points="36,24 38,12 42,20 46,6 50,19 55,10 58,20 61,14 61,25 48,22" fill="url(#ice)"/>
+<polygon points="46,14 48,17 46,20 44,17" fill="#7FE0FF" stroke-width="1.2"/>
+<ellipse cx="41" cy="39" rx="2.6" ry="3.4" fill="#3A7FD0"/>
+<ellipse cx="51" cy="39" rx="2.6" ry="3.4" fill="#3A7FD0"/>
+<path d="M37.5 34 L44 36" stroke-width="1.6"/>
+<path d="M55 34 L48.5 36" stroke-width="1.6"/>
+<path d="M43 46 Q45.5 44.5 48 46" fill="none" stroke-width="1.5"/>
+</g>
+<circle cx="40.2" cy="37.8" r="1" fill="#FFFFFF"/>
+<circle cx="50.2" cy="37.8" r="1" fill="#FFFFFF"/>
+<ellipse cx="38" cy="43" rx="2" ry="1" fill="#C9B8F0" opacity="0.7"/>
+<ellipse cx="55" cy="43" rx="2" ry="1" fill="#C9B8F0" opacity="0.7"/>
+<ellipse cx="19" cy="29" rx="1.5" ry="2.5" fill="#FFFFFF" opacity="0.8"/>
+<ellipse cx="44" cy="68" rx="4" ry="7" fill="#FFFFFF" opacity="0.35"/>
+<g stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round">
+<line x1="80" y1="40" x2="80" y2="46"/><line x1="77" y1="43" x2="83" y2="43"/>
+<line x1="8" y1="50" x2="8" y2="55"/><line x1="5.5" y1="52.5" x2="10.5" y2="52.5"/>
+<line x1="70" y1="8" x2="70" y2="12"/><line x1="68" y1="10" x2="72" y2="10"/>
+</g>
+</svg>

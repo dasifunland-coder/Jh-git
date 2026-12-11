@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<linearGradient id="blade" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#E8F4FF"/>
+<stop offset="0.5" stop-color="#A9D4FF"/>
+<stop offset="1" stop-color="#5E9BE8"/>
+</linearGradient>
+<linearGradient id="shaft" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#4E6FC9"/>
+<stop offset="1" stop-color="#2F4797"/>
+</linearGradient>
+<linearGradient id="feather" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#7FD0FF"/>
+<stop offset="1" stop-color="#2E7BE0"/>
+</linearGradient>
+<radialGradient id="gem" cx="0.4" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#FFFFFF"/>
+<stop offset="0.4" stop-color="#7FE3FF"/>
+<stop offset="1" stop-color="#1E6BD6"/>
+</radialGradient>
+</defs>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(40 50 50)">
+<rect x="45.5" y="32" width="9" height="70" rx="4" fill="url(#shaft)"/>
+<rect x="44.5" y="62" width="11" height="5" rx="2" fill="#F2C94C"/>
+<rect x="44.5" y="72" width="11" height="5" rx="2" fill="#F2C94C"/>
+<rect x="44.5" y="82" width="11" height="5" rx="2" fill="#F2C94C"/>
+<circle cx="50" cy="104" r="5" fill="url(#gem)"/>
+<path d="M46,34 C35,37 29,48 31,58 C38,52 44,44 46,34Z" fill="url(#feather)"/>
+<path d="M54,34 C65,37 71,48 69,58 C62,52 56,44 54,34Z" fill="url(#feather)"/>
+<path d="M50,35 C44,42 44,52 50,60 C56,52 56,42 50,35Z" fill="#9EE0FF"/>
+<path d="M50,-2 C60,8 62,19 57,28 L43,28 C38,19 40,8 50,-2Z" fill="url(#blade)"/>
+<path d="M51,6 L47,15 L52,15 L48,24" fill="none" stroke="#2E7BE0" stroke-width="2"/>
+<rect x="41" y="27" width="18" height="7" rx="3" fill="#F2C94C"/>
+<circle cx="50" cy="30.5" r="3" fill="url(#gem)" stroke-width="1.5"/>
+<path d="M37,43 L42,49 M63,43 L58,49" fill="none" stroke="#1E4FA8" stroke-width="1.5"/>
+</g>
+<g stroke="#2B2540" stroke-width="1.8" stroke-linejoin="round" fill="#FFE45C">
+<polygon points="90,18 84,26 88,26 83,34 93,23 89,23 93,18"/>
+<polygon points="70,5 66,11 69,11 66,17 74,9 71,9 74,5"/>
+<polygon points="93,38 89,42 91,43 88,48 95,41 92,41"/>
+</g>
+<g fill="#FFFFFF">
+<circle cx="80" cy="15" r="1.5"/>
+<circle cx="64" cy="20" r="1.2"/>
+</g>
+</svg>

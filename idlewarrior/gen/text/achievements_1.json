@@ -1,0 +1,302 @@
+[
+ {
+  "name": "첫걸음 전사",
+  "desc": "전사 레벨 10 달성",
+  "type": "level",
+  "goal": 10
+ },
+ {
+  "name": "풋내기 탈출",
+  "desc": "전사 레벨 25 달성",
+  "type": "level",
+  "goal": 25
+ },
+ {
+  "name": "제법인데?",
+  "desc": "전사 레벨 50 달성",
+  "type": "level",
+  "goal": 50
+ },
+ {
+  "name": "백레벨 클럽",
+  "desc": "전사 레벨 100 달성",
+  "type": "level",
+  "goal": 100
+ },
+ {
+  "name": "중견 용사",
+  "desc": "전사 레벨 200 달성",
+  "type": "level",
+  "goal": 200
+ },
+ {
+  "name": "레벨업 중독자",
+  "desc": "전사 레벨 300 달성",
+  "type": "level",
+  "goal": 300
+ },
+ {
+  "name": "마을의 자랑",
+  "desc": "전사 레벨 500 달성",
+  "type": "level",
+  "goal": 500
+ },
+ {
+  "name": "왕국의 방패",
+  "desc": "전사 레벨 750 달성",
+  "type": "level",
+  "goal": 750
+ },
+ {
+  "name": "천레벨 고지",
+  "desc": "전사 레벨 1000 달성",
+  "type": "level",
+  "goal": 1000
+ },
+ {
+  "name": "전설의 서막",
+  "desc": "전사 레벨 1500 달성",
+  "type": "level",
+  "goal": 1500
+ },
+ {
+  "name": "숫자가 모자라",
+  "desc": "전사 레벨 2000 달성",
+  "type": "level",
+  "goal": 2000
+ },
+ {
+  "name": "만렙은 환상",
+  "desc": "전사 레벨 3000 달성",
+  "type": "level",
+  "goal": 3000
+ },
+ {
+  "name": "경험치 포식자",
+  "desc": "전사 레벨 5000 달성",
+  "type": "level",
+  "goal": 5000
+ },
+ {
+  "name": "신화 속 전사",
+  "desc": "전사 레벨 7500 달성",
+  "type": "level",
+  "goal": 7500
+ },
+ {
+  "name": "레벨의 끝은?",
+  "desc": "전사 레벨 10000 달성",
+  "type": "level",
+  "goal": 10000
+ },
+ {
+  "name": "첫 단련",
+  "desc": "능력치 강화 1회 달성",
+  "type": "upgrades",
+  "goal": 1
+ },
+ {
+  "name": "땀방울 수집가",
+  "desc": "능력치 강화 10회 달성",
+  "type": "upgrades",
+  "goal": 10
+ },
+ {
+  "name": "기초 체력 완성",
+  "desc": "능력치 강화 25회 달성",
+  "type": "upgrades",
+  "goal": 25
+ },
+ {
+  "name": "근육은 정직해",
+  "desc": "능력치 강화 50회 달성",
+  "type": "upgrades",
+  "goal": 50
+ },
+ {
+  "name": "아령 백 번",
+  "desc": "능력치 강화 100회 달성",
+  "type": "upgrades",
+  "goal": 100
+ },
+ {
+  "name": "훈련소 단골",
+  "desc": "능력치 강화 250회 달성",
+  "type": "upgrades",
+  "goal": 250
+ },
+ {
+  "name": "교관도 감탄",
+  "desc": "능력치 강화 500회 달성",
+  "type": "upgrades",
+  "goal": 500
+ },
+ {
+  "name": "강화 장인",
+  "desc": "능력치 강화 1000회 달성",
+  "type": "upgrades",
+  "goal": 1000
+ },
+ {
+  "name": "망치 소리 맛집",
+  "desc": "능력치 강화 2500회 달성",
+  "type": "upgrades",
+  "goal": 2500
+ },
+ {
+  "name": "쇠도 녹인 열정",
+  "desc": "능력치 강화 5000회 달성",
+  "type": "upgrades",
+  "goal": 5000
+ },
+ {
+  "name": "한계 돌파",
+  "desc": "능력치 강화 10000회 달성",
+  "type": "upgrades",
+  "goal": 10000
+ },
+ {
+  "name": "강화의 신",
+  "desc": "능력치 강화 20000회 달성",
+  "type": "upgrades",
+  "goal": 20000
+ },
+ {
+  "name": "잠깐 쉬어가",
+  "desc": "누적 훈련 1시간 달성",
+  "type": "hours",
+  "goal": 1
+ },
+ {
+  "name": "꾸준함의 미학",
+  "desc": "누적 훈련 10시간 달성",
+  "type": "hours",
+  "goal": 10
+ },
+ {
+  "name": "하루를 바친 자",
+  "desc": "누적 훈련 24시간 달성",
+  "type": "hours",
+  "goal": 24
+ },
+ {
+  "name": "일주일 수련",
+  "desc": "누적 훈련 168시간 달성",
+  "type": "hours",
+  "goal": 168
+ },
+ {
+  "name": "방치의 달인",
+  "desc": "누적 훈련 500시간 달성",
+  "type": "hours",
+  "goal": 500
+ },
+ {
+  "name": "힘내라 전사!",
+  "desc": "훈련 중 전사 응원 10회",
+  "type": "cheers",
+  "goal": 10
+ },
+ {
+  "name": "목청 터진 팬",
+  "desc": "훈련 중 전사 응원 100회",
+  "type": "cheers",
+  "goal": 100
+ },
+ {
+  "name": "응원단장",
+  "desc": "훈련 중 전사 응원 1000회",
+  "type": "cheers",
+  "goal": 1000
+ },
+ {
+  "name": "첫 전리품",
+  "desc": "장비 1개 획득",
+  "type": "items",
+  "goal": 1
+ },
+ {
+  "name": "주머니 불룩",
+  "desc": "장비 10개 획득",
+  "type": "items",
+  "goal": 10
+ },
+ {
+  "name": "창고 정리 필요",
+  "desc": "장비 25개 획득",
+  "type": "items",
+  "goal": 25
+ },
+ {
+  "name": "장비 덕후",
+  "desc": "장비 50개 획득",
+  "type": "items",
+  "goal": 50
+ },
+ {
+  "name": "대장간 VIP",
+  "desc": "장비 100개 획득",
+  "type": "items",
+  "goal": 100
+ },
+ {
+  "name": "무기고 관리인",
+  "desc": "장비 200개 획득",
+  "type": "items",
+  "goal": 200
+ },
+ {
+  "name": "반짝이 수집가",
+  "desc": "장비 300개 획득",
+  "type": "items",
+  "goal": 300
+ },
+ {
+  "name": "갑옷이 산더미",
+  "desc": "장비 500개 획득",
+  "type": "items",
+  "goal": 500
+ },
+ {
+  "name": "보물상자 단골",
+  "desc": "장비 750개 획득",
+  "type": "items",
+  "goal": 750
+ },
+ {
+  "name": "장비 박물관장",
+  "desc": "장비 1000개 획득",
+  "type": "items",
+  "goal": 1000
+ },
+ {
+  "name": "수집왕의 길",
+  "desc": "장비 1500개 획득",
+  "type": "items",
+  "goal": 1500
+ },
+ {
+  "name": "인벤토리 비명",
+  "desc": "장비 2000개 획득",
+  "type": "items",
+  "goal": 2000
+ },
+ {
+  "name": "전설 장비 상인",
+  "desc": "장비 3000개 획득",
+  "type": "items",
+  "goal": 3000
+ },
+ {
+  "name": "도감 완성 직전",
+  "desc": "장비 4000개 획득",
+  "type": "items",
+  "goal": 4000
+ },
+ {
+  "name": "모든 걸 가진 자",
+  "desc": "장비 5000개 획득",
+  "type": "items",
+  "goal": 5000
+ }
+]

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="cloak" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#7a5bc9"/>
+      <stop offset="1" stop-color="#3f2d7a"/>
+    </radialGradient>
+    <linearGradient id="rift" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7ff7ff"/>
+      <stop offset="0.5" stop-color="#e86cff"/>
+      <stop offset="1" stop-color="#7ff7ff"/>
+    </linearGradient>
+    <radialGradient id="crystal" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.4" stop-color="#8ff4ff"/>
+      <stop offset="1" stop-color="#c25cf0"/>
+    </radialGradient>
+    <radialGradient id="face" cx="0.5" cy="0.5" r="0.6">
+      <stop offset="0" stop-color="#2a1d52"/>
+      <stop offset="1" stop-color="#120c24"/>
+    </radialGradient>
+  </defs>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- floating shards -->
+    <polygon points="82,44 87,50 83,57 79,50" fill="url(#crystal)"/>
+    <polygon points="88,64 92,68 88,73 85,68" fill="url(#crystal)"/>
+    <polygon points="76,30 79,33 76,37 73,33" fill="#e86cff"/>
+    <!-- hood tail -->
+    <path d="M60 23 Q80 12 88 24 Q80 21 70 31 Z" fill="#4a3590"/>
+    <!-- feet -->
+    <ellipse cx="40" cy="89.5" rx="7" ry="2.5" fill="#2e2158"/>
+    <ellipse cx="61" cy="89.5" rx="7" ry="2.5" fill="#2e2158"/>
+    <!-- cloak body -->
+    <path d="M50 19 C29 19 23 38 26 56 L20 85 Q35 91 50 87 Q65 91 80 85 L74 56 C77 38 71 19 50 19 Z" fill="url(#cloak)"/>
+    <!-- cloak trim -->
+    <path d="M20 85 Q35 91 50 87 Q65 91 80 85 L78 80 Q65 85 50 82 Q35 85 22 80 Z" fill="#2e2158"/>
+    <!-- chest rift -->
+    <polygon points="52,55 56,62 53,66 57,72 52,80 49,73 51,68 47,62" fill="url(#rift)"/>
+    <!-- face opening -->
+    <ellipse cx="44" cy="41" rx="15" ry="12" fill="url(#face)"/>
+    <!-- staff -->
+    <line x1="15" y1="40" x2="24" y2="90" stroke-width="4" stroke="#2B2540"/>
+    <line x1="15" y1="40" x2="24" y2="90" stroke-width="2" stroke="#a67c52"/>
+    <!-- crystal -->
+    <polygon points="14,24 20,33 15,43 9,33" fill="url(#crystal)"/>
+    <!-- hand -->
+    <circle cx="20" cy="61" r="4.5" fill="#5a42a8"/>
+    <!-- sleeve -->
+    <path d="M27 54 Q20 56 21 64 Q27 66 31 62 Z" fill="#4a3590"/>
+  </g>
+  <!-- glowing eyes facing left -->
+  <ellipse cx="37" cy="41" rx="4" ry="5" fill="#8ff4ff"/>
+  <ellipse cx="49" cy="41" rx="3.5" ry="4.5" fill="#8ff4ff"/>
+  <ellipse cx="35.5" cy="41.5" rx="1.8" ry="2.6" fill="#ffffff"/>
+  <ellipse cx="47.8" cy="41.5" rx="1.6" ry="2.3" fill="#ffffff"/>
+  <!-- angry brows -->
+  <path d="M32 35 L41 37.5 M45 37.5 L53 35" stroke="#8ff4ff" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+  <!-- highlights -->
+  <ellipse cx="40" cy="27" rx="5" ry="2.5" fill="#ffffff" opacity="0.25"/>
+  <circle cx="13" cy="30" r="1.3" fill="#ffffff"/>
+</svg>

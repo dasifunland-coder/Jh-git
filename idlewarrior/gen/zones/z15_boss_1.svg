@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="bd" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#FF7A45"/><stop offset="1" stop-color="#C92A2A"/></radialGradient>
+<radialGradient id="hd" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#FF8350"/><stop offset="1" stop-color="#D0302B"/></radialGradient>
+<linearGradient id="bl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A0"/><stop offset="1" stop-color="#FFB547"/></linearGradient>
+<linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B1D3A"/><stop offset="1" stop-color="#5E1530"/></linearGradient>
+<radialGradient id="fl" cx="0.5" cy="0.7" r="0.6"><stop offset="0" stop-color="#FFF3A0"/><stop offset="0.5" stop-color="#FFB020"/><stop offset="1" stop-color="#FF5A1F"/></radialGradient>
+<linearGradient id="hn" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F6E7C8"/><stop offset="1" stop-color="#C9A97A"/></linearGradient>
+</defs>
+<ellipse cx="54" cy="92" rx="32" ry="3.5" fill="#2B2540" opacity="0.25"/>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M52,52 C50,38 54,26 64,17 C64,24 68,28 74,30 C68,34 68,40 72,44 C64,44 58,48 56,54 Z" fill="#5E1530"/>
+<path d="M60,54 C62,38 70,22 87,13 C85,21 89,25 95,27 C89,32 89,38 93,42 C85,42 79,47 75,54 Z" fill="url(#wg)"/>
+<path d="M62,52 C68,40 76,28 87,13 M68,50 L91,40 M64,52 L94,27" fill="none" stroke-width="1.3"/>
+<path d="M70,66 C82,66 90,62 88,50 C93,54 96,64 91,72 C86,80 77,82 68,80 Z" fill="url(#bd)"/>
+<path d="M88,53 C83,47 85,40 90,35 C90,41 96,41 95,48 C95,52 91,55 88,53 Z" fill="url(#fl)"/>
+<polygon points="54,53 59,43 64,53" fill="#FFB020"/>
+<polygon points="63,55 70,46 72,58" fill="#FFB020"/>
+<polygon points="71,61 80,55 77,67" fill="#FFB020"/>
+<ellipse cx="68" cy="84" rx="10" ry="8" fill="url(#bd)"/>
+<ellipse cx="56" cy="70" rx="22" ry="19" fill="url(#bd)"/>
+<ellipse cx="45" cy="73" rx="12" ry="14" fill="url(#bl)"/>
+<path d="M35,68 C40,70 50,70 55,68 M34,75 C40,77 50,77 56,75 M37,82 C42,84 49,84 54,82" fill="none" stroke-width="1.2"/>
+<path d="M64,62 L68,68 L66,74 M72,72 L76,76" fill="none" stroke="#FFD23F" stroke-width="1.4"/>
+<ellipse cx="44" cy="88" rx="8" ry="4" fill="url(#bd)"/>
+<ellipse cx="72" cy="89" rx="8" ry="3" fill="#C92A2A"/>
+<path d="M38,66 C32,66 30,72 33,75 C36,77 40,74 41,70 Z" fill="#E8452C"/>
+<path d="M42,24 C48,14 56,9 65,7 C61,14 57,20 51,29 Z" fill="url(#hn)"/>
+<path d="M48,32 C56,25 64,24 72,21 C68,28 61,33 54,36 Z" fill="url(#hn)"/>
+<path d="M38,20 C50,20 57,29 56,40 C55,50 48,56 38,56 L22,57 C12,57 6,52 6,46 C6,40 11,35 20,34 C22,26 29,20 38,20 Z" fill="url(#hd)"/>
+<polygon points="52,24 58,20 56,28" fill="#FFB020"/>
+<polygon points="55,32 62,30 57,37" fill="#FFB020"/>
+<path d="M9,50 C16,53 26,53 36,51" fill="none" stroke-width="1.6"/>
+<polygon points="16,51.5 18,56 20,52" fill="#FFFFFF" stroke-width="1.2"/>
+<polygon points="27,52 29,56 31,51.6" fill="#FFFFFF" stroke-width="1.2"/>
+<ellipse cx="31" cy="38" rx="6.5" ry="7.5" fill="#FFFFFF"/>
+<path d="M22,29 L38,33" fill="none" stroke-width="2.8"/>
+</g>
+<ellipse cx="29" cy="39" rx="4.5" ry="5.5" fill="#FFD23F"/>
+<ellipse cx="28.5" cy="39" rx="1.4" ry="4.2" fill="#2B2540"/>
+<circle cx="31" cy="36.5" r="1.5" fill="#FFFFFF"/>
+<ellipse cx="11" cy="43" rx="1.4" ry="1" fill="#2B2540"/>
+<ellipse cx="42" cy="46" rx="3.5" ry="2" fill="#FF9AA2" opacity="0.7"/>
+<path d="M7,40 C4,37 5,34 7,32 C7,35 10,35 9,38 Z" fill="url(#fl)" stroke="#2B2540" stroke-width="1"/>
+<circle cx="78" cy="88" r="0.9" fill="#FFF" stroke="#2B2540" stroke-width="0.6"/>
+<circle cx="74" cy="90" r="0.9" fill="#FFF" stroke="#2B2540" stroke-width="0.6"/>
+<circle cx="38" cy="90" r="0.9" fill="#FFF" stroke="#2B2540" stroke-width="0.6"/>
+<circle cx="42" cy="91" r="0.9" fill="#FFF" stroke="#2B2540" stroke-width="0.6"/>
+<circle cx="14" cy="22" r="1.6" fill="#FFB020"/>
+<circle cx="80" cy="6" r="1.2" fill="#FF5A1F"/>
+<circle cx="8" cy="66" r="1.3" fill="#FFB020"/>
+<circle cx="94" cy="80" r="1.1" fill="#FF5A1F"/>
+</svg>

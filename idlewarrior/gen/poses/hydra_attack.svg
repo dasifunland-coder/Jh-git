@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="body" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#9be86a"/>
+      <stop offset="1" stop-color="#3f9e4f"/>
+    </radialGradient>
+    <radialGradient id="head" cx="40%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#a6ef74"/>
+      <stop offset="1" stop-color="#46a855"/>
+    </radialGradient>
+    <radialGradient id="headDark" cx="40%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#7fcf5e"/>
+      <stop offset="1" stop-color="#357f45"/>
+    </radialGradient>
+    <linearGradient id="belly" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf3c0"/>
+      <stop offset="1" stop-color="#e8d58a"/>
+    </linearGradient>
+  </defs>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- motion lines -->
+    <path d="M84,30 L94,28 M82,38 L95,38 M86,46 L96,48" fill="none" stroke-width="1.5" opacity="0.6"/>
+
+    <!-- tail (raised, whipping) -->
+    <path d="M74,76 C86,76 94,66 92,54 C91,48 85,48 85,53 C86,60 82,66 72,66 Z" fill="url(#body)"/>
+    <polygon points="89,49 92,42 93,51" fill="#ffd24a"/>
+
+    <!-- back neck -->
+    <path d="M63,63 Q62,38 46,24" fill="none" stroke-width="12"/>
+    <path d="M63,63 Q62,38 46,24" fill="none" stroke="#4a9a55" stroke-width="8"/>
+    <!-- middle neck -->
+    <path d="M55,65 Q46,46 30,38" fill="none" stroke-width="12"/>
+    <path d="M55,65 Q46,46 30,38" fill="none" stroke="#5bb85e" stroke-width="8"/>
+    <!-- front neck -->
+    <path d="M48,71 Q36,66 22,60" fill="none" stroke-width="12"/>
+    <path d="M48,71 Q36,66 22,60" fill="none" stroke="#66c463" stroke-width="8"/>
+
+    <!-- back spikes -->
+    <polygon points="65,58 71,50 73,60" fill="#ffd24a"/>
+    <polygon points="72,62 79,55 79,66" fill="#ffd24a"/>
+
+    <!-- body (leaning forward) -->
+    <g transform="rotate(-8 57 75)">
+      <ellipse cx="57" cy="75" rx="22" ry="16" fill="url(#body)"/>
+      <ellipse cx="51" cy="79" rx="13" ry="10" fill="url(#belly)"/>
+      <path d="M41,76 Q51,74 61,76 M41,81 Q51,79 61,81" fill="none" stroke-width="1.2"/>
+    </g>
+
+    <!-- feet -->
+    <ellipse cx="40" cy="88.5" rx="7" ry="3.5" fill="#3f9e4f"/>
+    <ellipse cx="68" cy="88.5" rx="7" ry="3.5" fill="#3f9e4f"/>
+    <path d="M34,89 L34,91 M37,89.5 L37,91.5 M62,89 L62,91 M65,89.5 L65,91.5" stroke="#fff" stroke-width="1.2"/>
+
+    <!-- back head -->
+    <g transform="translate(44,22) rotate(6) scale(0.9)">
+      <polygon points="4,-6 13,-11 9,-1" fill="#ffd24a"/>
+      <path d="M10,0 C10,-7 4,-9 -2,-8 C-10,-7 -16,-4 -16,0 L-4,3 L-15,8 C-12,11 -7,11 -4,10 C3,9 10,7 10,0 Z" fill="url(#headDark)"/>
+      <path d="M-16,0 L-4,3 L-15,8 Z" fill="#c8395a" stroke-width="1.5"/>
+      <polygon points="-14,0.6 -12,1.1 -13,3" fill="#fff" stroke-width="0.8"/>
+      <polygon points="-13.2,7.4 -11.2,6.9 -12.4,5" fill="#fff" stroke-width="0.8"/>
+      <circle cx="-12.5" cy="-3" r="0.8" fill="#2B2540" stroke="none"/>
+      <circle cx="-3" cy="-3" r="3.5" fill="#fff"/>
+      <circle cx="-4.3" cy="-2.8" r="2" fill="#2B2540" stroke="none"/>
+      <circle cx="-4.9" cy="-3.6" r="0.7" fill="#fff" stroke="none"/>
+      <path d="M-8,-4.5 L0,-8.5" fill="none"/>
+    </g>
+
+    <!-- middle head -->
+    <g transform="translate(27,37) rotate(8)">
+      <polygon points="4,-6 13,-11 9,-1" fill="#ffd24a"/>
+      <path d="M10,0 C10,-7 4,-9 -2,-8 C-10,-7 -16,-4 -16,0 L-4,3 L-15,8 C-12,11 -7,11 -4,10 C3,9 10,7 10,0 Z" fill="url(#head)"/>
+      <path d="M-16,0 L-4,3 L-15,8 Z" fill="#c8395a" stroke-width="1.5"/>
+      <polygon points="-14,0.6 -12,1.1 -13,3" fill="#fff" stroke-width="0.8"/>
+      <polygon points="-13.2,7.4 -11.2,6.9 -12.4,5" fill="#fff" stroke-width="0.8"/>
+      <circle cx="-12.5" cy="-3" r="0.8" fill="#2B2540" stroke="none"/>
+      <circle cx="-3" cy="-3" r="3.5" fill="#fff"/>
+      <circle cx="-4.3" cy="-2.8" r="2" fill="#2B2540" stroke="none"/>
+      <circle cx="-4.9" cy="-3.6" r="0.7" fill="#fff" stroke="none"/>
+      <path d="M-8,-4.5 L0,-8.5" fill="none"/>
+    </g>
+
+    <!-- front head (biting lunge) -->
+    <g transform="translate(19,59) rotate(10)">
+      <polygon points="4,-6 13,-11 9,-1" fill="#ffd24a"/>
+      <path d="M10,0 C10,-7 4,-9 -2,-8 C-10,-7 -16,-5 -16,-1 L-4,3 L-15,9 C-12,12 -7,12 -4,11 C3,10 10,7 10,0 Z" fill="url(#head)"/>
+      <path d="M-16,-1 L-4,3 L-15,9 Z" fill="#c8395a" stroke-width="1.5"/>
+      <polygon points="-14,-0.4 -12,0.2 -13,2.2" fill="#fff" stroke-width="0.8"/>
+      <polygon points="-13.2,8.4 -11.2,7.6 -12.4,5.6" fill="#fff" stroke-width="0.8"/>
+      <circle cx="-12.5" cy="-4" r="0.8" fill="#2B2540" stroke="none"/>
+      <circle cx="-3" cy="-3" r="3.5" fill="#fff"/>
+      <circle cx="-4.3" cy="-2.8" r="2" fill="#2B2540" stroke="none"/>
+      <circle cx="-4.9" cy="-3.6" r="0.7" fill="#fff" stroke="none"/>
+      <path d="M-8,-4.5 L0,-8.5" fill="none"/>
+    </g>
+  </g>
+</svg>

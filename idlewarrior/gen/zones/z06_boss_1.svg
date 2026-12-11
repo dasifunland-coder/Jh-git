@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="wingB" cx="0.3" cy="0.8" r="0.9"><stop offset="0" stop-color="#b8324a"/><stop offset="1" stop-color="#6e1c3a"/></radialGradient>
+<radialGradient id="wingF" cx="0.7" cy="0.8" r="0.9"><stop offset="0" stop-color="#ff8a4c"/><stop offset="0.6" stop-color="#e0483e"/><stop offset="1" stop-color="#9c2340"/></radialGradient>
+<radialGradient id="skin" cx="0.4" cy="0.4" r="0.7"><stop offset="0" stop-color="#fff0e2"/><stop offset="1" stop-color="#f5c9ad"/></radialGradient>
+<radialGradient id="bodyG" cx="0.4" cy="0.3" r="0.8"><stop offset="0" stop-color="#f26b4a"/><stop offset="1" stop-color="#a62a3e"/></radialGradient>
+<linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a3dbf"/><stop offset="1" stop-color="#4d2178"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#e0a020"/></linearGradient>
+</defs>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="51" cy="92" rx="22" ry="3" fill="#2B2540" opacity="0.25" stroke="none"/>
+<!-- back wing -->
+<path d="M58,60 C66,40 78,20 95,12 C97,25 93,35 89,41 C93,44 91,50 85,52 C87,56 83,61 77,60 C77,65 70,67 64,65 Z" fill="url(#wingB)"/>
+<path d="M66,52 L86,24 M70,58 L88,40" fill="none" stroke-width="1.2" opacity="0.6"/>
+<!-- tail -->
+<path d="M58,74 L80,84 L72,86 L78,90 L64,86 Z" fill="#6e1c3a"/>
+<!-- back hair -->
+<path d="M36,32 C34,18 60,14 64,30 C70,44 72,56 66,64 C62,58 60,54 60,50 C58,56 52,58 50,56 Z" fill="url(#hair)"/>
+<!-- legs -->
+<path d="M44,76 L42,88 M58,76 L60,88" fill="none" stroke-width="5"/>
+<path d="M44,76 L42,88 M58,76 L60,88" fill="none" stroke="#f2b632" stroke-width="2.6"/>
+<path d="M42,88 L35,92 M42,88 L39,92.5 M42,88 L44,92 M42,88 L46,89" fill="none" stroke-width="2.4"/>
+<path d="M60,88 L53,92 M60,88 L57,92.5 M60,88 L62,92 M60,88 L64,89" fill="none" stroke-width="2.4"/>
+<!-- body -->
+<ellipse cx="51" cy="68" rx="14" ry="13" fill="url(#bodyG)"/>
+<path d="M44,59 C42,66 44,74 50,78 C52,74 54,72 56,74 C58,68 58,62 56,58 Z" fill="#ffe1c4"/>
+<path d="M38,74 Q42,80 46,76 Q50,82 54,77 Q58,82 62,76 Q64,72 64,70" fill="#c43a40"/>
+<!-- front wing -->
+<path d="M44,60 C36,40 24,20 6,12 C4,25 8,35 12,41 C8,44 10,50 16,52 C14,56 18,61 24,60 C24,65 31,67 38,65 Z" fill="url(#wingF)"/>
+<path d="M36,52 L16,24 M32,58 L13,40 M38,60 L24,48" fill="none" stroke-width="1.2" opacity="0.6"/>
+<path d="M9,16 L5,6 L12,13 Z M94,16 L97,6 L90,13 Z" fill="#ffb347"/>
+<!-- neck & necklace -->
+<rect x="45" y="50" width="8" height="7" fill="url(#skin)"/>
+<path d="M43,56 Q49,62 55,56" fill="none" stroke="#e0a020" stroke-width="1.6"/>
+<circle cx="49" cy="59.5" r="2" fill="#4fd1e8" stroke-width="1.2"/>
+<!-- head -->
+<circle cx="48" cy="38" r="15" fill="url(#skin)"/>
+<!-- bangs -->
+<path d="M33,38 C32,24 46,19 56,24 C62,27 64,34 63,40 C60,34 57,32 55,30 C53,34 47,34 44,30 C42,34 37,36 33,38 Z" fill="url(#hair)"/>
+<!-- ear plume -->
+<path d="M62,36 L74,28 L70,36 L76,38 L64,42 Z" fill="#ff8a4c"/>
+<!-- eyes -->
+<ellipse cx="40" cy="41" rx="3" ry="3.8" fill="#2B2540" stroke="none"/>
+<ellipse cx="50" cy="41" rx="3" ry="3.8" fill="#2B2540" stroke="none"/>
+<ellipse cx="40" cy="41.8" rx="1.8" ry="2.4" fill="#e8463e" stroke="none"/>
+<ellipse cx="50" cy="41.8" rx="1.8" ry="2.4" fill="#e8463e" stroke="none"/>
+<circle cx="39" cy="39.6" r="1" fill="#fff" stroke="none"/>
+<circle cx="49" cy="39.6" r="1" fill="#fff" stroke="none"/>
+<path d="M36,36 L43,37.5 M47,37.5 L54,36" fill="none" stroke-width="1.6"/>
+<ellipse cx="36" cy="45.5" rx="2" ry="1" fill="#ff8f9a" stroke="none" opacity="0.7"/>
+<ellipse cx="54" cy="45.5" rx="2" ry="1" fill="#ff8f9a" stroke="none" opacity="0.7"/>
+<path d="M42,47 Q45,49 47,46.5" fill="none" stroke-width="1.4"/>
+<!-- crown -->
+<polygon points="36,27 38,15 42,22 46,12 50,21 55,14 57,26 47,24" fill="url(#gold)"/>
+<circle cx="46" cy="22" r="1.8" fill="#e8463e" stroke-width="1.2"/>
+<circle cx="46" cy="12" r="1.2" fill="#4fd1e8" stroke-width="1"/>
+<path d="M56,18 C60,8 66,6 70,6 C66,10 64,14 58,22 Z" fill="#ff8a4c"/>
+</g>
+</svg>

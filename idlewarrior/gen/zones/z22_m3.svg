@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="fur" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#6b5aa3"/>
+      <stop offset="0.6" stop-color="#43386e"/>
+      <stop offset="1" stop-color="#2f2752"/>
+    </radialGradient>
+    <radialGradient id="furDark" cx="0.4" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#3f3468"/>
+      <stop offset="1" stop-color="#241d40"/>
+    </radialGradient>
+    <linearGradient id="tail" x1="0" y1="1" x2="0.6" y2="0">
+      <stop offset="0" stop-color="#43386e"/>
+      <stop offset="1" stop-color="#8a5fd1"/>
+    </linearGradient>
+    <radialGradient id="eye" cx="0.5" cy="0.5" r="0.6">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.45" stop-color="#9ffcff"/>
+      <stop offset="1" stop-color="#36c7e8"/>
+    </radialGradient>
+    <radialGradient id="snout" cx="0.4" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#8f7fc4"/>
+      <stop offset="1" stop-color="#5e4f95"/>
+    </radialGradient>
+  </defs>
+
+  <!-- ground shadow -->
+  <ellipse cx="54" cy="92" rx="34" ry="4" fill="#1a1530" opacity="0.35"/>
+
+  <!-- floating shadow wisps -->
+  <circle cx="90" cy="30" r="2.5" fill="#8a5fd1" opacity="0.6"/>
+  <circle cx="84" cy="22" r="1.6" fill="#8a5fd1" opacity="0.5"/>
+  <circle cx="64" cy="40" r="1.8" fill="#8a5fd1" opacity="0.5"/>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tail (shadow flame) -->
+    <path d="M76 72 C90 70 97 58 92 40 C90 48 87 50 85 46 C86 54 82 58 79 55 C80 62 76 64 72 63 Z" fill="url(#tail)"/>
+
+    <!-- far legs -->
+    <path d="M78 78 L80 89 Q80 92 83 92 L87 92 Q89 92 88 89 L85 76 Z" fill="url(#furDark)"/>
+    <path d="M50 78 L50 89 Q50 92 53 92 L57 92 Q59 92 58 89 L57 78 Z" fill="url(#furDark)"/>
+
+    <!-- body -->
+    <path d="M40 66 C44 56 60 54 72 58 C84 62 86 74 80 80 C74 86 52 86 44 82 C38 78 37 71 40 66 Z" fill="url(#fur)"/>
+    <!-- back spikes -->
+    <path d="M52 58 L56 50 L60 57 L65 50 L68 58 L74 53 L74 61 Z" fill="url(#furDark)"/>
+
+    <!-- near legs -->
+    <path d="M68 78 L68 89 Q68 92 71 92 L77 92 Q79 92 78 89 L77 78 Z" fill="url(#fur)"/>
+    <path d="M38 76 L36 89 Q36 92 39 92 L46 92 Q48 92 47 89 L47 76 Z" fill="url(#fur)"/>
+
+    <!-- chest ruff -->
+    <path d="M30 62 L34 74 L38 68 L42 77 L45 68 L50 72 L49 60 Z" fill="#7a69b5"/>
+
+    <!-- ears -->
+    <polygon points="26,36 20,12 38,29" fill="url(#fur)"/>
+    <polygon points="40,29 52,10 56,34" fill="url(#fur)"/>
+    <polygon points="26,32 23,19 33,29" fill="#8a5fd1" stroke-width="1.2"/>
+    <polygon points="44,29 51,17 53,31" fill="#8a5fd1" stroke-width="1.2"/>
+
+    <!-- head -->
+    <path d="M18 48 C18 34 30 26 42 28 C54 30 60 40 58 52 C56 62 48 68 36 68 C26 68 18 60 18 48 Z" fill="url(#fur)"/>
+    <!-- head tufts -->
+    <path d="M32 30 L34 23 L38 29 L42 22 L44 30 Z" fill="url(#fur)"/>
+
+    <!-- snout -->
+    <path d="M28 52 C20 50 10 51 8 55 C7 59 12 63 18 64 C24 65 30 62 31 58 Z" fill="url(#snout)"/>
+    <!-- nose -->
+    <ellipse cx="9.5" cy="54.5" rx="3.4" ry="2.6" fill="#1b1630" stroke-width="1.5"/>
+    <!-- mouth -->
+    <path d="M11 60 Q17 64 26 60" fill="none" stroke-width="1.6"/>
+    <polygon points="14,61 15.5,66 17.5,61.8" fill="#ffffff" stroke-width="1.2"/>
+    <polygon points="21,61.8 22.5,65.5 24,61.3" fill="#ffffff" stroke-width="1.2"/>
+
+    <!-- eyes -->
+    <ellipse cx="29" cy="45" rx="5" ry="4.2" fill="url(#eye)"/>
+    <ellipse cx="44" cy="43.5" rx="4.4" ry="4" fill="url(#eye)"/>
+    <!-- angry brows -->
+    <line x1="23" y1="38.5" x2="33" y2="41.5" stroke-width="2.4"/>
+    <line x1="39" y1="39.5" x2="49" y2="37.5" stroke-width="2.4"/>
+  </g>
+
+  <!-- pupils & shines -->
+  <ellipse cx="27.5" cy="45.5" rx="1.3" ry="2.6" fill="#1b1630"/>
+  <ellipse cx="42.5" cy="44" rx="1.2" ry="2.4" fill="#1b1630"/>
+  <circle cx="30.5" cy="43.5" r="1" fill="#ffffff"/>
+  <circle cx="45.3" cy="42" r="0.9" fill="#ffffff"/>
+
+  <!-- cheek highlight -->
+  <ellipse cx="38" cy="34" rx="5" ry="2" fill="#a493e0" opacity="0.4"/>
+</svg>

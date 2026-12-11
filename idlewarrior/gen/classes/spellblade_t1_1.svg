@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <radialGradient id="skin" cx="0.6" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#FFE6CF"/>
+      <stop offset="1" stop-color="#F6C9A4"/>
+    </radialGradient>
+    <radialGradient id="cloak" cx="0.6" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#4A3F6B"/>
+      <stop offset="1" stop-color="#2F2849"/>
+    </radialGradient>
+    <radialGradient id="shieldG" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#C48A55"/>
+      <stop offset="1" stop-color="#8E5B33"/>
+    </radialGradient>
+    <linearGradient id="bladeG" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#D9D3F5"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#C77DFF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#C77DFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <g id="body">
+    <!-- cape behind -->
+    <path d="M36,55 Q24,64 23,84 Q30,81 34,84 Q38,80 42,82 L46,58 Z" fill="url(#cloak)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+    <!-- legs -->
+    <path d="M38,78 L38,87 L45,87 L45,78 Z" fill="#6B4F3A" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M47,78 L47,87 L54,87 L54,78 Z" fill="#7A5A42" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+    <!-- boots -->
+    <path d="M36.5,85 Q36,92 38,92 L47,92 Q48,88 45,85 Z" fill="#5A3B26" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M46,85 Q45.5,92 47.5,92 L57,92 Q58,88 54.5,85 Z" fill="#664330" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+    <!-- torso tunic -->
+    <path d="M36,56 Q34,70 35,80 L57,80 Q58,70 56,56 Z" fill="#8C7A9E" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+    <!-- leather vest strip -->
+    <path d="M44,57 L48,57 L49,74 L43,74 Z" fill="#9A6A42" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- belt -->
+    <rect x="35" y="73" width="22" height="4" rx="1.5" fill="#6B4528" stroke="#2B2540" stroke-width="2"/>
+    <rect x="45" y="72.8" width="4" height="4.4" rx="0.8" fill="#D9B45A" stroke="#2B2540" stroke-width="1.2"/>
+    <!-- glowing rune on tunic -->
+    <path d="M52,62 L54,65 L52,68 M53,65 L55,65" fill="none" stroke="#C77DFF" stroke-width="1.3" stroke-linecap="round"/>
+    <!-- front arm (sleeve) reaching to hand at 64,66 -->
+    <path d="M52,58 Q58,58 64,63 L61,69 Q56,66 52,65 Z" fill="#8C7A9E" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+    <!-- shield on back arm -->
+    <circle cx="31" cy="70" r="11" fill="url(#shieldG)" stroke="#2B2540" stroke-width="2"/>
+    <circle cx="31" cy="70" r="8" fill="none" stroke="#B9B3C9" stroke-width="2"/>
+    <line x1="26" y1="63" x2="25" y2="77" stroke="#7A4C2A" stroke-width="1"/>
+    <line x1="36" y1="63" x2="37" y2="77" stroke="#7A4C2A" stroke-width="1"/>
+    <circle cx="31" cy="70" r="3" fill="#B9B3C9" stroke="#2B2540" stroke-width="1.5"/>
+    <circle cx="31" cy="70" r="1.2" fill="#C77DFF"/>
+    <!-- hood back -->
+    <path d="M25,48 Q19,14 47,11 Q73,11 69,40 Q67,51 60,55 L33,56 Q27,53 25,48 Z" fill="url(#cloak)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+    <!-- head -->
+    <circle cx="46" cy="37" r="19" fill="url(#skin)" stroke="#2B2540" stroke-width="2"/>
+    <!-- ear -->
+    <ellipse cx="31" cy="40" rx="3" ry="4" fill="#F6C9A4" stroke="#2B2540" stroke-width="1.8"/>
+    <!-- hair bangs -->
+    <path d="M30,32 Q34,22 47,21 Q61,21 65,33 Q61,29 58,32 Q56,27 52,31 Q49,26 45,31 Q41,26 38,31 Q34,28 30,32 Z" fill="#6E4A2E" stroke="#2B2540" stroke-width="1.6" stroke-linejoin="round"/>
+    <!-- hood front rim -->
+    <path d="M26,38 Q26,15 48,14 Q68,14 67,33 Q60,22 47,22 Q33,23 26,38 Z" fill="#3D3459" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+    <!-- hood runes -->
+    <path d="M44,17 L46,19.5 L48,17" fill="none" stroke="#C77DFF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="56" cy="18.5" r="0.9" fill="#C77DFF"/>
+    <circle cx="36" cy="20" r="0.9" fill="#C77DFF"/>
+    <!-- blush -->
+    <ellipse cx="48" cy="46" rx="2.6" ry="1.5" fill="#FF9EB0" opacity="0.75"/>
+    <ellipse cx="63" cy="45.5" rx="2" ry="1.4" fill="#FF9EB0" opacity="0.75"/>
+  </g>
+
+  <g id="face-normal">
+    <path d="M48,35 L53,36.5" stroke="#2B2540" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M58,36.5 L62.5,35" stroke="#2B2540" stroke-width="1.6" stroke-linecap="round"/>
+    <ellipse cx="51" cy="40.5" rx="2.1" ry="3" fill="#2B2540"/>
+    <ellipse cx="60" cy="40.5" rx="2" ry="3" fill="#2B2540"/>
+    <circle cx="51.7" cy="39.3" r="0.9" fill="#FFFFFF"/>
+    <circle cx="60.7" cy="39.3" r="0.9" fill="#FFFFFF"/>
+    <path d="M53.5,47 Q56.5,50 59.5,47" fill="none" stroke="#2B2540" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+
+  <g id="face-sad">
+    <path d="M48,37 L53,35.5" stroke="#2B2540" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M58,35.5 L62.5,37" stroke="#2B2540" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M48.8,40.5 Q51,42.5 53.2,40.5" fill="none" stroke="#2B2540" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M57.8,40.5 Q60,42.5 62.2,40.5" fill="none" stroke="#2B2540" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M53.5,49 Q56.5,46.5 59.5,49" fill="none" stroke="#2B2540" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+
+  <g id="face-dead">
+    <path d="M49,38.5 L53,42.5 M53,38.5 L49,42.5" stroke="#2B2540" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M58,38.5 L62,42.5 M62,38.5 L58,42.5" stroke="#2B2540" stroke-width="1.6" stroke-linecap="round"/>
+    <ellipse cx="56.5" cy="48" rx="1.4" ry="1.1" fill="none" stroke="#2B2540" stroke-width="1.4"/>
+  </g>
+
+  <g id="weapon">
+    <!-- magic glow -->
+    <ellipse cx="71.5" cy="46" rx="6" ry="18" fill="url(#glow)" transform="rotate(21 71.5 46)"/>
+    <!-- blade -->
+    <polygon points="64.3,60.2 67.7,61.6 78.3,33.3 78,30 75.5,32.3" fill="url(#bladeG)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="66.2" y1="59" x2="76.5" y2="33" stroke="#C77DFF" stroke-width="1" stroke-linecap="round"/>
+    <!-- handle -->
+    <line x1="66" y1="61" x2="62.2" y2="70.7" stroke="#2B2540" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="66" y1="61" x2="62.2" y2="70.7" stroke="#6B4528" stroke-width="2.3" stroke-linecap="round"/>
+    <!-- crossguard -->
+    <line x1="61.3" y1="59.1" x2="70.7" y2="62.7" stroke="#2B2540" stroke-width="5" stroke-linecap="round"/>
+    <line x1="61.3" y1="59.1" x2="70.7" y2="62.7" stroke="#7B4FB0" stroke-width="2.6" stroke-linecap="round"/>
+    <!-- pommel -->
+    <circle cx="62" cy="71.2" r="2" fill="#C77DFF" stroke="#2B2540" stroke-width="1.5"/>
+    <!-- hand -->
+    <circle cx="64" cy="66" r="3.8" fill="url(#skin)" stroke="#2B2540" stroke-width="2"/>
+  </g>
+</svg>

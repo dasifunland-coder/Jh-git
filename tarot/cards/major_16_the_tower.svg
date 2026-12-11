@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1038"/>
+      <stop offset="0.6" stop-color="#161c55"/>
+      <stop offset="1" stop-color="#2a2a6e"/>
+    </linearGradient>
+    <linearGradient id="tower" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ebe8fa"/>
+      <stop offset="0.55" stop-color="#c9c9ec"/>
+      <stop offset="1" stop-color="#9297cc"/>
+    </linearGradient>
+    <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a86c4"/>
+      <stop offset="1" stop-color="#3d3b82"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffd67a"/>
+      <stop offset="0.6" stop-color="#ffb08a"/>
+      <stop offset="1" stop-color="#ff96b4"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0b8"/>
+      <stop offset="1" stop-color="#e9bd5c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff3c0" stop-opacity="0.85"/>
+      <stop offset="0.5" stop-color="#ffd98a" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="card">
+      <rect x="0" y="0" width="300" height="500"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#card)">
+    <rect x="0" y="0" width="300" height="500" fill="url(#sky)"/>
+
+    <!-- stars -->
+    <g fill="#fdf6d8">
+      <circle cx="120" cy="30" r="1.2"/>
+      <circle cx="150" cy="52" r="1"/>
+      <circle cx="182" cy="38" r="1.3"/>
+      <circle cx="134" cy="74" r="0.9"/>
+      <circle cx="22" cy="132" r="1.2"/>
+      <circle cx="284" cy="118" r="1.1"/>
+      <circle cx="278" cy="70" r="0.9"/>
+      <circle cx="20" cy="292" r="1.2"/>
+      <circle cx="100" cy="330" r="1"/>
+      <circle cx="204" cy="300" r="1.1"/>
+      <circle cx="282" cy="298" r="1.3"/>
+      <circle cx="22" cy="400" r="1"/>
+      <circle cx="98" cy="372" r="1.2"/>
+      <circle cx="208" cy="376" r="1"/>
+      <circle cx="280" cy="418" r="1.2"/>
+      <circle cx="44" cy="424" r="0.9"/>
+      <circle cx="24" cy="24" r="1"/>
+      <circle cx="170" cy="20" r="0.8"/>
+      <circle cx="106" cy="118" r="1"/>
+      <circle cx="232" cy="290" r="0.8"/>
+      <circle cx="18" cy="350" r="0.9"/>
+      <circle cx="284" cy="250" r="0.9"/>
+    </g>
+    <g fill="#cfe4ff">
+      <polygon transform="translate(140,26)" points="0,-5 1.2,-1.2 5,0 1.2,1.2 0,5 -1.2,1.2 -5,0 -1.2,-1.2"/>
+      <polygon transform="translate(282,150)" points="0,-4 1,-1 4,0 1,1 0,4 -1,1 -4,0 -1,-1"/>
+      <polygon transform="translate(20,160)" points="0,-4 1,-1 4,0 1,1 0,4 -1,1 -4,0 -1,-1"/>
+      <polygon transform="translate(96,300)" points="0,-4 1,-1 4,0 1,1 0,4 -1,1 -4,0 -1,-1"/>
+      <polygon transform="translate(206,340)" points="0,-4 1,-1 4,0 1,1 0,4 -1,1 -4,0 -1,-1"/>
+      <polygon transform="translate(274,440)" points="0,-4 1,-1 4,0 1,1 0,4 -1,1 -4,0 -1,-1"/>
+      <polygon transform="translate(26,440)" points="0,-4 1,-1 4,0 1,1 0,4 -1,1 -4,0 -1,-1"/>
+    </g>
+
+    <!-- left cloud -->
+    <path d="M0,40 C20,20 50,30 60,48 C80,40 100,56 92,74 C110,80 100,104 80,98 C70,112 40,110 34,98 C16,106 0,96 0,90 Z" fill="#353b80" stroke="#9aa0e0" stroke-width="1.2" opacity="0.9"/>
+    <path d="M14,58 C24,48 40,50 46,60 M56,70 C66,64 78,68 80,78" fill="none" stroke="#e9c873" stroke-width="1" stroke-linecap="round" opacity="0.7"/>
+
+    <!-- glow where the bolt strikes -->
+    <circle cx="168" cy="134" r="70" fill="url(#glow)"/>
+
+    <!-- lightning bolt -->
+    <polygon points="250,18 268,26 222,74 244,80 178,142 206,92 186,86" fill="url(#gold)" stroke="#0b1038" stroke-width="2" stroke-linejoin="round"/>
+    <polyline points="256,26 202,84 222,88 190,128" fill="none" stroke="#fffbe6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+
+    <!-- right cloud (bolt emerges from it) -->
+    <path d="M300,0 L196,0 C186,14 202,32 220,26 C224,46 250,50 262,38 C276,50 300,42 300,30 Z" fill="#353b80" stroke="#9aa0e0" stroke-width="1.2" opacity="0.95"/>
+    <path d="M214,12 C224,6 236,8 240,18 M258,24 C266,18 278,20 282,28" fill="none" stroke="#e9c873" stroke-width="1" stroke-linecap="round" opacity="0.7"/>
+
+    <!-- rocky crag -->
+    <path d="M0,500 L0,468 L28,462 L52,448 L78,428 L100,402 L122,392 L178,392 L202,404 L226,430 L252,450 L276,462 L300,470 L300,500 Z" fill="url(#rock)" stroke="#0b1038" stroke-width="2" stroke-linejoin="round"/>
+    <g fill="none" stroke="#e9c873" stroke-width="1" stroke-linecap="round" opacity="0.6">
+      <path d="M78,428 L92,452 L70,474"/>
+      <path d="M226,430 L212,456 L236,478"/>
+      <path d="M52,448 L44,472"/>
+      <path d="M252,450 L262,476"/>
+      <path d="M130,430 L150,452 L172,432"/>
+      <path d="M150,452 L150,484"/>
+    </g>
+
+    <!-- flames bursting from the tower top -->
+    <path d="M116,166 C106,140 124,138 122,120 C134,132 136,140 140,146 C144,130 150,124 150,106 C162,122 164,136 162,146 C170,138 176,134 178,122 C192,140 190,154 184,166 Z" fill="url(#flame)" stroke="#0b1038" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M130,166 C126,152 134,148 136,140 C142,148 144,152 146,156 C148,146 152,140 152,130 C160,142 160,150 158,156 C164,152 168,148 170,144 C176,154 174,160 172,166 Z" fill="#fff4c4"/>
+
+    <!-- tower body -->
+    <path d="M122,176 L178,176 L190,400 L110,400 Z" fill="url(#tower)" stroke="#0b1038" stroke-width="2" stroke-linejoin="round"/>
+    <!-- brick hints -->
+    <g fill="none" stroke="#0b1038" stroke-width="1" stroke-linecap="round" opacity="0.35">
+      <path d="M126,196 L140,196 M160,200 L176,200 M122,244 L136,244 M150,250 L166,250 M172,240 L180,240"/>
+      <path d="M118,316 L132,316 M146,322 L162,322 M170,312 L184,312 M116,350 L134,350 M152,356 L170,356 M174,372 L186,372 M118,382 L130,382"/>
+      <path d="M133,196 L133,206 M168,200 L168,210 M158,322 L158,332 M126,350 L126,360 M162,356 L162,366"/>
+    </g>
+    <path d="M127,184 L117,392" fill="none" stroke="#fffbe6" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+    <!-- gold bands -->
+    <path d="M113,338 L187,338" fill="none" stroke="#e9c873" stroke-width="1.5"/>
+    <path d="M119,232 L181,232" fill="none" stroke="#e9c873" stroke-width="1.5" opacity="0.8"/>
+    <!-- tower rim -->
+    <rect x="112" y="160" width="76" height="18" rx="4" fill="#dcdaf6" stroke="#0b1038" stroke-width="2"/>
+    <path d="M118,169 L182,169" stroke="#e9c873" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M176,160 L170,168 L176,172 L172,178" fill="none" stroke="#0b1038" stroke-width="1.5" stroke-linejoin="round"/>
+
+    <!-- three burning windows -->
+    <g transform="translate(150,214)">
+      <path d="M-8,14 L-8,-4 A8,8 0 0 1 8,-4 L8,14 Z" fill="#141a4d" stroke="#0b1038" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M-7,13 C-12,0 -4,-4 -6,-18 C2,-10 2,-4 3,0 C6,-6 9,-8 8,-15 C15,-4 11,6 7,13 Z" fill="url(#flame)" stroke="#0b1038" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M-3,13 C-5,6 -1,2 -1,-4 C3,2 4,8 3,13 Z" fill="#fff4c4"/>
+    </g>
+    <g transform="translate(133,284)">
+      <path d="M-8,14 L-8,-4 A8,8 0 0 1 8,-4 L8,14 Z" fill="#141a4d" stroke="#0b1038" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M-7,13 C-12,0 -4,-4 -6,-18 C2,-10 2,-4 3,0 C6,-6 9,-8 8,-15 C15,-4 11,6 7,13 Z" fill="url(#flame)" stroke="#0b1038" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M-3,13 C-5,6 -1,2 -1,-4 C3,2 4,8 3,13 Z" fill="#fff4c4"/>
+    </g>
+    <g transform="translate(167,284)">
+      <path d="M-8,14 L-8,-4 A8,8 0 0 1 8,-4 L8,14 Z" fill="#141a4d" stroke="#0b1038" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M-7,13 C-12,0 -4,-4 -6,-18 C2,-10 2,-4 3,0 C6,-6 9,-8 8,-15 C15,-4 11,6 7,13 Z" fill="url(#flame)" stroke="#0b1038" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M-3,13 C-5,6 -1,2 -1,-4 C3,2 4,8 3,13 Z" fill="#fff4c4"/>
+    </g>
+
+    <!-- front rocks seating the tower -->
+    <path d="M98,412 L114,397 L128,403 L142,398 L158,404 L174,397 L188,401 L204,414 Z" fill="#7e7bbb" stroke="#0b1038" stroke-width="2" stroke-linejoin="round"/>
+
+    <!-- the great crown knocked from the top -->
+    <g transform="translate(118,102) rotate(-28)">
+      <polygon points="-26,8 -30,-14 -15,0 -8,-18 0,0 8,-18 15,0 30,-14 26,8" fill="url(#gold)" stroke="#0b1038" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="-27" y="8" width="54" height="11" rx="3" fill="#f3cf7a" stroke="#0b1038" stroke-width="2"/>
+      <circle cx="-30" cy="-15" r="3" fill="#ffb3c7" stroke="#0b1038" stroke-width="1.5"/>
+      <circle cx="-8" cy="-19" r="3" fill="#bfe3ff" stroke="#0b1038" stroke-width="1.5"/>
+      <circle cx="8" cy="-19" r="3" fill="#bfe3ff" stroke="#0b1038" stroke-width="1.5"/>
+      <circle cx="30" cy="-15" r="3" fill="#ffb3c7" stroke="#0b1038" stroke-width="1.5"/>
+      <circle cx="-14" cy="13.5" r="2.2" fill="#ffb3c7"/>
+      <circle cx="0" cy="13.5" r="2.2" fill="#c9b8ff"/>
+      <circle cx="14" cy="13.5" r="2.2" fill="#bfe3ff"/>
+    </g>
+    <!-- motion sparks by the crown -->
+    <g fill="none" stroke="#e9c873" stroke-width="1.2" stroke-linecap="round" opacity="0.8">
+      <path d="M84,120 L76,126"/>
+      <path d="M90,132 L84,140"/>
+      <path d="M150,84 L156,76"/>
+    </g>
+
+    <!-- 12 golden drops on the left -->
+    <g fill="url(#gold)" stroke="#0b1038" stroke-width="1" stroke-linejoin="round">
+      <path transform="translate(38,150)" d="M0,-6 C4,-5 5,0 1,6 C0,2 -4,1 -4,-2 C-4,-5 -2,-6 0,-6 Z"/>
+      <path transform="translate(66,140)" d="M0,-6 C4,-5 5,0 1,6 C0,2 -4,1 -4,-2 C-4,-5 -2,-6 0,-6 Z"/>
+      <path transform="translate(92,162)" d="M0,-6 C4,-5 5,0 1,6 C0,2 -4,1 -4,-2 C-4,-5 -2,-6 0,-6 Z"/>
+      <path transform="translate(28,184)" d="M0,-6 C4,-5 5,0 1,6 C0,2 -4,1 -4,-2 C-4,-5 -2,-6 0,-6 Z"/>
+      <path transform="translate(58,180)" d="M0,-6 C4,-5 5,0 1,6 C0,2 -4,1 -4,-2 C-4,-5 -2,-6 0,-6 Z"/>
+      <path transform="translate(84,198)" d="M0,-6 C4,-5 5,0 1,6 C0,2 -4,1 -4,-2 C-4,-5 -2,-6 0,-6 Z"/>
+      <path transform="translate(40,214)" d="M0,-6 C4,-5 5,0 1,6 C0,2 -4,1 -4,-2 C-4,-5 -2,-6 0,-6 Z"/>
+      <path transform="translate(70,224)" d="M0,-6 C4,-5 5,0 1,6 C0,2 -4,1 -4,-2 C-4,-5 -2,-6 0,-6 Z"/>
+      <path transform="translate(98,236)" d="M0,-6 C4,-5 5,0 1,6 C0,2 -4,1 -4,-2 C-4,-5 -2,-6 0,-6 Z"/>
+      <path transform="translate(26,246)" d="M0,-6 C4,-5 5,0 1,6 C0,2 -4,1 -4,-2 C-4,-5 -2,-6 0,-6 Z"/>
+      <path transform="translate(52,256)" d="M0,-6 C4,-5 5,0 1,6 C0,2 -4,1 -4,-2 C-4,-5 -2,-6 0,-6 Z"/>
+      <path transform="translate(97,268)" d="M0,-6 C4,-5 5,0 1,6 C0,2 -4,1 -4,-2 C-4,-5 -2,-6 0,-6 Z"/>
+    </g>
+    <!-- 10 golden drops on the right -->
+    <g fill="url(#gold)" stroke="#0b1038" stroke-width="1" stroke-linejoin="round">
+      <path transform="translate(210,166)" d="M0,-6 C-4,-5 -5,0 -1,6 C0,2 4,1 4,-2 C4,-5 2,-6 0,-6 Z"/>
+      <path transform="translate(240,158)" d="M0,-6 C-4,-5 -5,0 -1,6 C0,2 4,1 4,-2 C4,-5 2,-6 0,-6 Z"/>
+      <path transform="translate(268,174)" d="M0,-6 C-4,-5 -5,0 -1,6 C0,2 4,1 4,-2 C4,-5 2,-6 0,-6 Z"/>
+      <path transform="translate(222,192)" d="M0,-6 C-4,-5 -5,0 -1,6 C0,2 4,1 4,-2 C4,-5 2,-6 0,-6 Z"/>
+      <path transform="translate(252,198)" d="M0,-6 C-4,-5 -5,0 -1,6 C0,2 4,1 4,-2 C4,-5 2,-6 0,-6 Z"/>
+      <path transform="translate(206,218)" d="M0,-6 C-4,-5 -5,0 -1,6 C0,2 4,1 4,-2 C4,-5 2,-6 0,-6 Z"/>
+      <path transform="translate(236,226)" d="M0,-6 C-4,-5 -5,0 -1,6 C0,2 4,1 4,-2 C4,-5 2,-6 0,-6 Z"/>
+      <path transform="translate(266,234)" d="M0,-6 C-4,-5 -5,0 -1,6 C0,2 4,1 4,-2 C4,-5 2,-6 0,-6 Z"/>
+      <path transform="translate(218,254)" d="M0,-6 C-4,-5 -5,0 -1,6 C0,2 4,1 4,-2 C4,-5 2,-6 0,-6 Z"/>
+      <path transform="translate(250,264)" d="M0,-6 C-4,-5 -5,0 -1,6 C0,2 4,1 4,-2 C4,-5 2,-6 0,-6 Z"/>
+    </g>
+
+    <!-- left falling figure (caped, bare-headed), headfirst -->
+    <g transform="translate(64,322) rotate(20) scale(1.1)" stroke="#0b1038" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-8,10 C-24,-4 -20,-28 -30,-42 C-14,-38 -6,-30 2,-20 Z" fill="#ff9fb8"/>
+      <rect x="-9" y="-38" width="6" height="18" rx="2" fill="#ffe3d3"/>
+      <rect x="3" y="-38" width="6" height="18" rx="2" fill="#ffe3d3"/>
+      <ellipse cx="-6" cy="-40" rx="5" ry="3.5" fill="#6a5fb0"/>
+      <ellipse cx="6" cy="-40" rx="5" ry="3.5" fill="#6a5fb0"/>
+      <path d="M-9,12 L9,12 L14,-22 Q0,-28 -14,-22 Z" fill="#9fc6ff"/>
+      <path d="M-12,-17 Q0,-22 12,-17" fill="none" stroke="#e9c873" stroke-width="1.2"/>
+      <path d="M-9,8 L-25,29 L-19,34 L-5,14 Z" fill="#9fc6ff"/>
+      <path d="M9,8 L25,29 L19,34 L5,14 Z" fill="#9fc6ff"/>
+      <circle cx="-23" cy="34" r="3.5" fill="#ffe3d3"/>
+      <circle cx="23" cy="34" r="3.5" fill="#ffe3d3"/>
+      <circle cx="0" cy="24" r="10" fill="#ffe3d3"/>
+      <path d="M-10,24 A10,10 0 0 0 10,24 Q0,30 -10,24 Z" fill="#7a5a48"/>
+      <circle cx="-4" cy="22.5" r="1.2" fill="#0b1038" stroke="none"/>
+      <circle cx="4" cy="22.5" r="1.2" fill="#0b1038" stroke="none"/>
+      <circle cx="-6.5" cy="19" r="1.8" fill="#ffb3c7" stroke="none"/>
+      <circle cx="6.5" cy="19" r="1.8" fill="#ffb3c7" stroke="none"/>
+      <ellipse cx="0" cy="17.5" rx="1.6" ry="2" fill="#c96a7c" stroke="#0b1038" stroke-width="1"/>
+    </g>
+
+    <!-- right falling figure (crowned), headfirst -->
+    <g transform="translate(238,345) rotate(-25) scale(1.1)" stroke="#0b1038" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="-9" y="-38" width="6" height="18" rx="2" fill="#ffe3d3"/>
+      <rect x="3" y="-38" width="6" height="18" rx="2" fill="#ffe3d3"/>
+      <ellipse cx="-6" cy="-40" rx="5" ry="3.5" fill="#e9bd5c"/>
+      <ellipse cx="6" cy="-40" rx="5" ry="3.5" fill="#e9bd5c"/>
+      <path d="M-9,12 L9,12 L16,-22 Q0,-30 -16,-22 Z" fill="#c9b8ff"/>
+      <path d="M-13,-17 Q0,-23 13,-17" fill="none" stroke="#e9c873" stroke-width="1.2"/>
+      <path d="M0,10 L0,-22" fill="none" stroke="#e9c873" stroke-width="1.2"/>
+      <path d="M-9,8 L-25,29 L-19,34 L-5,14 Z" fill="#c9b8ff"/>
+      <path d="M9,8 L25,29 L19,34 L5,14 Z" fill="#c9b8ff"/>
+      <circle cx="-23" cy="34" r="3.5" fill="#ffe3d3"/>
+      <circle cx="23" cy="34" r="3.5" fill="#ffe3d3"/>
+      <path d="M-10,22 C-16,12 -14,4 -12,-2 C-8,6 -6,12 -6,18 Z" fill="#f6d98a"/>
+      <path d="M10,22 C16,12 14,4 12,-2 C8,6 6,12 6,18 Z" fill="#f6d98a"/>
+      <circle cx="0" cy="24" r="10" fill="#ffe3d3"/>
+      <path d="M-10,24 A10,10 0 0 0 10,24 Q0,30 -10,24 Z" fill="#f6d98a"/>
+      <polygon points="-8,31 8,31 9,41 4,36 0,43 -4,36 -9,41" fill="url(#gold)"/>
+      <circle cx="0" cy="43" r="1.6" fill="#ffb3c7" stroke-width="1"/>
+      <circle cx="-4" cy="22.5" r="1.2" fill="#0b1038" stroke="none"/>
+      <circle cx="4" cy="22.5" r="1.2" fill="#0b1038" stroke="none"/>
+      <circle cx="-6.5" cy="19" r="1.8" fill="#ffb3c7" stroke="none"/>
+      <circle cx="6.5" cy="19" r="1.8" fill="#ffb3c7" stroke="none"/>
+      <ellipse cx="0" cy="17.5" rx="1.6" ry="2" fill="#c96a7c" stroke="#0b1038" stroke-width="1"/>
+    </g>
+
+    <!-- low mist -->
+    <path d="M0,486 C20,474 40,482 56,476 C70,486 90,480 100,490 L100,500 L0,500 Z" fill="#353b80" opacity="0.7"/>
+    <path d="M300,486 C280,476 262,484 246,478 C232,488 212,482 200,492 L200,500 L300,500 Z" fill="#353b80" opacity="0.7"/>
+  </g>
+
+  <!-- thin gold inner border -->
+  <rect x="10" y="10" width="280" height="480" rx="12" fill="none" stroke="#e9c873" stroke-width="1.5"/>
+</svg>

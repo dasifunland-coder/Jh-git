@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="capG" cx="0.35" cy="0.25" r="0.85">
+      <stop offset="0" stop-color="#FF7A66"/>
+      <stop offset="0.55" stop-color="#DB3140"/>
+      <stop offset="1" stop-color="#9A1D3A"/>
+    </radialGradient>
+    <radialGradient id="stemG" cx="0.35" cy="0.3" r="0.9">
+      <stop offset="0" stop-color="#FFF9E8"/>
+      <stop offset="0.7" stop-color="#F6E2BC"/>
+      <stop offset="1" stop-color="#E2C493"/>
+    </radialGradient>
+    <linearGradient id="goldG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE57A"/>
+      <stop offset="1" stop-color="#F0A422"/>
+    </linearGradient>
+    <linearGradient id="capeG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8A4FC4"/>
+      <stop offset="1" stop-color="#4E2A86"/>
+    </linearGradient>
+    <radialGradient id="orbG" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#E4FFE0"/>
+      <stop offset="0.5" stop-color="#56D982"/>
+      <stop offset="1" stop-color="#1C8A5A"/>
+    </radialGradient>
+  </defs>
+
+  <!-- ground shadow -->
+  <ellipse cx="50" cy="92" rx="27" ry="2.2" fill="#2B2540" opacity="0.18"/>
+
+  <!-- cape -->
+  <path d="M62 68 C80 64 93 74 96 90 L89 86 L84 91.5 L78 86 L72 91 L64 84 Z" fill="url(#capeG)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M78 74 C84 78 87 82 88 86" fill="none" stroke="#3A1F66" stroke-width="1.2" stroke-linecap="round"/>
+
+  <!-- back fist -->
+  <ellipse cx="74" cy="73" rx="5" ry="4.5" fill="url(#stemG)" stroke="#2B2540" stroke-width="2"/>
+
+  <!-- feet -->
+  <ellipse cx="37" cy="88.5" rx="7.5" ry="3.5" fill="#B77B48" stroke="#2B2540" stroke-width="2"/>
+  <ellipse cx="59" cy="88.5" rx="7.5" ry="3.5" fill="#A56B3C" stroke="#2B2540" stroke-width="2"/>
+
+  <!-- cap underside with gills -->
+  <ellipse cx="50" cy="50" rx="31" ry="6" fill="#E3BF8F" stroke="#2B2540" stroke-width="2"/>
+  <line x1="24" y1="50" x2="30" y2="53" stroke="#B98F5E" stroke-width="0.9" stroke-linecap="round"/>
+  <line x1="76" y1="50" x2="70" y2="53" stroke="#B98F5E" stroke-width="0.9" stroke-linecap="round"/>
+  <line x1="27" y1="48.500" x2="31" y2="51" stroke="#B98F5E" stroke-width="0.9" stroke-linecap="round"/>
+  <line x1="73" y1="48.500" x2="69" y2="51" stroke="#B98F5E" stroke-width="0.9" stroke-linecap="round"/>
+
+  <!-- stem body -->
+  <path d="M32 49 C27 60 25 76 29 84 C33 90.500 67 90.500 71 84 C75 76 73 60 68 49 Z" fill="url(#stemG)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M40 84 Q50 87 60 84" fill="none" stroke="#D9B884" stroke-width="1.2" stroke-linecap="round"/>
+
+  <!-- ermine collar -->
+  <path d="M27 72.500 C34 69.500 66 69.500 73 72.500 C75.500 75 74 78 70 78.500 C66 80.500 62 77.500 58 79.500 C54 81.500 50 78.500 46 80 C42 81.500 38 78.500 34 79.500 C29 80.500 24.500 77 27 72.500 Z" fill="#FFFFFF" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="33" cy="75.500" rx="0.9" ry="1.5" fill="#2B2540"/>
+  <ellipse cx="53" cy="75.500" rx="0.9" ry="1.5" fill="#2B2540"/>
+  <ellipse cx="61" cy="74.800" rx="0.9" ry="1.5" fill="#2B2540"/>
+  <ellipse cx="68" cy="75" rx="0.9" ry="1.5" fill="#2B2540"/>
+  <circle cx="43" cy="75.500" r="3" fill="url(#goldG)" stroke="#2B2540" stroke-width="1.4"/>
+  <circle cx="43" cy="75.500" r="1.2" fill="#E8344A"/>
+
+  <!-- cap -->
+  <path d="M6 42 C4 22 28 14 50 14 C72 14 96 22 94 42 C93 50 86 53.500 78 51.500 C68 48.500 60 47 50 47 C40 47 32 48.500 22 51.500 C14 53.500 7 50 6 42 Z" fill="url(#capG)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M12 34 C14 25 24 20 34 18.500" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.35"/>
+  <path d="M10 45 C14 49 20 48.500 26 46.500" fill="none" stroke="#7A1530" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+  <path d="M74 46.500 C80 48.500 86 49 90 45" fill="none" stroke="#7A1530" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+
+  <!-- cap spots -->
+  <ellipse cx="22" cy="35" rx="6" ry="5" fill="#FFF3D6" stroke="#2B2540" stroke-width="1.2"/>
+  <ellipse cx="75" cy="30" rx="7" ry="5.500" fill="#FFF3D6" stroke="#2B2540" stroke-width="1.2"/>
+  <ellipse cx="86" cy="43" rx="3.500" ry="3" fill="#FFF3D6" stroke="#2B2540" stroke-width="1.2"/>
+  <ellipse cx="39" cy="28" rx="3.600" ry="3" fill="#FFF3D6" stroke="#2B2540" stroke-width="1.2"/>
+  <ellipse cx="56" cy="38" rx="4.600" ry="3.600" fill="#FFF3D6" stroke="#2B2540" stroke-width="1.2"/>
+  <ellipse cx="12.500" cy="43.500" rx="2.400" ry="2.400" fill="#FFF3D6" stroke="#2B2540" stroke-width="1.2"/>
+
+  <!-- crown -->
+  <path d="M37 19.500 L34 7 L43 12.500 L50 4.500 L57 12.500 L66 7 L63 19.500 Q50 22.500 37 19.500 Z" fill="url(#goldG)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M36.600 17 Q50 20 63.400 17 L63 19.500 Q50 22.500 37 19.500 Z" fill="#D9861A" stroke="#2B2540" stroke-width="1.2" stroke-linejoin="round"/>
+  <circle cx="34" cy="6.500" r="2" fill="#FFE57A" stroke="#2B2540" stroke-width="1.4"/>
+  <circle cx="50" cy="4" r="2.200" fill="#FFE57A" stroke="#2B2540" stroke-width="1.4"/>
+  <circle cx="66" cy="6.500" r="2" fill="#FFE57A" stroke="#2B2540" stroke-width="1.4"/>
+  <polygon points="50,10 52.600,13.500 50,17 47.400,13.500" fill="#4FC3F7" stroke="#2B2540" stroke-width="1.2" stroke-linejoin="round"/>
+  <circle cx="41" cy="16" r="1.100" fill="#E8344A"/>
+  <circle cx="59" cy="16" r="1.100" fill="#E8344A"/>
+
+  <!-- face (looking left) -->
+  <ellipse cx="30.500" cy="65.500" rx="3" ry="1.800" fill="#FF8FA0" opacity="0.75"/>
+  <ellipse cx="57.500" cy="65.500" rx="3.400" ry="1.900" fill="#FF8FA0" opacity="0.75"/>
+  <ellipse cx="35.500" cy="60.500" rx="3.200" ry="4" fill="#2B2540"/>
+  <ellipse cx="51" cy="60.500" rx="3.700" ry="4.200" fill="#2B2540"/>
+  <circle cx="34.300" cy="59" r="1.200" fill="#FFFFFF"/>
+  <circle cx="49.600" cy="59" r="1.300" fill="#FFFFFF"/>
+  <circle cx="36.600" cy="62.300" r="0.600" fill="#FFFFFF"/>
+  <circle cx="52.400" cy="62.500" r="0.600" fill="#FFFFFF"/>
+  <line x1="30.500" y1="53.500" x2="40" y2="57" stroke="#2B2540" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="57.500" y1="53.500" x2="46.500" y2="57" stroke="#2B2540" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M39.500 67 Q43.500 64.800 47.500 67" fill="none" stroke="#2B2540" stroke-width="1.6" stroke-linecap="round"/>
+  <polygon points="40.800,66.200 43,65.500 42.200,68.300" fill="#FFFFFF" stroke="#2B2540" stroke-width="0.8" stroke-linejoin="round"/>
+
+  <!-- scepter -->
+  <line x1="31" y1="85" x2="12" y2="61" stroke="#2B2540" stroke-width="5" stroke-linecap="round"/>
+  <line x1="31" y1="85" x2="12" y2="61" stroke="#F2B632" stroke-width="2.200" stroke-linecap="round"/>
+  <circle cx="13.500" cy="63" r="3" fill="url(#goldG)" stroke="#2B2540" stroke-width="1.4"/>
+  <circle cx="10" cy="58" r="5.500" fill="url(#orbG)" stroke="#2B2540" stroke-width="2"/>
+  <circle cx="8.200" cy="56" r="1.500" fill="#FFFFFF" opacity="0.9"/>
+
+  <!-- front arm and hand -->
+  <ellipse cx="29" cy="77.500" rx="5.500" ry="4" fill="url(#stemG)" stroke="#2B2540" stroke-width="2"/>
+  <circle cx="25" cy="77.500" r="4.200" fill="url(#stemG)" stroke="#2B2540" stroke-width="2"/>
+  <path d="M23.500 76 Q25 77.500 23.800 79.300" fill="none" stroke="#2B2540" stroke-width="1" stroke-linecap="round"/>
+
+  <!-- spore sparkles -->
+  <polygon points="3.500,66 4.300,68.200 6.500,69 4.300,69.800 3.500,72 2.700,69.800 0.500,69 2.700,68.200" fill="#C9FFB0" stroke="#2B2540" stroke-width="0.6" stroke-linejoin="round"/>
+  <polygon points="19,56 19.600,57.400 21,58 19.600,58.600 19,60 18.400,58.600 17,58 18.400,57.400" fill="#C9FFB0" stroke="#2B2540" stroke-width="0.6" stroke-linejoin="round"/>
+  <circle cx="5" cy="76" r="1" fill="#8CE89A" stroke="#2B2540" stroke-width="0.6"/>
+</svg>

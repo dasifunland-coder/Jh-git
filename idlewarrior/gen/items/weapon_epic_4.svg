@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f3e9f7"/>
+      <stop offset="0.5" stop-color="#c9b8d6"/>
+      <stop offset="1" stop-color="#8f7aa6"/>
+    </linearGradient>
+    <linearGradient id="blood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff5a6e"/>
+      <stop offset="1" stop-color="#9e0f2e"/>
+    </linearGradient>
+    <linearGradient id="guard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c4304f"/>
+      <stop offset="1" stop-color="#6e1030"/>
+    </linearGradient>
+    <radialGradient id="gem" cx="0.35" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#f4d6ff"/>
+      <stop offset="0.4" stop-color="#b65cf0"/>
+      <stop offset="1" stop-color="#5a1c8c"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#c77dff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#c77dff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="50" cy="45" rx="30" ry="42" fill="url(#glow)"/>
+  <!-- blade -->
+  <path d="M50 5 L59 17 L58 60 L42 60 L41 17 Z" fill="url(#blade)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M50 14 L53 20 L53 57 L47 57 L47 20 Z" fill="url(#blood)" stroke="#2B2540" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- blood drips on blade -->
+  <path d="M42 44 L58 42 L58 60 L42 60 Z" fill="#b3163a" opacity="0.85"/>
+  <path d="M42 46 Q44 50 43.5 53 Q42.5 55 42 52 Z" fill="#d42a4c"/>
+  <path d="M58 43 Q56 47 56.5 50 Q57.5 52 58 49 Z" fill="#d42a4c"/>
+  <path d="M41 17 L42 60 L58 60 L59 17" fill="none" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M44 20 L44.5 40" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+  <!-- guard -->
+  <path d="M26 55 Q36 63 50 61 Q64 63 74 55 Q76 66 66 69 L34 69 Q24 66 26 55 Z" fill="url(#guard)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M30 60 Q38 65 46 64" fill="none" stroke="#ff7a8e" stroke-width="1.3" stroke-linecap="round"/>
+  <!-- guard thorns -->
+  <path d="M26 55 L22 51 L28 56" fill="#6e1030" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M74 55 L78 51 L72 56" fill="#6e1030" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- grip -->
+  <rect x="45" y="68" width="10" height="16" rx="3" fill="#4a2350" stroke="#2B2540" stroke-width="2"/>
+  <path d="M45.5 72 L54.5 75 M45.5 77 L54.5 80" stroke="#9b4fc4" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- pommel -->
+  <circle cx="50" cy="87" r="5" fill="url(#guard)" stroke="#2B2540" stroke-width="2"/>
+  <circle cx="50" cy="87" r="2" fill="url(#gem)"/>
+  <!-- gem -->
+  <circle cx="50" cy="64.5" r="5.5" fill="url(#gem)" stroke="#2B2540" stroke-width="2"/>
+  <circle cx="48.3" cy="62.8" r="1.5" fill="#ffffff" opacity="0.9"/>
+  <!-- falling blood drop -->
+  <path d="M62 76 Q65 80 65 82 A3 3 0 0 1 59 82 Q59 80 62 76 Z" fill="url(#blood)" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- sparkles -->
+  <path d="M30 22 L31.5 26 L35 27.5 L31.5 29 L30 33 L28.5 29 L25 27.5 L28.5 26 Z" fill="#d9a3ff" stroke="#2B2540" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M71 34 L72 36.5 L74.5 37.5 L72 38.5 L71 41 L70 38.5 L67.5 37.5 L70 36.5 Z" fill="#d9a3ff" stroke="#2B2540" stroke-width="1" stroke-linejoin="round"/>
+  <circle cx="68" cy="16" r="1.8" fill="#c77dff"/>
+  <circle cx="33" cy="44" r="1.5" fill="#c77dff"/>
+</svg>

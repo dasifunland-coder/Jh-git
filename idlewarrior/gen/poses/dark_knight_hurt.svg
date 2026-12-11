@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="armor" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#6E6590"/>
+      <stop offset="0.6" stop-color="#4A4366"/>
+      <stop offset="1" stop-color="#2F2A45"/>
+    </radialGradient>
+    <radialGradient id="helm" cx="45%" cy="30%" r="70%">
+      <stop offset="0" stop-color="#7A70A0"/>
+      <stop offset="0.55" stop-color="#4A4366"/>
+      <stop offset="1" stop-color="#2F2A45"/>
+    </radialGradient>
+    <linearGradient id="cape" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A3284F"/>
+      <stop offset="1" stop-color="#5E1530"/>
+    </linearGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F2F6FF"/>
+      <stop offset="1" stop-color="#A9B4CC"/>
+    </linearGradient>
+    <radialGradient id="drop" cx="40%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#8FD3FF"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="52" cy="92" rx="28" ry="3" fill="#2B2540" opacity="0.25"/>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- cape (fluttering forward) -->
+    <g transform="rotate(12 50 82)">
+      <path d="M44 50 C60 47 74 52 79 64 C83 74 86 82 88 86 L78 85 L70 90 L60 86 Z" fill="url(#cape)"/>
+    </g>
+
+    <!-- boots (planted) -->
+    <path d="M54 79 L66 79 L67 88 Q67 92 63 92 L52 92 Q48 92 50 88 Z" fill="#3A3354"/>
+    <path d="M38 79 L50 79 L51 88 Q51 92 47 92 L35 92 Q30 92 32 88 Z" fill="url(#armor)"/>
+
+    <!-- upper body recoiling backward -->
+    <g transform="rotate(12 50 82)">
+      <!-- torso -->
+      <path d="M38 54 Q35 72 40 82 L64 82 Q69 72 66 54 Q52 48 38 54 Z" fill="url(#armor)"/>
+      <rect x="39" y="72" width="26" height="5" rx="2" fill="#2F2A45"/>
+      <rect x="47" y="71" width="7" height="7" rx="1.5" fill="#C9A24A"/>
+      <polygon points="50,58 54,63 50,68 46,63" fill="#B04AE0"/>
+
+      <!-- back pauldron & shield -->
+      <ellipse cx="65" cy="55" rx="8" ry="5.5" fill="#3A3354"/>
+      <path d="M62 58 L81 56 Q83 71 72 83 Q61 72 62 58 Z" fill="url(#armor)"/>
+      <path d="M71.5 61 L71.5 76 M66 66 L77 65.5" fill="none" stroke="#B04AE0" stroke-width="2.5"/>
+
+      <!-- head tilted further back -->
+      <g transform="rotate(8 50 50)">
+        <!-- horns -->
+        <path d="M36 21 Q23 17 25 4 Q31 14 42 15 Z" fill="#E8E0D0"/>
+        <path d="M61 15 Q71 12 72 2 Q79 16 66 23 Z" fill="#E8E0D0"/>
+
+        <!-- helmet -->
+        <circle cx="50" cy="34" r="21" fill="url(#helm)"/>
+        <path d="M50 13 Q46 24 50 30" fill="none" stroke-width="1.5"/>
+        <path d="M30 32 Q42 27 57 31 L57 43 Q42 47 30 42 Q28 37 30 32 Z" fill="#15111F"/>
+        <!-- squeezed eyes > < -->
+        <path d="M33.5 34.5 L39 37 L33.5 39.5" fill="none" stroke="#FF4D6D" stroke-width="2"/>
+        <path d="M52 34 L46.5 36.5 L52 39" fill="none" stroke="#FF4D6D" stroke-width="2"/>
+        <ellipse cx="57" cy="23" rx="7" ry="3.5" fill="#FFFFFF" opacity="0.25" stroke="none"/>
+      </g>
+
+      <!-- sword (flung loosely) -->
+      <g transform="translate(29 65) rotate(-75)">
+        <path d="M-3 -6 L-3 -36 L0 -42 L3 -36 L3 -6 Z" fill="url(#blade)"/>
+        <line x1="0" y1="-9" x2="0" y2="-33" stroke="#8A94AE" stroke-width="1"/>
+        <rect x="-2" y="-3" width="4" height="10" rx="1.5" fill="#3A3354"/>
+        <circle cx="0" cy="9" r="2.5" fill="#B04AE0"/>
+        <rect x="-9" y="-8" width="18" height="4" rx="2" fill="#C9A24A"/>
+      </g>
+
+      <!-- front arm -->
+      <path d="M38 56 Q28 58 26 63 L32 67 Q36 63 43 62 Z" fill="url(#armor)"/>
+      <circle cx="29" cy="65" r="5" fill="#4A4366"/>
+      <ellipse cx="38" cy="56" rx="9" ry="6" fill="url(#armor)"/>
+      <ellipse cx="36" cy="54" rx="4" ry="2" fill="#FFFFFF" opacity="0.25" stroke="none"/>
+    </g>
+
+    <!-- impact stars -->
+    <polygon points="26,16 27,18.6 29.8,18.8 27.6,20.5 28.4,23.2 26,21.7 23.6,23.2 24.4,20.5 22.2,18.8 25,18.6" fill="#FFD84A" stroke-width="1.5"/>
+    <g transform="translate(19 34) scale(0.7) translate(-26 -20)">
+      <polygon points="26,16 27,18.6 29.8,18.8 27.6,20.5 28.4,23.2 26,21.7 23.6,23.2 24.4,20.5 22.2,18.8 25,18.6" fill="#FFD84A" stroke-width="2"/>
+    </g>
+    <path d="M30 28 L34 30 M28 41 L33 41" fill="none" stroke-width="1.5"/>
+
+    <!-- sweat drop -->
+    <path d="M86 22 Q90 29 89 31 Q88 34 85.5 34 Q82.5 34 82.5 31 Q83 28 86 22 Z" fill="url(#drop)" stroke-width="1.5"/>
+  </g>
+</svg>

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="rock" cx="0.4" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#6B5A6E"/>
+<stop offset="1" stop-color="#3E3248"/>
+</radialGradient>
+<radialGradient id="lava" cx="0.5" cy="0.5" r="0.6">
+<stop offset="0" stop-color="#FFF27A"/>
+<stop offset="0.5" stop-color="#FFA526"/>
+<stop offset="1" stop-color="#F0461E"/>
+</radialGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#FF8A2A" stop-opacity="0.5"/>
+<stop offset="1" stop-color="#FF8A2A" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<ellipse cx="52" cy="92" rx="30" ry="4" fill="#2B2540" opacity="0.3"/>
+<ellipse cx="50" cy="58" rx="40" ry="36" fill="url(#glow)"/>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<!-- back arm -->
+<path d="M70 50 Q84 52 84 66 Q86 76 78 78 Q70 78 70 70 Z" fill="#3E3248"/>
+<!-- legs -->
+<path d="M58 74 L76 74 L78 92 L58 92 Z" fill="#4A3C55"/>
+<path d="M30 74 L48 74 L48 92 L27 92 Z" fill="url(#rock)"/>
+<path d="M33 84 L44 84" stroke="#FF9A2A" stroke-width="1.6"/>
+<!-- body -->
+<path d="M24 50 Q22 30 40 26 L64 24 Q80 26 80 46 Q82 70 70 78 L34 80 Q22 72 24 50 Z" fill="url(#rock)"/>
+<!-- lava core -->
+<path d="M44 52 L50 46 L58 50 L60 60 L52 68 L44 64 Z" fill="url(#lava)"/>
+<!-- cracks -->
+<path d="M44 52 L36 46 M58 50 L68 44 M60 60 L70 64 M44 64 L36 70 M30 40 L36 46" fill="none" stroke="#FF8A2A" stroke-width="1.8"/>
+<!-- head -->
+<path d="M18 28 Q16 12 32 10 L48 10 Q58 12 58 26 Q58 38 46 40 L28 40 Q18 38 18 28 Z" fill="url(#rock)"/>
+<!-- head flames -->
+<path d="M28 11 Q30 2 35 6 Q38 0 42 5 Q47 1 48 10 Z" fill="url(#lava)"/>
+<!-- brow -->
+<path d="M20 22 L34 25 M38 25 L50 21" stroke-width="2.4"/>
+<!-- eyes -->
+<ellipse cx="27" cy="28" rx="4" ry="3.6" fill="#FFE35A"/>
+<ellipse cx="43" cy="28" rx="4" ry="3.6" fill="#FFE35A"/>
+<circle cx="25.6" cy="28.4" r="1.6" fill="#2B2540" stroke="none"/>
+<circle cx="41.6" cy="28.4" r="1.6" fill="#2B2540" stroke="none"/>
+<!-- mouth -->
+<path d="M28 34 Q34 38 40 34 Z" fill="#F0461E"/>
+<!-- front arm with big fist -->
+<path d="M32 46 Q20 48 16 58 L22 62 Q26 56 34 56 Z" fill="#4A3C55"/>
+<path d="M8 58 Q6 70 14 74 Q24 76 26 66 Q26 56 16 55 Q10 55 8 58 Z" fill="url(#rock)"/>
+<path d="M10 64 L18 64 M10 69 L18 69" stroke="#FF8A2A" stroke-width="1.6"/>
+<!-- shoulder rocks -->
+<path d="M60 26 L68 16 L76 28 Z" fill="#5A4A62"/>
+<path d="M66 30 L78 22 L80 36 Z" fill="#4A3C55"/>
+</g>
+<!-- highlights -->
+<ellipse cx="30" cy="16" rx="5" ry="2" fill="#FFFFFF" opacity="0.25"/>
+<circle cx="26.5" cy="27" r="0.8" fill="#FFFFFF"/>
+<circle cx="42.5" cy="27" r="0.8" fill="#FFFFFF"/>
+<circle cx="50" cy="54" r="2" fill="#FFFFFF" opacity="0.6"/>
+<!-- embers -->
+<circle cx="84" cy="40" r="1.5" fill="#FFA526"/>
+<circle cx="12" cy="40" r="1.2" fill="#FFD040"/>
+<circle cx="88" cy="56" r="1" fill="#FF6A2A"/>
+</svg>

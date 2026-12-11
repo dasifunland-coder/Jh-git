@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="lf" cx="40%" cy="35%" r="70%">
+<stop offset="0" stop-color="#9BF08A"/>
+<stop offset="1" stop-color="#2FA64A"/>
+</radialGradient>
+<radialGradient id="gm" cx="35%" cy="30%" r="70%">
+<stop offset="0" stop-color="#D8F2FF"/>
+<stop offset="0.5" stop-color="#4FA8FF"/>
+<stop offset="1" stop-color="#1F4FC4"/>
+</radialGradient>
+<linearGradient id="gd" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFE9A0"/>
+<stop offset="1" stop-color="#E0A93A"/>
+</linearGradient>
+</defs>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="50" cy="50" r="40" fill="url(#gd)"/>
+<circle cx="50" cy="50" r="34" fill="#3B6FD8"/>
+<circle cx="50" cy="50" r="30" fill="#BFE3FF" stroke-width="1.5"/>
+<g fill="url(#lf)">
+<path d="M50 48 C38 46 30 36 34 28 C38 21 47 23 50 30 C53 23 62 21 66 28 C70 36 62 46 50 48Z" transform="rotate(0 50 50)"/>
+<path d="M50 48 C38 46 30 36 34 28 C38 21 47 23 50 30 C53 23 62 21 66 28 C70 36 62 46 50 48Z" transform="rotate(90 50 50)"/>
+<path d="M50 48 C38 46 30 36 34 28 C38 21 47 23 50 30 C53 23 62 21 66 28 C70 36 62 46 50 48Z" transform="rotate(180 50 50)"/>
+<path d="M50 48 C38 46 30 36 34 28 C38 21 47 23 50 30 C53 23 62 21 66 28 C70 36 62 46 50 48Z" transform="rotate(270 50 50)"/>
+</g>
+<path d="M56 56 Q62 66 60 76" fill="none" stroke-width="3"/>
+<path d="M56 56 Q62 66 60 76" fill="none" stroke="#2FA64A" stroke-width="1.2"/>
+<circle cx="50" cy="50" r="6" fill="url(#gm)"/>
+<circle cx="50" cy="10" r="4" fill="url(#gm)"/>
+<circle cx="90" cy="50" r="4" fill="url(#gm)"/>
+<circle cx="10" cy="50" r="4" fill="url(#gm)"/>
+<circle cx="50" cy="90" r="4" fill="url(#gm)"/>
+</g>
+<g fill="#fff" opacity="0.8">
+<ellipse cx="38" cy="30" rx="3" ry="1.6" transform="rotate(-30 38 30)"/>
+<circle cx="48" cy="48" r="1.6"/>
+<circle cx="49" cy="9" r="1.1"/>
+<circle cx="89" cy="49" r="1.1"/>
+<circle cx="9" cy="49" r="1.1"/>
+<circle cx="49" cy="89" r="1.1"/>
+<path d="M30 18 L31 15 L32 18 L35 19 L32 20 L31 23 L30 20 L27 19Z"/>
+<path d="M76 72 L77 70 L78 72 L80 73 L78 74 L77 76 L76 74 L74 73Z"/>
+</g>
+</svg>

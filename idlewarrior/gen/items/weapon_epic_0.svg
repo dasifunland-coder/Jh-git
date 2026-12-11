@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8E7BC9"/>
+      <stop offset="0.5" stop-color="#C9B8F2"/>
+      <stop offset="1" stop-color="#6E58B0"/>
+    </linearGradient>
+    <linearGradient id="guard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7A4CC2"/>
+      <stop offset="1" stop-color="#4A2D85"/>
+    </linearGradient>
+    <radialGradient id="gem" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.35" stop-color="#E29BFF"/>
+      <stop offset="1" stop-color="#8A2BD6"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#C77DFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#C77DFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="grip" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3D2B5E"/>
+      <stop offset="0.5" stop-color="#5C4386"/>
+      <stop offset="1" stop-color="#2F2148"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="50" cy="50" rx="46" ry="46" fill="url(#glow)"/>
+  <g transform="rotate(45 50 50)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- blade -->
+    <path d="M50 3 L63 19 L62 67 L38 67 L37 19 Z" fill="url(#blade)"/>
+    <!-- serrated scale edges -->
+    <path d="M63 26 L66 30 L62.6 33 M62.6 40 L65.6 44 L62.4 47 M62.4 54 L65.4 58 L62.2 61" fill="none"/>
+    <path d="M37 26 L34 30 L37.4 33 M37.4 40 L34.4 44 L37.6 47 M37.6 54 L34.6 58 L37.8 61" fill="none"/>
+    <!-- scales -->
+    <g fill="#A58BE0" stroke-width="1.4">
+      <path d="M44 24 a4 4 0 0 0 8 0 Z" fill="#B9A3EE"/>
+      <path d="M48 24 a4 4 0 0 0 8 0 Z" fill="#9C82DA"/>
+      <path d="M40 32 a4 4 0 0 0 8 0 Z"/>
+      <path d="M46 32 a4 4 0 0 0 8 0 Z" fill="#B9A3EE"/>
+      <path d="M52 32 a4 4 0 0 0 8 0 Z" fill="#8D72CF"/>
+      <path d="M43 40 a4 4 0 0 0 8 0 Z" fill="#B9A3EE"/>
+      <path d="M49 40 a4 4 0 0 0 8 0 Z"/>
+      <path d="M40 48 a4 4 0 0 0 8 0 Z" fill="#9C82DA"/>
+      <path d="M46 48 a4 4 0 0 0 8 0 Z" fill="#B9A3EE"/>
+      <path d="M52 48 a4 4 0 0 0 8 0 Z" fill="#8D72CF"/>
+      <path d="M43 56 a4 4 0 0 0 8 0 Z" fill="#B9A3EE"/>
+      <path d="M49 56 a4 4 0 0 0 8 0 Z"/>
+    </g>
+    <!-- highlight -->
+    <path d="M41 20 L49 8" stroke="#FFFFFF" stroke-width="2" fill="none" opacity="0.8"/>
+    <!-- crossguard wings -->
+    <path d="M50 63 C40 62 30 58 22 52 C24 60 26 66 32 70 C28 72 26 75 27 78 C35 78 43 76 50 75 C57 76 65 78 73 78 C74 75 72 72 68 70 C74 66 76 60 78 52 C70 58 60 62 50 63 Z" fill="url(#guard)"/>
+    <path d="M28 58 C33 64 40 67 46 68 M72 58 C67 64 60 67 54 68" fill="none" stroke="#B67CF0" stroke-width="1.5"/>
+    <!-- grip -->
+    <rect x="45.5" y="75" width="9" height="18" rx="3" fill="url(#grip)"/>
+    <path d="M45.5 80 L54.5 78 M45.5 85 L54.5 83 M45.5 90 L54.5 88" stroke-width="1.4" fill="none"/>
+    <!-- pommel -->
+    <path d="M50 92 L57 97 L50 104 L43 97 Z" fill="url(#guard)"/>
+    <circle cx="50" cy="97.5" r="2.6" fill="url(#gem)" stroke-width="1.4"/>
+    <!-- center gem -->
+    <ellipse cx="50" cy="69" rx="6" ry="6.5" fill="url(#gem)"/>
+    <ellipse cx="48" cy="66.5" rx="1.8" ry="1.3" fill="#FFFFFF" stroke="none"/>
+  </g>
+  <!-- sparkles -->
+  <g fill="#E7B8FF" stroke="#2B2540" stroke-width="1.2" stroke-linejoin="round">
+    <path d="M22 18 L24 23 L29 25 L24 27 L22 32 L20 27 L15 25 L20 23 Z"/>
+    <path d="M84 70 L85.5 73.5 L89 75 L85.5 76.5 L84 80 L82.5 76.5 L79 75 L82.5 73.5 Z"/>
+  </g>
+</svg>

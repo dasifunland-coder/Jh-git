@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="g" cx="40%" cy="35%" r="70%">
+<stop offset="0" stop-color="#FFFFFF"/>
+<stop offset="0.6" stop-color="#E6E1F2"/>
+<stop offset="1" stop-color="#B9B0D3"/>
+</radialGradient>
+<radialGradient id="g2" cx="40%" cy="35%" r="70%">
+<stop offset="0" stop-color="#F4F1FA"/>
+<stop offset="1" stop-color="#A99FC6"/>
+</radialGradient>
+</defs>
+<ellipse cx="50" cy="92" rx="30" ry="4" fill="#2B2540" opacity="0.2"/>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round">
+<circle cx="14" cy="36" r="5" fill="url(#g2)" opacity="0.7"/>
+<circle cx="86" cy="30" r="4" fill="url(#g2)" opacity="0.7"/>
+<circle cx="88" cy="62" r="5.5" fill="url(#g2)" opacity="0.75"/>
+<circle cx="10" cy="68" r="4" fill="url(#g2)" opacity="0.7"/>
+<circle cx="50" cy="12" r="4" fill="url(#g2)" opacity="0.7"/>
+<path d="M22 86 C10 86 8 72 18 68 C10 60 18 46 30 50 C28 36 44 28 54 36 C60 26 78 30 76 44 C88 44 92 58 84 66 C92 74 86 88 74 86 Z" fill="url(#g)"/>
+<path d="M30 80 C24 80 24 72 30 72 M66 80 C72 80 74 72 68 70 M44 50 C46 44 54 44 56 48" fill="none" opacity="0.5"/>
+</g>
+<g fill="#FFFFFF" opacity="0.85">
+<ellipse cx="38" cy="50" rx="6" ry="3.5" transform="rotate(-20 38 50)"/>
+<circle cx="62" cy="40" r="2.5"/>
+<circle cx="22" cy="62" r="2"/>
+</g>
+<g fill="#FFE27A" stroke="#2B2540" stroke-width="2" stroke-linejoin="round">
+<polygon points="22,18 24,24 30,25 25,28 26,34 22,30 17,33 19,27 14,24 20,24"/>
+<polygon points="80,12 81.5,16 86,16.5 82.5,19 83.5,23 80,20.5 76.5,23 77.5,19 74,16.5 78.5,16"/>
+</g>
+<g stroke="#2B2540" stroke-width="2" stroke-linecap="round" opacity="0.8">
+<line x1="6" y1="50" x2="2" y2="48"/>
+<line x1="94" y1="46" x2="98" y2="43"/>
+<line x1="66" y1="8" x2="68" y2="4"/>
+</g>
+</svg>

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="body" cx="0.38" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#B8F59A"/>
+      <stop offset="0.55" stop-color="#6FD36A"/>
+      <stop offset="1" stop-color="#3E9E52"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE57A"/>
+      <stop offset="1" stop-color="#F0A92E"/>
+    </linearGradient>
+    <radialGradient id="gem" cx="0.35" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#FF9AB0"/>
+      <stop offset="1" stop-color="#D23A5E"/>
+    </radialGradient>
+    <radialGradient id="gemB" cx="0.35" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#9AD8FF"/>
+      <stop offset="1" stop-color="#2E7FD2"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="50" cy="92" rx="40" ry="4" fill="#2B2540" opacity="0.2"/>
+
+  <!-- small droplets -->
+  <path d="M90,86 C90,82 93,80 94,78 C95,80 98,82 98,86 C98,89 90,89 90,86 Z" fill="url(#body)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M4,88 C4,85 6,84 7,82 C8,84 10,85 10,88 C10,90 4,90 4,88 Z" fill="url(#body)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- body -->
+  <path d="M12,86 C8,66 20,38 50,34 C80,36 93,64 88,86 C87,90 82,92 76,92 L24,92 C17,92 13,90 12,86 Z" fill="url(#body)" stroke="#2B2540" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <!-- drips -->
+  <path d="M70,88 C70,84 73,83 73,79" fill="none" stroke="#3E9E52" stroke-width="2" stroke-linecap="round"/>
+  <path d="M18,80 C16,74 17,68 19,64" fill="none" stroke="#3E9E52" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+
+  <!-- highlight -->
+  <path d="M28,48 C33,41 41,38 48,38" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.75"/>
+  <circle cx="24" cy="55" r="2" fill="#FFFFFF" opacity="0.7"/>
+
+  <!-- bubbles -->
+  <circle cx="74" cy="62" r="3" fill="#DFFFD0" opacity="0.6"/>
+  <circle cx="80" cy="72" r="1.8" fill="#DFFFD0" opacity="0.6"/>
+  <circle cx="66" cy="80" r="2.2" fill="#DFFFD0" opacity="0.5"/>
+
+  <!-- crown -->
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round">
+    <path d="M34,38 L31,20 L39,28 L45,15 L51,27 L59,18 L58,36 C50,33 42,34 34,38 Z" fill="url(#gold)"/>
+    <path d="M33,37 C42,33 50,32 59,35 L59,40 C50,37 42,38 33,42 Z" fill="#F0A92E"/>
+    <circle cx="31" cy="19" r="2" fill="#FFE57A"/>
+    <circle cx="45" cy="14" r="2.2" fill="#FFE57A"/>
+    <circle cx="59" cy="17" r="2" fill="#FFE57A"/>
+    <circle cx="46" cy="30" r="3" fill="url(#gem)"/>
+    <circle cx="37" cy="36" r="1.6" fill="url(#gemB)" stroke-width="1.4"/>
+    <circle cx="55" cy="34.5" r="1.6" fill="url(#gemB)" stroke-width="1.4"/>
+  </g>
+  <path d="M36,33 L38,27" stroke="#FFF6C8" stroke-width="1.4" stroke-linecap="round"/>
+
+  <!-- brows (regal, confident) -->
+  <path d="M22,51 L31,53" stroke="#2B2540" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M41,53 L50,50" stroke="#2B2540" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- eyes -->
+  <ellipse cx="27" cy="61" rx="4.5" ry="6" fill="#2B2540"/>
+  <ellipse cx="45" cy="60" rx="4.5" ry="6" fill="#2B2540"/>
+  <circle cx="25.5" cy="58.5" r="1.8" fill="#FFFFFF"/>
+  <circle cx="43.5" cy="57.5" r="1.8" fill="#FFFFFF"/>
+  <circle cx="28.5" cy="63.5" r="0.9" fill="#FFFFFF"/>
+  <circle cx="46.5" cy="62.5" r="0.9" fill="#FFFFFF"/>
+
+  <!-- cheeks -->
+  <ellipse cx="19" cy="69" rx="3.5" ry="2" fill="#FF8FA3" opacity="0.7"/>
+  <ellipse cx="54" cy="68" rx="3.5" ry="2" fill="#FF8FA3" opacity="0.7"/>
+
+  <!-- mouth -->
+  <path d="M30,70 Q36,77 42,70 Z" fill="#7A2E44" stroke="#2B2540" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M33,73 Q36,75 39,73" fill="none" stroke="#FF8FA3" stroke-width="1.4" stroke-linecap="round"/>
+</svg>

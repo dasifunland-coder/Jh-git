@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 500">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#0a1033"/>
+<stop offset="0.6" stop-color="#1d2760"/>
+<stop offset="1" stop-color="#4a4a8f"/>
+</linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#ffe9a8" stop-opacity="0.75"/>
+<stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="fore" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#8f97d8"/>
+<stop offset="1" stop-color="#5c64ab"/>
+</linearGradient>
+<clipPath id="card"><rect x="0" y="0" width="300" height="500" rx="14"/></clipPath>
+</defs>
+<g clip-path="url(#card)">
+<rect x="0" y="0" width="300" height="500" fill="url(#sky)"/>
+
+<!-- stars -->
+<g fill="#fff3c4">
+<circle cx="30" cy="40" r="1.4"/><circle cx="95" cy="30" r="1.2"/><circle cx="140" cy="45" r="1"/>
+<circle cx="225" cy="35" r="1.5"/><circle cx="268" cy="62" r="1.1"/><circle cx="275" cy="150" r="1.3"/>
+<circle cx="250" cy="200" r="1"/><circle cx="278" cy="250" r="1.2"/><circle cx="35" cy="120" r="1.1"/>
+<circle cx="85" cy="130" r="1"/><circle cx="25" cy="260" r="1.2"/><circle cx="70" cy="290" r="1"/>
+<circle cx="235" cy="270" r="1.1"/><circle cx="110" cy="210" r="1"/><circle cx="262" cy="110" r="0.9"/>
+<circle cx="180" cy="28" r="1.1"/><circle cx="48" cy="310" r="0.9"/><circle cx="130" cy="290" r="0.9"/>
+</g>
+<g fill="#ffe08a">
+<polygon points="250,40 252,46 258,48 252,50 250,56 248,50 242,48 248,46"/>
+<polygon points="100,70 101.5,74.500 106,76 101.500,77.500 100,82 98.500,77.500 94,76 98.500,74.500"/>
+<polygon points="270,300 271.500,304 276,305.500 271.500,307 270,311 268.500,307 264,305.500 268.500,304"/>
+<polygon points="28,190 29.500,194 34,195.500 29.500,197 28,201 26.500,197 22,195.500 26.500,194"/>
+</g>
+<!-- constellation -->
+<polyline points="28,195.500 55,170 80,185 100,160" fill="none" stroke="#e8c874" stroke-width="0.8" opacity="0.8"/>
+<g fill="#ffe9a8"><circle cx="55" cy="170" r="1.8"/><circle cx="80" cy="185" r="1.8"/><circle cx="100" cy="160" r="1.8"/></g>
+
+<!-- moon -->
+<circle cx="56" cy="68" r="30" fill="url(#glow)" opacity="0.5"/>
+<path d="M62 48 A21 21 0 1 0 76 80 A17 17 0 1 1 62 48 Z" fill="#fff0b8" stroke="#141a45" stroke-width="2" stroke-linejoin="round"/>
+
+<!-- horizon glow -->
+<ellipse cx="240" cy="330" rx="90" ry="45" fill="url(#glow)"/>
+
+<!-- far hill -->
+<path d="M0 345 C60 325 120 340 180 338 C230 336 260 330 300 338 L300 500 L0 500 Z" fill="#3a4688" stroke="#141a45" stroke-width="2"/>
+
+<!-- town and trees -->
+<g stroke="#141a45" stroke-width="2" stroke-linejoin="round">
+<line x1="196" y1="330" x2="196" y2="342" stroke-linecap="round"/>
+<circle cx="196" cy="326" r="9" fill="#8fd3bf"/>
+<line x1="210" y1="326" x2="210" y2="342" stroke-linecap="round"/>
+<circle cx="210" cy="318" r="12" fill="#a8e6cf"/>
+<rect x="262" y="320" width="18" height="20" fill="#d9d2f5"/>
+<polygon points="259,320 271,308 283,320" fill="#f4a9c0"/>
+<rect x="222" y="312" width="24" height="28" fill="#f8dce8"/>
+<polygon points="218,312 234,295 250,312" fill="#f2c879"/>
+<rect x="246" y="300" width="14" height="40" fill="#cfe3f7"/>
+<polygon points="243,300 253,280 263,300" fill="#f4a9c0"/>
+</g>
+<g fill="#ffe08a" stroke="#141a45" stroke-width="1">
+<rect x="228" y="320" width="5" height="6"/><rect x="237" y="320" width="5" height="6"/>
+<rect x="250.500" y="308" width="5" height="7"/><rect x="250.500" y="322" width="5" height="7"/>
+<rect x="268" y="326" width="5" height="6"/>
+<path d="M231 340 v-7 a3 3 0 0 1 6 0 v7 z"/>
+</g>
+<line x1="253" y1="280" x2="253" y2="272" stroke="#e8c874" stroke-width="1.200"/>
+<polygon points="253,272 260,274.500 253,277" fill="#ffe08a"/>
+
+<!-- mid field -->
+<path d="M0 375 C80 355 200 365 300 352 L300 500 L0 500 Z" fill="#56659f" stroke="#141a45" stroke-width="2"/>
+<g fill="none" stroke="#e8c874" stroke-width="0.9" opacity="0.7">
+<path d="M14 386 C60 374 110 374 150 376"/>
+<path d="M14 398 C60 386 110 386 160 388"/>
+<path d="M14 410 C60 398 110 398 170 400"/>
+</g>
+
+<!-- foreground -->
+<path d="M0 428 C80 412 200 426 300 414 L300 500 L0 500 Z" fill="url(#fore)" stroke="#141a45" stroke-width="2"/>
+
+<!-- road to town -->
+<path d="M96 500 C150 455 228 425 234 388 C237 368 238 352 240 341 L247 341 C248 356 254 372 262 392 C272 422 250 462 240 500 Z" fill="#f6e6c2" opacity="0.55"/>
+<path d="M96 500 C150 455 228 425 234 388 C237 368 238 352 240 341" fill="none" stroke="#e8c874" stroke-width="1"/>
+<path d="M247 341 C248 356 254 372 262 392 C272 422 250 462 240 500" fill="none" stroke="#e8c874" stroke-width="1"/>
+
+<!-- grass tufts -->
+<g fill="none" stroke="#141a45" stroke-width="1.500" stroke-linecap="round">
+<path d="M40 452 l-3 -8 M40 452 l1 -9 M40 452 l5 -7"/>
+<path d="M268 462 l-3 -8 M268 462 l1 -9 M268 462 l5 -7"/>
+<path d="M62 478 l-3 -8 M62 478 l1 -9 M62 478 l5 -7"/>
+</g>
+
+<!-- ten wands: outlines -->
+<g stroke="#141a45" stroke-width="9" stroke-linecap="round">
+<line x1="112" y1="110" x2="196" y2="365"/>
+<line x1="128" y1="92" x2="193.500" y2="367"/>
+<line x1="144" y1="78" x2="191" y2="368"/>
+<line x1="160" y1="68" x2="188.500" y2="369"/>
+<line x1="176" y1="62" x2="186" y2="370"/>
+<line x1="192" y1="60" x2="184" y2="370"/>
+<line x1="208" y1="64" x2="181.500" y2="369"/>
+<line x1="224" y1="72" x2="179" y2="368"/>
+<line x1="240" y1="86" x2="176.500" y2="367"/>
+<line x1="256" y1="104" x2="174" y2="365"/>
+</g>
+<!-- ten wands: fills -->
+<g stroke-width="5" stroke-linecap="round">
+<line x1="112" y1="110" x2="196" y2="365" stroke="#f3d9a4"/>
+<line x1="128" y1="92" x2="193.500" y2="367" stroke="#e8c07a"/>
+<line x1="144" y1="78" x2="191" y2="368" stroke="#f3d9a4"/>
+<line x1="160" y1="68" x2="188.500" y2="369" stroke="#e8c07a"/>
+<line x1="176" y1="62" x2="186" y2="370" stroke="#f3d9a4"/>
+<line x1="192" y1="60" x2="184" y2="370" stroke="#e8c07a"/>
+<line x1="208" y1="64" x2="181.500" y2="369" stroke="#f3d9a4"/>
+<line x1="224" y1="72" x2="179" y2="368" stroke="#e8c07a"/>
+<line x1="240" y1="86" x2="176.500" y2="367" stroke="#f3d9a4"/>
+<line x1="256" y1="104" x2="174" y2="365" stroke="#e8c07a"/>
+</g>
+<!-- sprouting leaves -->
+<g fill="#a8e6cf" stroke="#141a45" stroke-width="1.500" stroke-linejoin="round">
+<path d="M120 140 q-8 -2 -9 -10 q8 1 9 10 z"/>
+<path d="M134 125 q-8 -2 -9 -10 q8 1 9 10 z"/>
+<path d="M148 113 q-8 -2 -9 -10 q8 1 9 10 z"/>
+<path d="M162 104 q-8 -2 -9 -10 q8 1 9 10 z"/>
+<path d="M175.500 99 q-8 -2 -9 -10 q8 1 9 10 z"/>
+<path d="M193 97 q8 -2 9 -10 q-8 1 -9 10 z"/>
+<path d="M206.500 100 q8 -2 9 -10 q-8 1 -9 10 z"/>
+<path d="M220.500 107 q8 -2 9 -10 q-8 1 -9 10 z"/>
+<path d="M234.500 119 q8 -2 9 -10 q-8 1 -9 10 z"/>
+<path d="M248 135 q8 -2 9 -10 q-8 1 -9 10 z"/>
+</g>
+<!-- tip sparkles -->
+<g fill="#fff3c4">
+<circle cx="112" cy="110" r="1.6"/><circle cx="128" cy="92" r="1.6"/><circle cx="144" cy="78" r="1.6"/>
+<circle cx="160" cy="68" r="1.6"/><circle cx="176" cy="62" r="1.6"/><circle cx="192" cy="60" r="1.6"/>
+<circle cx="208" cy="64" r="1.6"/><circle cx="224" cy="72" r="1.6"/><circle cx="240" cy="86" r="1.6"/>
+<circle cx="256" cy="104" r="1.6"/>
+</g>
+
+<!-- figure -->
+<g stroke="#141a45" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<!-- far arm and hand gripping low -->
+<path d="M168 302 L186 309 L183 325 L166 320 Z" fill="#f9c9ae"/>
+<circle cx="189" cy="318" r="6.500" fill="#fbe3d0"/>
+<!-- legs -->
+<path d="M106 376 L91 430 L109 434 L136 380 Z" fill="#b9b3e8"/>
+<path d="M134 380 L150 414 L145 440 L163 442 L169 412 L162 380 Z" fill="#c9c4f0"/>
+<!-- boots -->
+<path d="M90 426 L110 431 L109 442 L122 446 C125 452 119 453 113 453 L85 451 Z" fill="#4a3f7a"/>
+<path d="M144 436 L164 438 L165 446 L180 449 C184 455 177 456 171 456 L143 455 Z" fill="#4a3f7a"/>
+<!-- tunic -->
+<path d="M146 254 C132 258 122 285 116 320 C110 345 104 365 101 382 L164 386 C167 362 172 330 176 300 C180 280 180 264 172 256 Z" fill="#f7b89a"/>
+<path d="M113 334 C132 340 152 342 172 340" fill="none" stroke="#e8c874" stroke-width="3"/>
+<path d="M112 384 l0 -6 M124 385 l0 -6 M136 385 l0 -6 M148 386 l0 -6" fill="none" stroke="#e8c874" stroke-width="1.200"/>
+<!-- head from behind, pressed into the bundle -->
+<circle cx="167" cy="240" r="17" fill="#fbe3d0"/>
+<path d="M150 242 C146 224 160 219 170 221 C183 224 187 235 184 246 C178 241 170 248 161 255 C154 253 151 248 150 242 Z" fill="#f7dc8c"/>
+<path d="M160 228 C166 226 172 227 176 231" fill="none" stroke="#e8c874" stroke-width="1.200"/>
+<!-- near arm hugging the bundle -->
+<path d="M148 262 C165 260 186 267 200 276 L195 291 C180 286 162 285 150 284 C144 278 144 268 148 262 Z" fill="#f9c9ae"/>
+<circle cx="203" cy="285" r="7" fill="#fbe3d0"/>
+<path d="M201 281 l5 1 M200.500 285 l5.500 1 M201 289 l4 1" fill="none" stroke-width="1"/>
+</g>
+
+<!-- weary drops -->
+<g fill="#bfe3ff" stroke="#141a45" stroke-width="1">
+<path d="M138 226 q-4 6 0 8 q4 -2 0 -8 z"/>
+<path d="M130 240 q-3 5 0 7 q3 -2 0 -7 z"/>
+</g>
+
+<!-- inner border -->
+<rect x="10" y="10" width="280" height="480" rx="12" fill="none" stroke="#e8c874" stroke-width="1.500"/>
+</g>
+</svg>

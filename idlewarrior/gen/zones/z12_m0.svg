@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="armor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#EAF8FF"/>
+      <stop offset="1" stop-color="#7FB4E3"/>
+    </linearGradient>
+    <radialGradient id="helm" cx="0.38" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#F4FCFF"/>
+      <stop offset="0.6" stop-color="#B5DCF5"/>
+      <stop offset="1" stop-color="#6FA6D8"/>
+    </radialGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#8FD6F5"/>
+    </linearGradient>
+    <linearGradient id="cape" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3D5FA0"/>
+      <stop offset="1" stop-color="#2A3F78"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#6FF2FF"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="55" cy="92" rx="26" ry="4" fill="#2B2540" opacity="0.2"/>
+
+  <path d="M58 54 Q82 56 86 88 L74 84 L68 89 L62 84 Z" fill="url(#cape)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+
+  <rect x="44" y="78" width="9" height="12" rx="3" fill="#6E9CCB" stroke="#2B2540" stroke-width="2"/>
+  <rect x="57" y="78" width="9" height="12" rx="3" fill="#6E9CCB" stroke="#2B2540" stroke-width="2"/>
+  <path d="M40 92 Q40 86 46 86 L53 86 L53 92 Z" fill="#9CC7EC" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M54 92 Q54 86 60 86 L66 86 L66 92 Z" fill="#9CC7EC" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+
+  <path d="M40 60 Q40 53 47 53 L63 53 Q70 53 70 60 L68 80 Q55 85 42 80 Z" fill="url(#armor)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M42 74 Q55 78 68 74" fill="none" stroke="#3D5FA0" stroke-width="3"/>
+  <polygon points="55,58 58,64 55,70 52,64" fill="#8FE8FF" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+
+  <path d="M66 57 L84 57 Q85 72 75 84 Q65 72 66 57 Z" fill="url(#armor)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M75 61 L75 77 M69 66 L81 72 M81 66 L69 72" stroke="#4A7BC0" stroke-width="2" stroke-linecap="round"/>
+
+  <polygon points="50,20 54,6 58,18 63,9 64,22" fill="#BFF0FF" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M34 40 Q34 18 55 18 Q76 18 76 40 Q76 54 64 56 L44 56 Q34 54 34 40 Z" fill="url(#helm)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M37 35 Q50 31 66 35 L66 45 Q50 42 37 46 Z" fill="#2B2540" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="44" cy="39.5" rx="3.2" ry="2.4" fill="url(#glow)"/>
+  <ellipse cx="56" cy="38.5" rx="3" ry="2.3" fill="url(#glow)"/>
+  <path d="M50 46 L50 54" stroke="#6FA6D8" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="45" cy="26" rx="5" ry="3" fill="#FFFFFF" opacity="0.7"/>
+  <path d="M34 40 Q28 42 30 48 Q34 46 36 44" fill="#B5DCF5" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+
+  <g transform="translate(34 64) rotate(-35)">
+    <polygon points="-3.5,-4 3.5,-4 3.5,-32 0,-39 -3.5,-32" fill="url(#blade)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="0" y1="-8" x2="0" y2="-31" stroke="#FFFFFF" stroke-width="1.2" opacity="0.9"/>
+    <rect x="-8" y="-6" width="16" height="4" rx="2" fill="#3D5FA0" stroke="#2B2540" stroke-width="2"/>
+    <rect x="-2" y="-2" width="4" height="8" rx="1.5" fill="#5A4A7A" stroke="#2B2540" stroke-width="1.5"/>
+  </g>
+  <path d="M44 58 Q38 62 36 64" stroke="#2B2540" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <path d="M44 58 Q38 62 36 64" stroke="#9CC7EC" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <circle cx="34" cy="65" r="4.5" fill="#B5DCF5" stroke="#2B2540" stroke-width="2"/>
+</svg>

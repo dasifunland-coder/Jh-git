@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <radialGradient id="body" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.6" stop-color="#E6E9FF"/>
+      <stop offset="1" stop-color="#B9BEEB"/>
+    </radialGradient>
+    <radialGradient id="arm" cx="0.4" cy="0.35" r="0.8">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#C8CCF0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="58" cy="92" rx="24" ry="3.5" fill="#2B2540" opacity="0.25"/>
+  <!-- back arm flailing -->
+  <ellipse cx="88" cy="40" rx="7" ry="5.5" transform="rotate(-55 88 40)" fill="url(#arm)" stroke="#2B2540" stroke-width="2"/>
+  <g transform="rotate(9 56 88)">
+    <!-- body -->
+    <path d="M22,48 C22,26 36,14 52,14 C70,14 80,28 80,46 L80,68 C80,77 84,81 90,83 C84,89 75,87 70,82 C66,88 58,88 54,82 C50,88 42,88 38,82 C34,87 26,86 24,79 C20,70 22,60 22,48 Z" fill="url(#body)" stroke="#2B2540" stroke-width="2.2" stroke-linejoin="round"/>
+    <!-- tail shading -->
+    <path d="M70,82 C72,76 74,72 76,70" fill="none" stroke="#9EA3D6" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M54,82 C55,78 56,76 58,74" fill="none" stroke="#9EA3D6" stroke-width="1.5" stroke-linecap="round"/>
+    <!-- shine -->
+    <ellipse cx="40" cy="24" rx="7" ry="3.5" transform="rotate(-25 40 24)" fill="#FFFFFF" opacity="0.9"/>
+    <!-- worried brows -->
+    <path d="M28,35 L38,31" stroke="#2B2540" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M58,35 L48,31" stroke="#2B2540" stroke-width="2.6" stroke-linecap="round"/>
+    <!-- squeezed eyes > < -->
+    <path d="M30,40 L37.5,44 L30,48" fill="none" stroke="#2B2540" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M56,40 L48.5,44 L56,48" fill="none" stroke="#2B2540" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- blush -->
+    <ellipse cx="27" cy="52" rx="3.5" ry="2" fill="#FF9EC0" opacity="0.8"/>
+    <ellipse cx="60" cy="52" rx="3.5" ry="2" fill="#FF9EC0" opacity="0.8"/>
+    <!-- grimace mouth -->
+    <path d="M37.5,56 Q40,53 43,55 Q46,53 48.5,56 Q46.5,60 43,59 Q39.5,60 37.5,56 Z" fill="#5A2E4F" stroke="#2B2540" stroke-width="1.8" stroke-linejoin="round"/>
+    <!-- sweat drop -->
+    <path d="M70,22 Q66,29 66,31 A4,4 0 0 0 74,31 Q74,29 70,22 Z" fill="#9FD8FF" stroke="#2B2540" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="68.6" cy="30.5" r="1" fill="#FFFFFF"/>
+  </g>
+  <!-- front arm raised defensively -->
+  <ellipse cx="16" cy="48" rx="8" ry="6.5" transform="rotate(-40 16 48)" fill="url(#arm)" stroke="#2B2540" stroke-width="2"/>
+  <path d="M12,46 Q14,43 17,44" fill="none" stroke="#9EA3D6" stroke-width="1.3" stroke-linecap="round"/>
+  <!-- impact stars -->
+  <polygon points="12,14 13.8,18.2 18.3,18.6 14.9,21.5 16,26 12,23.6 8,26 9.1,21.5 5.7,18.6 10.2,18.2" fill="#FFD84A" stroke="#2B2540" stroke-width="1.6" stroke-linejoin="round"/>
+  <polygon points="26,6 27.1,8.6 29.8,8.8 27.7,10.6 28.4,13.3 26,11.8 23.6,13.3 24.3,10.6 22.2,8.8 24.9,8.6" fill="#FFD84A" stroke="#2B2540" stroke-width="1.4" stroke-linejoin="round"/>
+  <polygon points="5,32 6,34.4 8.5,34.6 6.6,36.2 7.2,38.7 5,37.3 2.8,38.7 3.4,36.2 1.5,34.6 4,34.4" fill="#FFD84A" stroke="#2B2540" stroke-width="1.3" stroke-linejoin="round"/>
+  <!-- impact marks -->
+  <path d="M4,58 L8,60" stroke="#2B2540" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M5,66 L9,64" stroke="#2B2540" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

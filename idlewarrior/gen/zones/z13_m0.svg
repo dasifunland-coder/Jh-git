@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <radialGradient id="skin" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#E9C08F"/>
+      <stop offset="1" stop-color="#B9875A"/>
+    </radialGradient>
+    <radialGradient id="belly" cx="0.45" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#F6DDB5"/>
+      <stop offset="1" stop-color="#DDB386"/>
+    </radialGradient>
+    <linearGradient id="club" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A9784A"/>
+      <stop offset="1" stop-color="#6E4A2C"/>
+    </linearGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8C6A4A"/>
+      <stop offset="1" stop-color="#5E4532"/>
+    </linearGradient>
+    <radialGradient id="rock" cx="0.4" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#A9A7B8"/>
+      <stop offset="1" stop-color="#6F6C82"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="52" cy="92" rx="30" ry="4" fill="#2B2540" opacity="0.2"/>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- back arm -->
+    <path d="M72 56 Q84 62 82 76 Q80 82 74 80 Q72 70 66 64 Z" fill="#C99A6B"/>
+    <circle cx="77" cy="79" r="5" fill="#C99A6B"/>
+
+    <!-- legs -->
+    <path d="M38 76 L37 88 L49 88 L49 76 Z" fill="#C99A6B"/>
+    <path d="M57 76 L57 88 L68 88 L68 76 Z" fill="#B9875A"/>
+    <ellipse cx="41" cy="89" rx="9" ry="4" fill="#9B6E47"/>
+    <ellipse cx="63" cy="89" rx="8" ry="4" fill="#8E6440"/>
+
+    <!-- body -->
+    <ellipse cx="54" cy="62" rx="25" ry="21" fill="url(#skin)"/>
+    <ellipse cx="50" cy="66" rx="14" ry="12" fill="url(#belly)" stroke="none"/>
+    <path d="M46 64 Q48 66 46 68" stroke-width="1.5"/>
+
+    <!-- fur loincloth -->
+    <path d="M31 70 Q54 80 78 69 L76 79 L70 76 L66 82 L60 77 L54 83 L48 77 L42 82 L38 76 L33 79 Z" fill="url(#fur)"/>
+    <line x1="32" y1="71" x2="77" y2="70" stroke-width="2"/>
+
+    <!-- shoulder rock with moss (hill) -->
+    <path d="M60 44 Q66 34 76 38 Q82 42 79 50 Q70 52 60 48 Z" fill="url(#rock)"/>
+    <path d="M63 40 Q68 35 75 37 Q72 41 66 42 Z" fill="#7FB86A" stroke-width="1.5"/>
+
+    <!-- head -->
+    <ellipse cx="44" cy="35" rx="17" ry="15" fill="url(#skin)"/>
+    <!-- ear -->
+    <ellipse cx="60" cy="35" rx="4" ry="5" fill="#C99A6B"/>
+    <!-- hair tuft -->
+    <path d="M36 22 Q40 15 46 20 Q50 14 55 21 Q51 24 44 23 Q40 24 36 22 Z" fill="#5E4532"/>
+    <!-- brows -->
+    <path d="M30 29 L40 32" stroke-width="3"/>
+    <path d="M44 32 L52 29" stroke-width="3"/>
+    <!-- eyes -->
+    <ellipse cx="35" cy="35" rx="3.2" ry="3.8" fill="#FFFFFF"/>
+    <ellipse cx="48" cy="35" rx="3.2" ry="3.8" fill="#FFFFFF"/>
+    <circle cx="34" cy="35.5" r="1.8" fill="#2B2540" stroke="none"/>
+    <circle cx="47" cy="35.5" r="1.8" fill="#2B2540" stroke="none"/>
+    <circle cx="33.4" cy="34.6" r="0.6" fill="#FFFFFF" stroke="none"/>
+    <circle cx="46.4" cy="34.6" r="0.6" fill="#FFFFFF" stroke="none"/>
+    <!-- nose -->
+    <ellipse cx="38" cy="40" rx="3.5" ry="2.6" fill="#D9A777"/>
+    <!-- mouth with tusks -->
+    <path d="M32 44 Q40 48 48 44 Q41 51 32 44 Z" fill="#6B2F3A"/>
+    <path d="M35 46 L35 42.5 L37 45.8 Z" fill="#FFFFFF" stroke-width="1.2"/>
+    <path d="M44 46 L45 42.5 L46.2 45.6 Z" fill="#FFFFFF" stroke-width="1.2"/>
+    <!-- cheek blush -->
+    <ellipse cx="54" cy="41" rx="2.6" ry="1.6" fill="#E88F7E" stroke="none" opacity="0.7"/>
+
+    <!-- club -->
+    <path d="M24 62 L14 30" stroke="#2B2540" stroke-width="6"/>
+    <path d="M24 62 L14 30" stroke="url(#club)" stroke-width="3"/>
+    <path d="M6 26 Q5 12 15 9 Q26 8 25 22 Q23 34 14 34 Q7 33 6 26 Z" fill="url(#club)"/>
+    <path d="M11 16 L9 13 M19 22 L22 21 M13 26 L11 28" stroke-width="1.5"/>
+    <circle cx="17" cy="15" r="1.3" fill="#2B2540" stroke="none"/>
+
+    <!-- front arm gripping club -->
+    <path d="M36 52 Q28 54 24 62 Q28 66 33 63 Q36 60 40 60 Z" fill="#D7AC7C"/>
+    <circle cx="23" cy="60" r="6" fill="#E3B886"/>
+    <path d="M19 58 Q22 57 25 58 M19 61 Q22 60 25 61" stroke-width="1.3"/>
+  </g>
+</svg>

@@ -1,0 +1,332 @@
+[
+ {
+  "name": "Sunny Meadow",
+  "desc": "A peaceful field where every hero's journey begins!",
+  "monsters": [
+   "Slime",
+   "Field Mouse",
+   "Horned Bunny",
+   "Tiny Bee"
+  ],
+  "boss": "King Slime"
+ },
+ {
+  "name": "Whispering Woods",
+  "desc": "Goblin giggles echo through the trees",
+  "monsters": [
+   "Goblin",
+   "Forest Wolf",
+   "Poison Shroom",
+   "Thornvine"
+  ],
+  "boss": "Goblin Chieftain"
+ },
+ {
+  "name": "Abandoned Mine",
+  "desc": "A dark, damp mine taken over by kobolds",
+  "monsters": [
+   "Cave Bat",
+   "Kobold Miner",
+   "Rubble Golem",
+   "Giant Earthworm"
+  ],
+  "boss": "Kobold Foreman"
+ },
+ {
+  "name": "Misty Marsh",
+  "desc": "A swamp where the toxic fog never lifts",
+  "monsters": [
+   "Bog Toad",
+   "Venom Lizard",
+   "Mud Spirit",
+   "Lizardman"
+  ],
+  "boss": "Morga the Swamp Witch"
+ },
+ {
+  "name": "Ancient Graveyard",
+  "desc": "Restless spirits roam these old graves",
+  "monsters": [
+   "Skeleton",
+   "Ghoul",
+   "Vengeful Spirit",
+   "Skull Hound"
+  ],
+  "boss": "Bartan the Bone Knight"
+ },
+ {
+  "name": "Orc Outpost",
+  "desc": "The front line of an orc army gearing up for war",
+  "monsters": [
+   "Orc Warrior",
+   "Orc Archer",
+   "Warg Rider",
+   "Orc Shaman"
+  ],
+  "boss": "Orc Lord Gromma"
+ },
+ {
+  "name": "Parched Canyon",
+  "desc": "A red canyon echoing with harpy wingbeats",
+  "monsters": [
+   "Harpy",
+   "Rock Scorpion",
+   "Canyon Bandit",
+   "Dust Spirit"
+  ],
+  "boss": "Harpy Queen Selene"
+ },
+ {
+  "name": "Scorching Desert",
+  "desc": "Something big wiggles under the endless sand",
+  "monsters": [
+   "Desert Scorpion",
+   "Sandworm",
+   "Mummy",
+   "Sand Djinn"
+  ],
+  "boss": "Sandlord Akhart"
+ },
+ {
+  "name": "Forgotten Pyramid",
+  "desc": "A golden tomb cursed by an ancient king",
+  "monsters": [
+   "Scarab Swarm",
+   "Jackal Guard",
+   "Cursed Priest",
+   "Golden Golem"
+  ],
+  "boss": "Pharaoh Nekrames"
+ },
+ {
+  "name": "Coral Coast",
+  "desc": "A beach where siren songs lure sailors astray",
+  "monsters": [
+   "Merman Warrior",
+   "Pincer Crab",
+   "Siren",
+   "Jellyfish Spirit"
+  ],
+  "boss": "Karkinos, Tyrant of the Coast"
+ },
+ {
+  "name": "Sunken Sea Temple",
+  "desc": "A deep-sea temple ruled by the naga",
+  "monsters": [
+   "Deep-Sea Angler",
+   "Naga Warrior",
+   "Seahorse Knight",
+   "Abyssal Jelly"
+  ],
+  "boss": "Naga Queen Sylas"
+ },
+ {
+  "name": "Frost Highlands",
+  "desc": "Brrr! Highlands where the blizzard never stops",
+  "monsters": [
+   "Yeti",
+   "Ice Wolf",
+   "Frost Sprite",
+   "Blizzard Harpy"
+  ],
+  "boss": "Yeti King Brumum"
+ },
+ {
+  "name": "Frozen Citadel",
+  "desc": "An old kingdom's fortress stuck in endless winter",
+  "monsters": [
+   "Ice Knight",
+   "Frost Wraith",
+   "Glacier Golem",
+   "Frost Mage"
+  ],
+  "boss": "Frost Empress Isbel"
+ },
+ {
+  "name": "Giant's Peaks",
+  "desc": "Giants live atop these cloud-piercing peaks",
+  "monsters": [
+   "Hill Giant",
+   "Rock Troll",
+   "Mountain Wyvern",
+   "Giant Hunter"
+  ],
+  "boss": "Mountain Giant Gordun"
+ },
+ {
+  "name": "Lava Cave",
+  "desc": "An underground cave of bubbling magma",
+  "monsters": [
+   "Fire Lizard",
+   "Magma Slime",
+   "Flame Imp",
+   "Lava Golem"
+  ],
+  "boss": "Ifrit, King of Flame Spirits"
+ },
+ {
+  "name": "Blazing Volcano",
+  "desc": "A grumpy volcano where a fire dragon nests",
+  "monsters": [
+   "Salamander",
+   "Volcano Drake",
+   "Ashen Wraith",
+   "Fire Giant"
+  ],
+  "boss": "Fire Dragon Ignis"
+ },
+ {
+  "name": "Cursed Capital",
+  "desc": "A fallen kingdom's capital, overrun by vampires",
+  "monsters": [
+   "Fallen Knight",
+   "Vampire Noble",
+   "Phantom Maid",
+   "Gargoyle"
+  ],
+  "boss": "Vampire Lord Dracles"
+ },
+ {
+  "name": "Crimson Cathedral",
+  "desc": "A corrupted shrine full of forbidden rituals",
+  "monsters": [
+   "Heretic Inquisitor",
+   "Blood Priest",
+   "Crimson Bat",
+   "Fallen Paladin"
+  ],
+  "boss": "Fallen Archbishop Malleus"
+ },
+ {
+  "name": "Crystal Labyrinth",
+  "desc": "Twisty light here makes everyone get lost",
+  "monsters": [
+   "Crystal Golem",
+   "Prism Spirit",
+   "Mimic",
+   "Mirror Phantom"
+  ],
+  "boss": "Minotaur, Lord of the Labyrinth"
+ },
+ {
+  "name": "Forbidden Mage Tower",
+  "desc": "A wizard's tower swirling with runaway magic",
+  "monsters": [
+   "Mana Orb",
+   "Arcane Puppet",
+   "Living Grimoire",
+   "Magic Familiar"
+  ],
+  "boss": "Eldritch the Mad Archmage"
+ },
+ {
+  "name": "Floating Isles",
+  "desc": "Windy paths linking islands in the sky",
+  "monsters": [
+   "Griffon",
+   "Storm Spirit",
+   "Sky Pirate",
+   "Thunderbird"
+  ],
+  "boss": "Storm Griffon King"
+ },
+ {
+  "name": "Sky Castle",
+  "desc": "A castle above the clouds, guarded by celestials",
+  "monsters": [
+   "Sky Knight",
+   "Meteor Golem",
+   "Thunder Guardian",
+   "Valkyrie"
+  ],
+  "boss": "Sky Guardian Uranos"
+ },
+ {
+  "name": "Shadow Valley",
+  "desc": "A valley so dark it gobbles up the light",
+  "monsters": [
+   "Shadow Assassin",
+   "Dark Cloak",
+   "Dark Elf Scout",
+   "Shadow Wolf"
+  ],
+  "boss": "Shadow Lord Noctus"
+ },
+ {
+  "name": "Chaos Rift",
+  "desc": "A tear in space where weird things leak through",
+  "monsters": [
+   "Void Tentacle",
+   "Chaos Fiend",
+   "Dimension Drifter",
+   "Rift Watcher"
+  ],
+  "boss": "Graxas the Dimension Eater"
+ },
+ {
+  "name": "Demon Frontier",
+  "desc": "The burning border between human and demon realms",
+  "monsters": [
+   "Lesser Demon",
+   "Hellhound",
+   "Succubus",
+   "Demon Soldier"
+  ],
+  "boss": "Hell Count Azazel"
+ },
+ {
+  "name": "Infernal Citadel",
+  "desc": "An archdemon's fortress ringed in hellfire",
+  "monsters": [
+   "Hell Knight",
+   "Balrog",
+   "Hellfire Witch",
+   "Chain Demon"
+  ],
+  "boss": "Archdemon Belial"
+ },
+ {
+  "name": "Dragon Graveyard",
+  "desc": "A vast land of bones where ancient dragons sleep",
+  "monsters": [
+   "Bone Dragon",
+   "Dragon Wraith",
+   "Draconian",
+   "Elder Dragon Guardian"
+  ],
+  "boss": "Elder Dragon Bahamut"
+ },
+ {
+  "name": "World Tree Roots",
+  "desc": "Deep below, rot nibbles at the world's roots",
+  "monsters": [
+   "Corrupted Dryad",
+   "Rotten Ent",
+   "Rot Spirit",
+   "Root Devourer"
+  ],
+  "boss": "Nidhogg, Lord of Rot"
+ },
+ {
+  "name": "Battlefield of the Gods",
+  "desc": "A ruined sanctuary scarred by a war of gods",
+  "monsters": [
+   "Fallen Angel",
+   "Divine Statue",
+   "War Avatar",
+   "Apostle of Judgment"
+  ],
+  "boss": "Fallen War God Areon"
+ },
+ {
+  "name": "Throne of Doom",
+  "desc": "World's end, where the Demon King's throne devours all",
+  "monsters": [
+   "Doom Knight",
+   "Void Avatar",
+   "Time Eater",
+   "Star Devourer"
+  ],
+  "boss": "Apocalis, Demon King of Doom"
+ }
+]

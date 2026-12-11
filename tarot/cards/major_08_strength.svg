@@ -1,0 +1,237 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a1034"/>
+      <stop offset="0.55" stop-color="#1c2560"/>
+      <stop offset="0.85" stop-color="#4a3f86"/>
+      <stop offset="1" stop-color="#7a5c9c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffe9a8" stop-opacity="0.55"/>
+      <stop offset="0.5" stop-color="#f7c9d8" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#f7c9d8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mount" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9aa6f2"/>
+      <stop offset="1" stop-color="#4450a4"/>
+    </linearGradient>
+    <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f8f8c"/>
+      <stop offset="1" stop-color="#255a6c"/>
+    </linearGradient>
+    <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6fc3a4"/>
+      <stop offset="1" stop-color="#2f7d7c"/>
+    </linearGradient>
+    <linearGradient id="robe" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e3dcfa"/>
+    </linearGradient>
+    <clipPath id="card">
+      <rect x="0" y="0" width="300" height="500"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#card)">
+    <!-- sky -->
+    <rect x="0" y="0" width="300" height="500" fill="url(#sky)"/>
+    <circle cx="122" cy="140" r="125" fill="url(#glow)"/>
+
+    <!-- stars -->
+    <g fill="#fff3c4">
+      <circle cx="30" cy="40" r="1.4"/><circle cx="62" cy="28" r="1"/><circle cx="95" cy="52" r="1.2"/>
+      <circle cx="170" cy="34" r="1.3"/><circle cx="205" cy="60" r="1"/><circle cx="262" cy="92" r="1.2"/>
+      <circle cx="275" cy="150" r="1"/><circle cx="232" cy="130" r="1.4"/><circle cx="196" cy="112" r="0.9"/>
+      <circle cx="40" cy="96" r="1.1"/><circle cx="24" cy="150" r="1.3"/><circle cx="58" cy="190" r="0.9"/>
+      <circle cx="34" cy="240" r="1.2"/><circle cx="20" cy="300" r="1"/><circle cx="48" cy="330" r="1.3"/>
+      <circle cx="270" cy="210" r="1.1"/><circle cx="190" cy="180" r="1"/><circle cx="215" cy="205" r="1.3"/>
+      <circle cx="180" cy="235" r="0.9"/><circle cx="282" cy="262" r="1"/><circle cx="140" cy="30" r="0.9"/>
+      <circle cx="76" cy="120" r="0.9"/><circle cx="28" cy="372" r="1"/><circle cx="180" cy="80" r="1.1"/>
+      <circle cx="56" cy="270" r="0.8"/><circle cx="200" cy="150" r="0.8"/>
+    </g>
+    <g fill="#f6d27a">
+      <polygon points="230,35 231.4,41.6 238,43 231.4,44.4 230,51 228.6,44.4 222,43 228.6,41.6"/>
+      <polygon points="258,58 259,62 263,63 259,64 258,68 257,64 253,63 257,62"/>
+      <polygon points="272,112 273,116 277,117 273,118 272,122 271,118 267,117 271,116"/>
+      <polygon points="48,62 49.4,68.6 56,70 49.4,71.4 48,78 46.6,71.4 40,70 46.6,68.6"/>
+      <polygon points="30,200 31,204 35,205 31,206 30,210 29,206 25,205 29,204"/>
+      <polygon points="250,172 251,176 255,177 251,178 250,182 249,178 245,177 249,176"/>
+      <polygon points="66,356 67,360 71,361 67,362 66,366 65,362 61,361 65,360"/>
+    </g>
+    <polyline points="230,43 258,63 272,117 250,177" fill="none" stroke="#f6d27a" stroke-width="0.7" stroke-opacity="0.55"/>
+    <polyline points="48,70 40,96 24,150 30,205" fill="none" stroke="#f6d27a" stroke-width="0.7" stroke-opacity="0.55"/>
+
+    <!-- mountain -->
+    <polygon points="170,420 240,228 310,420" fill="url(#mount)" stroke="#141a45" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M240,228 L225,270 L233,263 L241,275 L248,262 L256,273 Z" fill="#eeeaff" stroke="#141a45" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M222,330 C232,322 244,334 256,324" fill="none" stroke="#f6d27a" stroke-width="1" stroke-opacity="0.6"/>
+
+    <!-- distant trees -->
+    <g stroke="#141a45" stroke-width="2">
+      <line x1="28" y1="398" x2="28" y2="416"/>
+      <circle cx="28" cy="392" r="11" fill="#58a89a"/>
+      <line x1="50" y1="402" x2="50" y2="416"/>
+      <circle cx="50" cy="397" r="8" fill="#6fc3a4"/>
+    </g>
+
+    <!-- hills -->
+    <path d="M-5,415 C60,396 120,406 180,400 C230,396 270,404 305,398 L305,505 L-5,505 Z" fill="url(#hillBack)" stroke="#141a45" stroke-width="2"/>
+    <path d="M-5,446 C70,432 200,442 305,434 L305,505 L-5,505 Z" fill="url(#hillFront)" stroke="#141a45" stroke-width="2"/>
+    <path d="M20,462 C80,452 150,460 210,456" fill="none" stroke="#f6d27a" stroke-width="1" stroke-opacity="0.6"/>
+
+    <!-- woman: hair back -->
+    <path d="M97,160 C76,190 82,232 68,266 C92,260 106,236 110,200 Z" fill="#f4cf7c" stroke="#141a45" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="121" cy="164" r="28" fill="#f4cf7c" stroke="#141a45" stroke-width="2"/>
+    <path d="M84,214 C86,232 80,248 76,256" fill="none" stroke="#fff3c4" stroke-width="1"/>
+
+    <!-- robe -->
+    <path d="M100,200 C108,191 136,191 146,202 C160,240 173,330 180,442 C150,453 95,453 60,442 C70,360 84,270 100,200 Z" fill="url(#robe)" stroke="#141a45" stroke-width="2" stroke-linejoin="round"/>
+    <g fill="none" stroke="#c9bfee" stroke-width="1.5" stroke-linecap="round">
+      <path d="M104,296 C100,345 92,400 86,444"/>
+      <path d="M124,300 C124,350 122,400 120,448"/>
+      <path d="M144,300 C150,350 154,400 156,446"/>
+    </g>
+    <path d="M66,432 C100,442 148,442 176,432" fill="none" stroke="#f6d27a" stroke-width="1.5"/>
+
+    <!-- waist garland -->
+    <path d="M88,266 C105,281 140,283 162,270" fill="none" stroke="#3f8f6c" stroke-width="3" stroke-linecap="round"/>
+    <g stroke="#141a45" stroke-width="1.2">
+      <circle cx="94" cy="270" r="5" fill="#f7a8b8"/>
+      <circle cx="108" cy="276" r="5" fill="#f58f8f"/>
+      <circle cx="124" cy="279" r="5" fill="#f7a8b8"/>
+      <circle cx="140" cy="278" r="5" fill="#f58f8f"/>
+      <circle cx="155" cy="273" r="5" fill="#f7a8b8"/>
+    </g>
+    <g fill="#f6d27a">
+      <circle cx="94" cy="270" r="1.6"/><circle cx="108" cy="276" r="1.6"/><circle cx="124" cy="279" r="1.6"/><circle cx="140" cy="278" r="1.6"/><circle cx="155" cy="273" r="1.6"/>
+    </g>
+
+    <!-- neck and head -->
+    <rect x="115" y="184" width="13" height="14" fill="#fbdcc8" stroke="#141a45" stroke-width="2"/>
+    <circle cx="122" cy="168" r="24" fill="#fbdcc8" stroke="#141a45" stroke-width="2"/>
+    <path d="M98,164 C100,140 142,136 146,162 C138,152 128,150 119,154 C112,157 104,160 98,164 Z" fill="#f4cf7c" stroke="#141a45" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="108" cy="178" r="4.5" fill="#f7a8b8" fill-opacity="0.7"/>
+    <circle cx="139" cy="178" r="4.5" fill="#f7a8b8" fill-opacity="0.7"/>
+    <g fill="none" stroke="#141a45" stroke-width="2" stroke-linecap="round">
+      <path d="M111,170 q4,4 8,0"/>
+      <path d="M128,170 q4,4 8,0"/>
+      <path d="M119,181 q5,4 10,0"/>
+    </g>
+
+    <!-- flower crown -->
+    <path d="M98,156 C106,140 138,138 147,156" fill="none" stroke="#3f8f6c" stroke-width="3" stroke-linecap="round"/>
+    <g stroke="#141a45" stroke-width="1.2">
+      <circle cx="100" cy="153" r="5" fill="#f7a8b8"/>
+      <circle cx="111" cy="145" r="5" fill="#f58f8f"/>
+      <circle cx="123" cy="142" r="5.5" fill="#f7a8b8"/>
+      <circle cx="135" cy="145" r="5" fill="#f58f8f"/>
+      <circle cx="145" cy="153" r="5" fill="#f7a8b8"/>
+    </g>
+    <g fill="#f6d27a">
+      <circle cx="100" cy="153" r="1.6"/><circle cx="111" cy="145" r="1.6"/><circle cx="123" cy="142" r="1.8"/><circle cx="135" cy="145" r="1.6"/><circle cx="145" cy="153" r="1.6"/>
+    </g>
+
+    <!-- infinity symbol -->
+    <path d="M122,110 C112,96 94,98 94,110 C94,122 112,124 122,110 C132,96 150,98 150,110 C150,122 132,124 122,110 Z" fill="none" stroke="#fff3c4" stroke-width="7" stroke-opacity="0.25"/>
+    <path d="M122,110 C112,96 94,98 94,110 C94,122 112,124 122,110 C132,96 150,98 150,110 C150,122 132,124 122,110 Z" fill="none" stroke="#f6d27a" stroke-width="3" stroke-linejoin="round"/>
+
+    <!-- lion: tail -->
+    <path d="M272,380 C286,395 285,428 270,440" fill="none" stroke="#141a45" stroke-width="9" stroke-linecap="round"/>
+    <path d="M272,380 C286,395 285,428 270,440" fill="none" stroke="#f6b76a" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="266" cy="441" rx="7" ry="5" fill="#d9773f" stroke="#141a45" stroke-width="2"/>
+
+    <!-- lion: legs and body -->
+    <g fill="#f6b76a" stroke="#141a45" stroke-width="2">
+      <rect x="198" y="392" width="16" height="57" rx="7"/>
+      <rect x="218" y="392" width="16" height="57" rx="7"/>
+      <rect x="246" y="392" width="17" height="57" rx="7"/>
+      <ellipse cx="234" cy="388" rx="44" ry="30"/>
+    </g>
+    <g stroke="#141a45" stroke-width="1.2" stroke-linecap="round">
+      <line x1="204" y1="443" x2="204" y2="448"/><line x1="209" y1="443" x2="209" y2="448"/>
+      <line x1="224" y1="443" x2="224" y2="448"/><line x1="229" y1="443" x2="229" y2="448"/>
+      <line x1="252" y1="443" x2="252" y2="448"/><line x1="257" y1="443" x2="257" y2="448"/>
+    </g>
+    <path d="M240,372 C252,372 264,380 268,392" fill="none" stroke="#f6d27a" stroke-width="1.2" stroke-opacity="0.9"/>
+
+    <!-- lion: mane -->
+    <g fill="#e0884a" stroke="#141a45" stroke-width="2">
+      <circle cx="226" cy="318" r="14"/><circle cx="219.5" cy="338" r="14"/><circle cx="202.5" cy="350.3" r="14"/>
+      <circle cx="181.5" cy="350.3" r="14"/><circle cx="164.5" cy="338" r="14"/><circle cx="158" cy="318" r="14"/>
+      <circle cx="164.5" cy="298" r="14"/><circle cx="181.5" cy="285.7" r="14"/><circle cx="202.5" cy="285.7" r="14"/>
+      <circle cx="219.5" cy="298" r="14"/>
+    </g>
+    <circle cx="192" cy="318" r="36" fill="#e0884a"/>
+    <g fill="none" stroke="#f6d27a" stroke-width="1.2" stroke-linecap="round">
+      <path d="M228,312 q5,6 0,12"/><path d="M220,338 q2,7 -5,9"/><path d="M204,353 q-3,6 -9,3"/>
+      <path d="M200,281 q6,-3 10,2"/><path d="M178,281 q6,-3 10,2"/><path d="M221,292 q6,2 6,9"/>
+    </g>
+
+    <!-- lion: ears, head -->
+    <circle cx="174" cy="292" r="8" fill="#f6b76a" stroke="#141a45" stroke-width="2"/>
+    <circle cx="210" cy="291" r="8" fill="#f6b76a" stroke="#141a45" stroke-width="2"/>
+    <circle cx="174" cy="292" r="3.5" fill="#f7a8b8"/>
+    <circle cx="210" cy="291" r="3.5" fill="#f7a8b8"/>
+    <circle cx="192" cy="318" r="29" fill="#f6b76a" stroke="#141a45" stroke-width="2"/>
+
+    <!-- lion: jaw, mouth, tongue, muzzle -->
+    <ellipse cx="168" cy="341" rx="15" ry="9" fill="#f9d6a0" stroke="#141a45" stroke-width="2"/>
+    <ellipse cx="165" cy="336" rx="13" ry="6" fill="#8a3a55"/>
+    <path d="M155,335 C150,340 149,349 153,351 C158,352 162,345 163,337 Z" fill="#f59ab0" stroke="#141a45" stroke-width="1.5" stroke-linejoin="round"/>
+    <ellipse cx="166" cy="325" rx="20" ry="13" fill="#fdebc8" stroke="#141a45" stroke-width="2"/>
+    <ellipse cx="149" cy="321" rx="5" ry="4" fill="#c2567a" stroke="#141a45" stroke-width="1.5"/>
+    <g fill="#141a45">
+      <circle cx="160" cy="328" r="0.9"/><circle cx="165" cy="331" r="0.9"/><circle cx="170" cy="328" r="0.9"/>
+    </g>
+    <g fill="none" stroke="#141a45" stroke-width="2" stroke-linecap="round">
+      <path d="M182,309 q5,-5 10,0"/>
+      <path d="M201,308 q5,-5 10,0"/>
+    </g>
+    <circle cx="207" cy="324" r="5" fill="#f58f8f" fill-opacity="0.6"/>
+
+    <!-- lion neck garland -->
+    <path d="M230,332 C224,352 206,362 186,360" fill="none" stroke="#3f8f6c" stroke-width="3" stroke-linecap="round"/>
+    <g stroke="#141a45" stroke-width="1.2">
+      <circle cx="227" cy="340" r="5" fill="#f7a8b8"/>
+      <circle cx="216" cy="353" r="5" fill="#f58f8f"/>
+      <circle cx="201" cy="360" r="5" fill="#f7a8b8"/>
+    </g>
+    <g fill="#f6d27a">
+      <circle cx="227" cy="340" r="1.6"/><circle cx="216" cy="353" r="1.6"/><circle cx="201" cy="360" r="1.6"/>
+    </g>
+
+    <!-- arms -->
+    <path d="M112,214 C112,264 130,322 157,350" fill="none" stroke="#141a45" stroke-width="18" stroke-linecap="round"/>
+    <path d="M112,214 C112,264 130,322 157,350" fill="none" stroke="#f4f0ff" stroke-width="14" stroke-linecap="round"/>
+    <ellipse cx="165" cy="354" rx="9" ry="6" fill="#fbdcc8" stroke="#141a45" stroke-width="2"/>
+    <path d="M134,208 C152,234 161,270 165,298" fill="none" stroke="#141a45" stroke-width="18" stroke-linecap="round"/>
+    <path d="M134,208 C152,234 161,270 165,298" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round"/>
+    <ellipse cx="168" cy="309" rx="9" ry="6" fill="#fbdcc8" stroke="#141a45" stroke-width="2"/>
+    <path d="M160,292 l10,-2" stroke="#f6d27a" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M150,343 l7,-8" stroke="#f6d27a" stroke-width="1.5" stroke-linecap="round"/>
+
+    <!-- foreground flowers and grass -->
+    <g fill="none" stroke="#141a45" stroke-width="1.5" stroke-linecap="round">
+      <polyline points="26,482 30,470 34,482"/>
+      <polyline points="136,484 140,474 144,484"/>
+      <polyline points="236,480 240,468 244,480"/>
+    </g>
+    <g stroke="#141a45" stroke-width="1.2">
+      <circle cx="30" cy="467" r="4.5" fill="#f7a8b8"/>
+      <circle cx="72" cy="478" r="4" fill="#c9bfee"/>
+      <circle cx="140" cy="471" r="4.5" fill="#fff3c4"/>
+      <circle cx="196" cy="474" r="4" fill="#f7a8b8"/>
+      <circle cx="240" cy="465" r="4.5" fill="#c9bfee"/>
+      <circle cx="274" cy="478" r="4" fill="#fff3c4"/>
+    </g>
+    <g fill="#f6d27a">
+      <circle cx="30" cy="467" r="1.4"/><circle cx="72" cy="478" r="1.3"/><circle cx="196" cy="474" r="1.3"/><circle cx="240" cy="465" r="1.4"/>
+    </g>
+    <g fill="#e0884a">
+      <circle cx="140" cy="471" r="1.4"/><circle cx="274" cy="478" r="1.3"/>
+    </g>
+  </g>
+
+  <!-- gold inner border -->
+  <rect x="10" y="10" width="280" height="480" rx="12" fill="none" stroke="#f6d27a" stroke-width="1.5"/>
+</svg>

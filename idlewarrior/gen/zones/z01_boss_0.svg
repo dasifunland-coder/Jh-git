@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="skin" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#9ad874"/>
+      <stop offset="1" stop-color="#4c8a34"/>
+    </radialGradient>
+    <radialGradient id="body" cx="0.4" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#8acb62"/>
+      <stop offset="1" stop-color="#477f31"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe68a"/>
+      <stop offset="1" stop-color="#d4952a"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b07a46"/>
+      <stop offset="1" stop-color="#6e4421"/>
+    </linearGradient>
+    <linearGradient id="cape" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a8344a"/>
+      <stop offset="1" stop-color="#6a1f33"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="51" cy="92" rx="36" ry="4" fill="#2B2540" opacity="0.25"/>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- cape -->
+    <path d="M28 56 Q19 75 21 90 L81 90 Q84 72 74 56 Z" fill="url(#cape)"/>
+
+    <!-- club behind -->
+    <path d="M79 88 L85 88 L89 55 L83 55 Z" fill="url(#wood)"/>
+    <polygon points="77,45 71,43 77,40" fill="#c9c6d6"/>
+    <polygon points="83,32 81,25 87,30" fill="#c9c6d6"/>
+    <polygon points="94,38 99,35 96,42" fill="#c9c6d6"/>
+    <polygon points="96,50 100,53 94,54" fill="#c9c6d6"/>
+    <path d="M78 57 Q73 42 84 30 Q95 33 97 47 Q95 58 88 59 Z" fill="url(#wood)"/>
+    <path d="M82 40 Q85 37 88 40 M84 50 Q87 47 90 50" fill="none" stroke-width="1.5"/>
+
+    <!-- feet -->
+    <ellipse cx="36" cy="88.5" rx="10" ry="4.5" fill="#4c8a34"/>
+    <ellipse cx="62" cy="88.5" rx="10" ry="4.5" fill="#4c8a34"/>
+
+    <!-- body -->
+    <path d="M30 60 Q23 88 40 89 L64 89 Q80 88 74 60 Z" fill="url(#body)"/>
+    <ellipse cx="50" cy="75" rx="14" ry="11" fill="#b5dc88" stroke-width="1.5"/>
+
+    <!-- belt & loincloth -->
+    <path d="M37 84 L63 84 L60 91 L54 87 L50 91 L46 87 L40 91 Z" fill="#8a5a30"/>
+    <path d="M28 79 Q50 85 75 79 L75 84 Q50 90 28 84 Z" fill="#6b4226"/>
+    <rect x="45" y="79" width="10" height="8" rx="2" fill="url(#gold)"/>
+    <circle cx="50" cy="83" r="1.6" fill="#e0384f" stroke-width="1"/>
+
+    <!-- back arm holding club -->
+    <path d="M70 60 Q82 61 85 69 L80 74 Q76 68 67 66 Z" fill="url(#body)"/>
+    <circle cx="84" cy="72" r="5.5" fill="#6fae4a"/>
+
+    <!-- fur mantle -->
+    <path d="M23 61 Q30 49 50 51 Q70 49 79 61 L75 65 L71 61 L67 66 L63 61 L59 66 L55 61 L51 66 L47 61 L43 66 L39 61 L35 66 L31 61 L27 65 Z" fill="#9a7046"/>
+    <polygon points="41,60 43,65 45,60" fill="#fff6e0" stroke-width="1.2"/>
+    <polygon points="49,61 51,67 53,61" fill="#fff6e0" stroke-width="1.2"/>
+    <polygon points="57,60 59,65 61,60" fill="#fff6e0" stroke-width="1.2"/>
+
+    <!-- front arm -->
+    <path d="M33 61 Q19 66 20 77 L27 79 Q28 70 37 66 Z" fill="url(#body)"/>
+    <circle cx="22" cy="78" r="5.5" fill="#6fae4a"/>
+    <path d="M17 76 L14 74 M17 80 L14 81" fill="none" stroke-width="1.5"/>
+
+    <!-- ears -->
+    <path d="M31 33 Q15 24 4 28 Q12 41 31 45 Z" fill="url(#skin)"/>
+    <path d="M27 35 Q17 30 10 30 Q16 38 27 41 Z" fill="#d98a8a" stroke-width="1.2"/>
+    <path d="M65 31 Q81 21 93 23 Q86 37 66 43 Z" fill="url(#skin)"/>
+    <path d="M69 33 Q80 27 88 26 Q83 34 70 39 Z" fill="#d98a8a" stroke-width="1.2"/>
+    <polygon points="86,26 90,25 88,30" fill="#4c8a34" stroke-width="1.2"/>
+
+    <!-- head -->
+    <ellipse cx="48" cy="38" rx="22" ry="18" fill="url(#skin)"/>
+    <path d="M60 40 L66 46 M62 39 L60 43 M64 42 L62 45" fill="none" stroke-width="1.3"/>
+    <ellipse cx="57" cy="44" rx="4" ry="2.2" fill="#e88a8a" stroke="none" opacity="0.6"/>
+
+    <!-- crown -->
+    <path d="M31 25 L29 11 L36 18 L42 7 L48 17 L54 6 L59 17 L66 10 L65 25 Q48 20 31 25 Z" fill="url(#gold)"/>
+    <circle cx="48" cy="21" r="2.4" fill="#e0384f" stroke-width="1.3"/>
+    <circle cx="38" cy="22" r="1.6" fill="#4fc3e8" stroke-width="1.2"/>
+    <circle cx="58" cy="21.5" r="1.6" fill="#4fc3e8" stroke-width="1.2"/>
+
+    <!-- eyes -->
+    <ellipse cx="36" cy="36" rx="5" ry="4.5" fill="#ffe066"/>
+    <ellipse cx="50" cy="35" rx="5" ry="4.5" fill="#ffe066"/>
+    <circle cx="34.5" cy="36.5" r="2.3" fill="#c0202f" stroke="none"/>
+    <circle cx="48.5" cy="35.5" r="2.3" fill="#c0202f" stroke="none"/>
+    <circle cx="34" cy="35.5" r="0.9" fill="#fff" stroke="none"/>
+    <circle cx="48" cy="34.5" r="0.9" fill="#fff" stroke="none"/>
+    <path d="M29 29.5 L41 33" stroke-width="3"/>
+    <path d="M45 32 L56 28" stroke-width="3"/>
+
+    <!-- nose -->
+    <path d="M43 39 Q33 41 33 46 Q38 48 45 45 Z" fill="#6fae4a"/>
+
+    <!-- mouth -->
+    <path d="M29 47 Q44 60 59 46 Q44 51 29 47 Z" fill="#5a1f2e"/>
+    <polygon points="34,51 36,45 38,51.5" fill="#fffbe8" stroke-width="1.3"/>
+    <polygon points="50,52 52,46 54,51" fill="#fffbe8" stroke-width="1.3"/>
+  </g>
+</svg>

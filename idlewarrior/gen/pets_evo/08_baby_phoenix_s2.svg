@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="bodyG" cx="0.6" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#FFE36B"/>
+      <stop offset="0.55" stop-color="#FF9A2E"/>
+      <stop offset="1" stop-color="#E8452C"/>
+    </radialGradient>
+    <linearGradient id="flameG" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#E8352C"/>
+      <stop offset="0.5" stop-color="#FF8A2B"/>
+      <stop offset="1" stop-color="#FFE36B"/>
+    </linearGradient>
+    <linearGradient id="tailG" x1="1" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#E8352C"/>
+      <stop offset="0.5" stop-color="#FF8A2B"/>
+      <stop offset="1" stop-color="#FFE36B"/>
+    </linearGradient>
+    <linearGradient id="wingG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFD24A"/>
+      <stop offset="1" stop-color="#F0602A"/>
+    </linearGradient>
+    <linearGradient id="metalG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F4F1FA"/>
+      <stop offset="1" stop-color="#9C96B8"/>
+    </linearGradient>
+    <radialGradient id="gemG" cx="0.35" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#FF9AA6"/>
+      <stop offset="1" stop-color="#C21E3A"/>
+    </radialGradient>
+  </defs>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tail flames -->
+    <path d="M32,72 C18,72 7,63 2,51 C9,56 13,56 16,55 C8,49 5,41 5,31 C11,40 17,45 21,47 C18,39 19,31 22,23 C26,35 31,45 40,55 Z" fill="url(#tailG)"/>
+    <!-- feet -->
+    <ellipse cx="38" cy="89.8" rx="6.5" ry="2.2" fill="#FFB42E"/>
+    <ellipse cx="56" cy="89.8" rx="6.5" ry="2.2" fill="#FFB42E"/>
+    <!-- body -->
+    <ellipse cx="46" cy="67" rx="27" ry="22.5" fill="url(#bodyG)"/>
+    <!-- head crest -->
+    <path d="M51,22 C46,15 45,8 48,2 C50,8 53,11 56,12 C56,7 59,3 64,1 C62,7 63,11 66,14 C68,9 72,6 77,6 C73,10 72,15 71,22 Z" fill="url(#flameG)"/>
+    <!-- head -->
+    <circle cx="60" cy="36" r="22" fill="url(#bodyG)"/>
+    <!-- belly -->
+    <ellipse cx="53" cy="73" rx="14" ry="12" fill="#FFF1B0" stroke="none"/>
+    <!-- armor gorget -->
+    <path d="M43,54 Q58,64 75,51 L76,58 Q59,72 42,61 Z" fill="url(#metalG)"/>
+    <circle cx="59" cy="64" r="3.4" fill="url(#gemG)"/>
+    <ellipse cx="50" cy="59" rx="2.5" ry="1" fill="#FFFFFF" opacity="0.8" stroke="none"/>
+    <!-- wing -->
+    <path d="M22,62 C28,51 45,51 49,61 C51,72 43,81 30,82 C35,79 35,76 32,74 C37,72 35,69 28,68 Z" fill="url(#wingG)"/>
+    <!-- beak -->
+    <path d="M79,34 L93,40 L79,46 Z" fill="#FFC233"/>
+    <!-- eye -->
+    <ellipse cx="69" cy="33" rx="5" ry="6.8" fill="#2B2540"/>
+    <circle cx="70.8" cy="30" r="2" fill="#FFFFFF" stroke="none"/>
+    <circle cx="67.6" cy="36.4" r="1" fill="#FFFFFF" stroke="none"/>
+    <!-- confident brow -->
+    <path d="M62,22 L75,26" fill="none" stroke-width="2.6"/>
+    <!-- blush -->
+    <ellipse cx="73" cy="45" rx="4.5" ry="2.5" fill="#FF6F7D" opacity="0.6" stroke="none"/>
+    <!-- head shine -->
+    <ellipse cx="52" cy="24" rx="4.5" ry="2.8" fill="#FFF6C8" opacity="0.7" stroke="none"/>
+  </g>
+</svg>

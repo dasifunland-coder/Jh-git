@@ -1,0 +1,416 @@
+{
+ "weapon": {
+  "common": [
+   {
+    "name": "Rusty Iron Sword",
+    "desc": "Left out so long, it's gone a bit dull"
+   },
+   {
+    "name": "Oak Club",
+    "desc": "A sturdy club whittled from tough oak"
+   },
+   {
+    "name": "Hunter's Shortbow",
+    "desc": "A village hunter's trusty favorite"
+   },
+   {
+    "name": "Farmer's Pitchfork",
+    "desc": "A farm tool that doubles as a weapon"
+   },
+   {
+    "name": "Recruit's Spear",
+    "desc": "Standard issue at boot camp"
+   },
+   {
+    "name": "Old Hatchet",
+    "desc": "A firewood axe with a fresh polish"
+   },
+   {
+    "name": "Bronze Dagger",
+    "desc": "Light, handy, and easy to swing"
+   },
+   {
+    "name": "Apprentice's Staff",
+    "desc": "A wooden staff that barely gathers mana"
+   }
+  ],
+  "rare": [
+   {
+    "name": "Silver Longsword",
+    "desc": "Silver-plated bane of the undead"
+   },
+   {
+    "name": "Frostshard Dagger",
+    "desc": "Every cut freezes right up"
+   },
+   {
+    "name": "Windcutter Bow",
+    "desc": "Arrows ride the breeze far, far away"
+   },
+   {
+    "name": "Iron Knight's Warhammer",
+    "desc": "Squashes foes, armor and all"
+   },
+   {
+    "name": "Viper's Fang",
+    "desc": "A dagger with venom soaked in its blade"
+   },
+   {
+    "name": "Flamestone Staff",
+    "desc": "Its fiery gem puffs out flames"
+   },
+   {
+    "name": "Wolf King's Claw",
+    "desc": "Brawler gear made from a wolf king's claw"
+   },
+   {
+    "name": "Thunderfeather Spear",
+    "desc": "Tiny sparks fly with every poke"
+   }
+  ],
+  "epic": [
+   {
+    "name": "Dragonscale Greatsword",
+    "desc": "A giant blade forged from dragon scales"
+   },
+   {
+    "name": "Moonlight Longbow",
+    "desc": "Fires arrows filled with moonlight"
+   },
+   {
+    "name": "Scythe of the Abyss",
+    "desc": "Slurps up the life of whoever it cuts"
+   },
+   {
+    "name": "Storm Lord's Trident",
+    "desc": "One swing and a storm rolls in"
+   },
+   {
+    "name": "Blood Oath",
+    "desc": "Grows stronger with its owner's blood"
+   },
+   {
+    "name": "Starlight Grimoire",
+    "desc": "Constellation power woven into spells"
+   },
+   {
+    "name": "Giantslayer",
+    "desc": "The bigger they are, the deeper it bites"
+   },
+   {
+    "name": "Twin Shadow Blades",
+    "desc": "Twin blades that vanish in the dark"
+   }
+  ],
+  "legendary": [
+   {
+    "name": "Excalion, Holy Sword of the Sky",
+    "desc": "Only the chosen one can pull it free"
+   },
+   {
+    "name": "Primordial Flame",
+    "desc": "Forged in the first fire to light the world"
+   },
+   {
+    "name": "Gungnir, the Godslayer Spear",
+    "desc": "Once thrown, it never misses the heart"
+   },
+   {
+    "name": "Staff of the End",
+    "desc": "An archmage's staff that ended an era"
+   },
+   {
+    "name": "Timecleaver",
+    "desc": "One swing, and time stands still"
+   },
+   {
+    "name": "Underworld King's Scythe",
+    "desc": "A gift straight from the god of death"
+   },
+   {
+    "name": "Bow of Dawn",
+    "desc": "Every arrow glows with sunrise light"
+   },
+   {
+    "name": "Hammer of Chaos",
+    "desc": "The ground cracks with every smash"
+   }
+  ]
+ },
+ "armor": {
+  "common": [
+   {
+    "name": "Tattered Cloth Garb",
+    "desc": "More patches than actual shirt"
+   },
+   {
+    "name": "Leather Vest",
+    "desc": "Blocks the light hits"
+   },
+   {
+    "name": "Recruit's Chainmail",
+    "desc": "Chainmail missing a few links here and there"
+   },
+   {
+    "name": "Quilted Jacket",
+    "desc": "Armor made of fluffy quilted layers"
+   },
+   {
+    "name": "Wooden Shield",
+    "desc": "Cracks after a few good blocks"
+   },
+   {
+    "name": "Old Iron Helm",
+    "desc": "Dented, but still does the job"
+   },
+   {
+    "name": "Traveler's Cloak",
+    "desc": "A thick cloak against wind and rain"
+   },
+   {
+    "name": "Leather Boots",
+    "desc": "Comfy feet, even on long trips"
+   }
+  ],
+  "rare": [
+   {
+    "name": "Steel Breastplate",
+    "desc": "Certified by the Blacksmiths' Guild"
+   },
+   {
+    "name": "Manaweave Robe",
+    "desc": "Lets some magic attacks slip right off"
+   },
+   {
+    "name": "Bearskin Coat",
+    "desc": "Keeps you toasty in the deepest freeze"
+   },
+   {
+    "name": "Knight Order's Kite Shield",
+    "desc": "A shield bearing the knights' crest"
+   },
+   {
+    "name": "Windstep Boots",
+    "desc": "Makes every step light as a feather"
+   },
+   {
+    "name": "Frostscale Armor",
+    "desc": "Scale armor that cools down fire damage"
+   },
+   {
+    "name": "Assassin's Leathers",
+    "desc": "Not a single squeak when you move"
+   },
+   {
+    "name": "Guardian's Helm",
+    "desc": "Bounces off any bonk to the head"
+   }
+  ],
+  "epic": [
+   {
+    "name": "Obsidian Plate",
+    "desc": "Made from obsidian deep in a volcano"
+   },
+   {
+    "name": "Phoenix Feather Cloak",
+    "desc": "Wraps you in flames when you're hurt badly"
+   },
+   {
+    "name": "Archsage's Vestments",
+    "desc": "Helps the wearer recover mana"
+   },
+   {
+    "name": "Turtle King's Shell Shield",
+    "desc": "No hit can crack this shell"
+   },
+   {
+    "name": "Phantom Dancer's Outfit",
+    "desc": "Leaves an afterimage when you're hit"
+   },
+   {
+    "name": "Thunder God's Gauntlets",
+    "desc": "Wraps your fists in lightning"
+   },
+   {
+    "name": "Elder Dragon Mail",
+    "desc": "Woven from an ancient dragon's scales"
+   },
+   {
+    "name": "Wraith Knight's Helm",
+    "desc": "Fills foes with fear when worn"
+   }
+  ],
+  "legendary": [
+   {
+    "name": "Holy Guardian Armor",
+    "desc": "A goddess's blessing blocks every curse"
+   },
+   {
+    "name": "Sky Dragon Scale Armor",
+    "desc": "Scales of the dragon king who ruled the sky"
+   },
+   {
+    "name": "Aegis",
+    "desc": "The immortal shield of the king of gods"
+   },
+   {
+    "name": "Robe of Eternity",
+    "desc": "Even time itself passes it by"
+   },
+   {
+    "name": "World Tree Bark Armor",
+    "desc": "Grants its wearer endless vitality"
+   },
+   {
+    "name": "Sun King's Crown Helm",
+    "desc": "Its radiant majesty makes foes kneel"
+   },
+   {
+    "name": "Cloak of the Void",
+    "desc": "Sends every attack into thin air"
+   },
+   {
+    "name": "Boots of the Undying",
+    "desc": "Knock 'em down, and they get right back up"
+   }
+  ]
+ },
+ "accessory": {
+  "common": [
+   {
+    "name": "Copper Ring",
+    "desc": "Leaves a little green on your finger"
+   },
+   {
+    "name": "Wooden Charm",
+    "desc": "A lucky charm carved by Grandma"
+   },
+   {
+    "name": "Leather Bracelet",
+    "desc": "A simple band to protect your wrist"
+   },
+   {
+    "name": "Pebble Necklace",
+    "desc": "A pretty pebble found by the river"
+   },
+   {
+    "name": "Cloth Belt",
+    "desc": "Great for hanging your stuff on"
+   },
+   {
+    "name": "Feather Earrings",
+    "desc": "Bird feathers that flutter in the breeze"
+   },
+   {
+    "name": "Old Pocket Watch",
+    "desc": "Stops sometimes, but still treasured"
+   },
+   {
+    "name": "Traveler's Compass",
+    "desc": "Keeps you from getting lost"
+   }
+  ],
+  "rare": [
+   {
+    "name": "Ruby Ring",
+    "desc": "A red gem that pumps up your power"
+   },
+   {
+    "name": "Sapphire Necklace",
+    "desc": "Keeps the wearer's mind clear"
+   },
+   {
+    "name": "Silver Wolf Pendant",
+    "desc": "Sharpens your senses at night"
+   },
+   {
+    "name": "Manastone Earrings",
+    "desc": "Refills your mana bit by bit"
+   },
+   {
+    "name": "Guardian Spirit Charm",
+    "desc": "Grows warm when danger is near"
+   },
+   {
+    "name": "Thieves' Guild Signet",
+    "desc": "Makes lockpicking fingers extra nimble"
+   },
+   {
+    "name": "Healing Bracelet",
+    "desc": "Slowly mends your wounds"
+   },
+   {
+    "name": "Lucky Clover Brooch",
+    "desc": "Boosts your odds of finding treasure"
+   }
+  ],
+  "epic": [
+   {
+    "name": "Dragon's Eye Ring",
+    "desc": "Lets you see what's hidden"
+   },
+   {
+    "name": "Philosopher's Stone Necklace",
+    "desc": "Greatly boosts magic power"
+   },
+   {
+    "name": "Shadow Lord's Signet",
+    "desc": "Hides you in the darkness"
+   },
+   {
+    "name": "Phoenix Tear",
+    "desc": "Revives you once when you fall"
+   },
+   {
+    "name": "Storm Earrings",
+    "desc": "Attack as fast as the wind"
+   },
+   {
+    "name": "Elf Queen's Tiara",
+    "desc": "Forest spirits will follow your lead"
+   },
+   {
+    "name": "Vampire Count's Brooch",
+    "desc": "Drains HP with every hit"
+   },
+   {
+    "name": "Starry Hourglass",
+    "desc": "Shortens spell cooldowns"
+   }
+  ],
+  "legendary": [
+   {
+    "name": "Ring of Dominion",
+    "desc": "The one ring to rule them all"
+   },
+   {
+    "name": "Necklace of Creation",
+    "desc": "Holds the breath of the god who made the world"
+   },
+   {
+    "name": "Thread of Fate",
+    "desc": "Can rewrite even a destiny set in stone"
+   },
+   {
+    "name": "Infinite Grail",
+    "desc": "Overflows with never-ending water of life"
+   },
+   {
+    "name": "Spacetime Pocket Watch",
+    "desc": "Rewinds time by a few seconds"
+   },
+   {
+    "name": "Seal of the God King",
+    "desc": "Every kingdom bows before this seal"
+   },
+   {
+    "name": "Soul Orb",
+    "desc": "An orb holding a thousand heroes' souls"
+   },
+   {
+    "name": "Goddess's Tear",
+    "desc": "A holy gem that washes away any curse"
+   }
+  ]
+ }
+}

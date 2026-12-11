@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="body" cx="40%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#9BEA86"/>
+      <stop offset="100%" stop-color="#3E9E57"/>
+    </radialGradient>
+    <radialGradient id="head" cx="40%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#A6F08F"/>
+      <stop offset="100%" stop-color="#45A75C"/>
+    </radialGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF9FB4"/>
+      <stop offset="100%" stop-color="#E5607E"/>
+    </linearGradient>
+    <linearGradient id="belly" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF1C2"/>
+      <stop offset="100%" stop-color="#FFC970"/>
+    </linearGradient>
+    <linearGradient id="horn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF6DA"/>
+      <stop offset="100%" stop-color="#E8C78A"/>
+    </linearGradient>
+    <linearGradient id="sweat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E6F6FF"/>
+      <stop offset="100%" stop-color="#8FD0FF"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tail -->
+    <path d="M66 80 Q86 88 91 72 Q93 64 89 59" fill="none" stroke-width="9"/>
+    <path d="M66 80 Q86 88 91 72 Q93 64 89 59" fill="none" stroke="#4FB062" stroke-width="5.5"/>
+    <path d="M89 61 L85 51 L95 55 L98 47 L97 61 Z" fill="url(#wing)"/>
+    <!-- wing (flared back) -->
+    <g transform="rotate(10 62 58)">
+      <path d="M62 58 L72 28 Q86 30 94 42 Q88 44 88 50 Q82 48 80 55 Q74 53 70 62 Z" fill="url(#wing)"/>
+      <path d="M72 28 L80 55 M72 28 L88 50" fill="none" stroke-width="1.6"/>
+    </g>
+    <!-- back leg -->
+    <ellipse cx="66" cy="86" rx="10" ry="6" fill="#45A75C"/>
+    <!-- body leaning back -->
+    <g transform="rotate(8 56 88)">
+      <ellipse cx="56" cy="72" rx="19" ry="17" fill="url(#body)"/>
+      <ellipse cx="50" cy="75" rx="10" ry="12" fill="url(#belly)"/>
+      <path d="M42 70 Q50 72 58 70 M42 77 Q50 79 58 77" fill="none" stroke="#D9A04F" stroke-width="1.3"/>
+    </g>
+    <!-- front foot -->
+    <path d="M38 92 Q38 82 47 82 Q56 82 56 92 Z" fill="#4FB062"/>
+    <path d="M42 92 L42 89 M47 92 L47 89 M52 92 L52 89" stroke-width="1.4"/>
+    <line x1="30" y1="92" x2="78" y2="92" stroke="#2B2540" stroke-opacity="0.2" stroke-width="2"/>
+    <!-- head recoiling back -->
+    <g transform="translate(5 1) rotate(16 50 62)">
+      <!-- horns -->
+      <path d="M46 30 Q50 16 58 14 Q54 22 55 31 Z" fill="url(#horn)"/>
+      <path d="M36 28 Q36 18 42 14 Q41 22 44 29 Z" fill="url(#horn)"/>
+      <!-- head spikes -->
+      <path d="M58 32 L66 30 L62 38 L69 39 L63 45 Z" fill="url(#wing)"/>
+      <!-- head -->
+      <path d="M60 44 Q60 24 40 25 Q24 26 22 38 Q12 40 10 50 Q10 60 22 61 Q34 64 46 62 Q60 58 60 44 Z" fill="url(#head)"/>
+      <!-- cheek -->
+      <ellipse cx="44" cy="53" rx="4" ry="2.5" fill="#FF8FA6" stroke="none" opacity="0.7"/>
+      <!-- nostrils -->
+      <circle cx="14" cy="47" r="1.2" fill="#2B2540" stroke="none"/>
+      <circle cx="19" cy="46" r="1.2" fill="#2B2540" stroke="none"/>
+      <!-- wobbly grimace mouth -->
+      <path d="M14 55 Q17 58 20 55 Q23 58 26 55 Q29 58 33 54" fill="none" stroke-width="1.8"/>
+      <path d="M21 56.5 L22.5 60 L24 56.8 Z" fill="#FFFFFF" stroke-width="1.2"/>
+      <!-- squeezed eye -->
+      <path d="M29 38 L37.5 42.5 L29 47" fill="none" stroke-width="2.8"/>
+      <!-- worried brow -->
+      <path d="M26 33 Q32 30 39 32" fill="none" stroke-width="3"/>
+    </g>
+    <!-- arm flung forward defensively -->
+    <path d="M45 68 Q36 70 29 64" fill="none" stroke-width="8"/>
+    <path d="M45 68 Q36 70 29 64" fill="none" stroke="#4FB062" stroke-width="4.5"/>
+    <circle cx="27.5" cy="62" r="4.5" fill="#5DBA6B"/>
+    <!-- sweat drop -->
+    <path d="M71 14 Q66 21 67.5 24.5 Q71 27.5 74 24 Q75 20 71 14 Z" fill="url(#sweat)" stroke-width="1.6"/>
+    <!-- impact stars -->
+    <polygon points="9,23 10.29,26.22 13.76,26.45 11.09,28.68 11.94,32.05 9,30.2 6.06,32.05 6.91,28.68 4.24,26.45 7.71,26.22" fill="#FFE36E" stroke-width="1.5"/>
+    <polygon points="18,14.5 18.88,16.79 21.33,16.92 19.43,18.46 20.06,20.83 18,19.5 15.94,20.83 16.57,18.46 14.67,16.92 17.12,16.79" fill="#FFE36E" stroke-width="1.3"/>
+    <path d="M4 40 L8 41 M6 46 L10 45" fill="none" stroke-width="1.6"/>
+  </g>
+</svg>

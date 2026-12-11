@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<linearGradient id="shaft" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#4A2E7A"/>
+<stop offset="0.5" stop-color="#8A5CC8"/>
+<stop offset="1" stop-color="#4A2E7A"/>
+</linearGradient>
+<linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#F2EEFF"/>
+<stop offset="0.5" stop-color="#B9B3E0"/>
+<stop offset="1" stop-color="#7C74B8"/>
+</linearGradient>
+<radialGradient id="orb" cx="0.4" cy="0.35" r="0.65">
+<stop offset="0" stop-color="#F4E6FF"/>
+<stop offset="0.4" stop-color="#C77DFF"/>
+<stop offset="1" stop-color="#6A1FB0"/>
+</radialGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#B86CFF" stop-opacity="0.55"/>
+<stop offset="1" stop-color="#B86CFF" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#8E86B8"/>
+<stop offset="1" stop-color="#4E4675"/>
+</linearGradient>
+</defs>
+<circle cx="50" cy="30" r="28" fill="url(#glow)"/>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M26 18 Q22 10 30 9 Q32 3 40 6 Q46 2 50 7 Q56 3 61 8 Q69 6 70 13 Q77 14 74 20 Z" fill="url(#cloud)"/>
+<rect x="46" y="40" width="8" height="50" rx="4" fill="url(#shaft)"/>
+<rect x="44" y="60" width="12" height="5" rx="2" fill="#E8B84A"/>
+<rect x="44" y="72" width="12" height="5" rx="2" fill="#E8B84A"/>
+<path d="M46 88 L54 88 L52 94 L48 94 Z" fill="#E8B84A"/>
+<path d="M50 16 L55 28 L53 40 L47 40 L45 28 Z" fill="url(#metal)"/>
+<path d="M30 40 Q24 30 26 16 L33 26 Q34 34 38 38 Z" fill="url(#metal)"/>
+<path d="M70 40 Q76 30 74 16 L67 26 Q66 34 62 38 Z" fill="url(#metal)"/>
+<path d="M28 38 Q50 50 72 38 L70 46 Q50 54 30 46 Z" fill="#E8B84A"/>
+<circle cx="50" cy="45" r="7" fill="url(#orb)"/>
+<path d="M60 12 L55 22 L59 22 L54 31 L64 19 L60 19 L63 12 Z" fill="#FFE45C" stroke-width="1.5"/>
+</g>
+<circle cx="48" cy="43" r="2" fill="#FFFFFF" opacity="0.85"/>
+<path d="M49 22 L51 22 L51 34 L49 34 Z" fill="#FFFFFF" opacity="0.5"/>
+<g stroke="#9B5CFF" stroke-width="1.6" stroke-linecap="round" fill="none">
+<line x1="30" y1="22" x2="28" y2="27"/>
+<line x1="38" y1="21" x2="36" y2="26"/>
+<line x1="68" y1="23" x2="66" y2="28"/>
+</g>
+<circle cx="22" cy="52" r="2" fill="#C77DFF"/>
+<circle cx="78" cy="56" r="2.5" fill="#C77DFF"/>
+<circle cx="74" cy="66" r="1.5" fill="#E9C8FF"/>
+<circle cx="26" cy="62" r="1.5" fill="#E9C8FF"/>
+</svg>

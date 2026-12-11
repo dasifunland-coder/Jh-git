@@ -1,0 +1,302 @@
+[
+ {
+  "name": "다시 태어난 전사",
+  "desc": "처음으로 환생하기",
+  "type": "rebirths",
+  "goal": 1
+ },
+ {
+  "name": "두 번째 인생",
+  "desc": "환생 5회 달성하기",
+  "type": "rebirths",
+  "goal": 5
+ },
+ {
+  "name": "윤회의 맛",
+  "desc": "환생 10회 달성하기",
+  "type": "rebirths",
+  "goal": 10
+ },
+ {
+  "name": "환생 단골손님",
+  "desc": "환생 25회 달성하기",
+  "type": "rebirths",
+  "goal": 25
+ },
+ {
+  "name": "전생에 뭐였더라",
+  "desc": "환생 50회 달성하기",
+  "type": "rebirths",
+  "goal": 50
+ },
+ {
+  "name": "윤회 바퀴 장인",
+  "desc": "환생 100회 달성하기",
+  "type": "rebirths",
+  "goal": 100
+ },
+ {
+  "name": "영혼 재활용 센터",
+  "desc": "환생 200회 달성하기",
+  "type": "rebirths",
+  "goal": 200
+ },
+ {
+  "name": "삼도천 정기권",
+  "desc": "환생 500회 달성하기",
+  "type": "rebirths",
+  "goal": 500
+ },
+ {
+  "name": "윤회의 끝은 어디",
+  "desc": "환생 1000회 달성하기",
+  "type": "rebirths",
+  "goal": 1000
+ },
+ {
+  "name": "환생 각 나오네",
+  "desc": "레벨 100 달성하기",
+  "type": "level",
+  "goal": 100
+ },
+ {
+  "name": "이번 생은 고렙",
+  "desc": "레벨 500 달성하기",
+  "type": "level",
+  "goal": 500
+ },
+ {
+  "name": "만렙도 리셋각",
+  "desc": "레벨 1000 달성하기",
+  "type": "level",
+  "goal": 1000
+ },
+ {
+  "name": "환생해도 또 간다",
+  "desc": "스테이지 100 도달하기",
+  "type": "stage",
+  "goal": 100
+ },
+ {
+  "name": "전생의 길 기억함",
+  "desc": "스테이지 500 도달하기",
+  "type": "stage",
+  "goal": 500
+ },
+ {
+  "name": "차원 너머 원정대",
+  "desc": "스테이지 1000 도달하기",
+  "type": "stage",
+  "goal": 1000
+ },
+ {
+  "name": "첫 번째 친구",
+  "desc": "동료 펫 1마리 얻기",
+  "type": "pets",
+  "goal": 1
+ },
+ {
+  "name": "펫 셋이면 파티",
+  "desc": "동료 펫 3마리 얻기",
+  "type": "pets",
+  "goal": 3
+ },
+ {
+  "name": "작은 동물원",
+  "desc": "동료 펫 5마리 얻기",
+  "type": "pets",
+  "goal": 5
+ },
+ {
+  "name": "털뭉치 군단",
+  "desc": "동료 펫 10마리 얻기",
+  "type": "pets",
+  "goal": 10
+ },
+ {
+  "name": "방구석 동물농장",
+  "desc": "동료 펫 20마리 얻기",
+  "type": "pets",
+  "goal": 20
+ },
+ {
+  "name": "전설의 사육사",
+  "desc": "동료 펫 30마리 얻기",
+  "type": "pets",
+  "goal": 30
+ },
+ {
+  "name": "밥은 먹었니",
+  "desc": "펫에게 먹이 10번 주기",
+  "type": "feeds",
+  "goal": 10
+ },
+ {
+  "name": "간식 셔틀",
+  "desc": "펫에게 먹이 50번 주기",
+  "type": "feeds",
+  "goal": 50
+ },
+ {
+  "name": "펫 전용 셰프",
+  "desc": "펫에게 먹이 100번 주기",
+  "type": "feeds",
+  "goal": 100
+ },
+ {
+  "name": "사료 공장장",
+  "desc": "펫에게 먹이 500번 주기",
+  "type": "feeds",
+  "goal": 500
+ },
+ {
+  "name": "배부른 드래곤",
+  "desc": "펫에게 먹이 1000번 주기",
+  "type": "feeds",
+  "goal": 1000
+ },
+ {
+  "name": "냠냠 무한리필",
+  "desc": "펫에게 먹이 5000번 주기",
+  "type": "feeds",
+  "goal": 5000
+ },
+ {
+  "name": "쓰담쓰담 응원",
+  "desc": "응원 10번 보내기",
+  "type": "cheers",
+  "goal": 10
+ },
+ {
+  "name": "열혈 응원단장",
+  "desc": "응원 100번 보내기",
+  "type": "cheers",
+  "goal": 100
+ },
+ {
+  "name": "목이 쉬도록",
+  "desc": "응원 500번 보내기",
+  "type": "cheers",
+  "goal": 500
+ },
+ {
+  "name": "함성의 전설",
+  "desc": "응원 2000번 보내기",
+  "type": "cheers",
+  "goal": 2000
+ },
+ {
+  "name": "기술 입문자",
+  "desc": "기술 1번 강화하기",
+  "type": "upgrades",
+  "goal": 1
+ },
+ {
+  "name": "칼질 좀 늘었네",
+  "desc": "기술 10번 강화하기",
+  "type": "upgrades",
+  "goal": 10
+ },
+ {
+  "name": "필살기 수련생",
+  "desc": "기술 50번 강화하기",
+  "type": "upgrades",
+  "goal": 50
+ },
+ {
+  "name": "비전 연구원",
+  "desc": "기술 100번 강화하기",
+  "type": "upgrades",
+  "goal": 100
+ },
+ {
+  "name": "스킬 트리 정원사",
+  "desc": "기술 300번 강화하기",
+  "type": "upgrades",
+  "goal": 300
+ },
+ {
+  "name": "강화 버튼 중독",
+  "desc": "기술 1000번 강화하기",
+  "type": "upgrades",
+  "goal": 1000
+ },
+ {
+  "name": "기술의 끝판왕",
+  "desc": "기술 3000번 강화하기",
+  "type": "upgrades",
+  "goal": 3000
+ },
+ {
+  "name": "펫과 함께 사냥",
+  "desc": "몬스터 1000마리 처치하기",
+  "type": "kills",
+  "goal": 1000
+ },
+ {
+  "name": "콤보 폭주 기관",
+  "desc": "몬스터 10000마리 처치하기",
+  "type": "kills",
+  "goal": 10000
+ },
+ {
+  "name": "전생의 원한",
+  "desc": "몬스터 100000마리 처치하기",
+  "type": "kills",
+  "goal": 100000
+ },
+ {
+  "name": "보스 첫 수확",
+  "desc": "보스 1마리 처치하기",
+  "type": "bosses",
+  "goal": 1
+ },
+ {
+  "name": "보스 단골 손님",
+  "desc": "보스 50마리 처치하기",
+  "type": "bosses",
+  "goal": 50
+ },
+ {
+  "name": "기술로 찍어누름",
+  "desc": "보스 200마리 처치하기",
+  "type": "bosses",
+  "goal": 200
+ },
+ {
+  "name": "환생 기념품",
+  "desc": "아이템 10개 모으기",
+  "type": "items",
+  "goal": 10
+ },
+ {
+  "name": "전생의 유품함",
+  "desc": "아이템 100개 모으기",
+  "type": "items",
+  "goal": 100
+ },
+ {
+  "name": "펫 장난감 수집가",
+  "desc": "아이템 500개 모으기",
+  "type": "items",
+  "goal": 500
+ },
+ {
+  "name": "방치도 수련이다",
+  "desc": "총 1시간 플레이하기",
+  "type": "hours",
+  "goal": 1
+ },
+ {
+  "name": "자는 동안 환생",
+  "desc": "총 24시간 플레이하기",
+  "type": "hours",
+  "goal": 24
+ },
+ {
+  "name": "일주일 방치왕",
+  "desc": "총 168시간 플레이하기",
+  "type": "hours",
+  "goal": 168
+ }
+]

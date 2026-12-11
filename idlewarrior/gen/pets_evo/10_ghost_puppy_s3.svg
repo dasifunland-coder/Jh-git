@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <radialGradient id="aura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#CFE0FF" stop-opacity="0.7"/>
+      <stop offset="60%" stop-color="#B9C8F2" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#B9C8F2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ghostBody" cx="45%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="60%" stop-color="#E6EEFF"/>
+      <stop offset="100%" stop-color="#B9C8F2"/>
+    </radialGradient>
+    <radialGradient id="ghostHead" cx="40%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#EAF1FF"/>
+      <stop offset="100%" stop-color="#BFCDF5"/>
+    </radialGradient>
+    <linearGradient id="earFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C9B8F0"/>
+      <stop offset="100%" stop-color="#9F8BDB"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#DDE6FF"/>
+      <stop offset="100%" stop-color="#C9B8F0"/>
+    </linearGradient>
+    <linearGradient id="scarf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF6B6B"/>
+      <stop offset="100%" stop-color="#D93F55"/>
+    </linearGradient>
+    <radialGradient id="gem" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="50%" stop-color="#9FEBFF"/>
+      <stop offset="100%" stop-color="#4FB8E8"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E8FBFF" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#9FEBFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gold" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FFF6C2"/>
+      <stop offset="100%" stop-color="#F2B437"/>
+    </radialGradient>
+  </defs>
+
+  <!-- aura -->
+  <ellipse cx="50" cy="52" rx="48" ry="42" fill="url(#aura)"/>
+
+  <!-- ground shadow -->
+  <ellipse cx="48" cy="92" rx="30" ry="3.5" fill="#2B2540" opacity="0.2"/>
+
+  <!-- back wing -->
+  <path d="M46,46 C42,30 32,18 18,14 C22,20 22,24 19,28 C25,29 27,33 24,37 C30,38 33,42 31,46 C36,47 41,48 46,50 Z"
+        fill="url(#wing)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round" opacity="0.85"/>
+  <!-- front wing -->
+  <path d="M40,52 C30,38 18,31 5,33 C11,37 11,41 9,45 C15,45 18,49 14,53 C21,53 25,57 23,61 C29,60 35,58 40,56 Z"
+        fill="url(#wing)" stroke="#2B2540" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M36,52 C28,46 20,42 12,40 M34,55 C28,52 22,50 17,49" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.9"/>
+
+  <!-- back ear -->
+  <path d="M44,26 C34,24 28,38 30,52 C31,60 38,62 40,55 C43,47 46,36 44,26 Z"
+        fill="url(#earFill)" stroke="#2B2540" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <!-- body -->
+  <path d="M30,56 C33,46 46,43 58,47 C72,52 80,66 78,80 C77,87 74,92 70,92
+           Q65,86 60,92 Q55,86 50,92 Q45,86 40,91
+           C32,90 26,84 18,85 C11,86 6,80 10,73 C14,67 21,70 25,66 C29,62 28,60 30,56 Z"
+        fill="url(#ghostBody)" stroke="#2B2540" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <!-- tail curl with glow -->
+  <path d="M10,73 C5,68 8,60 14,62" fill="none" stroke="#2B2540" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="14" cy="62" r="5" fill="url(#glow)"/>
+  <circle cx="14" cy="62" r="1.8" fill="#CFF5FF" stroke="#2B2540" stroke-width="1"/>
+
+  <!-- glowing body rune -->
+  <path d="M28,78 C34,76 40,79 46,77" fill="none" stroke="#9FEBFF" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- paws -->
+  <ellipse cx="58" cy="87" rx="5.5" ry="4.5" fill="#E6EEFF" stroke="#2B2540" stroke-width="2"/>
+  <ellipse cx="71" cy="85" rx="6" ry="5" fill="#E6EEFF" stroke="#2B2540" stroke-width="2"/>
+
+  <!-- heroic scarf cape -->
+  <path d="M48,62 C40,66 32,64 22,57 C27,64 28,71 23,77 C33,77 42,73 53,67 Z"
+        fill="url(#scarf)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M44,56 C54,62 66,62 76,56 L77,63 C66,69 54,69 44,63 Z"
+        fill="url(#scarf)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="60" cy="64" r="5" fill="url(#glow)"/>
+  <circle cx="60" cy="64" r="3.2" fill="url(#gold)" stroke="#2B2540" stroke-width="1.6"/>
+
+  <!-- head -->
+  <ellipse cx="60" cy="36" rx="24" ry="20" fill="url(#ghostHead)" stroke="#2B2540" stroke-width="2.2"/>
+
+  <!-- forehead gem -->
+  <circle cx="64" cy="16" r="7" fill="url(#glow)"/>
+  <polygon points="64,10 68,15.5 64,21 60,15.5" fill="url(#gem)" stroke="#2B2540" stroke-width="1.8" stroke-linejoin="round"/>
+
+  <!-- snout -->
+  <ellipse cx="80" cy="43" rx="11" ry="8" fill="#FFFFFF" stroke="#2B2540" stroke-width="2.2"/>
+  <ellipse cx="73" cy="41" rx="5.5" ry="5.5" fill="#F4F7FF"/>
+
+  <!-- nose -->
+  <ellipse cx="90" cy="40" rx="4" ry="3" fill="#2B2540"/>
+  <ellipse cx="89" cy="39" rx="1.2" ry="0.8" fill="#FFFFFF"/>
+
+  <!-- smile -->
+  <path d="M88,45 Q84,50 79,47" fill="none" stroke="#2B2540" stroke-width="2" stroke-linecap="round"/>
+  <path d="M83,48.5 Q83.5,53 86,52 Q87,50.5 86.4,47.5" fill="#FF8FA3" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+
+  <!-- eyes -->
+  <ellipse cx="58" cy="33" rx="4.5" ry="5.5" fill="#2B2540"/>
+  <circle cx="59.5" cy="31" r="1.8" fill="#FFFFFF"/>
+  <circle cx="57" cy="35.5" r="0.8" fill="#9FEBFF"/>
+  <ellipse cx="71" cy="32" rx="4" ry="5" fill="#2B2540"/>
+  <circle cx="72.3" cy="30.2" r="1.5" fill="#FFFFFF"/>
+
+  <!-- brave brows -->
+  <path d="M53,25 L61,26.5" stroke="#2B2540" stroke-width="2" stroke-linecap="round"/>
+  <path d="M67,25.5 L74,24.5" stroke="#2B2540" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- blush -->
+  <ellipse cx="57" cy="43" rx="3.5" ry="2" fill="#FFAFC4" opacity="0.8"/>
+
+  <!-- front floppy ear -->
+  <path d="M50,18 C40,17 35,30 38,44 C40,52 48,51 49,44 C50,36 54,26 50,18 Z"
+        fill="url(#earFill)" stroke="#2B2540" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M46,24 C42,28 41,36 42,42" fill="none" stroke="#E8DEFF" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="43" cy="48" r="4" fill="url(#glow)"/>
+
+  <!-- sparkles -->
+  <path d="M86,16 L87.5,19.5 L91,21 L87.5,22.5 L86,26 L84.5,22.5 L81,21 L84.5,19.5 Z"
+        fill="#CFE0FF" stroke="#2B2540" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M26,18 L27.2,20.8 L30,22 L27.2,23.2 L26,26 L24.8,23.2 L22,22 L24.8,20.8 Z"
+        fill="#9FEBFF" stroke="#2B2540" stroke-width="1.1" stroke-linejoin="round"/>
+  <circle cx="91" cy="62" r="1.8" fill="#CFE0FF" stroke="#2B2540" stroke-width="1"/>
+  <circle cx="8" cy="24" r="1.4" fill="#CFE0FF" stroke="#2B2540" stroke-width="1"/>
+
+  <!-- body shine -->
+  <path d="M36,58 C40,53 48,52 53,54" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+</svg>

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="fur" cx="0.4" cy="0.35" r="0.75">
+<stop offset="0" stop-color="#625CA2"/>
+<stop offset="1" stop-color="#37325F"/>
+</radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFE680"/>
+<stop offset="1" stop-color="#E9A22E"/>
+</linearGradient>
+<linearGradient id="blade" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#FFFBE0"/>
+<stop offset="1" stop-color="#F4BC45"/>
+</linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.4" r="0.7">
+<stop offset="0" stop-color="#F2FFFF"/>
+<stop offset="1" stop-color="#35D3F2"/>
+</radialGradient>
+<linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFF8E6"/>
+<stop offset="1" stop-color="#E2D2AE"/>
+</linearGradient>
+</defs>
+<ellipse cx="50" cy="92" rx="31" ry="4" fill="#2B2540" opacity="0.25"/>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<!-- tail -->
+<path d="M64 73 Q80 81 84 68 Q85 62 90 59 Q92 66 90 72 Q85 86 64 80 Z" fill="#37325F"/>
+<path d="M85.500 64 L91 66.500" stroke="#F4BC45" stroke-width="1.600"/>
+<!-- back arm -->
+<path d="M66 56 Q79 55 80 66 L80 73 Q80 78 75.500 78 Q71 78 71 73 L70 64 Z" fill="#37325F"/>
+<rect x="70" y="66" width="10.500" height="5" rx="1.500" fill="url(#gold)"/>
+<!-- legs -->
+<path d="M58 74 L58 85 Q53 86 52.500 90 Q52.500 92 55 92 L68 92 Q70 92 70 89 L70 74 Z" fill="#37325F"/>
+<rect x="57.500" y="82" width="13" height="4" rx="1.500" fill="url(#gold)"/>
+<path d="M38 74 L38 85 Q32 86 31 90 Q31 92 34 92 L48 92 Q50 92 50 89 L50 74 Z" fill="url(#fur)"/>
+<rect x="37.500" y="82" width="13" height="4" rx="1.500" fill="url(#gold)"/>
+<!-- torso -->
+<path d="M36 62 Q36 52 54 52 Q72 52 72 62 L70 76 Q54 82 38 76 Z" fill="url(#fur)"/>
+<!-- kilt -->
+<path d="M37 71 L71 71 L74 81 Q54 86 34 81 Z" fill="url(#cloth)"/>
+<path d="M43 73 L41 82 M65 73 L67 82" stroke-width="1" fill="none" opacity="0.6"/>
+<path d="M49.500 71 L58.500 71 L59.500 85 L54 89 L48.500 85 Z" fill="#2F8FD0"/>
+<path d="M49.500 77 L58.500 77 M49.300 81.500 L58.700 81.500" stroke="#FFD65A" stroke-width="1.500"/>
+<!-- belt -->
+<rect x="36.500" y="67" width="35" height="5" rx="2" fill="url(#gold)"/>
+<circle cx="54" cy="69.500" r="3" fill="#E8485A"/>
+<circle cx="53.200" cy="68.700" r="0.900" fill="#FFD0D6" stroke="none"/>
+<!-- collar -->
+<path d="M36 56 Q36 50 42 50 L66 50 Q72 50 72 56 Q72 60 66 62 Q54 66 42 62 Q36 60 36 56 Z" fill="url(#gold)"/>
+<path d="M40 57 Q54 64 69 57" stroke="#2F8FD0" stroke-width="2.400" fill="none"/>
+<polygon points="51.500,61.500 54,59.500 56.500,61.500 54,66" fill="url(#glow)" stroke-width="1.200"/>
+<!-- nemes back cloth -->
+<path d="M60 15 Q82 16 82 38 L83 55 Q77 60 69 57 L66 30 Z" fill="url(#gold)"/>
+<path d="M72 28 L80 28 M72 35 L81.300 35 M72 42 L81.800 42 M70 49 L82.300 49 M70 55 L80 55.500" stroke="#2F8FD0" stroke-width="2.200" stroke-linecap="butt"/>
+<path d="M60 15 Q82 16 82 38 L83 55 Q77 60 69 57 L66 30 Z" fill="none"/>
+<!-- ears -->
+<path d="M59 19 L68 2 Q73 12 71 27 Z" fill="#37325F"/>
+<path d="M63.500 17 L67.800 7.500 Q69.800 13 69.200 21 Z" fill="#F0A63A" stroke="none"/>
+<path d="M45 22 L43 2 Q54 8 58 18 Z" fill="url(#fur)"/>
+<path d="M47.500 18 L46.200 7.500 Q52 11.500 54.500 17 Z" fill="#F0A63A" stroke="none"/>
+<!-- head -->
+<path d="M46 20 Q54 14 64 19 Q72 24 72 36 Q72 50 56 51 Q46 52 40 48 L28 46.500 Q23 46 23 41.500 Q23 37 28 36 Q36 33 40 26 Q42 22 46 20 Z" fill="url(#fur)"/>
+<path d="M30 37.500 Q37 35 40.500 29.500" stroke="#8A84C8" stroke-width="1.400" fill="none" opacity="0.7"/>
+<!-- forehead gem -->
+<polygon points="52,20.500 54.800,23.500 52,27 49.200,23.500" fill="url(#gold)" stroke-width="1.200"/>
+<circle cx="52" cy="23.700" r="1" fill="#E8485A" stroke="none"/>
+<!-- face -->
+<ellipse cx="25.500" cy="39.800" rx="3" ry="2.500" fill="#1C1830" stroke-width="1"/>
+<circle cx="24.800" cy="39" r="0.700" fill="#8A84C8" stroke="none"/>
+<path d="M25.500 43.800 Q32 45.200 38.500 43.500" fill="none" stroke-width="1.300"/>
+<polygon points="30,44.500 32.600,44.700 31.500,47.800" fill="#FFFFFF" stroke-width="0.800"/>
+<path d="M40.500 34.500 L50.500 31.500 Q51.500 38 45.500 38.500 Q40.500 38.500 40.500 34.500 Z" fill="url(#glow)" stroke-width="1.300"/>
+<circle cx="47.800" cy="34.200" r="1.200" fill="#FFFFFF" stroke="none"/>
+<path d="M38.500 32.600 L52 28.600" stroke="#FFD65A" stroke-width="2"/>
+<path d="M51 37.500 Q54.500 39 58 36.500 M45.500 40.500 Q45 43.500 47 45.500" stroke="#FFD65A" stroke-width="1.400" fill="none"/>
+<!-- staff -->
+<path d="M14 91 L19.500 14" stroke-width="4.800"/>
+<path d="M14 91 L19.500 14" stroke="#F2C14E" stroke-width="2.200"/>
+<path d="M15 77 L15.300 73" stroke="#2F8FD0" stroke-width="2.400" stroke-linecap="butt"/>
+<path d="M19 17 Q8 13 4 22 Q3 28 7 33 Q10 27 18.300 29 Z" fill="url(#blade)"/>
+<path d="M7.500 21.500 Q6.500 26 8 29" stroke="#FFFFFF" stroke-width="1.200" fill="none"/>
+<polygon points="19.900,4 23.200,13 19.600,16.500 16.500,12.800" fill="url(#gold)"/>
+<circle cx="19" cy="23" r="3" fill="url(#glow)"/>
+<circle cx="18.300" cy="22.200" r="0.900" fill="#FFFFFF" stroke="none"/>
+<!-- front arm -->
+<path d="M44 54 Q34 54 20 59 L20 69 Q34 69 44 65 Z" fill="url(#fur)"/>
+<path d="M22.500 58.200 L29.500 56 L31 67.800 L23 69.200 Z" fill="url(#gold)"/>
+<path d="M26.200 57.500 L27.300 68.200" stroke="#2F8FD0" stroke-width="1.600" stroke-linecap="butt"/>
+<circle cx="16.500" cy="64.200" r="5.200" fill="url(#fur)"/>
+<path d="M13 62.500 L16 62 M12.800 65.500 L16 65.300" stroke-width="1" fill="none"/>
+<!-- pauldron -->
+<ellipse cx="43" cy="57" rx="6.800" ry="5.800" fill="url(#gold)"/>
+<path d="M38.500 58.500 Q43 62 47.800 58.500" stroke="#2F8FD0" stroke-width="1.800" fill="none"/>
+<circle cx="43" cy="55" r="1.500" fill="#E8485A" stroke-width="0.800"/>
+</g>
+</svg>

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="skin" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#F28A52"/>
+      <stop offset="1" stop-color="#C24A2C"/>
+    </radialGradient>
+    <radialGradient id="belly" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#FFE2AE"/>
+      <stop offset="1" stop-color="#F0B776"/>
+    </radialGradient>
+    <linearGradient id="horn" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFF4DA"/>
+      <stop offset="1" stop-color="#D9C39A"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tail raised -->
+    <path d="M62,76 Q86,76 92,55 Q94,46 87,48 Q84,64 63,67 Z" fill="url(#skin)"/>
+    <!-- back leg + foot -->
+    <path d="M62,80 L69,88" fill="none" stroke-width="8"/>
+    <path d="M62,80 L69,88" fill="none" stroke="#B8432A" stroke-width="4.5"/>
+    <ellipse cx="70" cy="89" rx="8" ry="4" fill="#B8432A"/>
+    <!-- body leaning forward -->
+    <g transform="rotate(-20 54 71)">
+      <ellipse cx="54" cy="71" rx="14" ry="15" fill="url(#skin)"/>
+      <ellipse cx="49" cy="73" rx="8" ry="10" fill="url(#belly)"/>
+      <path d="M41,79 Q54,85 67,79 L66,83 Q54,89 42,83 Z" fill="#7A4A2A"/>
+    </g>
+    <!-- front leg + foot stepping forward -->
+    <path d="M48,80 L39,87" fill="none" stroke-width="8"/>
+    <path d="M48,80 L39,87" fill="none" stroke="#E87A45" stroke-width="4.5"/>
+    <ellipse cx="36" cy="89" rx="9" ry="4" fill="url(#skin)"/>
+    <path d="M28,90 L25,92 M32,91 L30,93" fill="none"/>
+    <!-- head lunging -->
+    <g transform="translate(-6,6)">
+      <path d="M52,24 Q62,10 74,11 Q64,15 60,26 Z" fill="url(#horn)"/>
+      <!-- mouth cavity -->
+      <path d="M15,46 Q28,51 43,51 L45,56 Q30,59 18,58 Z" fill="#5A1E2A"/>
+      <path d="M22,56 Q30,53 38,56 Q30,58 22,57 Z" fill="#E0566A" stroke-width="1.2"/>
+      <!-- lower jaw -->
+      <path d="M18,57 Q30,59 44,55 L49,58 Q40,66 26,65 Q16,64 18,57 Z" fill="url(#skin)"/>
+      <!-- upper head -->
+      <path d="M50,20 C64,19 73,30 72,42 C71,54 62,60 50,60 L45,56 L43,51 Q28,51 15,46 C16,41 22,38 30,36 C33,27 40,21 50,20 Z" fill="url(#skin)"/>
+      <!-- teeth -->
+      <polygon points="21,48.2 23,52 25,49" fill="#FFFFFF" stroke-width="1.2"/>
+      <polygon points="30,50.2 32,54 34,50.6" fill="#FFFFFF" stroke-width="1.2"/>
+      <polygon points="24,58.6 26,54.8 28,58.8" fill="#FFFFFF" stroke-width="1.2"/>
+      <polygon points="33,58.6 35,55 37,58.2" fill="#FFFFFF" stroke-width="1.2"/>
+      <!-- ear frill -->
+      <path d="M66,38 L80,34 L74,42 L80,48 L66,48 Z" fill="#E87A45"/>
+      <!-- front horn -->
+      <path d="M58,24 Q72,13 84,17 Q73,19 66,30 Z" fill="url(#horn)"/>
+      <circle cx="20" cy="43" r="1" fill="#2B2540" stroke="none"/>
+      <!-- eye -->
+      <ellipse cx="43" cy="40" rx="6" ry="6" fill="#FFFFFF"/>
+      <circle cx="39.5" cy="41" r="3.6" fill="#2B2540" stroke="none"/>
+      <circle cx="38.5" cy="39.5" r="1.2" fill="#FFFFFF" stroke="none"/>
+      <path d="M33,36 L50,30" stroke-width="3.2" fill="none"/>
+      <!-- cheek scales -->
+      <path d="M54,48 q2,-2 4,0 M58,52 q2,-2 4,0" fill="none" stroke-width="1.4"/>
+    </g>
+    <!-- spear thrust -->
+    <g transform="translate(15,71) rotate(-3)">
+      <rect x="0" y="-1.8" width="54" height="3.6" rx="1.5" fill="#9A6236"/>
+      <polygon points="-13,0 -1,-5 3,0 -1,5" fill="#C9D3E0"/>
+      <rect x="2" y="-2.6" width="4" height="5.2" fill="#6B3F22" stroke-width="1.4"/>
+    </g>
+    <!-- motion lines -->
+    <path d="M4,62 L12,62 M2,80 L10,80" fill="none" stroke-width="1.6"/>
+    <!-- back arm -->
+    <path d="M58,64 Q55,73 44,71" fill="none" stroke-width="8"/>
+    <path d="M58,64 Q55,73 44,71" fill="none" stroke="#C24A2C" stroke-width="4.5"/>
+    <circle cx="43.5" cy="70.5" r="4" fill="#E87A45"/>
+    <!-- front arm -->
+    <path d="M47,63 Q38,70 29,69" fill="none" stroke-width="8"/>
+    <path d="M47,63 Q38,70 29,69" fill="none" stroke="#E87A45" stroke-width="4.5"/>
+    <circle cx="28" cy="69.5" r="4.2" fill="#F28A52"/>
+  </g>
+</svg>

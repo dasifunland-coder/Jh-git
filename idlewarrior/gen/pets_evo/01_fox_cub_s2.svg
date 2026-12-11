@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="fur" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#FFB060"/>
+      <stop offset="0.6" stop-color="#F58A2E"/>
+      <stop offset="1" stop-color="#D96A1C"/>
+    </radialGradient>
+    <radialGradient id="cream" cx="0.45" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F3E6D6"/>
+    </radialGradient>
+    <linearGradient id="scarf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4FA8E8"/>
+      <stop offset="1" stop-color="#2E74C4"/>
+    </linearGradient>
+    <radialGradient id="gold" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#FFF1A8"/>
+      <stop offset="1" stop-color="#F2B630"/>
+    </radialGradient>
+  </defs>
+
+  <!-- ground shadow -->
+  <ellipse cx="50" cy="92" rx="36" ry="3.5" fill="#2B2540" opacity="0.2"/>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tail -->
+    <path d="M36,80 C18,86 2,70 5,48 C7,32 22,28 26,40 C29,50 28,62 40,68 Z" fill="url(#fur)"/>
+    <path d="M5,49 C5,33 21,28 26,40 C19,40 11,43 5,49 Z" fill="url(#cream)"/>
+
+    <!-- back legs -->
+    <rect x="30" y="74" width="12" height="18" rx="6" fill="#C9601A"/>
+    <rect x="50" y="74" width="12" height="18" rx="6" fill="#C9601A"/>
+
+    <!-- body -->
+    <ellipse cx="50" cy="70" rx="22" ry="17" fill="url(#fur)"/>
+
+    <!-- cape -->
+    <path d="M46,56 C36,60 27,70 24,82 C30,79 34,82 39,77 C42,72 45,66 50,62 Z" fill="url(#scarf)"/>
+
+    <!-- front legs -->
+    <rect x="40" y="76" width="11" height="16" rx="5.5" fill="#F58A2E"/>
+    <rect x="58" y="76" width="11" height="16" rx="5.5" fill="#F58A2E"/>
+    <path d="M40.5,88 L50.5,88" fill="none"/>
+    <path d="M58.5,88 L68.5,88" fill="none"/>
+
+    <!-- chest fluff -->
+    <path d="M56,56 C68,54 75,64 70,78 C65,82 58,80 55,72 Z" fill="url(#cream)"/>
+
+    <!-- scarf band -->
+    <path d="M44,53 C56,59 70,57 79,50 L81,56 C71,64 55,66 42,59 Z" fill="url(#scarf)"/>
+    <circle cx="62" cy="61" r="3.2" fill="url(#gold)" stroke-width="1.6"/>
+
+    <!-- ears -->
+    <path d="M42,28 L39,3 C48,6 57,14 60,20 Z" fill="url(#fur)"/>
+    <path d="M45,24 L43,9 C48,12 52,16 55,21 Z" fill="#5A3A4A" stroke-width="1.5"/>
+    <path d="M68,18 C72,10 79,4 86,2 L86,27 Z" fill="url(#fur)"/>
+    <path d="M72,17 C75,12 79,9 83,8 L83,22 Z" fill="#5A3A4A" stroke-width="1.5"/>
+
+    <!-- head -->
+    <path d="M40,40 C38,24 52,14 64,14 C80,14 92,24 92,36 C92,48 85,54 74,56 C62,57 52,56 46,50 L37,49 L42,45 L36,42 Z" fill="url(#fur)"/>
+
+    <!-- muzzle -->
+    <path d="M60,45 C65,38 78,36 87,38 C95,40 95,47 88,51 C79,55 65,53 60,45 Z" fill="url(#cream)"/>
+
+    <!-- nose -->
+    <ellipse cx="92" cy="40" rx="3.5" ry="2.8" fill="#2B2540"/>
+  </g>
+
+  <!-- eyes -->
+  <ellipse cx="62" cy="32" rx="4.2" ry="5" fill="#2B2540"/>
+  <ellipse cx="77" cy="31" rx="4.5" ry="5.3" fill="#2B2540"/>
+  <circle cx="63.4" cy="30.2" r="1.8" fill="#FFFFFF"/>
+  <circle cx="78.6" cy="29.2" r="1.9" fill="#FFFFFF"/>
+  <circle cx="61" cy="34" r="0.8" fill="#FFFFFF"/>
+  <circle cx="76" cy="33.3" r="0.8" fill="#FFFFFF"/>
+
+  <!-- confident brows -->
+  <path d="M57,25.5 L65.5,27.5" stroke="#2B2540" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  <path d="M73,26.5 L81.5,24.5" stroke="#2B2540" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+
+  <!-- mouth with fang -->
+  <path d="M86.5,45.6 L87.3,48.2 L88.2,45.4 Z" fill="#FFFFFF" stroke="#2B2540" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M90,43.5 C89,46.5 86,46.5 85,44.5 C84,46.5 81,46.5 80.5,44.5" stroke="#2B2540" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+
+  <!-- blush -->
+  <ellipse cx="57" cy="42" rx="3.8" ry="2.1" fill="#FF7A8A" opacity="0.6"/>
+
+  <!-- fur highlights -->
+  <path d="M48,22 C53,18 58,17 63,17" stroke="#FFD29A" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M33,66 C35,62 38,60 41,59" stroke="#FFC98A" stroke-width="2" stroke-linecap="round" fill="none"/>
+</svg>

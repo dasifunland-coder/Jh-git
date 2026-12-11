@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="aura" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFF4C2" stop-opacity="0.7"/><stop offset="0.6" stop-color="#FFE07A" stop-opacity="0.25"/><stop offset="1" stop-color="#FFE07A" stop-opacity="0"/></radialGradient>
+<radialGradient id="skin" cx="0.6" cy="0.4" r="0.7"><stop offset="0" stop-color="#FFE6D2"/><stop offset="1" stop-color="#F5C4A6"/></radialGradient>
+<linearGradient id="armor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6DCC4"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3A6"/><stop offset="0.5" stop-color="#FFCC33"/><stop offset="1" stop-color="#D99A1E"/></linearGradient>
+<linearGradient id="cape" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD54A"/><stop offset="1" stop-color="#E09A1A"/></linearGradient>
+<linearGradient id="hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE38A"/><stop offset="1" stop-color="#E8B23E"/></linearGradient>
+<linearGradient id="blade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.5" stop-color="#FFF8D8"/><stop offset="1" stop-color="#D8E8FF"/></linearGradient>
+<radialGradient id="gem" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.5" stop-color="#8FF0FF"/><stop offset="1" stop-color="#2FA8D8"/></radialGradient>
+</defs>
+<g id="body">
+<circle cx="45" cy="52" r="42" fill="url(#aura)"/>
+<path d="M36,52 C30,62 26,76 23,88 Q32,92 41,88 L45,60 Z" fill="url(#cape)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<path d="M54,53 C58,64 61,78 61,86 Q55,89 50,86 Z" fill="#D99A1E" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<rect x="38.5" y="76" width="6" height="10" fill="#E6DCC4" stroke="#2B2540" stroke-width="2"/>
+<rect x="47.5" y="76" width="6" height="10" fill="#E6DCC4" stroke="#2B2540" stroke-width="2"/>
+<path d="M37,83 H45.5 V88.5 Q49.5,88.5 49.5,92 H37 Z" fill="url(#gold)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<path d="M46.5,83 H54.5 V88.5 Q58.5,88.5 58.5,92 H46.5 Z" fill="url(#gold)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<line x1="54" y1="57" x2="61.5" y2="64.5" stroke="#2B2540" stroke-width="8" stroke-linecap="round"/>
+<line x1="54" y1="57" x2="61.5" y2="64.5" stroke="url(#armor)" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M35,74 L34,80 Q45,84 57,80 L56,74 Z" fill="url(#armor)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<path d="M35,54 Q45,49 56,54 L57,74 Q45,78 34,74 Z" fill="url(#armor)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<path d="M45,56 L47,60 L45,64 L43,60 Z" fill="url(#gold)" stroke="#2B2540" stroke-width="1"/>
+<rect x="34" y="71" width="23" height="4" rx="1.5" fill="url(#gold)" stroke="#2B2540" stroke-width="2"/>
+<circle cx="47" cy="73" r="1.6" fill="url(#gem)" stroke="#2B2540" stroke-width="0.8"/>
+<ellipse cx="55" cy="54.5" rx="5" ry="3.5" fill="url(#gold)" stroke="#2B2540" stroke-width="2"/>
+<ellipse cx="36" cy="55" rx="6" ry="4" fill="url(#gold)" stroke="#2B2540" stroke-width="2"/>
+<circle cx="35" cy="66" r="11" fill="url(#gold)" stroke="#2B2540" stroke-width="2"/>
+<circle cx="35" cy="66" r="8" fill="url(#armor)" stroke="#D99A1E" stroke-width="1"/>
+<g stroke="#F2B21E" stroke-width="1.6" stroke-linecap="round">
+<line x1="39.5" y1="66" x2="41.5" y2="66"/><line x1="38.2" y1="62.8" x2="39.6" y2="61.4"/><line x1="35" y1="61.5" x2="35" y2="59.5"/><line x1="31.8" y1="62.8" x2="30.4" y2="61.4"/><line x1="30.5" y1="66" x2="28.5" y2="66"/><line x1="31.8" y1="69.2" x2="30.4" y2="70.6"/><line x1="35" y1="70.5" x2="35" y2="72.5"/><line x1="38.2" y1="69.2" x2="39.6" y2="70.6"/>
+</g>
+<circle cx="35" cy="66" r="3.5" fill="url(#gold)" stroke="#2B2540" stroke-width="1"/>
+<circle cx="34.2" cy="65.2" r="1" fill="#FFFFFF"/>
+<circle cx="44" cy="30" r="19" fill="url(#hair)" stroke="#2B2540" stroke-width="2"/>
+<ellipse cx="46" cy="34" rx="17" ry="16" fill="url(#skin)" stroke="#2B2540" stroke-width="2"/>
+<ellipse cx="31" cy="36" rx="3" ry="4" fill="url(#skin)" stroke="#2B2540" stroke-width="2"/>
+<path d="M27,32 Q26,13 45,12.5 Q64,13 64,30 Q60,24 56,26 Q54,20 49,24 Q45,19 40,24 Q35,21 33,28 Q30,28 27,32 Z" fill="url(#hair)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<path d="M28,25 Q45,17 63,24" fill="none" stroke="#2B2540" stroke-width="5" stroke-linecap="round"/>
+<path d="M28,25 Q45,17 63,24" fill="none" stroke="url(#gold)" stroke-width="2.8" stroke-linecap="round"/>
+<polygon points="48,16.8 51,21 48,25 45,21" fill="url(#gem)" stroke="#2B2540" stroke-width="1.2" stroke-linejoin="round"/>
+<ellipse cx="45" cy="9.5" rx="13" ry="3.5" fill="none" stroke="#FFF4C2" stroke-width="6" opacity="0.5"/>
+<ellipse cx="45" cy="9.5" rx="13" ry="3.5" fill="none" stroke="#2B2540" stroke-width="4.5"/>
+<ellipse cx="45" cy="9.5" rx="13" ry="3.5" fill="none" stroke="url(#gold)" stroke-width="2.5"/>
+<path d="M70,48 L71,50.5 L73.5,51.5 L71,52.5 L70,55 L69,52.5 L66.5,51.5 L69,50.5 Z" fill="#FFF3A6"/>
+<path d="M22,44 L22.8,46 L24.8,46.8 L22.8,47.6 L22,49.6 L21.2,47.6 L19.2,46.8 L21.2,46 Z" fill="#FFF3A6"/>
+</g>
+<g id="face-normal">
+<path d="M47,30.5 L52.5,32" stroke="#2B2540" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M56.5,31.8 L61,30.5" stroke="#2B2540" stroke-width="1.5" stroke-linecap="round"/>
+<ellipse cx="50" cy="36" rx="2.2" ry="3" fill="#2B2540"/>
+<ellipse cx="58.5" cy="35.5" rx="2" ry="2.8" fill="#2B2540"/>
+<circle cx="50.8" cy="34.8" r="0.9" fill="#FFFFFF"/>
+<circle cx="59.2" cy="34.4" r="0.8" fill="#FFFFFF"/>
+<path d="M52,41.5 Q55,45.5 58.5,41 Z" fill="#8A3A4A" stroke="#2B2540" stroke-width="1.2" stroke-linejoin="round"/>
+<ellipse cx="46" cy="40.5" rx="2.5" ry="1.4" fill="#FF8FA8" opacity="0.6"/>
+<ellipse cx="62" cy="39.5" rx="1.8" ry="1.2" fill="#FF8FA8" opacity="0.6"/>
+</g>
+<g id="face-sad">
+<path d="M47.5,32 L52,30.5" stroke="#2B2540" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M56.5,30.5 L60.5,32" stroke="#2B2540" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M47.5,35.5 L52.5,35.5 Q52.5,38.5 50,38.5 Q47.5,38.5 47.5,35.5 Z" fill="#2B2540"/>
+<path d="M56.5,35 L60.5,35 Q60.5,38 58.5,38 Q56.5,38 56.5,35 Z" fill="#2B2540"/>
+<path d="M52.5,44 Q55,41.5 57.5,44" fill="none" stroke="#2B2540" stroke-width="1.4" stroke-linecap="round"/>
+<ellipse cx="46" cy="40.5" rx="2.3" ry="1.2" fill="#FF8FA8" opacity="0.35"/>
+<ellipse cx="62" cy="39.5" rx="1.6" ry="1" fill="#FF8FA8" opacity="0.35"/>
+<path d="M62,28 Q60.5,30.5 62,31.5 Q63.5,30.5 62,28 Z" fill="#9FDFFF" stroke="#2B2540" stroke-width="0.8"/>
+</g>
+<g id="face-dead">
+<path d="M48,34 L52,38 M52,34 L48,38" stroke="#2B2540" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M56.7,33.6 L60.3,37.2 M60.3,33.6 L56.7,37.2" stroke="#2B2540" stroke-width="1.6" stroke-linecap="round"/>
+<ellipse cx="55" cy="43" rx="1.5" ry="1.2" fill="#8A3A4A" stroke="#2B2540" stroke-width="1"/>
+</g>
+<g id="weapon">
+<polygon points="63,60.2 73.9,33.8 78,30 78.5,35.6 68.6,62.4" fill="#FFF4C2" stroke="#FFF4C2" stroke-width="3" opacity="0.45" stroke-linejoin="round"/>
+<polygon points="63,60.2 73.9,33.8 78,30 78.5,35.6 68.6,62.4" fill="url(#blade)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<line x1="65.8" y1="60.5" x2="76.2" y2="34" stroke="#F2C14E" stroke-width="1"/>
+<line x1="65.8" y1="61.3" x2="62.3" y2="70.3" stroke="#2B2540" stroke-width="4" stroke-linecap="round"/>
+<line x1="65.8" y1="61.3" x2="62.3" y2="70.3" stroke="#8A5A2E" stroke-width="2" stroke-linecap="round"/>
+<path d="M59.3,58.8 Q65.8,63 72.3,63.8" fill="none" stroke="#2B2540" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M59.3,58.8 Q65.8,63 72.3,63.8" fill="none" stroke="url(#gold)" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="65.8" cy="61.6" r="1.8" fill="url(#gem)" stroke="#2B2540" stroke-width="1"/>
+<circle cx="62" cy="71" r="2" fill="url(#gold)" stroke="#2B2540" stroke-width="1.5"/>
+<circle cx="64" cy="66" r="3.8" fill="url(#gold)" stroke="#2B2540" stroke-width="2"/>
+<path d="M61.5,65 Q64,64 66.5,66" fill="none" stroke="#D99A1E" stroke-width="1"/>
+</g>
+</svg>

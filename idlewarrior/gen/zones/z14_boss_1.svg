@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="body" cx="45%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#FFB347"/>
+      <stop offset="55%" stop-color="#F26A2E"/>
+      <stop offset="100%" stop-color="#C4302B"/>
+    </radialGradient>
+    <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#FFE45C"/>
+      <stop offset="45%" stop-color="#FF9A2E"/>
+      <stop offset="100%" stop-color="#E8392B"/>
+    </linearGradient>
+    <linearGradient id="tail" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F26A2E"/>
+      <stop offset="60%" stop-color="#FF9A2E"/>
+      <stop offset="100%" stop-color="#FFE45C"/>
+    </linearGradient>
+    <radialGradient id="ball" cx="40%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#FFFBD0"/>
+      <stop offset="40%" stop-color="#FFE45C"/>
+      <stop offset="100%" stop-color="#FF7A1E"/>
+    </radialGradient>
+    <radialGradient id="pool" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFD24A"/>
+      <stop offset="60%" stop-color="#F26A2E"/>
+      <stop offset="100%" stop-color="#9E2A22"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFE98A"/>
+      <stop offset="100%" stop-color="#E0A21E"/>
+    </linearGradient>
+    <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6A5A78"/>
+      <stop offset="100%" stop-color="#3E3450"/>
+    </linearGradient>
+  </defs>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- lava pool -->
+    <ellipse cx="50" cy="91" rx="32" ry="5" fill="url(#pool)"/>
+
+    <!-- back flame hair / mane -->
+    <path d="M30 34 C24 26 28 18 26 10 C32 14 34 18 35 20 C34 12 38 6 42 2 C43 8 45 12 47 14 C48 8 53 4 58 3 C56 9 58 13 60 16 C63 12 68 11 72 10 C69 16 70 22 68 28 C74 28 78 32 80 36 C74 36 70 40 66 42 L34 44 Z" fill="url(#flame)"/>
+
+    <!-- back arm (right side) -->
+    <path d="M64 50 C72 50 78 56 78 64 C78 68 74 70 71 68 C70 62 66 58 62 58 Z" fill="url(#body)"/>
+    <rect x="70" y="62" width="9" height="5" rx="2" fill="url(#gold)"/>
+    <circle cx="74" cy="71" r="4.5" fill="#E8502B"/>
+
+    <!-- flame tail -->
+    <path d="M37 66 L63 66 C70 74 70 82 64 88 C62 84 60 84 58 88 C56 92 52 93 50 89 C48 93 42 92 41 88 C38 90 34 88 34 84 C33 78 34 72 37 66 Z" fill="url(#tail)"/>
+    <path d="M44 76 C46 80 46 84 44 86 M56 76 C54 80 55 84 57 86" fill="none" stroke-width="1.4"/>
+
+    <!-- torso -->
+    <path d="M33 52 C33 43 67 43 67 52 L63 68 C56 71 44 71 37 68 Z" fill="url(#body)"/>
+    <path d="M42 54 C45 57 49 57 50 54 M50 54 C51 57 55 57 58 54" fill="none" stroke="#B8352A" stroke-width="1.4"/>
+    <!-- belt -->
+    <path d="M36 64 C45 68 55 68 64 64 L63 69 C55 73 45 73 37 69 Z" fill="url(#gold)"/>
+    <polygon points="50,64 54,68 50,72 46,68" fill="#E8392B" stroke-width="1.6"/>
+
+    <!-- shoulder pauldrons -->
+    <path d="M58 44 C64 40 72 42 72 49 C68 51 62 51 58 49 Z" fill="url(#rock)"/>
+    <path d="M62 46 L65 48 L68 46" fill="none" stroke="#FF9A2E" stroke-width="1.2"/>
+
+    <!-- head -->
+    <path d="M32 32 C32 21 40 16 48 16 C57 16 64 22 64 32 C64 42 57 47 48 47 C39 47 32 42 32 32 Z" fill="url(#body)"/>
+
+    <!-- horns -->
+    <path d="M36 22 C30 18 28 12 30 6 C33 12 37 14 41 18 Z" fill="url(#gold)"/>
+    <path d="M58 19 C62 14 64 9 63 4 C67 9 68 16 63 23 Z" fill="url(#gold)"/>
+
+    <!-- crown -->
+    <path d="M38 22 L40 15 L44 19 L48 12 L52 19 L56 15 L58 22 C51 20 45 20 38 22 Z" fill="url(#gold)"/>
+    <circle cx="48" cy="18.5" r="1.6" fill="#E8392B" stroke-width="1"/>
+
+    <!-- brows -->
+    <path d="M36 27 L44 29.5" fill="none" stroke-width="2.4"/>
+    <path d="M48 29.5 L56 27" fill="none" stroke-width="2.4"/>
+
+    <!-- eyes (looking left) -->
+    <ellipse cx="40" cy="33" rx="3.6" ry="4" fill="#FFF7C2"/>
+    <ellipse cx="52" cy="33" rx="3.6" ry="4" fill="#FFF7C2"/>
+    <ellipse cx="38.8" cy="33.6" rx="1.8" ry="2.4" fill="#FF8A1E" stroke="none"/>
+    <ellipse cx="50.8" cy="33.6" rx="1.8" ry="2.4" fill="#FF8A1E" stroke="none"/>
+    <circle cx="38.2" cy="32.4" r="0.8" fill="#FFFFFF" stroke="none"/>
+    <circle cx="50.2" cy="32.4" r="0.8" fill="#FFFFFF" stroke="none"/>
+
+    <!-- mouth with fangs -->
+    <path d="M39 40 C42 43 48 43 50 40 Z" fill="#7A1E2A" stroke-width="1.6"/>
+    <polygon points="41,40.4 42.4,42.6 43.6,40.6" fill="#FFFFFF" stroke-width="1"/>
+    <polygon points="46,40.6 47.2,42.6 48.4,40.4" fill="#FFFFFF" stroke-width="1"/>
+
+    <!-- cheek glow -->
+    <ellipse cx="57" cy="38" rx="2.6" ry="1.6" fill="#FFD24A" stroke="none" opacity="0.8"/>
+
+    <!-- front arm raised with fireball -->
+    <path d="M38 48 C30 48 24 52 22 58 C24 61 27 61 29 58 C31 55 34 54 38 55 Z" fill="url(#body)"/>
+    <path d="M28 44 C34 40 42 42 42 49 C38 51 32 51 28 49 Z" fill="url(#rock)"/>
+    <path d="M32 46 L35 48 L38 46" fill="none" stroke="#FF9A2E" stroke-width="1.2"/>
+    <rect x="20" y="54" width="9" height="5" rx="2" fill="url(#gold)" transform="rotate(-20 24 56)"/>
+
+    <!-- fireball -->
+    <path d="M10 50 C8 44 12 40 14 36 C15 40 17 40 18 38 C20 41 22 40 23 37 C26 42 27 46 26 50 C26 56 21 60 17 60 C12 60 9 56 10 50 Z" fill="url(#flame)"/>
+    <circle cx="18" cy="51" r="6" fill="url(#ball)"/>
+    <circle cx="22" cy="58" r="3.8" fill="#E8502B"/>
+  </g>
+
+  <!-- embers -->
+  <g fill="#FFD24A" stroke="#2B2540" stroke-width="1">
+    <circle cx="82" cy="24" r="1.6"/>
+    <circle cx="18" cy="24" r="1.3"/>
+    <circle cx="86" cy="80" r="1.4"/>
+    <circle cx="14" cy="78" r="1.6"/>
+  </g>
+</svg>

@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <radialGradient id="body" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#9B6BE0"/>
+      <stop offset="0.6" stop-color="#6A3DB8"/>
+      <stop offset="1" stop-color="#3F2580"/>
+    </radialGradient>
+    <radialGradient id="belly" cx="0.4" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#D9C2FF"/>
+      <stop offset="1" stop-color="#A98AE6"/>
+    </radialGradient>
+    <radialGradient id="void" cx="0.45" cy="0.5" r="0.6">
+      <stop offset="0" stop-color="#2FE0D0"/>
+      <stop offset="0.35" stop-color="#2A1E6E"/>
+      <stop offset="1" stop-color="#120B2E"/>
+    </radialGradient>
+    <linearGradient id="shard" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B8FFF6"/>
+      <stop offset="1" stop-color="#22B8C8"/>
+    </linearGradient>
+    <linearGradient id="horn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE9A8"/>
+      <stop offset="1" stop-color="#E0A040"/>
+    </linearGradient>
+    <radialGradient id="eye" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#FFFBD0"/>
+      <stop offset="1" stop-color="#FFC838"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#5FF5E6" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#5FF5E6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="54" cy="92" rx="34" ry="4" fill="#2B2540" opacity="0.25"/>
+
+  <!-- rift glow behind -->
+  <ellipse cx="70" cy="30" rx="22" ry="20" fill="url(#glow)"/>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tentacles back -->
+    <path d="M80,72 C92,76 98,64 94,54 C92,49 86,52 88,57 C90,63 85,66 79,64 Z" fill="#5A33A0"/>
+    <path d="M78,52 C88,48 92,38 88,32 C86,29 82,31 84,35 C85,40 82,44 76,46 Z" fill="#5A33A0"/>
+    <circle cx="92" cy="59" r="1.3" fill="#5FF5E6" stroke-width="1"/>
+    <circle cx="87" cy="38" r="1.2" fill="#5FF5E6" stroke-width="1"/>
+
+    <!-- back spikes -->
+    <polygon points="72,28 80,22 78,33" fill="url(#shard)"/>
+    <polygon points="80,38 90,36 84,45" fill="url(#shard)"/>
+
+    <!-- feet -->
+    <ellipse cx="40" cy="87" rx="9" ry="5" fill="#4A2B8F"/>
+    <ellipse cx="65" cy="87" rx="9" ry="5" fill="#4A2B8F"/>
+
+    <!-- body -->
+    <path d="M24,60 C22,38 38,24 56,24 C76,24 86,40 86,58 C86,76 74,88 56,88 C38,88 26,80 24,60 Z" fill="url(#body)"/>
+
+    <!-- belly -->
+    <path d="M44,74 C50,84 66,86 74,78 C78,72 76,66 70,66 C62,72 52,72 44,74 Z" fill="url(#belly)" stroke-width="1.5"/>
+
+    <!-- horns -->
+    <path d="M38,31 C30,24 26,15 30,7 C34,15 41,20 47,26 Z" fill="url(#horn)"/>
+    <path d="M62,27 C66,17 74,11 82,13 C75,18 71,24 69,32 Z" fill="url(#horn)"/>
+    <polygon points="50,25 53,15 57,24" fill="url(#shard)"/>
+
+    <!-- maw -->
+    <path d="M25,55 C34,50 47,53 51,62 C47,73 34,77 25,71 C22,66 22,60 25,55 Z" fill="url(#void)"/>
+    <!-- teeth -->
+    <polygon points="28,55 31,60 33,54" fill="#FFF6E6" stroke-width="1.3"/>
+    <polygon points="35,53 38,59 41,54" fill="#FFF6E6" stroke-width="1.3"/>
+    <polygon points="43,55 45,61 48,58" fill="#FFF6E6" stroke-width="1.3"/>
+    <polygon points="29,72 32,66 34,73" fill="#FFF6E6" stroke-width="1.3"/>
+    <polygon points="37,73 40,67 43,72" fill="#FFF6E6" stroke-width="1.3"/>
+
+    <!-- arm with claw -->
+    <path d="M50,76 C44,78 38,80 33,82 C30,83 30,87 34,87 C40,86 46,84 52,81 Z" fill="#5A33A0"/>
+    <polygon points="33,82 28,80 31,84" fill="#FFF6E6" stroke-width="1.2"/>
+    <polygon points="32,86 27,87 31,88" fill="#FFF6E6" stroke-width="1.2"/>
+
+    <!-- eyes -->
+    <circle cx="40" cy="41" r="7" fill="url(#eye)"/>
+    <ellipse cx="38.5" cy="41" rx="1.8" ry="5" fill="#2B2540" stroke="none"/>
+    <circle cx="56" cy="36" r="3.6" fill="url(#eye)"/>
+    <ellipse cx="55.2" cy="36" rx="1" ry="2.6" fill="#2B2540" stroke="none"/>
+    <circle cx="56" cy="46" r="3" fill="url(#eye)"/>
+    <ellipse cx="55.3" cy="46" rx="0.9" ry="2.1" fill="#2B2540" stroke="none"/>
+    <!-- angry brow -->
+    <path d="M31,33 L46,36" fill="none" stroke-width="2.5"/>
+
+    <!-- floating rift shards -->
+    <polygon points="14,30 19,24 21,33 16,36" fill="url(#shard)"/>
+    <polygon points="88,16 93,12 94,20" fill="url(#shard)"/>
+    <polygon points="12,74 16,70 17,78" fill="url(#shard)"/>
+  </g>
+
+  <!-- body rift crack -->
+  <path d="M72,40 L67,50 L73,56 L68,68" fill="none" stroke="#2B2540" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M72,40 L67,50 L73,56 L68,68" fill="none" stroke="#5FF5E6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- stars inside maw -->
+  <circle cx="32" cy="63" r="1" fill="#FFFFFF"/>
+  <circle cx="40" cy="65" r="0.8" fill="#B8FFF6"/>
+  <circle cx="45" cy="63" r="0.6" fill="#FFFFFF"/>
+  <circle cx="36" cy="68" r="0.6" fill="#FFE9A8"/>
+
+  <!-- highlights -->
+  <ellipse cx="44" cy="30" rx="5" ry="2.2" fill="#FFFFFF" opacity="0.35" transform="rotate(-20 44 30)"/>
+  <circle cx="42" cy="38.5" r="1.6" fill="#FFFFFF"/>
+  <circle cx="57" cy="34.8" r="0.8" fill="#FFFFFF"/>
+  <circle cx="57" cy="45" r="0.7" fill="#FFFFFF"/>
+  <circle cx="17" cy="28" r="0.9" fill="#FFFFFF"/>
+</svg>

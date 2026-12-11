@@ -1,0 +1,53 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="gl" cx="50%" cy="50%" r="50%">
+<stop offset="0%" stop-color="#FFD36B" stop-opacity="0.7"/>
+<stop offset="60%" stop-color="#FFB13B" stop-opacity="0.25"/>
+<stop offset="100%" stop-color="#FF9A1F" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="bt" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#FFE08A"/>
+<stop offset="55%" stop-color="#F5A623"/>
+<stop offset="100%" stop-color="#C96A12"/>
+</linearGradient>
+<linearGradient id="dk" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#8A3B1E"/>
+<stop offset="100%" stop-color="#5A2414"/>
+</linearGradient>
+<radialGradient id="gem" cx="40%" cy="35%" r="60%">
+<stop offset="0%" stop-color="#FFF6D0"/>
+<stop offset="50%" stop-color="#FF6A3D"/>
+<stop offset="100%" stop-color="#B22A1A"/>
+</radialGradient>
+</defs>
+<ellipse cx="50" cy="52" rx="46" ry="44" fill="url(#gl)"/>
+<ellipse cx="50" cy="92" rx="34" ry="4" fill="#2B2540" opacity="0.25"/>
+<!-- wings at cuff -->
+<path d="M30 22 Q14 14 8 22 Q16 24 12 30 Q20 30 18 36 Q26 34 30 34 Z" fill="#FFF1C2" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<path d="M68 22 Q84 14 90 22 Q82 24 86 30 Q78 30 80 36 Q72 34 68 34 Z" fill="#FFF1C2" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<!-- boot body -->
+<path d="M30 20 L68 20 L66 58 Q66 64 72 66 L84 70 Q92 73 91 82 L90 88 Q90 91 86 91 L30 91 Q24 91 24 85 L26 60 Z" fill="url(#bt)" stroke="#2B2540" stroke-width="2.2" stroke-linejoin="round"/>
+<!-- sole -->
+<path d="M24 84 L91 84 L90 88 Q90 92 86 92 L29 92 Q24 92 24 87 Z" fill="url(#dk)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<!-- cuff -->
+<path d="M27 16 Q49 10 71 16 L70 28 Q49 23 28 28 Z" fill="#FFE9A6" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<!-- straps -->
+<path d="M27 44 Q47 40 67 44 L67 51 Q47 47 27 51 Z" fill="url(#dk)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<path d="M30 66 Q50 62 70 68 L74 74 Q50 68 29 73 Z" fill="url(#dk)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<!-- toe cap -->
+<path d="M72 66 L84 70 Q92 73 91 82 L80 82 Q80 72 72 66 Z" fill="#FFE08A" stroke="#2B2540" stroke-width="1.8" stroke-linejoin="round"/>
+<!-- phoenix gem emblem -->
+<circle cx="47" cy="34" r="6.5" fill="url(#gem)" stroke="#2B2540" stroke-width="2"/>
+<path d="M44 33 Q46 30 47 31 Q48 29 50 32" fill="none" stroke="#FFF6D0" stroke-width="1.2" stroke-linecap="round"/>
+<!-- buckle -->
+<rect x="43" y="43" width="8" height="7" rx="1.5" fill="#FFE9A6" stroke="#2B2540" stroke-width="1.6"/>
+<!-- highlight -->
+<path d="M33 30 Q31 45 32 60" fill="none" stroke="#FFF6D0" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+<path d="M33 56 Q33 60 33 63" fill="none" stroke="#FFF6D0" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+<!-- sparkles -->
+<path d="M84 44 L86 49 L91 51 L86 53 L84 58 L82 53 L77 51 L82 49 Z" fill="#FFF6D0" stroke="#F5A623" stroke-width="0.8"/>
+<path d="M14 56 L15.5 60 L19 61 L15.5 62 L14 66 L12.5 62 L9 61 L12.5 60 Z" fill="#FFF6D0" stroke="#F5A623" stroke-width="0.8"/>
+<circle cx="50" cy="6" r="1.8" fill="#FFF6D0"/>
+<circle cx="20" cy="44" r="1.3" fill="#FFE08A"/>
+<circle cx="80" cy="10" r="1.5" fill="#FFE08A"/>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="b" cx="0.4" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#f2fdff"/>
+<stop offset="0.6" stop-color="#9fe3f7"/>
+<stop offset="1" stop-color="#5fb4e0"/>
+</radialGradient>
+<linearGradient id="c" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#e8fbff"/>
+<stop offset="1" stop-color="#7ccbec"/>
+</linearGradient>
+</defs>
+<ellipse cx="52" cy="92" rx="22" ry="3.5" fill="#2B2540" opacity="0.2"/>
+<g transform="rotate(-12 58 92)">
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="40,30 44,10 52,26 58,6 63,26 72,12 70,32" fill="url(#c)"/>
+<path d="M30,50 C30,32 44,24 56,24 C70,24 78,34 78,50 C78,62 74,70 70,76 L74,90 L64,84 L58,92 L52,82 L44,90 L42,78 C34,72 30,62 30,50 Z" fill="url(#b)"/>
+<path d="M72,54 C80,50 84,42 86,34 C82,40 78,44 74,46" fill="url(#c)"/>
+<path d="M34,60 C26,58 22,52 20,44 L26,44 L24,37 L30,42 L32,36 L35,48" fill="url(#c)"/>
+<polygon points="14,40 18,31 24,38 20,47" fill="#e8fbff"/>
+<path d="M37,44 L46,48 L37,52" fill="none" stroke-width="2.6"/>
+<path d="M63,44 L54,48 L63,52" fill="none" stroke-width="2.6"/>
+<path d="M35,39 L46,36" fill="none"/>
+<path d="M54,36 L63,39" fill="none"/>
+<path d="M42,61 Q48,56 54,61 Q52,66 48,64.5 Q44,66 42,61 Z" fill="#2B2540"/>
+<path d="M43.5,60 L45.5,62 L47.5,59 L49.5,62 L51.5,59 L53,60.5" fill="#fff" stroke-width="1"/>
+</g>
+<ellipse cx="36" cy="56" rx="3" ry="1.6" fill="#ffb3d1" opacity="0.7"/>
+<ellipse cx="65" cy="56" rx="3" ry="1.6" fill="#ffb3d1" opacity="0.7"/>
+<path d="M60,30 Q68,32 72,40" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.8"/>
+</g>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M24,18 C22,22 20,25 20,27.5 C20,30 22,31 24,31 C26,31 28,30 28,27.5 C28,25 26,22 24,18 Z" fill="#9fe3f7"/>
+<polygon points="86,14 88,20 94,22 88,24 86,30 84,24 78,22 84,20" fill="#fff6a8"/>
+<polygon points="92,36 93,39 96,40 93,41 92,44 91,41 88,40 91,39" fill="#fff6a8"/>
+<line x1="80" y1="46" x2="88" y2="50" fill="none"/>
+<line x1="78" y1="34" x2="82" y2="30" fill="none"/>
+</g>
+<circle cx="23" cy="24.5" r="1" fill="#fff"/>
+<circle cx="14" cy="60" r="1.5" fill="#e8fbff" stroke="#2B2540" stroke-width="1"/>
+<circle cx="94" cy="56" r="1.2" fill="#e8fbff" stroke="#2B2540" stroke-width="1"/>
+</svg>

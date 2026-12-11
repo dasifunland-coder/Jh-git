@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="gem" cx="45%" cy="60%" r="60%">
+      <stop offset="0" stop-color="#FFF6C2"/>
+      <stop offset="0.35" stop-color="#FFB347"/>
+      <stop offset="0.75" stop-color="#F0503C"/>
+      <stop offset="1" stop-color="#A3226B"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE58A"/>
+      <stop offset="1" stop-color="#D9932E"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="1" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#FFC14D"/>
+      <stop offset="0.6" stop-color="#F2643A"/>
+      <stop offset="1" stop-color="#9B4DE0"/>
+    </linearGradient>
+    <linearGradient id="wingR" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFC14D"/>
+      <stop offset="0.6" stop-color="#F2643A"/>
+      <stop offset="1" stop-color="#9B4DE0"/>
+    </linearGradient>
+    <radialGradient id="aura" cx="50%" cy="60%" r="50%">
+      <stop offset="0" stop-color="#C77DFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#C77DFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="50" cy="60" rx="46" ry="38" fill="url(#aura)"/>
+  <!-- wings -->
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round">
+    <path d="M26 58 C18 48 10 40 3 36 C8 46 6 50 12 54 C6 56 6 60 4 64 C12 64 16 66 24 70 Z" fill="url(#wing)"/>
+    <path d="M74 58 C82 48 90 40 97 36 C92 46 94 50 88 54 C94 56 94 60 96 64 C88 64 84 66 76 70 Z" fill="url(#wingR)"/>
+  </g>
+  <!-- bail -->
+  <circle cx="50" cy="9" r="5" fill="none" stroke="#2B2540" stroke-width="5"/>
+  <circle cx="50" cy="9" r="5" fill="none" stroke="url(#gold)" stroke-width="2.5"/>
+  <!-- frame -->
+  <path d="M50 13 C58 26 79 48 79 65 C79 82 66 92 50 92 C34 92 21 82 21 65 C21 48 42 26 50 13 Z" fill="url(#gold)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <!-- gem -->
+  <path d="M50 22 C56 33 71 51 71 65 C71 77 62 84 50 84 C38 84 29 77 29 65 C29 51 44 33 50 22 Z" fill="url(#gem)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <!-- inner flame -->
+  <path d="M50 78 C42 78 38 72 40 65 C42 60 45 60 45 55 C49 58 49 62 48 64 C51 61 53 56 52 50 C58 55 61 62 60 68 C59 74 55 78 50 78 Z" fill="#FFF1B8" opacity="0.85"/>
+  <!-- highlight -->
+  <path d="M40 52 C42 45 46 38 49 33" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="38" cy="58" r="2" fill="#FFFFFF" opacity="0.9"/>
+  <!-- frame gems -->
+  <circle cx="50" cy="18" r="2.6" fill="#B46BFF" stroke="#2B2540" stroke-width="1.5"/>
+  <circle cx="24" cy="70" r="2.4" fill="#B46BFF" stroke="#2B2540" stroke-width="1.5"/>
+  <circle cx="76" cy="70" r="2.4" fill="#B46BFF" stroke="#2B2540" stroke-width="1.5"/>
+  <!-- sparkles -->
+  <path d="M84 20 L86 26 L92 28 L86 30 L84 36 L82 30 L76 28 L82 26 Z" fill="#D8A8FF" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M16 18 L17.3 22 L21 23 L17.3 24 L16 28 L14.7 24 L11 23 L14.7 22 Z" fill="#D8A8FF" stroke="#2B2540" stroke-width="1.2" stroke-linejoin="round"/>
+  <circle cx="88" cy="80" r="2" fill="#C77DFF"/>
+  <circle cx="11" cy="82" r="1.6" fill="#C77DFF"/>
+</svg>
