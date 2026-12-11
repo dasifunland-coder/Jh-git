@@ -269,6 +269,7 @@ public class WarriorService extends Service implements MenuPanel.Host {
             case MenuPanel.UP_ATK: m = s.upgrade(0); break;
             case MenuPanel.UP_HP: m = s.upgrade(1); break;
             case MenuPanel.UP_CRIT: m = s.upgrade(2); break;
+            case MenuPanel.UP_SPD: m = s.upgrade(3); break;
             case MenuPanel.REBIRTH:
                 // 되돌릴 수 없으므로 4초 안에 두 번 눌러야 실행한다
                 if (s.rebirthGain() > 0 && SystemClock.uptimeMillis() - rebirthAskedAt > 4000) {
@@ -281,7 +282,8 @@ public class WarriorService extends Service implements MenuPanel.Host {
                 break;
             default: return;
         }
-        Game.vibrate(this, 20);
+        // 누르고 있어서 반복되는 훈련은 처음 한 번만 진동한다
+        if (!menu.repeating()) Game.vibrate(this, 20);
         Game.save(this);
         Game.clearIfFine(this);
         menu.refresh(s, m);

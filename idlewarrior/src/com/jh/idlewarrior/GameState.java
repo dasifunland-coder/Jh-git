@@ -47,7 +47,7 @@ public class GameState {
 
     // 저장되는 값
     public long lastSeen;
-    public int level = 1, stage = 1, kills, atkUp, hpUp, critUp;
+    public int level = 1, stage = 1, kills, atkUp, hpUp, critUp, spdUp;
     public int wLv, wRar = -1, aLv, aRar = -1, cLv, cRar = -1;
     public long totalKills;
     public double gold, exp;
@@ -100,7 +100,7 @@ public class GameState {
         if (gain == 0) return "스테이지 " + REBIRTH_STAGE + "부터 환생할 수 있어요";
         souls += gain;
         rebirths++;
-        level = 1; stage = 1; kills = 0; atkUp = 0; hpUp = 0; critUp = 0;
+        level = 1; stage = 1; kills = 0; atkUp = 0; hpUp = 0; critUp = 0; spdUp = 0;
         wLv = aLv = cLv = 0; wRar = aRar = cRar = -1;
         gold = 0; exp = 0; boss = false; dead = false;
         hp = maxHp();
@@ -127,9 +127,18 @@ public class GameState {
 
     public double critChance() { return 0.05 + 0.01 * critUp; }
 
+    public static final int SPD_MAX = 30;
+
+    /** 한 번 휘두르는 데 걸리는 시간(초). 공격속도 훈련 한 번에 3%씩 빨라진다. */
+    public double atkInterval() { return 0.8 / (1 + 0.03 * spdUp); }
+
+    /** 1초에 휘두르는 횟수. */
+    public double atkSpeed() { return 1 / atkInterval(); }
+
     public double upCost(int kind) {
         if (kind == 0) return 10 * Math.pow(1.13, atkUp);
         if (kind == 1) return 10 * Math.pow(1.13, hpUp);
+        if (kind == 3) return 80 * Math.pow(1.25, spdUp);
         return 60 * Math.pow(1.3, critUp);
     }
 
@@ -171,7 +180,7 @@ public class GameState {
         if (castSkills(dt)) return;
         wT -= dt;
         if (wT <= 0) {
-            wT = 0.8;
+            wT = atkInterval();
             boolean crit = rnd.nextDouble() < critChance();
             double dmg = atk() * (0.9 + 0.2 * rnd.nextDouble()) * (crit ? 2 : 1);
             monHp -= dmg;
@@ -321,7 +330,7 @@ public class GameState {
         double mult = (m0 + hungerMult()) / 2 / hungerMult();
         double avg = atk() * mult * (1 + critChance());
         double hits = Math.ceil(monHpAt(stage) / avg);
-        double killTime = hits * 0.8 + 0.6;
+        double killTime = hits * atkInterval() + 0.6;
         // 버티지 못하는 스테이지라면 쓰러지는 시간만큼 느려진다
         double taken = monAtkAt(stage) * killTime / 1.4;
         if (taken > maxHp() * 0.5) killTime += 4 * taken / maxHp();
@@ -368,12 +377,15 @@ public class GameState {
 
     public String upgrade(int kind) {
         if (kind == 2 && critUp >= 45) return "치명타는 최대예요!";
+        if (kind == 3 && spdUp >= SPD_MAX) return "공격속도는 최대예요!";
         double c = upCost(kind);
         if (gold < c) return "골드가 부족해요 (" + fmt(c) + "G 필요)";
         gold -= c;
         if (kind == 0) atkUp++;
         else if (kind == 1) { hpUp++; hp = Math.min(maxHp(), hp + 30); }
+        else if (kind == 3) spdUp++;
         else critUp++;
+        if (kind == 3) return "공격속도 훈련 완료!";
         return kind == 0 ? "공격 훈련 완료!" : kind == 1 ? "체력 훈련 완료!" : "치명타 훈련 완료!";
     }
 

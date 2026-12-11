@@ -4,7 +4,10 @@ import android.content.Context;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -17,13 +20,13 @@ public class MenuPanel extends LinearLayout {
         void close();
     }
 
-    public static final int FEED = 0, CHEER = 1, UP_ATK = 2, UP_HP = 3, UP_CRIT = 4, REBIRTH = 5;
+    public static final int FEED = 0, CHEER = 1, UP_ATK = 2, UP_HP = 3, UP_CRIT = 4, REBIRTH = 5, UP_SPD = 6;
 
     private final Host host;
     private final float d;
     private final TextView title, gold, stats, care, msg;
     private final TextView feedBtn, cheerBtn, rebirthBtn, rebirthInfo;
-    private final TextView[] upBtn = new TextView[3], item = new TextView[3];
+    private final TextView[] upBtn = new TextView[4], item = new TextView[3];
     private final ImageView[] icon = new ImageView[3], skill = new ImageView[GameState.SKILL.length];
     private final TextView[] skillLabel = new TextView[GameState.SKILL.length];
 
@@ -78,11 +81,15 @@ public class MenuPanel extends LinearLayout {
         iconTop(cheerBtn, "i_cheer");
         addView(r1, top(4));
 
-        addView(section("훈련 (골드 사용)"), top(10));
+        addView(section("훈련 (골드 사용 · 누르고 있으면 계속 올라요)"), top(10));
         LinearLayout r2 = row();
         upBtn[0] = button(r2, UP_ATK, 0xFFE3ECFF);
         upBtn[1] = button(r2, UP_HP, 0xFFE3ECFF);
         upBtn[2] = button(r2, UP_CRIT, 0xFFE3ECFF);
+        upBtn[3] = button(r2, UP_SPD, 0xFFE3ECFF);
+        iconTop(upBtn[3], "i_spd");
+        int[] upId = {UP_ATK, UP_HP, UP_CRIT, UP_SPD};
+        for (int i = 0; i < 4; i++) holdRepeat(upBtn[i], upId[i]);
         iconTop(upBtn[0], "i_atk");
         iconTop(upBtn[1], "i_hp");
         iconTop(upBtn[2], "i_crit");
@@ -133,7 +140,8 @@ public class MenuPanel extends LinearLayout {
         title.setText("Lv." + s.level + " 떠돌이 전사 · " + GameState.ZONE[s.zone()] + " " + s.stage);
         gold.setText(GameState.fmt(s.gold) + " G     경험치 " + (int) (100 * s.exp / s.expNeed()) + "%");
         stats.setText("공격력 " + GameState.fmt(s.atk()) + "  ·  체력 " + GameState.fmt(s.maxHp())
-                + "  ·  치명타 " + Math.round(s.critChance() * 100) + "%");
+                + "  ·  치명타 " + Math.round(s.critChance() * 100) + "%"
+                + "  ·  공격속도 " + String.format(java.util.Locale.US, "%.2f", s.atkSpeed()) + "회/초");
         care.setText("포만감 " + Math.round(s.hunger) + "%" + (s.hungerMult() < 1 ? " (공격력 감소!)" : "")
                 + "  ·  사기 " + Math.round(s.mood) + "%" + (s.moodMult() > 1 ? " (보상 +20%)" : s.moodMult() < 1 ? " (보상 감소!)" : ""));
         String m = message != null ? message : s.need();
@@ -143,6 +151,8 @@ public class MenuPanel extends LinearLayout {
         upBtn[0].setText("공격 " + s.atkUp + "\n" + GameState.fmt(s.upCost(0)) + " G");
         upBtn[1].setText("체력 " + s.hpUp + "\n" + GameState.fmt(s.upCost(1)) + " G");
         upBtn[2].setText(s.critUp >= 45 ? "치명타\n최대" : "치명타 " + s.critUp + "\n" + GameState.fmt(s.upCost(2)) + " G");
+        upBtn[3].setText(s.spdUp >= GameState.SPD_MAX ? "속도\n최대" : "속도 " + s.spdUp + "\n" + GameState.fmt(s.upCost(3)) + " G");
+        upBtn[3].setAlpha(s.gold >= s.upCost(3) && s.spdUp < GameState.SPD_MAX ? 1f : 0.45f);
         for (int i = 0; i < 3; i++) {
             upBtn[i].setAlpha(s.gold >= s.upCost(i) && !(i == 2 && s.critUp >= 45) ? 1f : 0.45f);
             String desc = s.itemDesc(i);
@@ -164,6 +174,53 @@ public class MenuPanel extends LinearLayout {
                 + (s.pets() > 0 ? " · " + GameState.PET[s.pets() - 1] : ""));
         rebirthBtn.setText(gain > 0 ? "환생하기\n영혼석 +" + gain : "환생\n스테이지 " + GameState.REBIRTH_STAGE + "부터");
         rebirthBtn.setAlpha(gain > 0 ? 1f : 0.45f);
+    }
+
+    // ---------- 누르고 있으면 반복 ----------
+
+    private final Handler hold = new Handler(Looper.getMainLooper());
+    private Runnable holdTask;
+    private boolean repeating;
+
+    /** 지금 실행 중인 동작이 누르고 있어서 반복된 것인지. */
+    public boolean repeating() { return repeating; }
+
+    /** 누르면 한 번, 계속 누르고 있으면 0.4초 뒤부터 빠르게 반복한다. 손을 떼면 멈춘다. */
+    private void holdRepeat(final View b, final int id) {
+        b.setOnClickListener(null);
+        b.setClickable(true);
+        b.setOnTouchListener(new OnTouchListener() {
+            @Override public boolean onTouch(View v, MotionEvent e) {
+                int a = e.getActionMasked();
+                if (a == MotionEvent.ACTION_DOWN) {
+                    stopHold();
+                    host.act(id);
+                    holdTask = new Runnable() {
+                        @Override public void run() {
+                            if (holdTask != this || !isAttachedToWindow()) return;
+                            repeating = true;
+                            host.act(id);
+                            repeating = false;
+                            hold.postDelayed(this, 70);
+                        }
+                    };
+                    hold.postDelayed(holdTask, 400);
+                } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
+                    stopHold();
+                }
+                return true;
+            }
+        });
+    }
+
+    private void stopHold() {
+        if (holdTask != null) hold.removeCallbacks(holdTask);
+        holdTask = null;
+    }
+
+    @Override protected void onDetachedFromWindow() {
+        stopHold();
+        super.onDetachedFromWindow();
     }
 
     // ---------- 뷰 만들기 ----------
