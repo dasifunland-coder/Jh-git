@@ -59,6 +59,8 @@ public class GameState {
     public transient int events;
     private transient double wT, mT, spawnT, reviveT;
     public transient ArrayList<Pop> pops = new ArrayList<>();
+    public transient String speech;
+    public transient double speechAt = -99, nextIdle = 8;
     transient Random rnd = new Random();
 
     public static class Pop {
@@ -121,6 +123,7 @@ public class GameState {
         if (!ready) { ready = true; hp = maxHp(); spawn(); wT = 0.5; }
         time += dt;
         decay(dt);
+        if (!dead && time >= nextIdle) say(hunger <= 0 ? Lines.STARVING : hunger < 30 ? Lines.HUNGRY : Lines.IDLE);
         if (dead) {
             reviveT -= dt;
             if (reviveT <= 0) { dead = false; hp = maxHp(); spawn(); wT = 0.6; }
@@ -128,7 +131,7 @@ public class GameState {
         }
         if (spawnT > 0) {
             spawnT -= dt;
-            if (spawnT <= 0) spawn();
+            if (spawnT <= 0) { spawn(); if (boss) say(Lines.BOSS_START); }
             return;
         }
         wT -= dt;
@@ -153,6 +156,7 @@ public class GameState {
                 if (boss) { boss = false; kills = 0; }
                 events |= EV_DOWN;
                 pop("쓰러졌다…", 0xFFFF6B6B, false, true);
+                say(Lines.DEFEATED);
             }
         }
     }
@@ -167,10 +171,12 @@ public class GameState {
         if (rnd.nextDouble() < (boss ? 0.35 : 0.08)) drop(boss, true);
         hp = Math.min(maxHp(), hp + maxHp() * 0.15);
         if (boss) {
+            boolean zoneCleared = zoneBoss();
             boss = false; kills = 0; stage++;
             hp = maxHp();
             events |= EV_STAGE;
             pop("STAGE " + stage, 0xFF7CF29C, false, true);
+            say(zoneCleared ? Lines.BOSS_WIN : Lines.STAGE_UP);
         } else if (++kills >= KILLS_PER_STAGE) {
             boss = true;
         }
@@ -184,7 +190,7 @@ public class GameState {
         while (exp >= expNeed()) { exp -= expNeed(); level++; up = true; }
         if (up) {
             events |= EV_LEVEL;
-            if (ready) { hp = maxHp(); pop("LEVEL UP!", 0xFF7CE0FF, false, true); }
+            if (ready) { hp = maxHp(); pop("LEVEL UP!", 0xFF7CE0FF, false, true); say(Lines.LEVEL_UP); }
         }
     }
 
@@ -197,11 +203,18 @@ public class GameState {
         if (itemBonus(stage, rar) > itemBonus(curLv, curRar)) {
             if (slot == 0) { wLv = stage; wRar = rar; } else if (slot == 1) { aLv = stage; aRar = rar; } else { cLv = stage; cRar = rar; }
             events |= EV_ITEM;
-            if (show) pop(RARITY[rar] + " " + SLOT[slot] + "!", RARITY_COLOR[rar], false, true);
+            if (show) { pop(RARITY[rar] + " " + SLOT[slot] + "!", RARITY_COLOR[rar], false, true); say(Lines.NEW_ITEM); }
             return true;
         }
         gold += goldAt(stage) * 3 * RARITY_MULT[rar];
         return false;
+    }
+
+    /** 전사가 말풍선으로 한마디 한다. */
+    public void say(String[] set) {
+        speech = Lines.pick(set, rnd);
+        speechAt = time;
+        nextIdle = time + 25 + rnd.nextInt(20);
     }
 
     private void pop(String t, int color, boolean onMonster, boolean big) {
@@ -258,6 +271,7 @@ public class GameState {
         String s = "자리 비운 동안 " + pendKills + "마리 처치! +" + fmt(pendGold) + "G"
                 + (pendItems > 0 ? ", 새 장비 " + pendItems + "개" : "");
         pendKills = 0; pendItems = 0; pendGold = 0; pendExp = 0;
+        say(Lines.WELCOME_BACK);
         return s;
     }
 
@@ -269,12 +283,14 @@ public class GameState {
         if (gold < c) return "골드가 부족해요 (" + fmt(c) + "G 필요)";
         gold -= c;
         hunger = Math.min(100, hunger + 40);
+        say(Lines.FED);
         return "고기를 든든히 먹었어요 🍖";
     }
 
     public String cheer() {
         if (mood >= 95) return "이미 사기가 하늘을 찔러요!";
         mood = 100;
+        say(Lines.CHEERED);
         return "응원을 받고 힘이 솟아요! 📣";
     }
 

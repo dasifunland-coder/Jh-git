@@ -51,10 +51,14 @@ public class RenderTest {
         c.drawColor(0xFFDCE8F2);
         cell(c, ctx, make(1, false, 0.62), 0, 0);
         cell(c, ctx, make(13, false, 0.3), 1, 0);
-        cell(c, ctx, make(27, false, 0.3), 2, 0);
-        cell(c, ctx, make(4, true, 1.65), 0, 1);
+        GameState h = make(27, false, 0.92);
+        h.hunger = 0; h.say(Lines.STARVING);
+        cell(c, ctx, h, 2, 0);
+        GameState d = make(4, true, 1.65);
+        d.hunger = 0; d.hp = 0; d.dead = true; d.say(Lines.DEFEATED);
+        cell(c, ctx, d, 0, 1);
         cell(c, ctx, make(15, true, 0.3), 1, 1);
-        GameState d = make(85, true, 0.3);
+        d = make(85, true, 0.3);
         cell(c, ctx, d, 2, 1);
         save(bmp, "battle.png");
 

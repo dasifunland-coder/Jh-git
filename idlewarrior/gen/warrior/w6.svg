@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="armor" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#C9CEE3"/>
+    </radialGradient>
+    <radialGradient id="skin" cx="45%" cy="40%" r="65%">
+      <stop offset="0" stop-color="#FFE6CF"/>
+      <stop offset="1" stop-color="#F7C9A3"/>
+    </radialGradient>
+    <linearGradient id="cape" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4A7FE6"/>
+      <stop offset="1" stop-color="#2C4FA8"/>
+    </linearGradient>
+    <radialGradient id="shield" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#5B8FF0"/>
+      <stop offset="1" stop-color="#2C4FA8"/>
+    </radialGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#B8C2DA"/>
+    </linearGradient>
+  </defs>
+
+  <g id="body" stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- cape -->
+    <path d="M40 56 Q27 65 21 88 Q30 92 39 88 Q43 74 47 60 Z" fill="url(#cape)"/>
+    <!-- legs -->
+    <rect x="37" y="75" width="8" height="13" rx="3" fill="#C9CEE3"/>
+    <ellipse cx="41" cy="89" rx="6" ry="3" fill="#8A5A3A"/>
+    <rect x="47" y="75" width="8" height="13" rx="3" fill="url(#armor)"/>
+    <ellipse cx="53" cy="89" rx="6.5" ry="3" fill="#A06B45"/>
+    <!-- torso -->
+    <path d="M35 64 Q35 56 46 56 Q57 56 57 64 L57 74 Q57 80 46 80 Q35 80 35 74 Z" fill="url(#armor)"/>
+    <path d="M46 58 L46 72" fill="none" stroke="#F2C14E" stroke-width="2"/>
+    <circle cx="49" cy="65" r="2.5" fill="#F2C14E" stroke-width="1.5"/>
+    <rect x="35" y="72" width="22" height="4" rx="1.5" fill="#F2C14E"/>
+    <!-- front arm -->
+    <path d="M52 60 Q59 60 62.5 64 L60 68.5 Q55 67 51.5 64 Z" fill="url(#armor)"/>
+    <ellipse cx="53.5" cy="60" rx="5" ry="4" fill="#F2C14E"/>
+    <!-- shield -->
+    <path d="M23 61 Q32 56 41 61 Q42 74 32 83 Q22 74 23 61 Z" fill="url(#shield)"/>
+    <path d="M25.5 62.5 Q32 59 38.5 62.5 Q39.5 72.5 32 79.5 Q24.5 72.5 25.5 62.5 Z" fill="none" stroke="#F2C14E" stroke-width="1.6"/>
+    <path d="M32 63 L32 76 M27.5 67.5 L36.5 67.5" fill="none" stroke="#F2C14E" stroke-width="2.4"/>
+    <!-- plume -->
+    <path d="M43 20 Q38 7 26 11 Q33 14 35 22 Z" fill="url(#cape)"/>
+    <!-- helmet -->
+    <circle cx="45" cy="37" r="19" fill="url(#armor)"/>
+    <!-- face opening -->
+    <ellipse cx="51" cy="43" rx="12" ry="10" fill="url(#skin)"/>
+    <!-- hair tuft -->
+    <path d="M39.5 38 Q44 30.5 51 34 Q56 30 62.5 37.5 Q56 35.5 52 37.5 Q46 34.5 39.5 38 Z" fill="#8A4B2A" stroke-width="1.5"/>
+    <!-- raised visor -->
+    <path d="M29 30 Q46 21 63 30.5 L62 34.5 Q46 26.5 30.5 34 Z" fill="url(#armor)"/>
+    <path d="M30.5 32 Q46 24 62.5 32.5" fill="none" stroke="#F2C14E" stroke-width="1.5"/>
+    <!-- crest -->
+    <path d="M45 18.5 Q36 19.5 29.5 26" fill="none" stroke="#F2C14E" stroke-width="2.5"/>
+    <!-- rivet -->
+    <circle cx="35" cy="43" r="2.5" fill="#F2C14E" stroke-width="1.5"/>
+  </g>
+
+  <g id="face-normal" stroke="#2B2540" stroke-linecap="round">
+    <ellipse cx="44" cy="47" rx="2.2" ry="1.3" fill="#FF9AA8" stroke="none" opacity="0.8"/>
+    <ellipse cx="59.5" cy="47" rx="2.2" ry="1.3" fill="#FF9AA8" stroke="none" opacity="0.8"/>
+    <ellipse cx="46.5" cy="43" rx="1.8" ry="2.4" fill="#2B2540" stroke="none"/>
+    <ellipse cx="56" cy="43" rx="1.8" ry="2.4" fill="#2B2540" stroke="none"/>
+    <circle cx="47.1" cy="42.2" r="0.7" fill="#FFFFFF" stroke="none"/>
+    <circle cx="56.6" cy="42.2" r="0.7" fill="#FFFFFF" stroke="none"/>
+    <line x1="44" y1="38.8" x2="48.3" y2="40" stroke-width="1.5"/>
+    <line x1="54.2" y1="40" x2="58.5" y2="38.8" stroke-width="1.5"/>
+    <path d="M49 47.8 Q51.8 51.2 54.6 47.8 Z" fill="#B8434F" stroke-width="1.3" stroke-linejoin="round"/>
+  </g>
+
+  <g id="face-sad" stroke="#2B2540" stroke-linecap="round" fill="none">
+    <ellipse cx="44" cy="47" rx="2.2" ry="1.3" fill="#FF9AA8" stroke="none" opacity="0.6"/>
+    <ellipse cx="59.5" cy="47" rx="2.2" ry="1.3" fill="#FF9AA8" stroke="none" opacity="0.6"/>
+    <path d="M44.5 43 Q46.5 45.2 48.5 43" stroke-width="1.6"/>
+    <path d="M54 43 Q56 45.2 58 43" stroke-width="1.6"/>
+    <line x1="44" y1="39.8" x2="48.2" y2="38.4" stroke-width="1.5"/>
+    <line x1="54.3" y1="38.4" x2="58.5" y2="39.8" stroke-width="1.5"/>
+    <path d="M49.3 49.8 Q51.8 47.6 54.3 49.8" stroke-width="1.5"/>
+    <path d="M60.5 38.5 Q59.2 40.6 60.5 41.4 Q61.8 40.6 60.5 38.5 Z" fill="#9FD3FF" stroke-width="0.8"/>
+  </g>
+
+  <g id="face-dead" stroke="#2B2540" stroke-linecap="round" fill="none">
+    <path d="M44.5 41 L48.5 45 M48.5 41 L44.5 45" stroke-width="1.6"/>
+    <path d="M54 41 L58 45 M58 41 L54 45" stroke-width="1.6"/>
+    <circle cx="51.8" cy="49" r="1.3" stroke-width="1.3"/>
+  </g>
+
+  <g id="weapon" stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="64.7,58.8 74.4,33.6 78,30 78.2,35 68.5,60.2" fill="url(#blade)"/>
+    <line x1="61.8" y1="71.6" x2="66.2" y2="60.4" stroke="#2B2540" stroke-width="4.5"/>
+    <line x1="61.8" y1="71.6" x2="66.2" y2="60.4" stroke="#8A4B2A" stroke-width="2"/>
+    <line x1="60.6" y1="58.2" x2="71.8" y2="62.6" stroke="#2B2540" stroke-width="4.5"/>
+    <line x1="60.6" y1="58.2" x2="71.8" y2="62.6" stroke="#F2C14E" stroke-width="2"/>
+    <circle cx="61.4" cy="72.6" r="2" fill="#F2C14E" stroke-width="1.5"/>
+    <circle cx="64" cy="66" r="4.2" fill="url(#armor)"/>
+  </g>
+</svg>

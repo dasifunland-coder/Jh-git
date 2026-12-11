@@ -28,7 +28,7 @@ public class BattleView extends View {
     private final Path path = new Path();
     private final Paint bmp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private static final LightingColorFilter FLASH = new LightingColorFilter(0xFF808080, 0xFF7F7F7F);
-    private final LruCache<String, Bitmap> sprites = new LruCache<>(6);
+    private final LruCache<String, Bitmap> sprites = new LruCache<>(12);
 
     public GameState state;
 
@@ -82,15 +82,28 @@ public class BattleView extends View {
         }
         bar(c, WX, 34, 44, (float) (s.hp / s.maxHp()), 0xFF4CD080);
 
-        // 스테이지 표시
-        String label = GameState.ZONE[s.zone()] + " " + s.stage + (s.boss ? "  BOSS" : "  " + s.kills + "/" + GameState.KILLS_PER_STAGE);
-        text.setTextSize(9.5f);
-        float tw = text.measureText(label) / 2 + 6;
-        fill.setColor(s.boss ? 0xE6B3243C : 0xCC2B2540);
-        r.set(100 - tw, 4, 100 + tw, 18);
+        // 스테이지 표시 (전사가 말하는 동안에는 같은 자리에 말풍선)
+        boolean talking = s.speech != null && t - s.speechAt < 3.2;
+        String label = talking ? s.speech
+                : GameState.ZONE[s.zone()] + " " + s.stage + (s.boss ? "  BOSS" : "  " + s.kills + "/" + GameState.KILLS_PER_STAGE);
+        text.setTextSize(talking ? 9f : 9.5f);
+        float half = text.measureText(label) / 2 + 6;
+        float cx = talking ? Math.max(half + 2, Math.min(W - half - 2, WX + 14)) : 100;
+        r.set(cx - half, 4, cx + half, 18);
+        fill.setColor(talking ? 0xF2FFFFFF : s.boss ? 0xE6B3243C : 0xCC2B2540);
         c.drawRoundRect(r, 7, 7, fill);
-        text.setColor(Color.WHITE);
-        c.drawText(label, 100, 14.4f, text);
+        if (talking) {
+            stroke(INK, 1.2f);
+            c.drawRoundRect(r, 7, 7, line);
+            path.reset();
+            path.moveTo(WX - 3, 17.5f); path.lineTo(WX, 24); path.lineTo(WX + 5, 17.5f);
+            fill.setColor(0xFFFFFFFF);
+            c.drawPath(path, fill);
+            c.drawLine(WX - 3, 18, WX, 24, line);
+            c.drawLine(WX, 24, WX + 5, 18, line);
+        }
+        text.setColor(talking ? INK : Color.WHITE);
+        c.drawText(label, cx, 14.4f, text);
 
         // 숫자 팝업
         for (int i = s.pops.size() - 1; i >= 0; i--) {
@@ -112,119 +125,33 @@ public class BattleView extends View {
     // ---------- 전사 ----------
 
     private void warrior(Canvas c, GameState s, double t) {
+        // 그림은 100x100 좌표계로 그려져 있고, 발이 y=92, 몸 중심이 x=45, 검 손잡이가 (64,66)이다
+        final float k = 0.74f;
+        float left = WX - 45 * k, top = GROUND + 2 - 92 * k;
         float bob = s.dead ? 0 : (float) Math.sin(t * 3) * 1.2f;
         c.save();
         if (s.dead) c.rotate(-80, WX, GROUND - 13);
         c.translate(0, bob);
-
-        // 망토
-        path.reset();
-        path.moveTo(WX - 8, 62);
-        path.quadTo(WX - 26, 76, WX - 20 + (float) Math.sin(t * 4) * 2, 98);
-        path.lineTo(WX - 4, 94);
-        path.close();
-        fill.setColor(0xFFD9485F);
-        c.drawPath(path, fill);
-        stroke(0xFF8E2A3C, 1.6f);
-        c.drawPath(path, line);
-
-        // 다리
-        for (int d = -1; d <= 1; d += 2) {
-            r.set(WX + d * 6 - 5, 95, WX + d * 6 + 5, GROUND + 1);
-            blob(c, r, 0xFF6B4A3A);
-        }
-        // 몸통 갑옷
-        r.set(WX - 13, 64, WX + 13, 99);
-        blob(c, r, 0xFFA9BCD6);
-        fill.setColor(0xFFFFD34D);
-        r.set(WX - 12, 84, WX + 12, 88);
-        c.drawRect(r, fill);
-
-        // 방패
-        r.set(WX - 25, 70, WX - 5, 92);
-        blob(c, r, 0xFF4F7FE0);
-        fill.setColor(0xFFFFD34D);
-        c.drawCircle(WX - 15, 81, 3.4f, fill);
-
-        // 머리
-        r.set(WX - 15, 36, WX + 15, 66);
-        blob(c, r, 0xFFFFDDC2);
-        // 투구
-        path.reset();
-        r.set(WX - 16.5f, 33, WX + 16.5f, 66);
-        path.arcTo(r, 180, 180);
-        path.lineTo(WX + 16.5f, 52);
-        path.lineTo(WX - 16.5f, 52);
-        path.close();
-        fill.setColor(0xFFB8C7DD);
-        c.drawPath(path, fill);
-        stroke(0xFF6F7F99, 1.7f);
-        c.drawPath(path, line);
-        fill.setColor(0xFFFFD34D);
-        r.set(WX - 17, 49.5f, WX + 17, 53.5f);
-        c.drawRoundRect(r, 2, 2, fill);
-        // 깃털 장식
-        path.reset();
-        path.moveTo(WX, 34);
-        path.quadTo(WX - 3, 22, WX - 13, 24);
-        path.quadTo(WX - 8, 30, WX - 5, 35);
-        path.close();
-        fill.setColor(0xFFD9485F);
-        c.drawPath(path, fill);
-
-        // 얼굴 (오른쪽을 본다)
+        r.set(left, top, left + 100 * k, top + 100 * k);
+        bmp.setColorFilter(null);
+        draw(c, "w_body");
         boolean sad = s.hunger <= 0 || s.mood <= 0;
-        stroke(INK, 1.8f);
-        for (int d = -1; d <= 1; d += 2) {
-            float x = WX + 3 + d * 6, y = 58;
-            if (s.dead) {
-                c.drawLine(x - 2, y - 2, x + 2, y + 2, line);
-                c.drawLine(x - 2, y + 2, x + 2, y - 2, line);
-            } else {
-                fill.setColor(INK);
-                r.set(x - 2.2f, y - 2.8f, x + 2.2f, y + 2.8f);
-                c.drawOval(r, fill);
-                fill.setColor(Color.WHITE);
-                c.drawCircle(x - 0.6f, y - 1, 0.9f, fill);
-                if (sad) c.drawLine(x - d * 3.4f, y - 5.6f, x + d * 2.4f, y - 4.2f, line);
-            }
-        }
-        fill.setColor(0x80FF7FA8);
-        c.drawCircle(WX - 7, 61.5f, 2.4f, fill);
-        c.drawCircle(WX + 12, 61.5f, 2.4f, fill);
+        draw(c, s.dead ? "w_face_dead" : sad ? "w_face_sad" : "w_face_normal");
+        float swing = s.dead ? 40 : pulse(t - s.atkAnim, 0.28f) * 85;
+        c.rotate(swing, left + 64 * k, top + 66 * k);
+        draw(c, "w_weapon");
+        c.restore();
+    }
 
-        // 검 (휘두르는 각도)
-        float swing = s.dead ? 60 : -35 + pulse(t - s.atkAnim, 0.28f) * 115;
-        c.save();
-        c.rotate(swing, WX + 13, 82);
-        fill.setColor(0xFFEAF0F7);
-        path.reset();
-        path.moveTo(WX + 11, 78);
-        path.lineTo(WX + 11, 48);
-        path.lineTo(WX + 13.5f, 43);
-        path.lineTo(WX + 16, 48);
-        path.lineTo(WX + 16, 78);
-        path.close();
-        c.drawPath(path, fill);
-        stroke(0xFF8A97AD, 1.4f);
-        c.drawPath(path, line);
-        fill.setColor(0xFFFFD34D);
-        r.set(WX + 6.5f, 77, WX + 20.5f, 81);
-        c.drawRoundRect(r, 1.5f, 1.5f, fill);
-        fill.setColor(0xFF8A5A3A);
-        r.set(WX + 11.5f, 81, WX + 15.5f, 88);
-        c.drawRect(r, fill);
-        c.restore();
-        // 손
-        r.set(WX + 9, 78, WX + 18, 87);
-        blob(c, r, 0xFFFFDDC2);
-        c.restore();
+    private void draw(Canvas c, String name) {
+        Bitmap b = sprite(name);
+        if (b != null) c.drawBitmap(b, null, r, bmp);
     }
 
     // ---------- 몬스터 ----------
 
     private void monster(Canvas c, GameState s, double t, boolean flash) {
-        Bitmap b = sprite(s.monsterKey());
+        Bitmap b = sprite("m_" + s.monsterKey());
         float size = 62, bob = (float) Math.sin(t * 4) * 1.5f;
         float sq = 1 + (float) Math.sin(t * 5) * 0.03f;
         r.set(MX - size / 2, GROUND + 3 - size + bob, MX + size / 2, GROUND + 3 + bob);
@@ -255,7 +182,7 @@ public class BattleView extends View {
     private Bitmap sprite(String key) {
         Bitmap b = sprites.get(key);
         if (b == null) {
-            int id = getResources().getIdentifier("m_" + key, "drawable", getContext().getPackageName());
+            int id = getResources().getIdentifier(key, "drawable", getContext().getPackageName());
             if (id == 0) return null;
             b = BitmapFactory.decodeResource(getResources(), id);
             if (b != null) sprites.put(key, b);
