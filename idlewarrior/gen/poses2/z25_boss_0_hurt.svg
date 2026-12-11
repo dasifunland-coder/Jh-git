@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="skin" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FF6B5E"/><stop offset="0.6" stop-color="#D8323A"/><stop offset="1" stop-color="#8E1730"/></radialGradient>
+<radialGradient id="belly" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#FFB08A"/><stop offset="1" stop-color="#E8705A"/></radialGradient>
+<linearGradient id="horn" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#F3E3C3"/><stop offset="1" stop-color="#9C8468"/></linearGradient>
+<linearGradient id="memb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B0304A"/><stop offset="1" stop-color="#5E1A3A"/></linearGradient>
+<radialGradient id="fire" cx="50%" cy="80%" r="70%"><stop offset="0" stop-color="#FFF3A0"/><stop offset="0.45" stop-color="#FFB030"/><stop offset="1" stop-color="#E8402A"/></radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE57A"/><stop offset="1" stop-color="#D99A20"/></linearGradient>
+<linearGradient id="armor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6A5F8A"/><stop offset="1" stop-color="#2F2A48"/></linearGradient>
+<linearGradient id="sweat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8FAFF"/><stop offset="1" stop-color="#7AC8F0"/></linearGradient>
+</defs>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="54" cy="92" rx="34" ry="4" fill="#2B2540" opacity="0.35" stroke="none"/>
+<!-- back flames -->
+<path d="M70 92 Q64 84 70 76 Q71 82 75 80 Q74 72 80 66 Q80 76 86 78 Q90 84 86 92 Z" fill="url(#fire)"/>
+<path d="M14 92 Q10 84 15 78 Q17 83 20 82 Q19 75 24 70 Q25 79 30 82 Q32 88 28 92 Z" fill="url(#fire)"/>
+<!-- legs (planted) -->
+<path d="M37 78 Q36 86 37 89 L49 89 Q50 84 49 78 Z" fill="url(#skin)"/>
+<path d="M55 78 Q54 86 55 89 L67 89 Q68 84 67 78 Z" fill="url(#skin)"/>
+<path d="M35 92 Q35 87 38 87 L48 87 Q51 87 51 92 Z" fill="#2B2540"/>
+<path d="M53 92 Q53 87 56 87 L66 87 Q69 87 69 92 Z" fill="#2B2540"/>
+<line x1="43" y1="88" x2="43" y2="92" stroke="#6A5F8A" stroke-width="1"/>
+<line x1="61" y1="88" x2="61" y2="92" stroke="#6A5F8A" stroke-width="1"/>
+<!-- recoiling upper body -->
+<g transform="rotate(10 52 86)">
+<!-- right (back) wing -->
+<path d="M60 48 L84 14 Q90 22 96 22 Q93 30 96 38 Q90 38 88 44 Q84 42 80 48 Q74 46 66 56 Z" fill="url(#memb)"/>
+<path d="M60 48 L84 14 M84 14 L80 48 M84 14 L88 44" fill="none"/>
+<!-- left wing -->
+<path d="M36 46 L14 20 Q10 28 4 29 Q8 35 6 42 Q12 41 14 46 Q19 44 22 50 Q28 48 34 56 Z" fill="url(#memb)"/>
+<path d="M14 20 L22 50 M14 20 L14 46" fill="none"/>
+<!-- tail -->
+<path d="M68 80 Q84 82 86 68 Q87 62 84 58" fill="none" stroke-width="5"/>
+<path d="M68 80 Q84 82 86 68 Q87 62 84 58" fill="none" stroke="#C02838" stroke-width="2.5"/>
+<path d="M84 58 L79 56 L85 48 L90 56 Z" fill="#8E1730"/>
+<!-- body -->
+<ellipse cx="52" cy="68" rx="22" ry="17" fill="url(#skin)"/>
+<ellipse cx="47" cy="71" rx="12" ry="10" fill="url(#belly)"/>
+<path d="M41 68 Q47 70 53 68 M42 74 Q47 76 52 74" fill="none" stroke-width="1.2" stroke="#B04A40"/>
+<!-- belt -->
+<path d="M31 76 Q52 84 73 76 L72 80 Q52 88 32 80 Z" fill="#3A2E52"/>
+<circle cx="47" cy="81" r="3.2" fill="url(#gold)"/>
+<circle cx="47" cy="81" r="1.1" fill="#E8402A" stroke-width="0.8"/>
+<!-- back arm flung up -->
+<path d="M70 60 Q80 56 82 48" fill="none" stroke-width="7"/>
+<path d="M70 60 Q80 56 82 48" fill="none" stroke="#C02838" stroke-width="4"/>
+<circle cx="82" cy="47" r="3.5" fill="url(#skin)"/>
+<!-- trident -->
+<line x1="22" y1="90" x2="22" y2="24" stroke-width="5"/>
+<line x1="22" y1="90" x2="22" y2="24" stroke="#5A3A2A" stroke-width="2.5"/>
+<path d="M22 6 Q12 14 14 22 Q8 16 12 8 Q14 14 16 12 Q16 6 22 2 Q28 6 28 12 Q30 14 32 8 Q36 16 30 22 Q32 14 22 6 Z" fill="url(#fire)" stroke-width="1.5"/>
+<path d="M15 14 L15 25 L29 25 L29 14 M22 25 L22 9" fill="none" stroke-width="5"/>
+<path d="M15 14 L15 25 L29 25 L29 14 M22 25 L22 9" fill="none" stroke="url(#gold)" stroke-width="2.5"/>
+<polygon points="15,9 12.5,15 17.5,15" fill="url(#gold)" stroke-width="1.5"/>
+<polygon points="29,9 26.5,15 31.5,15" fill="url(#gold)" stroke-width="1.5"/>
+<polygon points="22,4 19.5,10 24.5,10" fill="url(#gold)" stroke-width="1.5"/>
+<circle cx="22" cy="25" r="2.2" fill="#E8402A" stroke-width="1.2"/>
+<!-- front arm -->
+<path d="M36 58 Q28 60 24 62" fill="none" stroke-width="8"/>
+<path d="M36 58 Q28 60 24 62" fill="none" stroke="#D8323A" stroke-width="5"/>
+<circle cx="23" cy="62" r="4.5" fill="url(#skin)"/>
+<!-- pauldron -->
+<path d="M28 56 Q30 46 40 48 Q44 54 40 60 Q32 62 28 56 Z" fill="url(#armor)"/>
+<polygon points="31,50 29,42 35,48" fill="url(#horn)" stroke-width="1.5"/>
+<polygon points="37,48 38,40 41,49" fill="url(#horn)" stroke-width="1.5"/>
+<!-- head group tilted further back -->
+<g transform="rotate(6 50 50)">
+<!-- horns -->
+<path d="M37 28 Q26 26 22 12 Q18 6 21 3 Q24 14 32 18 Q38 20 42 23 Z" fill="url(#horn)"/>
+<path d="M56 24 Q64 18 66 8 Q68 2 72 2 Q72 14 66 22 Q63 27 60 30 Z" fill="url(#horn)"/>
+<path d="M27 17 Q29 15 31 16 M24 11 Q26 10 27 11 M65 13 Q67 14 69 13 M63 19 Q65 20 67 19" fill="none" stroke-width="1.2"/>
+<!-- head -->
+<circle cx="47" cy="40" r="19" fill="url(#skin)"/>
+<!-- ears -->
+<path d="M65 38 L74 33 L66 45 Z" fill="#C02838"/>
+<!-- crown knocked askew -->
+<path d="M39 23 L39 14 L43 19.5 L48 12 L51 19.5 L56 14.5 L56 24 Q48 20 39 23 Z" fill="url(#gold)" transform="rotate(12 48 20)"/>
+<circle cx="48" cy="19" r="1.5" fill="#7AE0FF" stroke-width="1" transform="rotate(12 48 20)"/>
+<!-- worried brows -->
+<path d="M30 31 L40 33 L40 35 L30 33.5 Z" fill="#2B2540"/>
+<path d="M57 31 L48 33 L48 35 L57 33.5 Z" fill="#2B2540"/>
+<!-- squeezed eyes > < -->
+<path d="M31 37 L38.5 40.5 L31 44" fill="none" stroke-width="2.6"/>
+<path d="M56 37 L48.5 40.5 L56 44" fill="none" stroke-width="2.6"/>
+<!-- nose -->
+<path d="M41 45 Q40 47 42 47" fill="none" stroke-width="1.2"/>
+<!-- grimacing mouth -->
+<path d="M33 51 Q36 48 39 51 Q42 48 45 51 Q48 48 51 51 Q50 56 42 56 Q34 56 33 51 Z" fill="#5A1028"/>
+<polygon points="35.5,50.5 37,53.5 38.2,51" fill="#FFFFFF" stroke-width="1"/>
+<polygon points="46,51 47.3,53.6 48.6,50.5" fill="#FFFFFF" stroke-width="1"/>
+<!-- blush -->
+<ellipse cx="32" cy="46" rx="2.5" ry="1.4" fill="#FF8A7A" stroke="none" opacity="0.7"/>
+<ellipse cx="56" cy="46" rx="2.5" ry="1.4" fill="#FF8A7A" stroke="none" opacity="0.7"/>
+</g>
+<!-- chest gem -->
+<polygon points="52,60 55,64 52,68 49,64" fill="#E8402A" stroke-width="1.5"/>
+</g>
+<!-- sweat drop -->
+<path d="M76 20 Q72 27 72 29 Q72 32 75 32 Q78 32 78 29 Q78 27 76 20 Z" fill="url(#sweat)" stroke-width="1.5"/>
+<!-- impact stars -->
+<polygon points="12,32 13.8,36 18,36.5 14.8,39 15.8,43 12,40.8 8.2,43 9.2,39 6,36.5 10.2,36" fill="url(#gold)" stroke-width="1.5"/>
+<polygon points="22,16 23.1,18.6 25.8,18.9 23.8,20.6 24.4,23.2 22,21.8 19.6,23.2 20.2,20.6 18.2,18.9 20.9,18.6" fill="#FFF3A0" stroke-width="1.2"/>
+<polygon points="10,52 10.9,54 13,54.2 11.4,55.6 11.9,57.6 10,56.5 8.1,57.6 8.6,55.6 7,54.2 9.1,54" fill="url(#gold)" stroke-width="1.2"/>
+<!-- impact lines -->
+<path d="M4 46 L8 47 M18 28 L15 25 M6 24 L9 27" fill="none" stroke-width="1.5"/>
+<!-- embers -->
+<circle cx="90" cy="62" r="1.3" fill="#FFB030" stroke-width="1"/>
+<circle cx="80" cy="88" r="1.2" fill="#FFF3A0" stroke-width="0.8"/>
+</g>
+<!-- highlights -->
+<ellipse cx="46" cy="30" rx="5" ry="3" fill="#FFFFFF" opacity="0.3" transform="rotate(-15 46 30)"/>
+<ellipse cx="45" cy="59" rx="4" ry="2" fill="#FFFFFF" opacity="0.25" transform="rotate(10 45 59)"/>
+<ellipse cx="74.5" cy="28.5" rx="0.8" ry="1.4" fill="#FFFFFF" opacity="0.8"/>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="a" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#6b5a8e"/><stop offset="1" stop-color="#2f2645"/></radialGradient>
+<radialGradient id="b" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#ff4a3d"/></radialGradient>
+<linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a1f3a"/><stop offset="1" stop-color="#4a0f25"/></linearGradient>
+<linearGradient id="d" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8e4f5"/><stop offset="1" stop-color="#9c94b8"/></linearGradient>
+</defs>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="54" cy="92" rx="26" ry="3" fill="#2B2540" opacity="0.25" stroke="none"/>
+<path d="M64 50 Q90 56 88 86 Q78 80 72 86 Q66 78 58 84 Z" fill="url(#c)"/>
+<rect x="42" y="76" width="9" height="15" rx="3" fill="#3a3055" transform="rotate(6 46 90)"/>
+<rect x="55" y="76" width="9" height="15" rx="3" fill="#3a3055" transform="rotate(10 59 90)"/>
+<path d="M38 92 Q38 86 45 86 Q51 86 51 92 Z" fill="#4a3d6b"/>
+<path d="M54 92 Q54 86 60 86 Q67 86 67 92 Z" fill="#4a3d6b"/>
+<g transform="rotate(12 52 84)">
+<path d="M36 56 Q36 48 51 48 Q66 48 66 56 L64 78 Q51 84 38 78 Z" fill="url(#a)"/>
+<path d="M44 58 L51 66 L58 58" fill="none" stroke="#ff6a4d" stroke-width="2"/>
+<circle cx="51" cy="68" r="3" fill="url(#b)"/>
+<path d="M60 50 Q72 46 72 56 Q68 62 62 60 Z" fill="#5a4a7e"/>
+<g transform="rotate(-35 31 70)">
+<line x1="24" y1="20" x2="30" y2="80" stroke="#2B2540" stroke-width="2"/>
+<path d="M22 14 L30 16 L33 74 L27 76 Z" fill="url(#d)"/>
+<path d="M26 18 L29 70" stroke="#ff4a3d" stroke-width="1.5"/>
+<rect x="23" y="72" width="14" height="4" rx="2" fill="#c9a23a" transform="rotate(-6 30 74)"/>
+<rect x="28" y="76" width="4" height="9" rx="1.5" fill="#4a3d6b"/>
+</g>
+<circle cx="31" cy="70" r="5" fill="#5a4a7e"/>
+<path d="M40 54 Q30 60 31 70" fill="none" stroke="#2B2540" stroke-width="6"/>
+<path d="M40 54 Q30 60 31 70" fill="none" stroke="#5a4a7e" stroke-width="3"/>
+<g transform="rotate(8 50 48)">
+<path d="M30 30 Q28 12 50 10 Q72 12 70 32 Q70 48 50 50 Q30 48 30 30 Z" fill="url(#a)"/>
+<path d="M36 18 Q26 10 22 2 Q34 6 40 14 Z" fill="#c9a23a"/>
+<path d="M64 18 Q74 10 78 2 Q66 6 60 14 Z" fill="#c9a23a"/>
+<path d="M34 26 Q50 22 64 28 L62 38 Q48 34 34 36 Z" fill="#1a1528"/>
+<path d="M37 28.5 L43 31.5 L37 34.5" fill="none" stroke="#ffe680" stroke-width="2"/>
+<path d="M56 29 L50 32 L56 35" fill="none" stroke="#ffe680" stroke-width="2"/>
+<path d="M45 43 Q47.5 40.5 50 43 Q52.5 45.5 55 43" fill="none" stroke="#2B2540" stroke-width="1.5"/>
+<path d="M44 10 L50 2 L56 10" fill="#ff4a3d"/>
+<path d="M33 22 Q46 16 58 18" fill="none" stroke="#9c8ec0" stroke-width="1.5"/>
+<path d="M74 22 Q78 28 76 31 Q73 33 71 30 Q70 27 74 22 Z" fill="#a8dcff" stroke-width="1.5"/>
+</g>
+</g>
+<polygon points="16,22 18,27 23,27 19,30 21,35 16,32 11,35 13,30 9,27 14,27" fill="#ffe680" stroke-width="1.5"/>
+<polygon points="26,6 27.3,9 30.5,9 28,11 29,14 26,12.2 23,14 24,11 21.5,9 24.7,9" fill="#ffe680" stroke-width="1.5"/>
+<polygon points="10,44 11,46.5 13.5,46.5 11.5,48 12.3,50.5 10,49 7.7,50.5 8.5,48 6.5,46.5 9,46.5" fill="#ff6a4d" stroke-width="1.5"/>
+</g>
+</svg>

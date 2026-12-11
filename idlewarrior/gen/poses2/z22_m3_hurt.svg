@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="fur" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#6b5aa3"/>
+      <stop offset="0.6" stop-color="#43386e"/>
+      <stop offset="1" stop-color="#2f2752"/>
+    </radialGradient>
+    <radialGradient id="furDark" cx="0.4" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#3f3468"/>
+      <stop offset="1" stop-color="#241d40"/>
+    </radialGradient>
+    <linearGradient id="tail" x1="0" y1="1" x2="0.6" y2="0">
+      <stop offset="0" stop-color="#43386e"/>
+      <stop offset="1" stop-color="#8a5fd1"/>
+    </linearGradient>
+    <radialGradient id="snout" cx="0.4" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#8f7fc4"/>
+      <stop offset="1" stop-color="#5e4f95"/>
+    </radialGradient>
+    <radialGradient id="drop" cx="0.4" cy="0.6" r="0.7">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.5" stop-color="#9ffcff"/>
+      <stop offset="1" stop-color="#36c7e8"/>
+    </radialGradient>
+  </defs>
+
+  <!-- ground shadow -->
+  <ellipse cx="56" cy="92" rx="34" ry="4" fill="#1a1530" opacity="0.35"/>
+
+  <!-- floating shadow wisps (scattered) -->
+  <circle cx="94" cy="36" r="2.2" fill="#8a5fd1" opacity="0.5"/>
+  <circle cx="88" cy="26" r="1.4" fill="#8a5fd1" opacity="0.4"/>
+  <circle cx="70" cy="36" r="1.6" fill="#8a5fd1" opacity="0.45"/>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tail (shadow flame, flattened back) -->
+    <path d="M78 74 C92 74 99 64 96 48 C93 55 90 56 88 52 C88 60 84 63 81 60 C81 66 77 68 73 66 Z" fill="url(#tail)"/>
+
+    <!-- far legs -->
+    <path d="M80 78 L81 89 Q81 92 84 92 L88 92 Q90 92 89 89 L87 76 Z" fill="url(#furDark)"/>
+    <path d="M53 78 L52 89 Q52 92 55 92 L59 92 Q61 92 60 89 L60 78 Z" fill="url(#furDark)"/>
+
+    <!-- body leaning back -->
+    <g transform="rotate(7 62 86)">
+      <path d="M40 66 C44 56 60 54 72 58 C84 62 86 74 80 80 C74 86 52 86 44 82 C38 78 37 71 40 66 Z" fill="url(#fur)"/>
+      <path d="M52 58 L56 50 L60 57 L65 50 L68 58 L74 53 L74 61 Z" fill="url(#furDark)"/>
+    </g>
+
+    <!-- near legs (braced) -->
+    <path d="M70 78 L70 89 Q70 92 73 92 L79 92 Q81 92 80 89 L79 78 Z" fill="url(#fur)"/>
+    <path d="M42 77 L37 89 Q36 92 39 92 L46 92 Q48 92 48 89 L50 77 Z" fill="url(#fur)"/>
+
+    <!-- head group recoiling -->
+    <g transform="translate(6 2) rotate(14 46 66)">
+      <!-- chest ruff -->
+      <path d="M30 62 L34 74 L38 68 L42 77 L45 68 L50 72 L49 60 Z" fill="#7a69b5"/>
+
+      <!-- ears (pinned back) -->
+      <polygon points="26,36 18,15 38,29" fill="url(#fur)"/>
+      <polygon points="40,29 56,14 56,34" fill="url(#fur)"/>
+      <polygon points="26,32 21,21 33,29" fill="#8a5fd1" stroke-width="1.2"/>
+      <polygon points="44,29 54,20 53,31" fill="#8a5fd1" stroke-width="1.2"/>
+
+      <!-- head -->
+      <path d="M18 48 C18 34 30 26 42 28 C54 30 60 40 58 52 C56 62 48 68 36 68 C26 68 18 60 18 48 Z" fill="url(#fur)"/>
+      <path d="M32 30 L34 23 L38 29 L42 22 L44 30 Z" fill="url(#fur)"/>
+
+      <!-- snout -->
+      <path d="M28 52 C20 50 10 51 8 55 C7 59 12 63 18 64 C24 65 30 62 31 58 Z" fill="url(#snout)"/>
+      <ellipse cx="9.5" cy="54.5" rx="3.4" ry="2.6" fill="#1b1630" stroke-width="1.5"/>
+
+      <!-- grimace mouth -->
+      <path d="M11 60 Q13.5 62.5 16 60 Q18.5 62.5 21 60 Q23.5 62.5 26 60" fill="none" stroke-width="1.6"/>
+      <polygon points="15,61 16,64.5 17.5,61.5" fill="#ffffff" stroke-width="1.2"/>
+      <polygon points="21.5,61.5 22.5,64.5 24,61" fill="#ffffff" stroke-width="1.2"/>
+
+      <!-- squeezed eyes > < -->
+      <path d="M25 41.5 L32 45 L25 48.5" fill="none" stroke-width="2.4"/>
+      <path d="M48 40 L41 43.5 L48 47" fill="none" stroke-width="2.4"/>
+
+      <!-- worried brows -->
+      <line x1="23" y1="38" x2="32" y2="36" stroke-width="2.2"/>
+      <line x1="40" y1="35" x2="49" y2="37" stroke-width="2.2"/>
+    </g>
+
+    <!-- impact stars -->
+    <polygon points="8,30 9.8,35.2 15,37 9.8,38.8 8,44 6.2,38.8 1,37 6.2,35.2" fill="#ffe36e" stroke-width="1.5"/>
+    <polygon points="17,18 18.1,21 21,22 18.1,23 17,26 15.9,23 13,22 15.9,21" fill="#ffe36e" stroke-width="1.3"/>
+
+    <!-- sweat drop -->
+    <path d="M70 22 Q75 29 73 33 Q71 36 68 34 Q66 31 70 22 Z" fill="url(#drop)" stroke-width="1.5"/>
+  </g>
+
+  <!-- cheek highlight & drop shine -->
+  <ellipse cx="44" cy="35" rx="5" ry="2" fill="#a493e0" opacity="0.4" transform="rotate(14 44 35)"/>
+  <circle cx="69.5" cy="31" r="0.9" fill="#ffffff"/>
+</svg>

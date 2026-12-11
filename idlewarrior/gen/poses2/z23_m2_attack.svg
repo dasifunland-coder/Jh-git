@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="cloak" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#7a5bc9"/>
+      <stop offset="1" stop-color="#3f2d7a"/>
+    </radialGradient>
+    <linearGradient id="rift" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7ff7ff"/>
+      <stop offset="0.5" stop-color="#e86cff"/>
+      <stop offset="1" stop-color="#7ff7ff"/>
+    </linearGradient>
+    <radialGradient id="crystal" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.4" stop-color="#8ff4ff"/>
+      <stop offset="1" stop-color="#c25cf0"/>
+    </radialGradient>
+    <radialGradient id="face" cx="0.5" cy="0.5" r="0.6">
+      <stop offset="0" stop-color="#2a1d52"/>
+      <stop offset="1" stop-color="#120c24"/>
+    </radialGradient>
+    <radialGradient id="burst" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="0.5" stop-color="#8ff4ff" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#e86cff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- magic burst glow -->
+  <circle cx="10" cy="36" r="13" fill="url(#burst)"/>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- floating shards trailing behind -->
+    <polygon points="86,40 91,46 87,53 83,46" fill="url(#crystal)"/>
+    <polygon points="92,60 96,64 92,69 89,64" fill="url(#crystal)"/>
+    <polygon points="82,26 85,29 82,33 79,29" fill="#e86cff"/>
+    <!-- feet -->
+    <ellipse cx="38" cy="89.5" rx="7" ry="2.5" fill="#2e2158"/>
+    <ellipse cx="62" cy="89.5" rx="7" ry="2.5" fill="#2e2158"/>
+    <g transform="rotate(-12 50 88)">
+      <!-- hood tail flung back -->
+      <path d="M60 23 Q82 10 92 20 Q82 20 70 31 Z" fill="#4a3590"/>
+      <!-- cloak body -->
+      <path d="M50 19 C29 19 23 38 26 56 L20 85 Q35 91 50 87 Q65 91 80 85 L74 56 C77 38 71 19 50 19 Z" fill="url(#cloak)"/>
+      <!-- cloak trim -->
+      <path d="M20 85 Q35 91 50 87 Q65 91 80 85 L78 80 Q65 85 50 82 Q35 85 22 80 Z" fill="#2e2158"/>
+      <!-- chest rift -->
+      <polygon points="52,55 56,62 53,66 57,72 52,80 49,73 51,68 47,62" fill="url(#rift)"/>
+      <!-- face opening -->
+      <ellipse cx="44" cy="41" rx="15" ry="12" fill="url(#face)"/>
+    </g>
+    <!-- staff thrust forward -->
+    <line x1="40" y1="68" x2="13" y2="42" stroke-width="4" stroke="#2B2540"/>
+    <line x1="40" y1="68" x2="13" y2="42" stroke-width="2" stroke="#a67c52"/>
+    <!-- crystal -->
+    <polygon points="2,30 13,32 15,43 5,41" fill="url(#crystal)"/>
+    <!-- hand -->
+    <circle cx="26" cy="56" r="4.5" fill="#5a42a8"/>
+    <!-- sleeve reaching forward -->
+    <path d="M36 50 Q27 49 24 56 Q28 63 35 60 Z" fill="#4a3590"/>
+  </g>
+  <!-- face details (leaning with body) -->
+  <g transform="rotate(-12 50 88)">
+    <!-- fierce narrowed eyes -->
+    <ellipse cx="37" cy="40" rx="4" ry="3.6" fill="#8ff4ff"/>
+    <ellipse cx="49" cy="40" rx="3.5" ry="3.2" fill="#8ff4ff"/>
+    <ellipse cx="35.5" cy="40.4" rx="1.8" ry="2" fill="#ffffff"/>
+    <ellipse cx="47.8" cy="40.4" rx="1.6" ry="1.8" fill="#ffffff"/>
+    <!-- angrier brows -->
+    <path d="M31 33 L41 37.5 M45 37.5 L54 33" stroke="#8ff4ff" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+    <!-- open roaring mouth -->
+    <path d="M37 46 Q43 44 49 46 Q47 52 43 52 Q39 52 37 46 Z" fill="#0a0716" stroke="#8ff4ff" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M39 46.2 L40 48 L41.2 45.6 M45 45.6 L46.2 48 L47.2 46" fill="#ffffff" stroke="#ffffff" stroke-width="0.6" stroke-linejoin="round"/>
+    <!-- highlight -->
+    <ellipse cx="40" cy="27" rx="5" ry="2.5" fill="#ffffff" opacity="0.25"/>
+  </g>
+  <!-- crystal sparkle and attack sparks -->
+  <circle cx="6" cy="34" r="1.3" fill="#ffffff"/>
+  <polygon points="1,22 3,26 0,27" fill="#8ff4ff"/>
+  <polygon points="2,48 6,47 4,51" fill="#e86cff"/>
+  <path d="M60 62 L72 60 M62 70 L76 69 M64 78 L74 78" stroke="#8ff4ff" stroke-width="1.5" stroke-linecap="round" opacity="0.6" fill="none"/>
+</svg>

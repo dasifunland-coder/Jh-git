@@ -46,15 +46,15 @@ public class GameState {
             {"z17_m0", "z17_m1", "z17_m2", "z17_m3"},
             {"z18_m0", "z18_m1", "z18_m2", "z18_m3"},
             {"z19_m0", "z19_m1", "z19_m2", "z19_m3"},
-            {"z20_m1", "z20_m2", "z20_m3"},
+            {"z20_m0", "z20_m1", "z20_m2", "z20_m3"},
             {"z21_m0", "z21_m1", "z21_m2", "z21_m3"},
             {"z22_m0", "z22_m1", "z22_m2", "z22_m3"},
-            {"z23_m0", "z23_m2", "z23_m3"},
+            {"z23_m0", "z23_m1", "z23_m2", "z23_m3"},
             {"z24_m0", "z24_m1", "z24_m2", "z24_m3"},
-            {"z25_m1", "z25_m2"},
+            {"z25_m0", "z25_m1", "z25_m2", "z25_m3"},
             {"z26_m0", "z26_m1", "z26_m2", "z26_m3"},
             {"z27_m0", "z27_m2", "z27_m3"},
-            {"z28_m0", "z28_m2", "z28_m3"},
+            {"z28_m0", "z28_m1", "z28_m2", "z28_m3"},
             {"z29_m0", "z29_m1", "z29_m2", "z29_m3"}};
     static final String[] ZONE_BOSS = {"mushroom_king", "treant", "goblin_king", "hydra", "vampire", "orc_warlord", "anubis_guard", "sphinx", "kraken_tentacle", "cyclops", "yeti", "dark_knight", "wyvern", "phoenix_chick", "demon_lord", "lich", "ancient_dragon", "z17_boss", "z18_boss", "z19_boss", "z20_boss", "z21_boss", "z22_boss", "z23_boss", "z24_boss", "z25_boss", "z26_boss", "z27_boss", "z28_boss", "z29_boss"};
 

@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <radialGradient id="bodyG" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#9572BA"/>
+      <stop offset="0.55" stop-color="#5E4080"/>
+      <stop offset="1" stop-color="#3A2752"/>
+    </radialGradient>
+    <radialGradient id="headG" cx="45%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#A07CC4"/>
+      <stop offset="0.6" stop-color="#644486"/>
+      <stop offset="1" stop-color="#3E2A58"/>
+    </radialGradient>
+    <linearGradient id="bellyG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D2E88A"/>
+      <stop offset="1" stop-color="#8FB04E"/>
+    </linearGradient>
+    <radialGradient id="glowG" cx="40%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#F6FFB0"/>
+      <stop offset="0.5" stop-color="#A6EC5E"/>
+      <stop offset="1" stop-color="#4E9A2E"/>
+    </radialGradient>
+    <linearGradient id="wingG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7A54A0"/>
+      <stop offset="1" stop-color="#3E2A58"/>
+    </linearGradient>
+    <linearGradient id="rootG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9A7650"/>
+      <stop offset="1" stop-color="#5A4030"/>
+    </linearGradient>
+    <linearGradient id="hornG" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F4EACB"/>
+      <stop offset="1" stop-color="#B8A47A"/>
+    </linearGradient>
+    <radialGradient id="auraG" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#7FCF4A" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#2B2540" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="50" cy="91" rx="46" ry="7" fill="url(#auraG)" stroke="none"/>
+    <ellipse cx="52" cy="92" rx="36" ry="3.5" fill="#2B2540" opacity="0.35" stroke="none"/>
+
+    <!-- back wing -->
+    <path d="M52 46 C49 31 57 16 71 7 C70 15 74 19 79 21 C73 25 75 31 78 35 C70 36 63 41 60 50 Z" fill="#3E2A58"/>
+    <!-- front wing -->
+    <path d="M60 50 C64 34 76 20 95 11 C92 19 96 23 99 25 C92 30 94 36 97 40 C90 42 88 48 90 54 C82 52 76 54 71 59 Z" fill="url(#wingG)"/>
+    <path d="M64 50 L92 15 M68 54 L96 28 M72 57 L95 41" fill="none" stroke-width="1.3"/>
+
+    <!-- tail -->
+    <path d="M78 82 C94 84 99 68 96 54 C94 46 88 44 84 49 C88 51 90 56 89 63 C87 70 81 73 75 71 Z" fill="url(#bodyG)"/>
+    <polygon points="84,49 81,42 87,45 88,38 91,47" fill="url(#hornG)"/>
+
+    <!-- back leg (pushing off) -->
+    <path d="M70 84 C70 77 82 77 84 83 L88 92 L72 92 Z" fill="#4A3268"/>
+
+    <!-- neck -->
+    <path d="M30 54 C33 63 41 68 48 66 L55 52 C48 47 40 47 34 49 Z" fill="url(#bodyG)"/>
+
+    <!-- back spikes -->
+    <polygon points="57,51 61,41 65,50" fill="url(#hornG)"/>
+    <polygon points="67,51 73,42 75,54" fill="url(#hornG)"/>
+    <polygon points="76,57 84,50 82,63" fill="url(#hornG)"/>
+
+    <!-- body -->
+    <path d="M34 72 C34 56 48 48 60 49 C76 51 84 62 82 76 C80 88 70 92 56 92 C42 92 34 84 34 72 Z" fill="url(#bodyG)"/>
+    <!-- belly -->
+    <path d="M38 74 C38 63 46 60 53 62 C60 64 64 72 62 80 C60 88 54 91 48 91 C41 90 38 82 38 74 Z" fill="url(#bellyG)"/>
+    <path d="M41 70 C46 68 53 68 59 70 M40 77 C46 75 54 75 61 77 M41 84 C46 82 53 82 59 84" fill="none" stroke-width="1.2"/>
+
+    <!-- rot pustules -->
+    <circle cx="70" cy="60" r="3.2" fill="url(#glowG)"/>
+    <circle cx="77" cy="70" r="2.2" fill="url(#glowG)"/>
+    <circle cx="66" cy="67" r="1.6" fill="url(#glowG)" stroke-width="1.2"/>
+
+    <!-- front leg (lunging forward) -->
+    <path d="M24 80 C25 72 38 72 40 80 L40 92 L23 92 Z" fill="url(#headG)"/>
+    <polygon points="23,92 25,88 27,92" fill="#F4EACB" stroke-width="1.2"/>
+    <polygon points="28,92 30,88 32,92" fill="#F4EACB" stroke-width="1.2"/>
+    <polygon points="33,92 35,88 37,92" fill="#F4EACB" stroke-width="1.2"/>
+
+    <!-- horns -->
+    <path d="M36 28 C42 17 53 14 60 19 C51 19 45 24 43 32 Z" fill="url(#hornG)"/>
+    <path d="M28 26 C30 15 37 8 46 8 C39 13 35 19 35 27 Z" fill="url(#hornG)"/>
+
+    <!-- open mouth interior -->
+    <path d="M4 44 L37 53 L35 58 C26 62 14 60 6 54 Z" fill="#2B2540"/>
+    <!-- lower jaw (dropped open) -->
+    <path d="M6 54 C14 59 26 60 35 55 C35 63 29 68 21 68 C13 68 7 62 6 54 Z" fill="#4A3268"/>
+    <path d="M11 56 C17 54 24 55 29 57 C23 59 16 59 11 56 Z" fill="#B0587A" stroke-width="1.2"/>
+    <!-- lower fangs -->
+    <polygon points="10,56.5 13,57.5 11.5,53" fill="#F4EACB" stroke-width="1.2"/>
+    <polygon points="22,58.5 25,58 23.5,54" fill="#F4EACB" stroke-width="1.2"/>
+
+    <!-- head (upper) -->
+    <path d="M12 36 C12 25 24 20 34 22 C45 24 49 34 47 44 C46 50 42 54 36 54 L6 46 C2 45 1 42 2 39 C3 35 7 34 12 36 Z" fill="url(#headG)"/>
+    <!-- upper fangs -->
+    <polygon points="9,46.8 12,47.6 10.5,51.5" fill="#F4EACB" stroke-width="1.2"/>
+    <polygon points="17.5,49 21,50 19.5,54" fill="#F4EACB" stroke-width="1.2"/>
+    <polygon points="27,51.6 30,52.4 28.8,56" fill="#F4EACB" stroke-width="1.2"/>
+    <!-- drool flying -->
+    <path d="M16 59 C15 62 14 64 15 66 C16 67 17.5 66 17.5 64 C17.5 62 17 60 16 59 Z" fill="#A6EC5E" stroke-width="1.2"/>
+    <circle cx="3" cy="53" r="1.3" fill="#A6EC5E" stroke-width="1"/>
+    <circle cx="1.8" cy="58" r="0.9" fill="#A6EC5E" stroke-width="0.9"/>
+    <!-- nostril -->
+    <ellipse cx="6" cy="39.5" rx="1.4" ry="1" fill="#2B2540" stroke="none"/>
+    <!-- head pustule -->
+    <circle cx="42" cy="47" r="2" fill="url(#glowG)" stroke-width="1.2"/>
+
+    <!-- eye (angry) -->
+    <ellipse cx="28" cy="37.5" rx="6" ry="5.8" fill="url(#glowG)"/>
+    <ellipse cx="27" cy="38" rx="1.4" ry="4" fill="#2B2540" stroke="none"/>
+    <circle cx="30.2" cy="35.4" r="1.4" fill="#FFFFFF" stroke="none"/>
+    <path d="M19 30 L37 34.5" fill="none" stroke-width="2.8"/>
+
+    <!-- crown of rotten roots -->
+    <path d="M19 28 L20 17 L24 23 L27 12 L30 22 L35 15 L36 27 C30 25 24 26 19 28 Z" fill="url(#rootG)"/>
+    <circle cx="27.5" cy="23.5" r="2.2" fill="url(#glowG)" stroke-width="1.3"/>
+
+    <!-- world tree roots at ground -->
+    <path d="M2 92 C4 85 10 83 15 86 C17 88 19 90 20 92 Z" fill="url(#rootG)"/>
+    <path d="M7 86 C8 81 11 79 13 77" fill="none" stroke="#5A4030" stroke-width="2.2"/>
+    <path d="M86 92 C88 85 94 84 98 88 L98 92 Z" fill="url(#rootG)"/>
+    <path d="M42 92 C44 89 47 89 49 92" fill="none" stroke-width="1.6"/>
+    <circle cx="10" cy="88.5" r="1.4" fill="url(#glowG)" stroke-width="1"/>
+    <circle cx="93" cy="89" r="1.2" fill="url(#glowG)" stroke-width="1"/>
+  </g>
+</svg>
