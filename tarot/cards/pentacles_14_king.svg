@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 500">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#0d1440"/>
+<stop offset="0.6" stop-color="#1c2560"/>
+<stop offset="1" stop-color="#2c3474"/>
+</linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#fff0b8"/>
+<stop offset="0.5" stop-color="#f0c96a"/>
+<stop offset="1" stop-color="#c99a3c"/>
+</linearGradient>
+<linearGradient id="robe" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#4a3a7a"/>
+<stop offset="1" stop-color="#2e2558"/>
+</linearGradient>
+<linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#3d6a6a"/>
+<stop offset="1" stop-color="#1f3b4a"/>
+</linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#fff4c8" stop-opacity="0.55"/>
+<stop offset="1" stop-color="#fff4c8" stop-opacity="0"/>
+</radialGradient>
+<clipPath id="card"><rect x="0" y="0" width="300" height="500" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#card)">
+<rect width="300" height="500" fill="url(#sky)"/>
+<g fill="#fff6d6">
+<circle cx="30" cy="40" r="1.5"/><circle cx="70" cy="70" r="1.2"/><circle cx="120" cy="30" r="1.4"/>
+<circle cx="250" cy="45" r="1.6"/><circle cx="275" cy="100" r="1.2"/><circle cx="235" cy="140" r="1.3"/>
+<circle cx="45" cy="115" r="1.2"/><circle cx="195" cy="25" r="1.1"/><circle cx="265" cy="190" r="1.2"/>
+<circle cx="25" cy="170" r="1"/><circle cx="100" cy="95" r="1"/>
+<polygon points="215,70 218,77 225,80 218,83 215,90 212,83 205,80 212,77"/>
+<polygon points="55,30 57,35 62,37 57,39 55,44 53,39 48,37 53,35"/>
+<polygon points="270,250 272,254 276,256 272,258 270,262 268,258 264,256 268,254"/>
+</g>
+<circle cx="150" cy="200" r="120" fill="url(#glow)"/>
+<!-- distant hills -->
+<path d="M0 300 Q60 255 130 285 Q200 260 300 290 L300 500 L0 500 Z" fill="#2b4d63" stroke="#0d1440" stroke-width="2"/>
+<!-- castle -->
+<g stroke="#0d1440" stroke-width="2" fill="#c9c3e6">
+<rect x="22" y="200" width="70" height="80"/>
+<rect x="18" y="170" width="20" height="40"/>
+<rect x="72" y="160" width="22" height="50"/>
+<polygon points="18,170 28,150 38,170" fill="#a9a0d8"/>
+<polygon points="72,160 83,138 94,160" fill="#a9a0d8"/>
+<path d="M45 280 L45 255 Q55 243 65 255 L65 280" fill="#3b3f73"/>
+</g>
+<g fill="#f6d77a"><rect x="25" y="182" width="5" height="8" rx="2"/><rect x="80" y="172" width="5" height="8" rx="2"/><rect x="40" y="215" width="5" height="8" rx="2"/><rect x="65" y="215" width="5" height="8" rx="2"/></g>
+<line x1="83" y1="138" x2="83" y2="125" stroke="#f0c96a" stroke-width="1.5"/>
+<polygon points="83,125 93,129 83,133" fill="#f2b7c6" stroke="#0d1440" stroke-width="1"/>
+<!-- garden wall -->
+<rect x="0" y="290" width="300" height="22" fill="#8f86c4" stroke="#0d1440" stroke-width="2"/>
+<g stroke="#0d1440" stroke-width="1"><line x1="40" y1="290" x2="40" y2="312"/><line x1="100" y1="290" x2="100" y2="312"/><line x1="200" y1="290" x2="200" y2="312"/><line x1="260" y1="290" x2="260" y2="312"/><line x1="0" y1="301" x2="300" y2="301"/></g>
+<!-- throne -->
+<g stroke="#0d1440" stroke-width="2">
+<rect x="82" y="118" width="136" height="240" rx="10" fill="#3b3f73"/>
+<rect x="92" y="128" width="116" height="220" rx="6" fill="none" stroke="#f0c96a" stroke-width="1.2"/>
+<!-- bull heads top -->
+<path d="M76 108 Q64 92 70 84 Q76 96 86 100" fill="url(#gold)"/>
+<path d="M104 108 Q116 92 110 84 Q104 96 94 100" fill="url(#gold)"/>
+<ellipse cx="90" cy="112" rx="13" ry="15" fill="#b8a48a"/>
+<ellipse cx="90" cy="122" rx="8" ry="5" fill="#e8c9b4"/>
+<path d="M196 108 Q184 92 190 84 Q196 96 206 100" fill="url(#gold)"/>
+<path d="M224 108 Q236 92 230 84 Q224 96 214 100" fill="url(#gold)"/>
+<ellipse cx="210" cy="112" rx="13" ry="15" fill="#b8a48a"/>
+<ellipse cx="210" cy="122" rx="8" ry="5" fill="#e8c9b4"/>
+</g>
+<g fill="#0d1440"><circle cx="85" cy="108" r="1.6"/><circle cx="95" cy="108" r="1.6"/><circle cx="205" cy="108" r="1.6"/><circle cx="215" cy="108" r="1.6"/></g>
+<!-- armrest bull heads -->
+<g stroke="#0d1440" stroke-width="2">
+<rect x="66" y="255" width="26" height="70" rx="5" fill="#3b3f73"/>
+<rect x="208" y="255" width="26" height="70" rx="5" fill="#3b3f73"/>
+<path d="M68 254 Q60 242 64 236 Q68 246 74 248" fill="url(#gold)"/>
+<path d="M90 254 Q98 242 94 236 Q90 246 84 248" fill="url(#gold)"/>
+<ellipse cx="79" cy="257" rx="10" ry="11" fill="#b8a48a"/>
+<path d="M210 254 Q202 242 206 236 Q210 246 216 248" fill="url(#gold)"/>
+<path d="M232 254 Q240 242 236 236 Q232 246 226 248" fill="url(#gold)"/>
+<ellipse cx="221" cy="257" rx="10" ry="11" fill="#b8a48a"/>
+</g>
+<!-- robe -->
+<path d="M120 172 Q150 162 180 172 Q205 190 205 250 Q222 320 232 380 L68 380 Q78 320 95 250 Q95 190 120 172 Z" fill="url(#robe)" stroke="#0d1440" stroke-width="2"/>
+<!-- vines on robe -->
+<g fill="none" stroke="#8fd1a8" stroke-width="1.5">
+<path d="M110 200 Q125 230 108 260 Q95 290 110 320 Q125 345 105 370"/>
+<path d="M190 200 Q175 235 195 265 Q205 300 190 330 Q178 355 198 372"/>
+<path d="M150 300 Q140 330 155 360"/>
+</g>
+<g fill="#b48fe0" stroke="#0d1440" stroke-width="0.8">
+<circle cx="116" cy="225" r="3"/><circle cx="121" cy="229" r="3"/><circle cx="117" cy="231" r="3"/><circle cx="120" cy="235" r="3"/>
+<circle cx="100" cy="290" r="3"/><circle cx="105" cy="294" r="3"/><circle cx="101" cy="297" r="3"/><circle cx="104" cy="301" r="3"/>
+<circle cx="184" cy="232" r="3"/><circle cx="179" cy="236" r="3"/><circle cx="184" cy="238" r="3"/><circle cx="181" cy="242" r="3"/>
+<circle cx="200" cy="300" r="3"/><circle cx="195" cy="304" r="3"/><circle cx="199" cy="307" r="3"/><circle cx="196" cy="311" r="3"/>
+<circle cx="145" cy="325" r="3"/><circle cx="150" cy="329" r="3"/><circle cx="146" cy="332" r="3"/><circle cx="149" cy="336" r="3"/>
+<circle cx="115" cy="345" r="3"/><circle cx="120" cy="349" r="3"/><circle cx="116" cy="352" r="3"/>
+</g>
+<g fill="#8fd1a8" stroke="#0d1440" stroke-width="0.8">
+<path d="M122 222 Q128 216 132 222 Q127 226 122 222 Z"/>
+<path d="M178 228 Q172 222 168 228 Q173 232 178 228 Z"/>
+<path d="M106 286 Q112 280 116 286 Q111 290 106 286 Z"/>
+<path d="M190 296 Q196 290 200 296 Q195 300 190 296 Z"/>
+</g>
+<!-- gold collar -->
+<path d="M126 174 Q150 192 174 174" fill="none" stroke="url(#gold)" stroke-width="4"/>
+<!-- head -->
+<circle cx="150" cy="150" r="19" fill="#f6d9c4" stroke="#0d1440" stroke-width="2"/>
+<path d="M132 152 Q134 178 150 180 Q166 178 168 152 Q160 162 150 162 Q140 162 132 152 Z" fill="#5a3d33" stroke="#0d1440" stroke-width="2"/>
+<path d="M144 158 Q150 156 156 158" stroke="#0d1440" stroke-width="1.5" fill="none"/>
+<path d="M141 146 Q144 149 147 146" stroke="#0d1440" stroke-width="1.5" fill="none"/>
+<path d="M153 146 Q156 149 159 146" stroke="#0d1440" stroke-width="1.5" fill="none"/>
+<circle cx="139" cy="153" r="2.5" fill="#f4a9b8" opacity="0.7"/>
+<circle cx="161" cy="153" r="2.5" fill="#f4a9b8" opacity="0.7"/>
+<!-- crown with flowers -->
+<path d="M131 140 L129 118 L139 128 L145 112 L150 126 L155 112 L161 128 L171 118 L169 140 Z" fill="url(#gold)" stroke="#0d1440" stroke-width="2"/>
+<g stroke="#0d1440" stroke-width="1">
+<circle cx="145" cy="111" r="3.5" fill="#f2b7c6"/><circle cx="155" cy="111" r="3.5" fill="#f2b7c6"/>
+<circle cx="129" cy="117" r="3" fill="#bfe6d0"/><circle cx="171" cy="117" r="3" fill="#bfe6d0"/>
+<circle cx="150" cy="134" r="2.5" fill="#b48fe0"/>
+</g>
+<!-- scepter (right hand, viewer's left) -->
+<line x1="108" y1="190" x2="108" y2="305" stroke="#0d1440" stroke-width="6"/>
+<line x1="108" y1="190" x2="108" y2="305" stroke="url(#gold)" stroke-width="3.5"/>
+<circle cx="108" cy="182" r="9" fill="url(#gold)" stroke="#0d1440" stroke-width="2"/>
+<line x1="108" y1="173" x2="108" y2="164" stroke="#0d1440" stroke-width="2"/>
+<line x1="103" y1="168" x2="113" y2="168" stroke="#0d1440" stroke-width="2"/>
+<path d="M100 182 Q108 186 116 182" fill="none" stroke="#0d1440" stroke-width="1"/>
+<path d="M120 200 Q108 225 108 245" fill="none" stroke="#0d1440" stroke-width="2"/>
+<ellipse cx="108" cy="248" rx="9" ry="7" fill="#f6d9c4" stroke="#0d1440" stroke-width="2"/>
+<!-- pentacle on knee (left hand) -->
+<circle cx="188" cy="285" r="24" fill="url(#gold)" stroke="#0d1440" stroke-width="2"/>
+<circle cx="188" cy="285" r="19" fill="none" stroke="#0d1440" stroke-width="1.2"/>
+<polygon points="188,269 197.4,297.9 172.8,280.1 203.2,280.1 178.6,297.9" fill="#fff6d6" stroke="#0d1440" stroke-width="1.5"/>
+<ellipse cx="208" cy="272" rx="8" ry="7" fill="#f6d9c4" stroke="#0d1440" stroke-width="2"/>
+<!-- armored foot on boar head -->
+<ellipse cx="112" cy="392" rx="22" ry="14" fill="#9e8fa8" stroke="#0d1440" stroke-width="2"/>
+<path d="M92 392 Q84 396 86 402 Q94 400 98 396" fill="#c8b8d0" stroke="#0d1440" stroke-width="2"/>
+<path d="M94 386 L88 382" stroke="#fff6d6" stroke-width="2"/>
+<circle cx="104" cy="388" r="1.6" fill="#0d1440"/>
+<path d="M122 380 L128 372 L132 384" fill="#9e8fa8" stroke="#0d1440" stroke-width="2"/>
+<path d="M104 378 Q118 368 138 376 L136 386 Q120 382 106 386 Z" fill="#cfd6ea" stroke="#0d1440" stroke-width="2"/>
+<path d="M165 380 Q178 372 196 378 L194 388 Q180 384 166 388 Z" fill="#cfd6ea" stroke="#0d1440" stroke-width="2"/>
+<!-- foreground garden -->
+<path d="M0 395 Q80 380 150 398 Q220 382 300 396 L300 500 L0 500 Z" fill="url(#ground)" stroke="#0d1440" stroke-width="2"/>
+<g fill="none" stroke="#8fd1a8" stroke-width="2">
+<path d="M10 470 Q40 420 70 450 Q95 475 120 440"/>
+<path d="M290 465 Q260 415 230 448 Q205 475 180 440"/>
+<path d="M130 480 Q150 455 170 480"/>
+</g>
+<g fill="#b48fe0" stroke="#0d1440" stroke-width="1">
+<circle cx="40" cy="440" r="4"/><circle cx="47" cy="444" r="4"/><circle cx="41" cy="448" r="4"/><circle cx="46" cy="452" r="4"/><circle cx="43" cy="458" r="4"/>
+<circle cx="255" cy="440" r="4"/><circle cx="262" cy="444" r="4"/><circle cx="256" cy="448" r="4"/><circle cx="261" cy="452" r="4"/><circle cx="258" cy="458" r="4"/>
+<circle cx="120" cy="445" r="3.5"/><circle cx="126" cy="449" r="3.5"/><circle cx="121" cy="453" r="3.5"/>
+<circle cx="180" cy="445" r="3.5"/><circle cx="174" cy="449" r="3.5"/><circle cx="179" cy="453" r="3.5"/>
+</g>
+<g stroke="#0d1440" stroke-width="1">
+<path d="M70 432 Q80 422 88 432 Q79 438 70 432 Z" fill="#8fd1a8"/>
+<path d="M230 432 Q220 422 212 432 Q221 438 230 432 Z" fill="#8fd1a8"/>
+<circle cx="85" cy="470" r="5" fill="#f2b7c6"/><circle cx="85" cy="470" r="2" fill="#f6d77a"/>
+<circle cx="215" cy="472" r="5" fill="#f2b7c6"/><circle cx="215" cy="472" r="2" fill="#f6d77a"/>
+<circle cx="150" cy="470" r="4.5" fill="#bfe6d0"/><circle cx="150" cy="470" r="1.8" fill="#f6d77a"/>
+<circle cx="25" cy="415" r="4" fill="#f6d77a"/><circle cx="278" cy="418" r="4" fill="#f6d77a"/>
+</g>
+</g>
+<rect x="10" y="10" width="280" height="480" rx="12" fill="none" stroke="url(#gold)" stroke-width="2"/>
+</svg>

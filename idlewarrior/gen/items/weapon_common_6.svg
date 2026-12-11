@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#E9B26A"/>
+      <stop offset="0.5" stop-color="#F6CF8E"/>
+      <stop offset="0.51" stop-color="#C98A45"/>
+      <stop offset="1" stop-color="#A86E35"/>
+    </linearGradient>
+    <linearGradient id="guard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D99A55"/>
+      <stop offset="1" stop-color="#9C6330"/>
+    </linearGradient>
+    <linearGradient id="grip" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8A5A3A"/>
+      <stop offset="1" stop-color="#5E3B26"/>
+    </linearGradient>
+    <radialGradient id="pommel" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#F2C27E"/>
+      <stop offset="1" stop-color="#A06633"/>
+    </radialGradient>
+  </defs>
+  <g transform="rotate(45 50 50)" stroke="#2B2540" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M50 4 L60 21 L58.5 60 L41.5 60 L40 21 Z" fill="url(#blade)"/>
+    <path d="M50 12 L50 54" fill="none" stroke="#8C5A2B" stroke-width="1.6"/>
+    <path d="M45 22 L46 50" fill="none" stroke="#FFF1D2" stroke-width="1.6" opacity="0.8"/>
+    <rect x="30" y="58" width="40" height="9" rx="4.5" fill="url(#guard)"/>
+    <rect x="44" y="67" width="12" height="21" rx="3" fill="url(#grip)"/>
+    <line x1="44.5" y1="72" x2="55.5" y2="70" stroke-width="1.6"/>
+    <line x1="44.5" y1="78" x2="55.5" y2="76" stroke-width="1.6"/>
+    <line x1="44.5" y1="84" x2="55.5" y2="82" stroke-width="1.6"/>
+    <circle cx="50" cy="92" r="6" fill="url(#pommel)"/>
+    <circle cx="48" cy="90" r="1.6" fill="#FFF1D2" stroke="none"/>
+    <circle cx="35" cy="61" r="1.4" fill="#FFE2B0" stroke="none"/>
+  </g>
+</svg>

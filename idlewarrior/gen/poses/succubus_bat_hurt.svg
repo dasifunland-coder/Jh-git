@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="body" cx="40%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#b48cf0"/>
+      <stop offset="60%" stop-color="#8657d4"/>
+      <stop offset="100%" stop-color="#5e3aa8"/>
+    </radialGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d8559a"/>
+      <stop offset="100%" stop-color="#8a2a6a"/>
+    </linearGradient>
+    <linearGradient id="wingBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a83d7c"/>
+      <stop offset="100%" stop-color="#6a1f52"/>
+    </linearGradient>
+    <linearGradient id="horn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff6b7a"/>
+      <stop offset="100%" stop-color="#a3203f"/>
+    </linearGradient>
+    <radialGradient id="belly" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#f6d3f0"/>
+      <stop offset="100%" stop-color="#d9a3d8"/>
+    </radialGradient>
+    <linearGradient id="sweat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d8f4ff"/>
+      <stop offset="100%" stop-color="#6cc4f0"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tail -->
+    <path d="M70,80 C80,86 90,82 89,70" fill="none" stroke-width="2.5"/>
+    <path d="M70,80 C80,86 90,82 89,70" fill="none" stroke="#7a4cc4" stroke-width="1"/>
+    <path d="M89,71 C82,66 83,58 89,62 C95,58 96,66 89,71 Z" fill="#ff5a8a"/>
+    <!-- feet -->
+    <ellipse cx="45" cy="89.5" rx="5.5" ry="2.5" fill="#5e3aa8"/>
+    <ellipse cx="59" cy="89.5" rx="5.5" ry="2.5" fill="#5e3aa8"/>
+    <!-- recoiling body -->
+    <g transform="rotate(8 52 88)">
+      <!-- back wing -->
+      <path d="M68,52 C77,40 84,34 90,30 C90,36 90,40 89,43 C86,42 84,44 84,47 C81,45 77,48 77,52 C74,51 71,53 70,57 Z" fill="url(#wingBack)"/>
+      <!-- horns -->
+      <path d="M38,45 C33,37 33,30 37,25 C38,32 42,37 46,41 Z" fill="url(#horn)"/>
+      <path d="M60,41 C63,34 67,30 73,29 C70,34 69,40 68,45 Z" fill="url(#horn)"/>
+      <!-- body -->
+      <ellipse cx="52" cy="63" rx="22" ry="25" fill="url(#body)"/>
+      <ellipse cx="49" cy="76" rx="11" ry="9" fill="url(#belly)" stroke="none"/>
+      <!-- front wing -->
+      <path d="M36,52 C27,40 16,30 5,27 C7,35 7,42 9,47 C13,45 17,47 17,51 C21,49 25,51 25,56 C28,55 32,57 33,61 Z" fill="url(#wing)"/>
+      <!-- claw raised defensively -->
+      <circle cx="31" cy="70" r="4.5" fill="#9a6ae0"/>
+      <path d="M28,67 L26,64 M31,66 L30,62.5 M34,67 L35,64" fill="none" stroke-width="1.5"/>
+      <!-- squeezed eyes > < -->
+      <path d="M36,55.5 L44,59 L36,62.5" fill="none" stroke-width="2.5"/>
+      <path d="M59,54.5 L51,58 L59,61.5" fill="none" stroke-width="2.5"/>
+      <!-- pained brows -->
+      <path d="M35,52 L45,49.5" fill="none" stroke-width="2.5"/>
+      <path d="M51,48.5 L61,50.5" fill="none" stroke-width="2.5"/>
+      <!-- blush -->
+      <ellipse cx="35" cy="66" rx="3" ry="1.6" fill="#ff8ab8" stroke="none" opacity="0.8"/>
+      <ellipse cx="61" cy="65" rx="3" ry="1.6" fill="#ff8ab8" stroke="none" opacity="0.8"/>
+      <!-- wobbly hurt mouth with fangs -->
+      <path d="M42,69 Q44,66.5 46,68.5 Q48,70.5 50,68.5 Q52,66.5 54,69 Q48,75 42,69 Z" fill="#6a1f3a"/>
+      <path d="M43.6,68.6 L44.4,70.8 L45.4,69 Z" fill="#ffffff" stroke-width="1"/>
+      <path d="M50.6,69 L51.6,70.8 L52.4,68.6 Z" fill="#ffffff" stroke-width="1"/>
+      <!-- head shine -->
+      <ellipse cx="46" cy="45" rx="5" ry="2.5" fill="#ffffff" stroke="none" opacity="0.35"/>
+      <!-- sweat drop -->
+      <path d="M68,42 C65,46.5 65,50 68,50 C71,50 71,46.5 68,42 Z" fill="url(#sweat)" stroke-width="1.5"/>
+    </g>
+    <!-- impact stars -->
+    <polygon points="16,32 17.6,36 22,36.2 18.6,39 19.8,43.5 16,41 12.2,43.5 13.4,39 10,36.2 14.4,36" fill="#ffe066" stroke-width="1.5"/>
+    <polygon points="10,58.4 11,60.8 13.6,60.9 11.6,62.6 12.3,65.3 10,63.8 7.7,65.3 8.4,62.6 6.4,60.9 9,60.8" fill="#ffe066" stroke-width="1.2"/>
+    <!-- impact lines -->
+    <path d="M22,50 L17,49 M21,55 L16,57" fill="none" stroke-width="1.8"/>
+  </g>
+</svg>

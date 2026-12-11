@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <radialGradient id="bodyG" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#9572BA"/>
+      <stop offset="0.55" stop-color="#5E4080"/>
+      <stop offset="1" stop-color="#3A2752"/>
+    </radialGradient>
+    <radialGradient id="headG" cx="45%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#A07CC4"/>
+      <stop offset="0.6" stop-color="#644486"/>
+      <stop offset="1" stop-color="#3E2A58"/>
+    </radialGradient>
+    <linearGradient id="bellyG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D2E88A"/>
+      <stop offset="1" stop-color="#8FB04E"/>
+    </linearGradient>
+    <radialGradient id="glowG" cx="40%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#F6FFB0"/>
+      <stop offset="0.5" stop-color="#A6EC5E"/>
+      <stop offset="1" stop-color="#4E9A2E"/>
+    </radialGradient>
+    <linearGradient id="wingG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7A54A0"/>
+      <stop offset="1" stop-color="#3E2A58"/>
+    </linearGradient>
+    <linearGradient id="rootG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9A7650"/>
+      <stop offset="1" stop-color="#5A4030"/>
+    </linearGradient>
+    <linearGradient id="hornG" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F4EACB"/>
+      <stop offset="1" stop-color="#B8A47A"/>
+    </linearGradient>
+    <radialGradient id="auraG" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#7FCF4A" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#2B2540" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- ground aura and shadow -->
+    <ellipse cx="52" cy="91" rx="46" ry="7" fill="url(#auraG)" stroke="none"/>
+    <ellipse cx="54" cy="92" rx="34" ry="3.5" fill="#2B2540" opacity="0.35" stroke="none"/>
+
+    <!-- back wing -->
+    <path d="M50 42 C47 28 54 14 66 5 C65 13 69 17 74 19 C68 23 70 29 73 33 C66 34 60 38 58 46 Z" fill="#3E2A58"/>
+    <!-- front wing -->
+    <path d="M60 46 C64 31 74 18 92 9 C89 17 93 21 98 23 C91 28 93 34 96 38 C89 40 87 46 89 52 C81 50 75 52 70 57 Z" fill="url(#wingG)"/>
+    <path d="M64 46 L90 12 M68 50 L95 25 M71 53 L94 39" fill="none" stroke-width="1.3"/>
+
+    <!-- tail -->
+    <path d="M78 80 C93 83 99 70 95 58 C92 50 85 49 82 55 C86 56 89 60 88 66 C86 72 80 72 74 70 Z" fill="url(#bodyG)"/>
+    <polygon points="82,55 80,47 86,51 89,44 90,52" fill="url(#hornG)"/>
+
+    <!-- back leg -->
+    <path d="M68 84 C68 77 80 77 82 83 L84 92 L68 92 Z" fill="#4A3268"/>
+
+    <!-- neck -->
+    <path d="M30 52 C33 60 40 66 47 65 L54 50 C47 45 39 45 34 47 Z" fill="url(#bodyG)"/>
+
+    <!-- back spikes -->
+    <polygon points="56,48 60,38 64,47" fill="url(#hornG)"/>
+    <polygon points="66,48 72,39 74,51" fill="url(#hornG)"/>
+    <polygon points="75,54 83,47 81,60" fill="url(#hornG)"/>
+
+    <!-- body -->
+    <path d="M36 70 C36 52 50 44 62 46 C78 48 86 60 84 76 C82 88 72 92 58 92 C44 92 36 84 36 70 Z" fill="url(#bodyG)"/>
+    <!-- belly -->
+    <path d="M40 74 C40 63 48 60 55 62 C62 64 66 72 64 80 C62 88 56 91 50 91 C43 90 40 82 40 74 Z" fill="url(#bellyG)"/>
+    <path d="M43 70 C48 68 55 68 61 70 M42 77 C48 75 56 75 63 77 M43 84 C48 82 55 82 61 84" fill="none" stroke-width="1.2"/>
+
+    <!-- rot pustules -->
+    <circle cx="70" cy="58" r="3.2" fill="url(#glowG)"/>
+    <circle cx="77" cy="68" r="2.2" fill="url(#glowG)"/>
+    <circle cx="66" cy="65" r="1.6" fill="url(#glowG)" stroke-width="1.2"/>
+
+    <!-- front leg -->
+    <path d="M32 80 C32 73 45 73 47 80 L47 92 L31 92 Z" fill="url(#headG)"/>
+    <polygon points="31,92 33,88 35,92" fill="#F4EACB" stroke-width="1.2"/>
+    <polygon points="36,92 38,88 40,92" fill="#F4EACB" stroke-width="1.2"/>
+    <polygon points="41,92 43,88 45,92" fill="#F4EACB" stroke-width="1.2"/>
+
+    <!-- horns -->
+    <path d="M38 23 C44 12 55 9 62 14 C53 14 47 19 45 27 Z" fill="url(#hornG)"/>
+    <path d="M30 21 C32 10 39 3 48 3 C41 8 37 14 37 22 Z" fill="url(#hornG)"/>
+
+    <!-- head -->
+    <path d="M14 35 C14 23 26 17 36 19 C47 21 51 32 49 42 C47 52 39 57 28 57 C22 57 18 55 14 53 C8 53 3 49 4 43 C5 38 9 35 14 35 Z" fill="url(#headG)"/>
+    <!-- jaw -->
+    <path d="M6 48 C14 51 25 51 36 48 C34 54 28 57 22 57 C15 57 9 54 6 48 Z" fill="#4A3268"/>
+    <!-- fangs -->
+    <polygon points="11,49.5 14,50 12.5,54" fill="#F4EACB" stroke-width="1.2"/>
+    <polygon points="19,50.5 22.5,50.5 21,55" fill="#F4EACB" stroke-width="1.2"/>
+    <polygon points="28,50 31,49.5 30,53" fill="#F4EACB" stroke-width="1.2"/>
+    <!-- drool -->
+    <path d="M16 51 C16 55 15 57 16 59 C17 60 18 59 18 57 C18 55 17 53 16 51 Z" fill="#A6EC5E" stroke-width="1.2"/>
+    <!-- nostril -->
+    <ellipse cx="8" cy="41" rx="1.4" ry="1" fill="#2B2540" stroke="none"/>
+    <!-- head pustule -->
+    <circle cx="43" cy="46" r="2" fill="url(#glowG)" stroke-width="1.2"/>
+
+    <!-- eye -->
+    <ellipse cx="29" cy="36" rx="6" ry="6.5" fill="url(#glowG)"/>
+    <ellipse cx="28" cy="36.5" rx="1.4" ry="4.4" fill="#2B2540" stroke="none"/>
+    <circle cx="31.2" cy="33.4" r="1.5" fill="#FFFFFF" stroke="none"/>
+    <path d="M20 28 L37 31" fill="none" stroke-width="2.6"/>
+
+    <!-- crown of rotten roots -->
+    <path d="M21 23 L22 12 L26 18 L29 7 L32 17 L37 10 L38 22 C32 20 26 21 21 23 Z" fill="url(#rootG)"/>
+    <circle cx="29.5" cy="18.5" r="2.2" fill="url(#glowG)" stroke-width="1.3"/>
+
+    <!-- world tree roots at ground -->
+    <path d="M2 92 C4 84 12 82 18 86 C21 88 23 90 24 92 Z" fill="url(#rootG)"/>
+    <path d="M8 86 C10 80 14 79 16 76" fill="none" stroke="#5A4030" stroke-width="2.2"/>
+    <path d="M84 92 C86 85 93 84 98 88 L98 92 Z" fill="url(#rootG)"/>
+    <path d="M24 92 C26 89 29 89 31 92" fill="none" stroke-width="1.6"/>
+    <circle cx="12" cy="88" r="1.4" fill="url(#glowG)" stroke-width="1"/>
+    <circle cx="92" cy="89" r="1.2" fill="url(#glowG)" stroke-width="1"/>
+  </g>
+</svg>

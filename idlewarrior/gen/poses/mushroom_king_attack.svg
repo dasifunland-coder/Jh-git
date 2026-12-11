@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="cap" cx="0.4" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#FF7A6B"/>
+      <stop offset="0.6" stop-color="#E23B3B"/>
+      <stop offset="1" stop-color="#A9233A"/>
+    </radialGradient>
+    <radialGradient id="stem" cx="0.4" cy="0.35" r="0.8">
+      <stop offset="0" stop-color="#FFF8E8"/>
+      <stop offset="1" stop-color="#E8D2AE"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE27A"/>
+      <stop offset="1" stop-color="#F0A92E"/>
+    </linearGradient>
+    <linearGradient id="cape" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8A5BD6"/>
+      <stop offset="1" stop-color="#5A3399"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="48" cy="91" rx="30" ry="3.5" fill="#2B2540" opacity="0.25"/>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- back foot (pushing off) -->
+    <ellipse cx="66" cy="87" rx="9" ry="5" fill="#C98F5A"/>
+
+    <!-- leaning body -->
+    <g transform="rotate(-10 50 88)">
+      <!-- cape flaring behind -->
+      <path d="M60 52 Q86 54 92 80 Q82 84 76 78 Q70 89 60 86 Z" fill="url(#cape)"/>
+
+      <!-- stem body -->
+      <path d="M34 52 Q30 70 35 82 Q46 90 60 84 Q68 70 64 52 Z" fill="url(#stem)"/>
+
+      <!-- belt -->
+      <path d="M33.5 72 Q49 78 65 71 L65.5 76 Q49 83 34 77 Z" fill="url(#cape)"/>
+      <circle cx="46" cy="77" r="2.5" fill="url(#gold)"/>
+
+      <!-- back arm fist pulled back -->
+      <circle cx="68" cy="63" r="4" fill="#E8D2AE"/>
+
+      <!-- arm reaching forward -->
+      <path d="M38 62 Q28 60 20 56" fill="none" stroke-width="7"/>
+      <path d="M38 62 Q28 60 20 56" fill="none" stroke="#F3E3C6" stroke-width="4"/>
+
+      <!-- cap -->
+      <path d="M14 50 Q12 28 34 20 Q50 14 66 20 Q88 28 86 50 Q70 58 50 56 Q30 58 14 50 Z" fill="url(#cap)"/>
+      <ellipse cx="28" cy="36" rx="5" ry="4" fill="#FFF4E0" stroke-width="1.5"/>
+      <ellipse cx="50" cy="28" rx="6" ry="4" fill="#FFF4E0" stroke-width="1.5"/>
+      <ellipse cx="70" cy="38" rx="6" ry="5" fill="#FFF4E0" stroke-width="1.5"/>
+      <ellipse cx="44" cy="46" rx="3.5" ry="2.8" fill="#FFF4E0" stroke-width="1.5"/>
+      <ellipse cx="22" cy="47" rx="2.5" ry="2" fill="#FFF4E0" stroke-width="1.5"/>
+
+      <!-- crown -->
+      <path d="M38 21 L36 8 L43 14 L50 5 L57 14 L64 8 L62 21 Q50 18 38 21 Z" fill="url(#gold)"/>
+      <circle cx="50" cy="15" r="2" fill="#5FD3F0" stroke-width="1.5"/>
+      <circle cx="36" cy="8" r="1.6" fill="#FFE27A" stroke-width="1.2"/>
+      <circle cx="64" cy="8" r="1.6" fill="#FFE27A" stroke-width="1.2"/>
+
+      <!-- angry face -->
+      <g stroke-linecap="round">
+        <path d="M35 58 L43 62" stroke-width="2.2"/>
+        <path d="M55 59 L48 62.5" stroke-width="2.2"/>
+        <ellipse cx="40" cy="65.5" rx="2.6" ry="2.8" fill="#2B2540" stroke="none"/>
+        <ellipse cx="51" cy="66" rx="2.4" ry="2.6" fill="#2B2540" stroke="none"/>
+        <circle cx="39.2" cy="64.6" r="1" fill="#FFFFFF" stroke="none"/>
+        <circle cx="50.3" cy="65.1" r="0.9" fill="#FFFFFF" stroke="none"/>
+        <path d="M39 70 Q45 68.5 50 70 Q48.5 77 44 77 Q39.5 76 39 70 Z" fill="#2B2540" stroke-width="1.8"/>
+        <path d="M41.5 75 Q44 72.8 47 75 Q45 76.4 44 76.4 Q42.5 76.2 41.5 75 Z" fill="#FF9C9C" stroke="none"/>
+        <ellipse cx="35" cy="69" rx="2" ry="1.2" fill="#FF9C9C" stroke="none" opacity="0.8"/>
+        <ellipse cx="55.5" cy="69.5" rx="2" ry="1.2" fill="#FF9C9C" stroke="none" opacity="0.8"/>
+      </g>
+    </g>
+
+    <!-- front foot stepping forward -->
+    <ellipse cx="34" cy="87" rx="10" ry="5" fill="#C98F5A"/>
+
+    <!-- swing motion arcs -->
+    <path d="M4 52 Q0 64 6 72" fill="none" stroke="#FFE27A" stroke-width="2" opacity="0.8"/>
+    <path d="M9 47 Q4 58 8 66" fill="none" stroke="#FFE27A" stroke-width="1.5" opacity="0.6"/>
+
+    <!-- scepter swung down-forward -->
+    <line x1="22" y1="54" x2="8" y2="74" stroke-width="2"/>
+    <line x1="22" y1="54" x2="8" y2="74" stroke="#B07436" stroke-width="2.5"/>
+    <circle cx="6.5" cy="77" r="5" fill="url(#gold)"/>
+    <circle cx="6.5" cy="77" r="2.2" fill="#5FD3F0"/>
+
+    <!-- fist gripping scepter -->
+    <circle cx="16" cy="62" r="4.2" fill="#F3E3C6"/>
+  </g>
+</svg>

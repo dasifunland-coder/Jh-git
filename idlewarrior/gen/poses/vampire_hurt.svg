@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="skin" cx="0.4" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#F4EEFF"/>
+      <stop offset="1" stop-color="#C9BCE6"/>
+    </radialGradient>
+    <linearGradient id="cape" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4A3570"/>
+      <stop offset="1" stop-color="#2E2148"/>
+    </linearGradient>
+    <linearGradient id="lining" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E0344F"/>
+      <stop offset="1" stop-color="#A3173A"/>
+    </linearGradient>
+    <radialGradient id="drop" cx="0.4" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#E6F6FF"/>
+      <stop offset="1" stop-color="#8FCBF2"/>
+    </radialGradient>
+  </defs>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- impact stars -->
+    <polygon points="14,26 15.5,30 19.7,30.1 16.4,32.8 17.5,36.9 14,34.5 10.5,36.9 11.6,32.8 8.3,30.1 12.5,30" fill="#FFD84A"/>
+    <g transform="translate(24,15) scale(0.7) translate(-14,-32)">
+      <polygon points="14,26 15.5,30 19.7,30.1 16.4,32.8 17.5,36.9 14,34.5 10.5,36.9 11.6,32.8 8.3,30.1 12.5,30" fill="#FFD84A"/>
+    </g>
+    <line x1="8" y1="44" x2="13" y2="43" fill="none" stroke-width="1.8"/>
+    <line x1="9" y1="20" x2="13" y2="23" fill="none" stroke-width="1.8"/>
+    <line x1="31" y1="9" x2="31" y2="13" fill="none" stroke-width="1.8"/>
+
+    <!-- cape back, fluttering -->
+    <g transform="rotate(8 50 88)">
+      <path d="M34,52 Q16,70 20,90 L33,85 L44,91 L58,85 L71,91 L86,86 Q92,66 70,50 Z" fill="url(#cape)"/>
+      <path d="M38,56 Q27,73 29,86 L40,83 L50,88 L62,83 L77,85 Q82,69 66,55 Z" fill="url(#lining)"/>
+    </g>
+
+    <!-- boots (planted on ground) -->
+    <ellipse cx="42" cy="88.5" rx="7" ry="3.5" fill="#2E2148"/>
+    <ellipse cx="57" cy="88.5" rx="7" ry="3.5" fill="#2E2148"/>
+
+    <!-- recoiling upper body -->
+    <g transform="rotate(10 50 88)">
+      <!-- high collar -->
+      <path d="M30,46 L22,30 L34,38 L38,26 L50,40 L62,26 L66,38 L78,30 L70,46 Z" fill="url(#lining)"/>
+      <!-- back arm flung -->
+      <path d="M60,64 Q70,62 76,56" fill="none" stroke-width="6"/>
+      <path d="M60,64 Q70,62 76,56" fill="none" stroke="#3A2D5C" stroke-width="3.5"/>
+      <circle cx="77" cy="55" r="3.5" fill="url(#skin)"/>
+      <!-- body -->
+      <path d="M37,60 Q33,84 40,86 L60,86 Q66,84 62,60 Z" fill="#3A2D5C"/>
+      <path d="M43,60 L50,76 L56,60 Z" fill="#F4EEFF"/>
+      <path d="M45,62 L50,65 L45,68 Z M55,62 L50,65 L55,68 Z" fill="#E0344F"/>
+      <circle cx="50" cy="65" r="1.6" fill="#E0344F"/>
+      <!-- front arm thrown up, claws splayed -->
+      <path d="M40,64 Q30,62 23,54" fill="none" stroke-width="7"/>
+      <path d="M40,64 Q30,62 23,54" fill="none" stroke="#3A2D5C" stroke-width="4.5"/>
+      <polygon points="18,50 14,44 21,48" fill="#F4EEFF"/>
+      <polygon points="22,48 22,41 25,48" fill="#F4EEFF"/>
+      <polygon points="17,54 11,52 17,57" fill="#F4EEFF"/>
+      <circle cx="21" cy="53" r="5" fill="url(#skin)"/>
+      <!-- ears -->
+      <path d="M30,36 L18,30 L28,46 Z" fill="url(#skin)"/>
+      <path d="M70,36 L80,31 L72,46 Z" fill="url(#skin)"/>
+      <!-- head -->
+      <ellipse cx="49" cy="39" rx="22" ry="20" fill="url(#skin)"/>
+      <!-- hair -->
+      <path d="M27,38 Q26,17 49,17 Q72,17 71,38 Q66,28 58,26 L46,34 L40,26 Q31,28 27,38 Z" fill="#2E2148"/>
+      <path d="M52,21 Q60,20 64,25" fill="none" stroke="#6A55A0" stroke-width="1.5"/>
+      <!-- worried brows -->
+      <path d="M34,37 L43,34" fill="none" stroke-width="2.5"/>
+      <path d="M60,37.5 L52,34.5" fill="none" stroke-width="2.5"/>
+      <!-- squeezed eyes > < -->
+      <path d="M35.5,39 L42,42 L35.5,45" fill="none" stroke-width="2.6"/>
+      <path d="M58.5,39.5 L52,42.5 L58.5,45.5" fill="none" stroke-width="2.6"/>
+      <!-- blush -->
+      <ellipse cx="33" cy="48" rx="3" ry="1.6" fill="#F59AB5" stroke="none" opacity="0.8"/>
+      <ellipse cx="61" cy="48.5" rx="2.6" ry="1.5" fill="#F59AB5" stroke="none" opacity="0.8"/>
+      <!-- yelping mouth with fangs -->
+      <path d="M40.5,51 Q46,47.5 51.5,51 Q46,57 40.5,51 Z" fill="#7A1A35"/>
+      <polygon points="42.3,50.2 43.6,53.2 44.9,49.6" fill="#FFFFFF" stroke-width="1.2"/>
+      <polygon points="47.1,49.6 48.4,53.2 49.7,50.2" fill="#FFFFFF" stroke-width="1.2"/>
+    </g>
+
+    <!-- sweat drop -->
+    <path d="M80,16 Q75.5,23 77,26 Q80,29 83,26 Q84.5,23 80,16 Z" fill="url(#drop)" stroke-width="1.8"/>
+    <circle cx="78.8" cy="23.5" r="0.9" fill="#FFFFFF" stroke="none"/>
+  </g>
+</svg>

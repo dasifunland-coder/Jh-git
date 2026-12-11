@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 500" width="300" height="500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f1a3d"/>
+      <stop offset="0.6" stop-color="#1d2b5e"/>
+      <stop offset="1" stop-color="#3a3f78"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9c99a"/>
+      <stop offset="1" stop-color="#c99f74"/>
+    </linearGradient>
+    <linearGradient id="robe" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe08a"/>
+      <stop offset="1" stop-color="#f4b860"/>
+    </linearGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9c3e6"/>
+      <stop offset="1" stop-color="#9f97c9"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff3c4" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#fff3c4" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="card">
+      <rect x="0" y="0" width="300" height="500" rx="14"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#card)" stroke="#141a3a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- sky -->
+    <rect x="0" y="0" width="300" height="500" fill="url(#sky)" stroke="none"/>
+    <circle cx="150" cy="140" r="120" fill="url(#glow)" stroke="none"/>
+    <!-- stars -->
+    <g fill="#ffe9a8" stroke="none">
+      <circle cx="30" cy="40" r="1.6"/><circle cx="62" cy="80" r="1.2"/><circle cx="40" cy="130" r="1.4"/>
+      <circle cx="265" cy="45" r="1.6"/><circle cx="240" cy="95" r="1.2"/><circle cx="272" cy="150" r="1.4"/>
+      <circle cx="110" cy="30" r="1.1"/><circle cx="195" cy="28" r="1.3"/><circle cx="25" cy="210" r="1.2"/>
+      <circle cx="280" cy="230" r="1.2"/><circle cx="55" cy="260" r="1"/><circle cx="250" cy="280" r="1"/>
+      <polygon points="45,55 47,61 53,63 47,65 45,71 43,65 37,63 43,61"/>
+      <polygon points="255,120 257,125 262,127 257,129 255,134 253,129 248,127 253,125"/>
+      <polygon points="150,22 151.5,26 156,27.5 151.5,29 150,33 148.5,29 144,27.5 148.5,26"/>
+    </g>
+    <!-- moon -->
+    <path d="M232 60 a16 16 0 1 0 14 24 a12 12 0 1 1 -14 -24z" fill="#fff1c9" stroke="#e6c06a" stroke-width="1.5"/>
+
+    <!-- distant desert and pyramids -->
+    <polygon points="20,330 55,282 90,330" fill="#d8b98f"/>
+    <line x1="55" y1="282" x2="62" y2="330" stroke="#b9966c" stroke-width="1.5"/>
+    <polygon points="215,330 250,288 285,330" fill="#d8b98f"/>
+    <line x1="250" y1="288" x2="258" y2="330" stroke="#b9966c" stroke-width="1.5"/>
+    <path d="M0 335 Q75 315 150 330 Q225 318 300 332 L300 500 L0 500 Z" fill="url(#sand)"/>
+
+    <!-- dais -->
+    <rect x="40" y="395" width="220" height="20" rx="4" fill="#b8b2dc"/>
+    <rect x="25" y="413" width="250" height="90" fill="#a59ecf"/>
+    <line x1="25" y1="413" x2="275" y2="413" stroke="#e6c06a" stroke-width="1.5"/>
+
+    <!-- throne back -->
+    <rect x="78" y="118" width="144" height="280" rx="6" fill="url(#stone)"/>
+    <path d="M78 118 Q150 95 222 118" fill="#c9c3e6"/>
+    <!-- carved lions on throne top -->
+    <g fill="#f3d27a">
+      <ellipse cx="97" cy="105" rx="13" ry="9"/>
+      <circle cx="86" cy="98" r="7"/>
+      <circle cx="86" cy="98" r="10" fill="none" stroke="#e6a94e" stroke-width="2"/>
+      <path d="M110 105 q8 -6 6 -14" fill="none"/>
+      <ellipse cx="203" cy="105" rx="13" ry="9"/>
+      <circle cx="214" cy="98" r="7"/>
+      <circle cx="214" cy="98" r="10" fill="none" stroke="#e6a94e" stroke-width="2"/>
+      <path d="M190 105 q-8 -6 -6 -14" fill="none"/>
+    </g>
+    <!-- sunflowers carved on throne back -->
+    <g>
+      <g fill="#ffd35c" stroke-width="1.5">
+        <circle cx="98" cy="160" r="11"/><circle cx="202" cy="160" r="11"/>
+        <circle cx="98" cy="215" r="9"/><circle cx="202" cy="215" r="9"/>
+      </g>
+      <g fill="#8a5a2b" stroke-width="1.5">
+        <circle cx="98" cy="160" r="5"/><circle cx="202" cy="160" r="5"/>
+        <circle cx="98" cy="215" r="4"/><circle cx="202" cy="215" r="4"/>
+      </g>
+    </g>
+    <rect x="84" y="124" width="132" height="268" rx="4" fill="none" stroke="#e6c06a" stroke-width="1.2"/>
+
+    <!-- armrests -->
+    <rect x="62" y="290" width="40" height="105" rx="6" fill="#b3abd9"/>
+    <rect x="198" y="290" width="40" height="105" rx="6" fill="#b3abd9"/>
+    <!-- lion heads on armrests -->
+    <circle cx="82" cy="290" r="17" fill="#e6a94e"/>
+    <circle cx="82" cy="292" r="11" fill="#f6d68a"/>
+    <circle cx="78" cy="290" r="1.5" fill="#141a3a" stroke="none"/>
+    <circle cx="86" cy="290" r="1.5" fill="#141a3a" stroke="none"/>
+    <path d="M80 296 q2 2 4 0" fill="none" stroke-width="1.5"/>
+    <circle cx="218" cy="290" r="17" fill="#e6a94e"/>
+    <circle cx="218" cy="292" r="11" fill="#f6d68a"/>
+    <circle cx="214" cy="290" r="1.5" fill="#141a3a" stroke="none"/>
+    <circle cx="222" cy="290" r="1.5" fill="#141a3a" stroke="none"/>
+    <path d="M216 296 q2 2 4 0" fill="none" stroke-width="1.5"/>
+
+    <!-- cape -->
+    <path d="M122 178 Q95 260 92 395 L208 395 Q205 260 178 178 Z" fill="#f2f0ff"/>
+    <!-- robe -->
+    <path d="M128 178 L172 178 Q190 270 198 395 L102 395 Q110 270 128 178 Z" fill="url(#robe)"/>
+    <path d="M150 182 L150 392" fill="none" stroke="#e6a94e" stroke-width="1.2"/>
+    <path d="M110 330 Q150 345 190 330" fill="none" stroke="#e6a94e" stroke-width="1.5"/>
+    <!-- feet -->
+    <ellipse cx="132" cy="398" rx="10" ry="5" fill="#f2f0ff"/>
+    <ellipse cx="168" cy="398" rx="10" ry="5" fill="#f2f0ff"/>
+    <!-- lion pendant -->
+    <circle cx="150" cy="200" r="5" fill="#f3d27a"/>
+    <path d="M136 182 Q150 195 164 182" fill="none" stroke="#e6c06a" stroke-width="1.5"/>
+
+    <!-- arm holding wand (viewer left) -->
+    <path d="M128 185 Q108 210 105 245" fill="none" stroke="#ffe08a" stroke-width="12"/>
+    <path d="M128 185 Q108 210 105 245" fill="none" stroke="#141a3a" stroke-width="2" opacity="0"/>
+    <!-- wand -->
+    <rect x="98" y="88" width="9" height="312" rx="3" fill="#c98b4f"/>
+    <g fill="#9fe0b0" stroke-width="1.5">
+      <path d="M107 110 q12 -6 14 4 q-10 4 -14 -4z"/>
+      <path d="M98 140 q-12 -6 -14 4 q10 4 14 -4z"/>
+      <path d="M107 175 q12 -6 14 4 q-10 4 -14 -4z"/>
+      <path d="M98 92 q-6 -10 2 -14 q4 8 -2 14z"/>
+    </g>
+    <circle cx="104" cy="247" r="7" fill="#ffe2cf"/>
+
+    <!-- arm holding sunflower (viewer right) -->
+    <path d="M172 185 Q192 215 196 250" fill="none" stroke="#ffe08a" stroke-width="12"/>
+    <line x1="198" y1="252" x2="200" y2="196" stroke="#5ea870" stroke-width="3"/>
+    <path d="M199 226 q10 -8 16 -2 q-8 8 -16 2z" fill="#9fe0b0" stroke-width="1.5"/>
+    <g fill="#ffd35c" stroke-width="1.5">
+      <ellipse cx="200" cy="176" rx="5" ry="9"/>
+      <ellipse cx="200" cy="208" rx="5" ry="9"/>
+      <ellipse cx="184" cy="192" rx="9" ry="5"/>
+      <ellipse cx="216" cy="192" rx="9" ry="5"/>
+      <ellipse cx="189" cy="181" rx="5" ry="8" transform="rotate(-45 189 181)"/>
+      <ellipse cx="211" cy="181" rx="5" ry="8" transform="rotate(45 211 181)"/>
+      <ellipse cx="189" cy="203" rx="5" ry="8" transform="rotate(45 189 203)"/>
+      <ellipse cx="211" cy="203" rx="5" ry="8" transform="rotate(-45 211 203)"/>
+    </g>
+    <circle cx="200" cy="192" r="8" fill="#8a5a2b"/>
+    <circle cx="197" cy="252" r="7" fill="#ffe2cf"/>
+
+    <!-- neck and head -->
+    <rect x="144" y="166" width="12" height="14" fill="#ffe2cf"/>
+    <path d="M126 150 Q124 120 150 118 Q176 120 174 150 Q176 172 168 180 L132 180 Q124 172 126 150z" fill="#e9a35a"/>
+    <circle cx="150" cy="150" r="20" fill="#ffe2cf"/>
+    <path d="M130 145 Q140 128 150 132 Q160 128 170 145 Q166 126 150 124 Q134 126 130 145z" fill="#e9a35a"/>
+    <path d="M141 150 q3 -3 6 0" fill="none" stroke-width="1.6"/>
+    <path d="M153 150 q3 -3 6 0" fill="none" stroke-width="1.6"/>
+    <circle cx="139" cy="158" r="3" fill="#ffb3c1" stroke="none"/>
+    <circle cx="161" cy="158" r="3" fill="#ffb3c1" stroke="none"/>
+    <path d="M146 162 q4 3 8 0" fill="none" stroke-width="1.6"/>
+    <!-- crown -->
+    <path d="M132 128 L134 108 L141 119 L145 102 L150 117 L155 102 L159 119 L166 108 L168 128 Z" fill="#f3d27a"/>
+    <circle cx="145" cy="102" r="2.5" fill="#9fe0b0" stroke-width="1"/>
+    <circle cx="155" cy="102" r="2.5" fill="#9fe0b0" stroke-width="1"/>
+    <circle cx="150" cy="122" r="2.5" fill="#ffb3c1" stroke-width="1"/>
+
+    <!-- black cat -->
+    <path d="M160 470 q28 4 22 -22" fill="none" stroke="#141a3a" stroke-width="6"/>
+    <path d="M160 470 q28 4 22 -22" fill="none" stroke="#2a2747" stroke-width="3"/>
+    <path d="M128 472 Q126 432 150 430 Q174 432 172 472 Z" fill="#2a2747"/>
+    <circle cx="150" cy="420" r="16" fill="#2a2747"/>
+    <polygon points="137,412 136,397 147,407" fill="#2a2747"/>
+    <polygon points="163,412 164,397 153,407" fill="#2a2747"/>
+    <ellipse cx="144" cy="419" rx="3" ry="4" fill="#ffd35c" stroke="none"/>
+    <ellipse cx="156" cy="419" rx="3" ry="4" fill="#ffd35c" stroke="none"/>
+    <circle cx="144" cy="419" r="1.2" fill="#141a3a" stroke="none"/>
+    <circle cx="156" cy="419" r="1.2" fill="#141a3a" stroke="none"/>
+    <polygon points="148,426 152,426 150,428" fill="#ffb3c1" stroke="none"/>
+    <g stroke="#c9c3e6" stroke-width="0.8">
+      <line x1="140" y1="427" x2="128" y2="425"/><line x1="140" y1="429" x2="128" y2="431"/>
+      <line x1="160" y1="427" x2="172" y2="425"/><line x1="160" y1="429" x2="172" y2="431"/>
+    </g>
+    <ellipse cx="141" cy="472" rx="7" ry="4" fill="#2a2747"/>
+    <ellipse cx="159" cy="472" rx="7" ry="4" fill="#2a2747"/>
+    <!-- sparkles on dais -->
+    <g fill="#ffe9a8" stroke="none">
+      <circle cx="60" cy="450" r="1.5"/><circle cx="240" cy="460" r="1.5"/><circle cx="95" cy="480" r="1.2"/><circle cx="210" cy="485" r="1.2"/>
+    </g>
+  </g>
+
+  <!-- gold inner border -->
+  <rect x="10" y="10" width="280" height="480" rx="10" fill="none" stroke="#e6c06a" stroke-width="1.5"/>
+</svg>

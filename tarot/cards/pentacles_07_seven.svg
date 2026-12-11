@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 500">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#0d1838"/>
+<stop offset="0.6" stop-color="#1c2b5c"/>
+<stop offset="1" stop-color="#34407a"/>
+</linearGradient>
+<linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#4f6f7a"/>
+<stop offset="1" stop-color="#2b3f55"/>
+</linearGradient>
+<radialGradient id="moon" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#fff6d8"/>
+<stop offset="0.6" stop-color="#f7e3a3" stop-opacity="0.5"/>
+<stop offset="1" stop-color="#f7e3a3" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="gold" cx="0.4" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#fff2b8"/>
+<stop offset="1" stop-color="#e0b54a"/>
+</radialGradient>
+<clipPath id="card"><rect x="0" y="0" width="300" height="500" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#card)">
+<rect width="300" height="500" fill="url(#sky)"/>
+<circle cx="240" cy="70" r="45" fill="url(#moon)"/>
+<circle cx="240" cy="70" r="18" fill="#fff4cf" stroke="#0b1430" stroke-width="2"/>
+<g fill="#fdf0c0">
+<circle cx="40" cy="50" r="1.6"/><circle cx="80" cy="90" r="1.2"/><circle cx="130" cy="40" r="1.8"/>
+<circle cx="175" cy="100" r="1.2"/><circle cx="60" cy="150" r="1.5"/><circle cx="200" cy="30" r="1.3"/>
+<circle cx="275" cy="140" r="1.5"/><circle cx="110" cy="130" r="1.1"/><circle cx="160" cy="175" r="1.4"/>
+<circle cx="30" cy="210" r="1.2"/><circle cx="270" cy="210" r="1.1"/>
+<polygon points="100,62 102,68 108,70 102,72 100,78 98,72 92,70 98,68"/>
+<polygon points="185,140 186.5,145 191,146.5 186.5,148 185,153 183.5,148 179,146.5 183.5,145"/>
+<polygon points="35,105 36.5,110 41,111.5 36.5,113 35,118 33.5,113 29,111.5 33.5,110"/>
+</g>
+<path d="M0,370 Q80,340 160,365 T300,355 L300,500 L0,500 Z" fill="#3e5a72" stroke="#0b1430" stroke-width="2"/>
+<path d="M0,410 Q100,395 180,415 T300,405 L300,500 L0,500 Z" fill="url(#ground)" stroke="#0b1430" stroke-width="2"/>
+<path d="M20,430 q4,-8 8,0 M140,470 q4,-8 8,0 M250,460 q4,-8 8,0 M60,480 q4,-8 8,0" stroke="#a8d8c0" stroke-width="1.5" fill="none"/>
+<!-- vine bush -->
+<path d="M215,450 Q210,400 220,360 Q228,320 215,280 M220,360 Q245,340 255,300 M216,400 Q190,380 185,340" stroke="#0b1430" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M215,450 Q210,400 220,360 Q228,320 215,280 M220,360 Q245,340 255,300 M216,400 Q190,380 185,340" stroke="#6b5a8a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<g fill="#5f9e86" stroke="#0b1430" stroke-width="2">
+<ellipse cx="220" cy="250" rx="30" ry="22"/>
+<ellipse cx="262" cy="275" rx="24" ry="22"/>
+<ellipse cx="175" cy="300" rx="24" ry="22"/>
+<ellipse cx="250" cy="330" rx="28" ry="22"/>
+<ellipse cx="195" cy="360" rx="26" ry="20"/>
+<ellipse cx="262" cy="375" rx="24" ry="20"/>
+<ellipse cx="225" cy="410" rx="28" ry="18"/>
+</g>
+<g fill="#8fd0b0" opacity="0.7">
+<ellipse cx="212" cy="243" rx="10" ry="5"/><ellipse cx="256" cy="268" rx="8" ry="4"/>
+<ellipse cx="243" cy="322" rx="9" ry="4"/><ellipse cx="188" cy="353" rx="8" ry="4"/>
+</g>
+<!-- pentacles on bush -->
+<g stroke="#0b1430" stroke-width="2">
+<g transform="translate(205,262)"><circle r="13" fill="url(#gold)"/><circle r="10" fill="none" stroke-width="1"/><polygon points="0,-9 5.29,7.28 -8.56,-2.78 8.56,-2.78 -5.29,7.28" fill="none" stroke-width="1.3"/></g>
+<g transform="translate(255,288)"><circle r="13" fill="url(#gold)"/><circle r="10" fill="none" stroke-width="1"/><polygon points="0,-9 5.29,7.28 -8.56,-2.78 8.56,-2.78 -5.29,7.28" fill="none" stroke-width="1.3"/></g>
+<g transform="translate(180,312)"><circle r="13" fill="url(#gold)"/><circle r="10" fill="none" stroke-width="1"/><polygon points="0,-9 5.29,7.28 -8.56,-2.78 8.56,-2.78 -5.29,7.28" fill="none" stroke-width="1.3"/></g>
+<g transform="translate(232,335)"><circle r="13" fill="url(#gold)"/><circle r="10" fill="none" stroke-width="1"/><polygon points="0,-9 5.29,7.28 -8.56,-2.78 8.56,-2.78 -5.29,7.28" fill="none" stroke-width="1.3"/></g>
+<g transform="translate(200,372)"><circle r="13" fill="url(#gold)"/><circle r="10" fill="none" stroke-width="1"/><polygon points="0,-9 5.29,7.28 -8.56,-2.78 8.56,-2.78 -5.29,7.28" fill="none" stroke-width="1.3"/></g>
+<g transform="translate(258,385)"><circle r="13" fill="url(#gold)"/><circle r="10" fill="none" stroke-width="1"/><polygon points="0,-9 5.29,7.28 -8.56,-2.78 8.56,-2.78 -5.29,7.28" fill="none" stroke-width="1.3"/></g>
+<!-- seventh pentacle at feet -->
+<g transform="translate(62,445)"><circle r="13" fill="url(#gold)"/><circle r="10" fill="none" stroke-width="1"/><polygon points="0,-9 5.29,7.28 -8.56,-2.78 8.56,-2.78 -5.29,7.28" fill="none" stroke-width="1.3"/></g>
+</g>
+<!-- hoe -->
+<line x1="128" y1="288" x2="120" y2="450" stroke="#0b1430" stroke-width="6" stroke-linecap="round"/>
+<line x1="128" y1="288" x2="120" y2="450" stroke="#c99a6a" stroke-width="3" stroke-linecap="round"/>
+<path d="M112,446 L134,446 L136,456 L108,456 Z" fill="#b8c4d8" stroke="#0b1430" stroke-width="2"/>
+<!-- farmer legs and boots -->
+<path d="M84,370 L80,432 L92,432 L96,372 Z" fill="#e8a86a" stroke="#0b1430" stroke-width="2"/>
+<path d="M100,372 L104,432 L116,432 L112,370 Z" fill="#e8a86a" stroke="#0b1430" stroke-width="2"/>
+<path d="M78,428 L94,428 L95,446 L72,446 Q70,438 78,436 Z" fill="#7a8fd0" stroke="#0b1430" stroke-width="2"/>
+<path d="M102,428 L118,428 L124,446 L101,446 Z" fill="#f08c6a" stroke="#0b1430" stroke-width="2"/>
+<!-- tunic -->
+<path d="M82,282 Q98,272 116,282 L122,330 Q118,360 124,378 L76,378 Q80,350 78,330 Z" fill="#e88a5a" stroke="#0b1430" stroke-width="2"/>
+<path d="M78,350 L124,350" stroke="#f4d27a" stroke-width="3"/>
+<path d="M80,300 Q100,310 118,300" stroke="#f7b88a" stroke-width="2" fill="none"/>
+<!-- arms resting on hoe -->
+<path d="M84,290 Q90,320 110,310 L126,296" stroke="#0b1430" stroke-width="12" fill="none" stroke-linecap="round"/>
+<path d="M84,290 Q90,320 110,310 L126,296" stroke="#6e86c8" stroke-width="8" fill="none" stroke-linecap="round"/>
+<path d="M114,286 Q118,300 126,292" stroke="#0b1430" stroke-width="12" fill="none" stroke-linecap="round"/>
+<path d="M114,286 Q118,300 126,292" stroke="#6e86c8" stroke-width="8" fill="none" stroke-linecap="round"/>
+<ellipse cx="128" cy="290" rx="7" ry="6" fill="#f8d8c0" stroke="#0b1430" stroke-width="2"/>
+<!-- head resting on hands, gazing at pentacles -->
+<circle cx="113" cy="262" r="16" fill="#f8d8c0" stroke="#0b1430" stroke-width="2"/>
+<path d="M97,258 Q100,240 116,242 Q128,244 128,256 Q120,250 110,254 Q104,252 100,264 Z" fill="#9a6a4a" stroke="#0b1430" stroke-width="2"/>
+<path d="M118,262 q3,2 6,0" stroke="#0b1430" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+<circle cx="121" cy="269" r="2.5" fill="#f4a8a8" opacity="0.7"/>
+<path d="M118,272 q3,1 5,-1" stroke="#0b1430" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+<!-- sparkle accents -->
+<g fill="#fff2b8">
+<polygon points="150,250 151.5,255 156,256.5 151.5,258 150,263 148.5,258 144,256.5 148.5,255"/>
+<polygon points="280,330 281,333 284,334 281,335 280,338 279,335 276,334 279,333"/>
+</g>
+</g>
+<rect x="10" y="10" width="280" height="480" rx="12" fill="none" stroke="#e8c46a" stroke-width="2"/>
+</svg>

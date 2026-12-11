@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="hood" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#6A5A9E"/>
+      <stop offset="1" stop-color="#3B3166"/>
+    </radialGradient>
+    <radialGradient id="body" cx="0.4" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#5A4C8C"/>
+      <stop offset="1" stop-color="#2F2752"/>
+    </radialGradient>
+    <radialGradient id="eye" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.5" stop-color="#9FF3FF"/>
+      <stop offset="1" stop-color="#2FC9E8"/>
+    </radialGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#8FB8D8"/>
+    </linearGradient>
+    <linearGradient id="scarf" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#C2405E"/>
+      <stop offset="1" stop-color="#8A2346"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="48" cy="92" rx="32" ry="4" fill="#2B2540" opacity="0.25"/>
+
+  <!-- slash swoosh -->
+  <path d="M18 22 Q-4 46 12 80" fill="none" stroke="#9FF3FF" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+  <path d="M15 28 Q2 48 12 72" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>
+
+  <!-- speed lines -->
+  <line x1="80" y1="74" x2="94" y2="74" stroke="#8C7CC4" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+  <line x1="84" y1="80" x2="96" y2="80" stroke="#8C7CC4" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- trailing scarf -->
+    <path d="M52 52 Q70 44 82 42 Q90 40 96 46 Q88 47 84 52 Q72 58 56 60 Z" fill="url(#scarf)"/>
+    <path d="M54 58 Q72 60 84 60 Q92 60 96 66 Q88 64 80 68 Q68 70 56 66 Z" fill="url(#scarf)"/>
+
+    <!-- back leg & foot -->
+    <path d="M54 74 L61 72 L72 86 L65 88 Z" fill="#2F2752"/>
+    <ellipse cx="72" cy="88.5" rx="8" ry="3.5" fill="#241D3E"/>
+
+    <g transform="translate(0 -4) rotate(-15 50 84)">
+      <!-- back dagger -->
+      <polygon points="68,74 82,82 76,72" fill="url(#blade)"/>
+      <rect x="64" y="70" width="6" height="3" rx="1" fill="#2B2540"/>
+
+      <!-- back arm -->
+      <path d="M58 64 Q66 66 66 72" fill="none" stroke-width="6"/>
+      <path d="M58 64 Q66 66 66 72" fill="none" stroke="#3B3166" stroke-width="3"/>
+      <circle cx="66" cy="72" r="4" fill="#3B3166"/>
+
+      <!-- body -->
+      <path d="M38 58 Q32 72 35 84 L63 84 Q67 70 60 58 Z" fill="url(#body)"/>
+      <path d="M35 84 L40 78 L45 84 L50 78 L55 84 L60 78 L63 84 Z" fill="#2F2752"/>
+      <rect x="35" y="72" width="29" height="5" rx="2" fill="#8A2346"/>
+      <rect x="46" y="71" width="6" height="7" rx="1.5" fill="#E8C35A"/>
+
+      <!-- hood tip -->
+      <path d="M60 16 Q76 10 88 18 Q78 20 72 26 Z" fill="#3B3166"/>
+
+      <!-- hood / head -->
+      <path d="M24 44 Q22 18 46 14 Q64 11 72 24 Q80 34 74 48 Q68 61 48 61 Q28 61 24 44 Z" fill="url(#hood)"/>
+
+      <!-- face opening -->
+      <ellipse cx="42" cy="42" rx="15" ry="12" fill="#1A1428"/>
+
+      <!-- mask -->
+      <path d="M27 46 Q42 52 57 45 L56 52 Q42 59 29 53 Z" fill="url(#scarf)"/>
+
+      <!-- eyes (narrowed, fierce) -->
+      <ellipse cx="35" cy="41.5" rx="3.6" ry="2.3" fill="url(#eye)" stroke="none"/>
+      <ellipse cx="47" cy="41.5" rx="3.6" ry="2.3" fill="url(#eye)" stroke="none"/>
+      <line x1="30.5" y1="35" x2="38.5" y2="39" stroke="#9FF3FF" stroke-width="2"/>
+      <line x1="51.5" y1="35" x2="43.5" y2="39" stroke="#9FF3FF" stroke-width="2"/>
+
+      <!-- hood highlight -->
+      <path d="M32 24 Q40 18 50 18" fill="none" stroke="#8C7CC4" stroke-width="2"/>
+    </g>
+
+    <!-- front leg & foot (lunging) -->
+    <path d="M37 76 L45 79 L34 88 L26 86 Z" fill="#3B3166"/>
+    <ellipse cx="27" cy="88.5" rx="8" ry="3.5" fill="#2F2752"/>
+
+    <!-- front dagger (swung) -->
+    <polygon points="12.8,56.8 5,37 17.2,54.3" fill="url(#blade)"/>
+    <line x1="11.5" y1="59.5" x2="20.5" y2="54.5" stroke-width="3"/>
+    <line x1="11.5" y1="59.5" x2="20.5" y2="54.5" stroke="#E8C35A" stroke-width="1.5"/>
+
+    <!-- front arm (extended) -->
+    <path d="M36 67 Q27 66 19 61" fill="none" stroke-width="7"/>
+    <path d="M36 67 Q27 66 19 61" fill="none" stroke="#4A3E7C" stroke-width="4"/>
+    <circle cx="18" cy="60" r="4.5" fill="#4A3E7C"/>
+  </g>
+
+  <!-- blade shine -->
+  <line x1="13.5" y1="53" x2="7.5" y2="41" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round"/>
+</svg>

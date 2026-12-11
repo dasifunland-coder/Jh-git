@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 500">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#0d1438"/>
+<stop offset="0.6" stop-color="#1c2a66"/>
+<stop offset="1" stop-color="#3a4f8f"/>
+</linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#4d79a8"/>
+<stop offset="1" stop-color="#1a2d5c"/>
+</linearGradient>
+<linearGradient id="stone" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#c9cbe0"/>
+<stop offset="1" stop-color="#8f93b8"/>
+</linearGradient>
+<radialGradient id="moon" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#fff6d6"/>
+<stop offset="1" stop-color="#fff6d6" stop-opacity="0"/>
+</radialGradient>
+<clipPath id="card"><rect x="0" y="0" width="300" height="500" rx="14"/></clipPath>
+</defs>
+<g clip-path="url(#card)">
+<rect width="300" height="500" fill="url(#sky)"/>
+<circle cx="150" cy="140" r="95" fill="url(#moon)" opacity="0.35"/>
+<g fill="#ffe9a8">
+<circle cx="40" cy="50" r="1.6"/><circle cx="80" cy="90" r="1.2"/><circle cx="250" cy="60" r="1.8"/><circle cx="220" cy="110" r="1.2"/><circle cx="35" cy="160" r="1.4"/><circle cx="265" cy="180" r="1.3"/><circle cx="60" cy="230" r="1.1"/><circle cx="245" cy="240" r="1.5"/><circle cx="110" cy="40" r="1"/><circle cx="195" cy="35" r="1.2"/>
+<polygon points="60,120 63,127 70,130 63,133 60,140 57,133 50,130 57,127"/>
+<polygon points="238,140 241,146 247,149 241,152 238,158 235,152 229,149 235,146"/>
+<polygon points="150,30 152,35 157,37 152,39 150,44 148,39 143,37 148,35"/>
+</g>
+<!-- sea -->
+<path d="M0 300 Q25 288 50 300 T100 300 T150 300 T200 300 T250 300 T300 300 V500 H0Z" fill="url(#sea)" stroke="#1a2350" stroke-width="2"/>
+<g fill="none" stroke="#bfe0f5" stroke-width="1.5" stroke-linecap="round" opacity="0.8">
+<path d="M15 330 q10 -8 20 0 q10 8 20 0"/>
+<path d="M230 345 q10 -8 20 0 q10 8 20 0"/>
+<path d="M20 420 q12 -9 24 0 q12 9 24 0"/>
+<path d="M220 440 q12 -9 24 0 q12 9 24 0"/>
+<path d="M30 470 q10 -7 20 0"/><path d="M250 400 q10 -7 20 0"/>
+</g>
+<!-- ship -->
+<g stroke="#1a2350" stroke-width="2" stroke-linejoin="round">
+<path d="M218 298 L272 298 L262 312 L226 312Z" fill="#c89a6a"/>
+<line x1="245" y1="298" x2="245" y2="255"/>
+<path d="M245 258 L268 292 L245 292Z" fill="#f6eedc"/>
+<path d="M243 262 L226 292 L243 292Z" fill="#f2c9d6"/>
+<polygon points="245,255 256,259 245,263" fill="#f0c86a"/>
+</g>
+<!-- leaping fish -->
+<g stroke="#1a2350" stroke-width="2" stroke-linejoin="round">
+<path d="M30 345 Q40 310 70 305 Q60 330 40 350Z" fill="#f4b58a"/>
+<path d="M30 345 L18 352 L28 360Z" fill="#f4b58a"/>
+<circle cx="62" cy="311" r="1.6" fill="#1a2350"/>
+<path d="M30 352 q8 -6 16 0" fill="none" stroke="#bfe0f5" stroke-width="1.5"/>
+</g>
+<!-- throne -->
+<g stroke="#1a2350" stroke-width="2" stroke-linejoin="round">
+<rect x="92" y="140" width="116" height="140" rx="6" fill="url(#stone)"/>
+<path d="M98 140 Q150 115 202 140" fill="#b4b8d6"/>
+<rect x="78" y="270" width="144" height="120" rx="6" fill="url(#stone)"/>
+<path d="M95 300 q12 -10 24 0 M181 300 q12 -10 24 0" fill="none" stroke="#e8c870" stroke-width="1.5"/>
+<path d="M100 360 q15 -12 30 0 q15 12 30 0 q15 -12 30 0" fill="none" stroke="#7a7fa8" stroke-width="1.5"/>
+</g>
+<!-- waves around throne base -->
+<path d="M60 392 Q80 378 100 392 T140 392 T180 392 T220 392 T240 392 V410 H60Z" fill="#5b88b8" stroke="#1a2350" stroke-width="2"/>
+<path d="M70 400 q10 -6 20 0 M160 402 q10 -6 20 0" stroke="#d6eefa" stroke-width="1.5" fill="none"/>
+<!-- king robe -->
+<g stroke="#1a2350" stroke-width="2" stroke-linejoin="round">
+<path d="M118 165 Q150 155 182 165 L198 290 Q200 345 192 380 L108 380 Q100 345 102 290Z" fill="#f3d98a"/>
+<path d="M130 165 Q150 160 170 165 L176 290 Q178 340 172 380 L128 380 Q122 340 124 290Z" fill="#9fc3e8"/>
+<path d="M118 165 L102 290 Q100 345 108 380" fill="none" stroke="#e98f8f" stroke-width="3"/>
+<path d="M182 165 L198 290 Q200 345 192 380" fill="none" stroke="#e98f8f" stroke-width="3"/>
+<path d="M118 290 Q150 300 182 290 L186 330 Q150 340 114 330Z" fill="#8bb5e0"/>
+<ellipse cx="130" cy="384" rx="13" ry="6" fill="#f2c9d6"/>
+<ellipse cx="170" cy="384" rx="13" ry="6" fill="#f2c9d6"/>
+</g>
+<!-- head -->
+<g stroke="#1a2350" stroke-width="2" stroke-linejoin="round">
+<path d="M130 150 Q150 190 170 150 L166 168 Q150 180 134 168Z" fill="#f6eedc"/>
+<circle cx="150" cy="135" r="20" fill="#fde3cf"/>
+<path d="M132 140 Q138 168 150 170 Q162 168 168 140 Q160 150 150 150 Q140 150 132 140Z" fill="#f6eedc"/>
+<path d="M143 132 q3 3 6 0 M151 132 q3 3 6 0" fill="none" stroke-width="1.5"/>
+<path d="M146 143 q4 2 8 0" fill="none" stroke-width="1.5"/>
+<circle cx="141" cy="139" r="2.5" fill="#f4a7b9" stroke="none"/><circle cx="159" cy="139" r="2.5" fill="#f4a7b9" stroke="none"/>
+<path d="M130 118 L134 96 L142 110 L150 92 L158 110 L166 96 L170 118Z" fill="#f0c86a"/>
+<circle cx="150" cy="104" r="2.5" fill="#9fc3e8"/>
+</g>
+<!-- fish amulet -->
+<g stroke="#1a2350" stroke-width="1.5">
+<path d="M138 170 Q150 185 162 170" fill="none" stroke="#f0c86a" stroke-width="2"/>
+<path d="M143 190 Q150 182 157 190 Q150 198 143 190Z" fill="#f0c86a"/>
+<path d="M157 190 L162 186 L162 194Z" fill="#f0c86a"/>
+</g>
+<!-- scepter (left hand, viewer right) -->
+<g stroke="#1a2350" stroke-width="2" stroke-linejoin="round">
+<line x1="186" y1="255" x2="190" y2="190" stroke="#f0c86a" stroke-width="4"/>
+<line x1="186" y1="255" x2="190" y2="190" stroke-width="1"/>
+<circle cx="190" cy="186" r="6" fill="#f0c86a"/>
+<path d="M172 230 Q182 228 192 236 L188 246 Q178 244 172 242Z" fill="#9fc3e8"/>
+<circle cx="188" cy="238" r="7" fill="#fde3cf"/>
+</g>
+<!-- cup (right hand, viewer left) -->
+<g stroke="#1a2350" stroke-width="2" stroke-linejoin="round">
+<path d="M128 230 Q118 232 108 240 L112 250 Q122 246 128 244Z" fill="#9fc3e8"/>
+<path d="M95 200 L127 200 Q125 222 111 224 Q97 222 95 200Z" fill="#f0c86a"/>
+<ellipse cx="111" cy="200" rx="16" ry="4" fill="#fff1c2"/>
+<rect x="108" y="224" width="6" height="12" fill="#f0c86a"/>
+<ellipse cx="111" cy="238" rx="10" ry="3" fill="#f0c86a"/>
+<circle cx="112" cy="243" r="7" fill="#fde3cf"/>
+<circle cx="104" cy="212" r="1.5" fill="#f4a7b9" stroke="none"/><circle cx="118" cy="212" r="1.5" fill="#9fc3e8" stroke="none"/>
+</g>
+<g fill="#fff6d6"><circle cx="100" cy="192" r="1.2"/><circle cx="124" cy="188" r="1"/><circle cx="196" cy="176" r="1.2"/></g>
+</g>
+<rect x="10" y="10" width="280" height="480" rx="12" fill="none" stroke="#e8c870" stroke-width="1.5"/>
+</svg>

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="70%">
+      <stop offset="0" stop-color="#B8FFD9"/>
+      <stop offset="0.5" stop-color="#2FC9A8"/>
+      <stop offset="1" stop-color="#1D5FA8"/>
+    </radialGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F2F6FB"/>
+      <stop offset="1" stop-color="#8E9BB0"/>
+    </linearGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#A9B6C9"/>
+    </linearGradient>
+    <linearGradient id="plume" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF6B5E"/>
+      <stop offset="1" stop-color="#C8202E"/>
+    </linearGradient>
+    <radialGradient id="skin" cx="45%" cy="40%" r="65%">
+      <stop offset="0" stop-color="#FFE3CC"/>
+      <stop offset="1" stop-color="#F7B98F"/>
+    </radialGradient>
+    <linearGradient id="tunic" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8E63F0"/>
+      <stop offset="1" stop-color="#5A35B8"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE07A"/>
+      <stop offset="1" stop-color="#E09A1F"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="1" y="1" width="98" height="98" rx="22" fill="url(#bg)" stroke="#2B2540" stroke-width="2"/>
+
+  <!-- sparkles -->
+  <path d="M84 40 L86 45 L91 47 L86 49 L84 54 L82 49 L77 47 L82 45 Z" fill="#FFFFFF" opacity="0.85"/>
+  <circle cx="14" cy="88" r="2" fill="#FFFFFF" opacity="0.7"/>
+  <circle cx="88" cy="70" r="1.6" fill="#FFFFFF" opacity="0.7"/>
+
+  <!-- sword -->
+  <g transform="rotate(-18 30 80)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round">
+    <path d="M26 71 L26 22 L30 13 L34 22 L34 71 Z" fill="url(#blade)"/>
+    <line x1="30" y1="20" x2="30" y2="68" stroke="#8E9BB0" stroke-width="1.2"/>
+    <rect x="27" y="76" width="6" height="12" rx="2" fill="#7A4A2A"/>
+    <rect x="19" y="70" width="22" height="7" rx="3.5" fill="url(#gold)"/>
+    <circle cx="30" cy="90" r="3.6" fill="url(#gold)"/>
+  </g>
+
+  <!-- body -->
+  <path d="M24 92 Q26 74 50 74 Q74 74 76 92 Z" fill="url(#tunic)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="70" cy="84" rx="10" ry="7" fill="url(#steel)" stroke="#2B2540" stroke-width="2"/>
+  <path d="M44 76 L50 84 L56 76" fill="none" stroke="#2B2540" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- plume -->
+  <path d="M47 28 Q42 9 60 7 Q78 6 85 22 Q77 16 69 19 Q76 24 77 33 Q66 24 56 29 Z" fill="url(#plume)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M53 22 Q60 13 72 13" fill="none" stroke="#FFB0A8" stroke-width="1.6" stroke-linecap="round"/>
+
+  <!-- face -->
+  <circle cx="50" cy="57" r="19" fill="url(#skin)" stroke="#2B2540" stroke-width="2"/>
+
+  <!-- helmet -->
+  <path d="M26 61 L26 48 Q26 26 50 26 Q74 26 74 48 L74 61 Q74 66 69 66 L67 66 L67 51 L33 51 L33 66 L31 66 Q26 66 26 61 Z" fill="url(#steel)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M34 38 Q38 31 47 30" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  <rect x="29" y="45" width="42" height="8" rx="4" fill="#A7B3C6" stroke="#2B2540" stroke-width="2"/>
+  <circle cx="35" cy="49" r="1.3" fill="#2B2540"/>
+  <circle cx="65" cy="49" r="1.3" fill="#2B2540"/>
+  <rect x="47.5" y="50" width="5" height="11" rx="2.5" fill="url(#steel)" stroke="#2B2540" stroke-width="2"/>
+  <rect x="45" y="22" width="10" height="6" rx="2" fill="url(#gold)" stroke="#2B2540" stroke-width="2"/>
+
+  <!-- eyes -->
+  <ellipse cx="41" cy="61" rx="3.3" ry="4.2" fill="#2B2540"/>
+  <ellipse cx="59" cy="61" rx="3.3" ry="4.2" fill="#2B2540"/>
+  <circle cx="42.2" cy="59.4" r="1.3" fill="#FFFFFF"/>
+  <circle cx="60.2" cy="59.4" r="1.3" fill="#FFFFFF"/>
+  <path d="M37 55.5 L44 56.5" stroke="#2B2540" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M63 55.5 L56 56.5" stroke="#2B2540" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- cheeks & mouth -->
+  <ellipse cx="37" cy="67.5" rx="3" ry="1.8" fill="#FF8C8C" opacity="0.7"/>
+  <ellipse cx="63" cy="67.5" rx="3" ry="1.8" fill="#FF8C8C" opacity="0.7"/>
+  <path d="M46 68 Q50 72.5 54 68" fill="#C8202E" stroke="#2B2540" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- fist -->
+  <circle cx="30" cy="81" r="6" fill="url(#skin)" stroke="#2B2540" stroke-width="2"/>
+  <path d="M27 79 Q30 77.5 33 79" fill="none" stroke="#2B2540" stroke-width="1.4" stroke-linecap="round"/>
+</svg>

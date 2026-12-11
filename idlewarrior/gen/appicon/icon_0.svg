@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4FD8FF"/>
+      <stop offset="0.55" stop-color="#5B7CFF"/>
+      <stop offset="1" stop-color="#8E3DFF"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.45" cy="0.45" r="0.55">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="skin" cx="0.45" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#FFE3C8"/>
+      <stop offset="1" stop-color="#F5B88E"/>
+    </radialGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F2F6FA"/>
+      <stop offset="0.5" stop-color="#B8C4D2"/>
+      <stop offset="1" stop-color="#7D8BA0"/>
+    </linearGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.5" stop-color="#DDE5EE"/>
+      <stop offset="0.5" stop-color="#A9B6C6"/>
+      <stop offset="1" stop-color="#8C9AAE"/>
+    </linearGradient>
+    <linearGradient id="plume" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF5A4E"/>
+      <stop offset="1" stop-color="#C62828"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE066"/>
+      <stop offset="1" stop-color="#E8A317"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="100" height="100" rx="22" fill="url(#bg)"/>
+  <rect x="0" y="0" width="100" height="100" rx="22" fill="url(#glow)"/>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Ground shadow -->
+    <ellipse cx="46" cy="92" rx="30" ry="3" fill="#2B2540" fill-opacity="0.25" stroke="none"/>
+
+    <!-- Plume -->
+    <path d="M44,31 C38,17 49,5 66,7 C60,11 62,15 55,17 C62,19 58,24 51,24 C56,27 51,31 47,31 Z" fill="url(#plume)"/>
+    <path d="M47,25 C48,17 54,12 60,10" fill="none" stroke="#FF9A8F" stroke-width="1.5"/>
+
+    <!-- Body -->
+    <path d="M20,92 C20,82 30,78 46,78 C62,78 72,82 72,92 Z" fill="#3A6FE0"/>
+    <path d="M38,79 L46,86 L54,79" fill="none" stroke="#2B2540"/>
+
+    <!-- Face -->
+    <circle cx="46" cy="62" r="21" fill="url(#skin)"/>
+    <ellipse cx="38" cy="66" rx="3.5" ry="4.6" fill="#2B2540" stroke="none"/>
+    <ellipse cx="54" cy="66" rx="3.5" ry="4.6" fill="#2B2540" stroke="none"/>
+    <circle cx="39.2" cy="64.3" r="1.4" fill="#FFFFFF" stroke="none"/>
+    <circle cx="55.2" cy="64.3" r="1.4" fill="#FFFFFF" stroke="none"/>
+    <ellipse cx="31.5" cy="72" rx="3.5" ry="2" fill="#FF8A9A" stroke="none" opacity="0.8"/>
+    <ellipse cx="60.5" cy="72" rx="3.5" ry="2" fill="#FF8A9A" stroke="none" opacity="0.8"/>
+    <path d="M42.5,74 Q46,77.5 49.5,74" fill="none"/>
+
+    <!-- Helmet -->
+    <path d="M23,56 C23,38 33,29 46,29 C59,29 69,38 69,56 Z" fill="url(#steel)"/>
+    <path d="M46,30 L46,51" fill="none" stroke-width="2"/>
+    <path d="M30,40 C33,35 38,33 41,32.5" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+    <rect x="20" y="50" width="52" height="8" rx="4" fill="url(#steel)"/>
+    <circle cx="28" cy="54" r="1.4" fill="#2B2540" stroke="none"/>
+    <circle cx="46" cy="54" r="1.4" fill="#2B2540" stroke="none"/>
+    <circle cx="64" cy="54" r="1.4" fill="#2B2540" stroke="none"/>
+
+    <!-- Sword with hand -->
+    <g transform="rotate(15 74 78)">
+      <polygon points="70,71 70,22 74,12 78,22 78,71" fill="url(#blade)"/>
+      <rect x="71" y="76" width="6" height="12" rx="2" fill="#7A4A2B"/>
+      <circle cx="74" cy="90" r="3.6" fill="url(#gold)"/>
+      <rect x="62" y="70" width="24" height="6" rx="3" fill="url(#gold)"/>
+      <circle cx="74" cy="82" r="6" fill="url(#skin)"/>
+      <path d="M70,80 L76,80 M70,83.5 L76,83.5" fill="none" stroke-width="1.5"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a1238"/>
+      <stop offset="0.6" stop-color="#16225a"/>
+      <stop offset="1" stop-color="#2a3a7a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff4c2" stop-opacity="0.85"/>
+      <stop offset="0.4" stop-color="#ffd98a" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lamp" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffbe6"/>
+      <stop offset="1" stop-color="#ffd27a"/>
+    </linearGradient>
+    <linearGradient id="cloak" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a7abd0"/>
+      <stop offset="1" stop-color="#767aa6"/>
+    </linearGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f2ff"/>
+      <stop offset="1" stop-color="#c3c8ec"/>
+    </linearGradient>
+    <clipPath id="card">
+      <rect x="0" y="0" width="300" height="500" rx="14"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#card)">
+    <rect x="0" y="0" width="300" height="500" fill="url(#sky)"/>
+
+    <!-- stars -->
+    <g fill="#fdf3c8">
+      <circle cx="40" cy="45" r="1.5"/>
+      <circle cx="95" cy="30" r="1.2"/>
+      <circle cx="250" cy="40" r="1.6"/>
+      <circle cx="210" cy="80" r="1.1"/>
+      <circle cx="60" cy="110" r="1.3"/>
+      <circle cx="265" cy="130" r="1.2"/>
+      <circle cx="30" cy="180" r="1.1"/>
+      <circle cx="245" cy="200" r="1.4"/>
+      <circle cx="270" cy="260" r="1"/>
+      <circle cx="35" cy="280" r="1.2"/>
+      <circle cx="120" cy="70" r="1"/>
+      <circle cx="180" cy="40" r="1.2"/>
+    </g>
+    <g fill="#ffe7a3">
+      <path d="M150,48 L152,56 L160,58 L152,60 L150,68 L148,60 L140,58 L148,56 Z"/>
+      <path d="M235,165 L236.5,170 L241,171.5 L236.5,173 L235,178 L233.5,173 L229,171.5 L233.5,170 Z"/>
+      <path d="M48,220 L49.5,225 L54,226.5 L49.5,228 L48,233 L46.5,228 L42,226.5 L46.5,225 Z"/>
+    </g>
+    <g fill="#c9d6ff">
+      <path d="M75,70 L76.2,74 L80,75 L76.2,76 L75,80 L73.8,76 L70,75 L73.8,74 Z"/>
+      <path d="M270,90 L271,93 L274,94 L271,95 L270,98 L269,95 L266,94 L269,93 Z"/>
+    </g>
+
+    <!-- distant mountains -->
+    <polygon points="0,380 50,318 90,350 140,300 195,345 245,305 300,350 300,500 0,500" fill="#2f3d80" stroke="#0e1640" stroke-width="2" stroke-linejoin="round"/>
+    <polyline points="40,330 50,318 60,332 54,330 48,336" fill="#dfe2fb" stroke="#0e1640" stroke-width="1.5" stroke-linejoin="round"/>
+    <polyline points="128,314 140,300 153,315 146,312 140,318 134,312" fill="#dfe2fb" stroke="#0e1640" stroke-width="1.5" stroke-linejoin="round"/>
+    <polyline points="234,318 245,305 257,320 250,317 244,323" fill="#dfe2fb" stroke="#0e1640" stroke-width="1.5" stroke-linejoin="round"/>
+
+    <!-- snowy peak -->
+    <path d="M0,500 L0,440 L70,415 L120,401 L160,393 L205,402 L250,424 L300,440 L300,500 Z" fill="url(#snow)" stroke="#0e1640" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M60,440 C90,432 110,436 130,428" fill="none" stroke="#a9b0e0" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M190,440 C215,436 235,444 260,452" fill="none" stroke="#a9b0e0" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M100,470 C130,462 170,466 200,474" fill="none" stroke="#a9b0e0" stroke-width="1.5" stroke-linecap="round"/>
+
+    <!-- lantern glow -->
+    <circle cx="86" cy="242" r="60" fill="url(#glow)"/>
+
+    <!-- staff -->
+    <line x1="212" y1="138" x2="222" y2="400" stroke="#0e1640" stroke-width="8" stroke-linecap="round"/>
+    <line x1="212" y1="138" x2="222" y2="400" stroke="#e2c07e" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="212" cy="138" r="4" fill="#f5d88f" stroke="#0e1640" stroke-width="2"/>
+
+    <!-- cloak -->
+    <path d="M160,116 C186,116 199,140 199,166 L205,232 C210,300 222,360 228,398 L100,398 C108,350 112,300 118,240 L122,170 C124,140 136,116 160,116 Z" fill="url(#cloak)" stroke="#0e1640" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M150,240 C148,300 146,350 142,396" fill="none" stroke="#5f6392" stroke-width="2" stroke-linecap="round"/>
+    <path d="M180,250 C184,310 190,355 196,396" fill="none" stroke="#5f6392" stroke-width="2" stroke-linecap="round"/>
+    <path d="M128,260 C124,320 120,360 118,396" fill="none" stroke="#c8cbeb" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M102,390 C140,384 190,384 226,390" fill="none" stroke="#f0cf7e" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- hood opening -->
+    <ellipse cx="152" cy="163" rx="25" ry="28" fill="#4a4f80" stroke="#0e1640" stroke-width="2"/>
+    <!-- face -->
+    <ellipse cx="149" cy="164" rx="17" ry="20" fill="#f7d6c4" stroke="#0e1640" stroke-width="2"/>
+    <ellipse cx="140" cy="172" rx="3.5" ry="2.2" fill="#f3b3b3" opacity="0.7"/>
+    <!-- closed eyes looking down -->
+    <path d="M138,161 Q141,164 144,161" fill="none" stroke="#0e1640" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M151,161 Q154,164 157,161" fill="none" stroke="#0e1640" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M137,156 L144,155" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M151,155 L158,156" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- beard -->
+    <path d="M133,170 C133,196 140,226 151,244 C162,226 168,196 166,170 C160,180 152,176 149,176 C146,176 139,180 133,170 Z" fill="#f4f1ff" stroke="#0e1640" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M143,190 C144,205 147,218 150,228" fill="none" stroke="#c9cbe8" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M156,190 C156,205 154,216 152,226" fill="none" stroke="#c9cbe8" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M143,178 Q149,175 155,178" fill="none" stroke="#c9cbe8" stroke-width="1.5" stroke-linecap="round"/>
+
+    <!-- left sleeve to staff -->
+    <path d="M194,222 C204,228 210,238 212,250 L202,258 C198,246 194,238 190,234 Z" fill="#8c90bb" stroke="#0e1640" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="209" cy="252" r="7" fill="#f7d6c4" stroke="#0e1640" stroke-width="2"/>
+
+    <!-- right arm holding lantern -->
+    <path d="M132,196 C114,195 100,197 90,199 L91,214 C104,214 118,217 130,224 Z" fill="#9a9ec8" stroke="#0e1640" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M94,200 L95,213" stroke="#f0cf7e" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="86" cy="206" r="7" fill="#f7d6c4" stroke="#0e1640" stroke-width="2"/>
+
+    <!-- lantern -->
+    <line x1="86" y1="212" x2="86" y2="221" stroke="#0e1640" stroke-width="2"/>
+    <polygon points="76,226 96,226 92,220 80,220" fill="#e2c07e" stroke="#0e1640" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="74" y="226" width="24" height="32" rx="3" fill="url(#lamp)" stroke="#0e1640" stroke-width="2"/>
+    <polygon points="76,258 96,258 92,264 80,264" fill="#e2c07e" stroke="#0e1640" stroke-width="2" stroke-linejoin="round"/>
+    <!-- six-pointed star -->
+    <polygon points="86,233 93.3,245.5 78.7,245.5" fill="#fff8d6" stroke="#d9a441" stroke-width="1"/>
+    <polygon points="86,250 93.3,237.5 78.7,237.5" fill="#fff8d6" stroke="#d9a441" stroke-width="1"/>
+    <circle cx="86" cy="242" r="2.2" fill="#ffffff"/>
+
+    <!-- snow sparkles -->
+    <g fill="#ffffff">
+      <circle cx="60" cy="455" r="1.4"/>
+      <circle cx="240" cy="465" r="1.2"/>
+      <circle cx="170" cy="480" r="1.3"/>
+      <circle cx="110" cy="420" r="1"/>
+    </g>
+  </g>
+
+  <!-- gold inner border -->
+  <rect x="10" y="10" width="280" height="480" rx="10" fill="none" stroke="#e8c97a" stroke-width="1.5"/>
+</svg>

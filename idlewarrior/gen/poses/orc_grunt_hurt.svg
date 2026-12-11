@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="skin" cx="0.4" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#9BD86A"/>
+<stop offset="1" stop-color="#5A9B3C"/>
+</radialGradient>
+<radialGradient id="body" cx="0.4" cy="0.3" r="0.8">
+<stop offset="0" stop-color="#A0724A"/>
+<stop offset="1" stop-color="#6B4529"/>
+</radialGradient>
+<linearGradient id="blade" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#E4E9F0"/>
+<stop offset="1" stop-color="#9AA4B5"/>
+</linearGradient>
+<radialGradient id="drop" cx="0.4" cy="0.6" r="0.6">
+<stop offset="0" stop-color="#E8F6FF"/>
+<stop offset="1" stop-color="#7EC4EE"/>
+</radialGradient>
+</defs>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="54" cy="92" rx="24" ry="3" fill="#2B2540" opacity="0.25" stroke="none"/>
+<!-- back leg -->
+<path d="M60 74 L64 88 L72 88 L71 84 L68 74 Z" fill="#5A9B3C"/>
+<path d="M60 86 h13 a3 3 0 0 1 0 6 h-13 z" fill="#4A3426"/>
+<!-- upper body leaning back -->
+<g transform="rotate(12 54 78)">
+<!-- back arm flailing -->
+<path d="M66 52 Q78 50 80 40 Q80 35 75 36 Q72 46 62 52 Z" fill="url(#skin)"/>
+<!-- body -->
+<path d="M36 54 Q38 44 52 44 Q68 44 68 58 L66 76 Q52 82 38 76 Z" fill="url(#body)"/>
+<path d="M40 50 L64 70" stroke="#3E2A1C" stroke-width="3" fill="none"/>
+<path d="M37 70 Q52 76 67 70 L66 76 Q52 82 38 76 Z" fill="#3E2A1C"/>
+<rect x="48" y="70" width="7" height="6" rx="1" fill="#E8C150"/>
+<!-- head -->
+<g transform="rotate(6 47 48)">
+<path d="M66 30 L79 24 L72 36 Z" fill="url(#skin)"/>
+<path d="M26 32 Q24 16 44 14 Q66 14 66 32 Q66 48 48 50 Q30 50 26 32 Z" fill="url(#skin)"/>
+<!-- helmet knocked askew -->
+<g transform="rotate(8 48 18)">
+<path d="M30 22 Q36 8 52 9 Q66 11 65 26 Q48 18 30 22 Z" fill="#7C8596"/>
+<path d="M45 10 L47 3 L51 10" fill="#E8C150"/>
+</g>
+<!-- worried brows -->
+<path d="M31 27 L40 24" stroke-width="3" fill="none"/>
+<path d="M48 24 L57 27" stroke-width="3" fill="none"/>
+<!-- squeezed eyes > < -->
+<path d="M32 29 L39 32.5 L32 36" stroke-width="2.5" fill="none"/>
+<path d="M56 29 L49 32.5 L56 36" stroke-width="2.5" fill="none"/>
+<!-- nose & mouth -->
+<path d="M28 36 Q24 38 28 40" fill="none"/>
+<path d="M32 42 Q42 40 54 42 Q51 48 43 48 Q35 48 32 42 Z" fill="#3E2A1C"/>
+<path d="M34 46.5 L33 40 L37.5 47.2 Z" fill="#FFF8E0" stroke-width="1.5"/>
+<path d="M48.5 47.5 L51 41 L53 46 Z" fill="#FFF8E0" stroke-width="1.5"/>
+</g>
+<!-- front arm with cleaver flung up -->
+<g transform="rotate(28 40 50)">
+<path d="M14 40 L12 30 Q12 22 20 22 L30 22 Q34 24 32 28 L20 30 L22 44 Z" fill="url(#blade)"/>
+<rect x="19" y="42" width="5" height="16" rx="2" fill="#6B4529"/>
+<path d="M44 54 Q34 60 26 56 Q22 54 24 50 Q30 50 38 47 Z" fill="url(#skin)"/>
+<circle cx="22" cy="52" r="5" fill="url(#skin)"/>
+<path d="M36 50 L42 58" stroke="#4A3426" stroke-width="3" fill="none"/>
+</g>
+</g>
+<!-- front leg -->
+<path d="M42 74 L40 88 L49 88 L51 76 Z" fill="url(#skin)"/>
+<path d="M34 86 h15 v6 h-15 a3 3 0 0 1 0 -6 z" fill="#4A3426"/>
+<!-- sweat drop -->
+<path d="M80 14 Q85 21 83 24 Q80 27 77 24 Q75 21 80 14 Z" fill="url(#drop)" stroke-width="1.5"/>
+<!-- impact stars -->
+<polygon points="14,9 15.3,12.2 18.8,12.5 15.9,14.6 16.9,18 14,16.1 11.1,18 12.1,14.6 9.2,12.5 12.7,12.2" fill="#E8C150" stroke-width="1.5"/>
+<polygon points="8,26.5 8.9,28.7 11.3,28.9 9.4,30.4 10.1,32.8 8,31.4 5.9,32.8 6.6,30.4 4.7,28.9 7.1,28.7" fill="#E8C150" stroke-width="1.2"/>
+<line x1="20" y1="6" x2="23" y2="3" stroke-width="1.5"/>
+<line x1="5" y1="18" x2="2" y2="17" stroke-width="1.5"/>
+</g>
+</svg>

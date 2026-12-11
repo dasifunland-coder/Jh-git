@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 500" width="300" height="500">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#0b1538"/>
+<stop offset="0.6" stop-color="#1c2a5e"/>
+<stop offset="1" stop-color="#34407a"/>
+</linearGradient>
+<linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#3f6a6e"/>
+<stop offset="1" stop-color="#22404f"/>
+</linearGradient>
+<linearGradient id="robe" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#f7dc8f"/>
+<stop offset="1" stop-color="#e2b65c"/>
+</linearGradient>
+<radialGradient id="coin" cx="0.4" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#fff3c4"/>
+<stop offset="1" stop-color="#e0b04f"/>
+</radialGradient>
+<radialGradient id="moonglow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#fff6d8" stop-opacity="0.6"/>
+<stop offset="1" stop-color="#fff6d8" stop-opacity="0"/>
+</radialGradient>
+<clipPath id="card"><rect x="0" y="0" width="300" height="500" rx="14"/></clipPath>
+</defs>
+<g clip-path="url(#card)">
+<rect width="300" height="500" fill="url(#sky)"/>
+<circle cx="235" cy="70" r="40" fill="url(#moonglow)"/>
+<path d="M240 50 a20 20 0 1 0 12 34 a16 16 0 1 1 -12 -34z" fill="#fff1c2" stroke="#0b1538" stroke-width="2"/>
+<g fill="#fff4cf">
+<circle cx="40" cy="45" r="1.6"/><circle cx="80" cy="85" r="1.2"/><circle cx="120" cy="40" r="1.8"/><circle cx="165" cy="75" r="1.2"/><circle cx="195" cy="30" r="1.5"/><circle cx="270" cy="130" r="1.3"/><circle cx="30" cy="140" r="1.4"/><circle cx="60" cy="200" r="1.1"/><circle cx="255" cy="200" r="1.5"/><circle cx="210" cy="125" r="1.1"/><circle cx="100" cy="125" r="1.3"/><circle cx="280" cy="40" r="1.1"/>
+<polygon points="60,60 62,66 68,68 62,70 60,76 58,70 52,68 58,66"/>
+<polygon points="180,110 181.5,114 186,115.5 181.5,117 180,121 178.5,117 174,115.5 178.5,114"/>
+<polygon points="30,250 31.5,254 36,255.5 31.5,257 30,261 28.5,257 24,255.5 28.5,254"/>
+</g>
+<path d="M0 300 Q60 270 120 295 T300 285 V500 H0z" fill="#2b4c63" stroke="#0b1538" stroke-width="2"/>
+<g stroke="#0b1538" stroke-width="2" fill="#b9b3d9">
+<rect x="22" y="250" width="40" height="45"/>
+<rect x="30" y="228" width="14" height="30"/>
+<polygon points="28,228 37,212 46,228" fill="#e9a6b8"/>
+<rect x="50" y="238" width="12" height="20"/>
+<polygon points="48,238 56,226 64,238" fill="#e9a6b8"/>
+<rect x="36" y="275" width="8" height="20" fill="#f7dc8f"/>
+<rect x="28" y="258" width="5" height="6" fill="#f7dc8f"/>
+</g>
+<path d="M0 340 Q80 315 160 335 T300 330 V500 H0z" fill="url(#hill)" stroke="#0b1538" stroke-width="2"/>
+<g stroke="#0b1538" stroke-width="2" fill="none">
+<path d="M20 340 C30 300 15 270 35 240 C50 220 70 230 75 260"/>
+<path d="M285 330 C275 290 290 260 270 230 C255 210 235 220 232 250"/>
+</g>
+<g fill="#4f8a6e" stroke="#0b1538" stroke-width="1.5">
+<path d="M35 240 q-14 -4 -16 -18 q14 2 16 18z"/><path d="M75 260 q12 -8 22 0 q-10 10 -22 0z"/><path d="M28 290 q-14 4 -20 -8 q12 -6 20 8z"/>
+<path d="M270 230 q14 -4 16 -18 q-14 2 -16 18z"/><path d="M232 250 q-12 -8 -22 0 q10 10 22 0z"/><path d="M280 280 q14 4 20 -8 q-12 -6 -20 8z"/>
+</g>
+<g fill="#b49ae0" stroke="#0b1538" stroke-width="1.2">
+<circle cx="70" cy="268" r="4"/><circle cx="78" cy="268" r="4"/><circle cx="74" cy="275" r="4"/><circle cx="66" cy="275" r="4"/><circle cx="70" cy="282" r="4"/>
+<circle cx="228" cy="258" r="4"/><circle cx="236" cy="258" r="4"/><circle cx="232" cy="265" r="4"/><circle cx="240" cy="265" r="4"/><circle cx="236" cy="272" r="4"/>
+<circle cx="22" cy="300" r="3.5"/><circle cx="29" cy="300" r="3.5"/><circle cx="25" cy="306" r="3.5"/>
+<circle cx="276" cy="290" r="3.5"/><circle cx="283" cy="290" r="3.5"/><circle cx="280" cy="296" r="3.5"/>
+</g>
+<path d="M150 430 C120 432 95 438 98 440 L205 440 C205 436 180 431 150 430z" fill="#1d3442" opacity="0.6"/>
+<path d="M132 182 C120 220 108 300 96 432 Q150 446 206 432 C194 300 182 220 168 182 Q150 174 132 182z" fill="url(#robe)" stroke="#0b1538" stroke-width="2"/>
+<path d="M150 186 V436" stroke="#c99a45" stroke-width="1.5"/>
+<g fill="#f2a7bf" stroke="#0b1538" stroke-width="1">
+<circle cx="130" cy="250" r="4"/><circle cx="168" cy="235" r="4"/><circle cx="120" cy="320" r="4"/><circle cx="178" cy="300" r="4"/><circle cx="140" cy="380" r="4"/><circle cx="185" cy="390" r="4"/><circle cx="112" cy="405" r="4"/><circle cx="160" cy="345" r="4"/>
+</g>
+<g fill="#fff4cf"><circle cx="130" cy="250" r="1.4"/><circle cx="168" cy="235" r="1.4"/><circle cx="120" cy="320" r="1.4"/><circle cx="178" cy="300" r="1.4"/><circle cx="140" cy="380" r="1.4"/><circle cx="185" cy="390" r="1.4"/><circle cx="112" cy="405" r="1.4"/><circle cx="160" cy="345" r="1.4"/></g>
+<path d="M98 425 Q150 440 204 425" stroke="#f2a7bf" stroke-width="3" fill="none"/>
+<path d="M134 186 C118 200 108 215 104 228 L114 236 C122 222 132 212 140 204z" fill="url(#robe)" stroke="#0b1538" stroke-width="2"/>
+<path d="M98 222 Q96 214 104 210 L116 214 Q118 226 110 232 Q100 232 98 222z" fill="#a9c7e8" stroke="#0b1538" stroke-width="2"/>
+<path d="M166 186 C182 210 194 250 200 290 L188 294 C182 260 172 230 160 205z" fill="url(#robe)" stroke="#0b1538" stroke-width="2"/>
+<ellipse cx="198" cy="298" rx="8" ry="6" fill="#f9dcc8" stroke="#0b1538" stroke-width="2"/>
+<path d="M88 205 C80 190 84 172 98 170 C110 170 114 182 110 196 C108 206 96 210 88 205z" fill="#c9a37a" stroke="#0b1538" stroke-width="2"/>
+<path d="M90 180 C92 168 104 166 108 176 C104 180 96 182 90 180z" fill="#e9a6b8" stroke="#0b1538" stroke-width="1.5"/>
+<polygon points="108,178 116,182 108,184" fill="#f7dc8f" stroke="#0b1538" stroke-width="1.5"/>
+<path d="M88 200 C80 206 78 214 84 216 C88 210 92 206 92 202z" fill="#a8835e" stroke="#0b1538" stroke-width="1.5"/>
+<path d="M96 196 q4 6 10 2" fill="none" stroke="#0b1538" stroke-width="1.5"/>
+<path d="M96 208 L94 214 M102 208 L102 214" stroke="#0b1538" stroke-width="1.5"/>
+<path d="M140 180 Q150 188 160 180 L158 172 H142z" fill="#f9dcc8" stroke="#0b1538" stroke-width="2"/>
+<circle cx="150" cy="155" r="19" fill="#f9dcc8" stroke="#0b1538" stroke-width="2"/>
+<path d="M131 158 C128 140 140 132 150 132 C162 132 172 140 169 158 C166 148 160 144 150 144 C140 144 134 148 131 158z" fill="#8a5a44" stroke="#0b1538" stroke-width="2"/>
+<path d="M131 150 C126 165 130 178 138 180 M169 150 C174 165 170 178 162 180" fill="none" stroke="#0b1538" stroke-width="2"/>
+<path d="M128 140 C130 122 142 112 156 114 C168 116 174 128 172 140 Q150 132 128 140z" fill="#e57a8c" stroke="#0b1538" stroke-width="2"/>
+<path d="M156 114 C166 106 174 110 170 118" fill="none" stroke="#f7dc8f" stroke-width="2"/>
+<path d="M130 138 Q150 130 170 138" stroke="#f7dc8f" stroke-width="2" fill="none"/>
+<path d="M142 158 q3 3 6 0 M154 158 q3 3 6 0" fill="none" stroke="#0b1538" stroke-width="1.6"/>
+<circle cx="140" cy="164" r="3" fill="#f2a7bf" opacity="0.7"/><circle cx="162" cy="164" r="3" fill="#f2a7bf" opacity="0.7"/>
+<path d="M146 168 q4 3 8 0" fill="none" stroke="#0b1538" stroke-width="1.5"/>
+<g stroke="#0b1538" fill="none">
+<g transform="translate(212,300)"><circle r="13" fill="url(#coin)" stroke-width="2"/><circle r="10.5" stroke-width="1"/><polygon points="0,-10 5.88,8.09 -9.51,-3.09 9.51,-3.09 -5.88,8.09" stroke-width="1.2"/></g>
+<g transform="translate(242,300)"><circle r="13" fill="url(#coin)" stroke-width="2"/><circle r="10.5" stroke-width="1"/><polygon points="0,-10 5.88,8.09 -9.51,-3.09 9.51,-3.09 -5.88,8.09" stroke-width="1.2"/></g>
+<g transform="translate(212,330)"><circle r="13" fill="url(#coin)" stroke-width="2"/><circle r="10.5" stroke-width="1"/><polygon points="0,-10 5.88,8.09 -9.51,-3.09 9.51,-3.09 -5.88,8.09" stroke-width="1.2"/></g>
+<g transform="translate(242,330)"><circle r="13" fill="url(#coin)" stroke-width="2"/><circle r="10.5" stroke-width="1"/><polygon points="0,-10 5.88,8.09 -9.51,-3.09 9.51,-3.09 -5.88,8.09" stroke-width="1.2"/></g>
+<g transform="translate(227,360)"><circle r="13" fill="url(#coin)" stroke-width="2"/><circle r="10.5" stroke-width="1"/><polygon points="0,-10 5.88,8.09 -9.51,-3.09 9.51,-3.09 -5.88,8.09" stroke-width="1.2"/></g>
+<g transform="translate(257,360)"><circle r="13" fill="url(#coin)" stroke-width="2"/><circle r="10.5" stroke-width="1"/><polygon points="0,-10 5.88,8.09 -9.51,-3.09 9.51,-3.09 -5.88,8.09" stroke-width="1.2"/></g>
+<g transform="translate(45,345)"><circle r="13" fill="url(#coin)" stroke-width="2"/><circle r="10.5" stroke-width="1"/><polygon points="0,-10 5.88,8.09 -9.51,-3.09 9.51,-3.09 -5.88,8.09" stroke-width="1.2"/></g>
+<g transform="translate(75,345)"><circle r="13" fill="url(#coin)" stroke-width="2"/><circle r="10.5" stroke-width="1"/><polygon points="0,-10 5.88,8.09 -9.51,-3.09 9.51,-3.09 -5.88,8.09" stroke-width="1.2"/></g>
+<g transform="translate(60,375)"><circle r="13" fill="url(#coin)" stroke-width="2"/><circle r="10.5" stroke-width="1"/><polygon points="0,-10 5.88,8.09 -9.51,-3.09 9.51,-3.09 -5.88,8.09" stroke-width="1.2"/></g>
+</g>
+<g fill="#5f9a74" stroke="#0b1538" stroke-width="1.5">
+<path d="M20 470 q6 -22 14 -2z"/><path d="M262 470 q6 -24 14 -2z"/><path d="M230 465 q4 -16 10 -1z"/><path d="M40 460 q4 -14 9 -1z"/>
+</g>
+<path d="M78 462 Q80 452 92 452 L112 452 Q118 452 116 458 L112 462z" fill="#c9e3c8" stroke="#0b1538" stroke-width="2"/>
+<circle cx="96" cy="450" r="9" fill="#f2c7a0" stroke="#0b1538" stroke-width="2"/>
+<path d="M96 450 m-5 0 a5 5 0 1 1 5 5 a3 3 0 1 1 -2 -4" fill="none" stroke="#0b1538" stroke-width="1.3"/>
+<path d="M112 452 L116 442 M115 453 L121 444" stroke="#0b1538" stroke-width="1.5"/>
+<circle cx="116" cy="442" r="1.5" fill="#0b1538"/><circle cx="121" cy="444" r="1.5" fill="#0b1538"/>
+</g>
+<rect x="10" y="10" width="280" height="480" rx="12" fill="none" stroke="#e6c46a" stroke-width="2"/>
+</svg>

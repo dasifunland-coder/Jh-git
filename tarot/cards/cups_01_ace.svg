@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1433"/>
+      <stop offset="0.6" stop-color="#16245a"/>
+      <stop offset="1" stop-color="#22336e"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff3c4" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#fff3c4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e9c46a"/>
+      <stop offset="0.5" stop-color="#fbe7a6"/>
+      <stop offset="1" stop-color="#d6a84a"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fa6d9"/>
+      <stop offset="1" stop-color="#2f4a8f"/>
+    </linearGradient>
+    <clipPath id="card">
+      <rect x="0" y="0" width="300" height="500" rx="14"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#card)">
+    <rect width="300" height="500" fill="url(#sky)"/>
+
+    <!-- stars -->
+    <g fill="#fbe7a6">
+      <circle cx="35" cy="40" r="1.5"/><circle cx="80" cy="70" r="1"/><circle cx="260" cy="45" r="1.6"/>
+      <circle cx="225" cy="95" r="1"/><circle cx="45" cy="150" r="1.2"/><circle cx="270" cy="160" r="1.3"/>
+      <circle cx="30" cy="240" r="1"/><circle cx="60" cy="330" r="1.4"/><circle cx="250" cy="370" r="1"/>
+      <circle cx="120" cy="35" r="1.1"/><circle cx="190" cy="30" r="1.3"/><circle cx="275" cy="225" r="1"/>
+      <polygon points="60,100 62,106 68,108 62,110 60,116 58,110 52,108 58,106"/>
+      <polygon points="245,130 246.5,134 251,135.5 246.5,137 245,141 243.5,137 239,135.5 243.5,134"/>
+      <polygon points="40,280 41.5,284 46,285.5 41.5,287 40,291 38.5,287 34,285.5 38.5,284"/>
+    </g>
+
+    <!-- halo -->
+    <circle cx="150" cy="190" r="110" fill="url(#halo)"/>
+
+    <!-- streams of water (five) -->
+    <g fill="none" stroke="#a8d0f0" stroke-width="3" stroke-linecap="round">
+      <path d="M114,172 Q80,200 70,280 Q62,360 55,425"/>
+      <path d="M122,176 Q100,230 96,300 Q92,370 88,425"/>
+      <path d="M186,172 Q222,200 232,280 Q240,360 248,425"/>
+      <path d="M178,176 Q200,230 205,300 Q210,370 214,425"/>
+      <path d="M150,165 Q130,150 112,168 Q90,190 80,250 Q74,330 72,425" stroke="#c8e4f8" stroke-width="2"/>
+    </g>
+
+    <!-- pond -->
+    <path d="M0,420 Q75,408 150,416 Q225,424 300,410 L300,500 L0,500 Z" fill="url(#water)" stroke="#0b1433" stroke-width="2"/>
+    <g fill="none" stroke="#a8d0f0" stroke-width="1.5" opacity="0.7">
+      <ellipse cx="55" cy="432" rx="16" ry="3"/>
+      <ellipse cx="88" cy="434" rx="12" ry="2.5"/>
+      <ellipse cx="214" cy="434" rx="12" ry="2.5"/>
+      <ellipse cx="248" cy="432" rx="16" ry="3"/>
+    </g>
+
+    <!-- lily pads and lotus -->
+    <g stroke="#0b1433" stroke-width="2">
+      <ellipse cx="40" cy="465" rx="20" ry="6" fill="#6fae9a"/>
+      <ellipse cx="150" cy="455" rx="22" ry="6" fill="#6fae9a"/>
+      <ellipse cx="255" cy="470" rx="20" ry="6" fill="#6fae9a"/>
+      <ellipse cx="105" cy="480" rx="14" ry="4" fill="#6fae9a"/>
+      <ellipse cx="205" cy="460" rx="14" ry="4" fill="#6fae9a"/>
+      <g fill="#f5b8cf">
+        <path d="M30,462 Q32,448 40,444 Q48,448 50,462 Z"/>
+        <path d="M33,462 Q26,452 24,448 Q34,450 40,462 Z"/>
+        <path d="M47,462 Q54,452 56,448 Q46,450 40,462 Z"/>
+        <path d="M140,452 Q142,438 150,434 Q158,438 160,452 Z"/>
+        <path d="M143,452 Q136,442 134,438 Q144,440 150,452 Z"/>
+        <path d="M157,452 Q164,442 166,438 Q156,440 150,452 Z"/>
+        <path d="M245,467 Q247,453 255,449 Q263,453 265,467 Z"/>
+        <path d="M248,467 Q241,457 239,453 Q249,455 255,467 Z"/>
+        <path d="M262,467 Q269,457 271,453 Q261,455 255,467 Z"/>
+      </g>
+    </g>
+
+    <!-- falling drops (yods) -->
+    <g fill="#c8e4f8" stroke="#0b1433" stroke-width="1.2">
+      <path d="M45,190 Q41,198 45,201 Q49,198 45,190 Z"/>
+      <path d="M255,200 Q251,208 255,211 Q259,208 255,200 Z"/>
+      <path d="M105,320 Q101,328 105,331 Q109,328 105,320 Z"/>
+      <path d="M195,330 Q191,338 195,341 Q199,338 195,330 Z"/>
+      <path d="M150,355 Q146,363 150,366 Q154,363 150,355 Z"/>
+      <path d="M130,385 Q126,393 130,396 Q134,393 130,385 Z"/>
+      <path d="M172,390 Q168,398 172,401 Q176,398 172,390 Z"/>
+      <path d="M35,370 Q31,378 35,381 Q39,378 35,370 Z"/>
+      <path d="M265,300 Q261,308 265,311 Q269,308 265,300 Z"/>
+    </g>
+
+    <!-- dove descending with wafer -->
+    <g stroke="#0b1433" stroke-width="2" stroke-linejoin="round">
+      <path d="M150,100 Q120,70 95,78 Q115,88 128,104 Q140,112 150,112 Z" fill="#f4f1ff"/>
+      <path d="M150,100 Q180,70 205,78 Q185,88 172,104 Q160,112 150,112 Z" fill="#f4f1ff"/>
+      <path d="M142,72 L150,62 L158,72 Z" fill="#e6e2fa"/>
+      <ellipse cx="150" cy="98" rx="11" ry="24" fill="#ffffff"/>
+      <circle cx="150" cy="122" r="8" fill="#ffffff"/>
+      <circle cx="147" cy="121" r="1.2" fill="#0b1433" stroke="none"/>
+      <circle cx="153" cy="121" r="1.2" fill="#0b1433" stroke="none"/>
+      <path d="M147,129 L150,135 L153,129 Z" fill="#f2b67a" stroke-width="1.2"/>
+      <!-- wafer with cross -->
+      <circle cx="150" cy="142" r="7" fill="#fff8e1"/>
+      <line x1="150" y1="137" x2="150" y2="147" stroke="#d6a84a" stroke-width="1.5"/>
+      <line x1="145" y1="142" x2="155" y2="142" stroke="#d6a84a" stroke-width="1.5"/>
+    </g>
+
+    <!-- cup -->
+    <g stroke="#0b1433" stroke-width="2" stroke-linejoin="round">
+      <path d="M110,170 L190,170 Q188,225 150,237 Q112,225 110,170 Z" fill="url(#gold)"/>
+      <path d="M118,190 Q150,198 182,190" fill="none" stroke="#b5832e" stroke-width="1.5"/>
+      <path d="M121,208 Q150,216 179,208" fill="none" stroke="#b5832e" stroke-width="1.5"/>
+      <rect x="144" y="235" width="12" height="32" fill="url(#gold)"/>
+      <ellipse cx="150" cy="250" rx="11" ry="5" fill="#fbe7a6"/>
+      <path d="M118,282 Q122,268 150,264 Q178,268 182,282 Z" fill="url(#gold)"/>
+      <ellipse cx="150" cy="170" rx="40" ry="8" fill="#a8d0f0"/>
+      <ellipse cx="150" cy="170" rx="30" ry="5" fill="#c8e4f8" stroke="none"/>
+      <circle cx="132" cy="205" r="3" fill="#f5b8cf" stroke-width="1.2"/>
+      <circle cx="150" cy="210" r="3" fill="#bfe3d0" stroke-width="1.2"/>
+      <circle cx="168" cy="205" r="3" fill="#f5b8cf" stroke-width="1.2"/>
+    </g>
+
+    <!-- hand from cloud -->
+    <g stroke="#0b1433" stroke-width="2" stroke-linejoin="round">
+      <path d="M212,280 Q180,278 150,282 Q128,282 124,290 Q130,300 150,301 Q185,302 214,300 Z" fill="#f7d9c4"/>
+      <path d="M126,289 Q118,282 122,276 Q128,276 132,284" fill="#f7d9c4"/>
+      <path d="M132,285 Q127,276 132,272 Q138,274 139,283" fill="#f7d9c4"/>
+      <path d="M170,283 Q168,272 176,270 Q181,274 180,283" fill="#f7d9c4"/>
+      <path d="M150,301 Q170,296 190,300" fill="none" stroke-width="1.2"/>
+      <!-- cloud -->
+      <path d="M200,306 Q190,300 198,288 Q196,272 214,272 Q222,258 240,264 Q256,254 270,266 Q290,264 292,282 Q306,292 294,306 Q290,318 272,316 Q258,326 242,318 Q226,326 212,316 Q198,318 200,306 Z" fill="#e7e3f7"/>
+      <path d="M220,300 Q232,292 246,300 M256,290 Q268,282 280,292" fill="none" stroke="#b8b2dc" stroke-width="1.5"/>
+    </g>
+
+    <!-- small gold sparkles near cup -->
+    <g fill="#fbe7a6">
+      <polygon points="100,150 101.5,154 106,155.5 101.5,157 100,161 98.5,157 94,155.5 98.5,154"/>
+      <polygon points="200,145 201.5,149 206,150.5 201.5,152 200,156 198.5,152 194,150.5 198.5,149"/>
+    </g>
+  </g>
+
+  <!-- borders -->
+  <rect x="1" y="1" width="298" height="498" rx="14" fill="none" stroke="#0b1433" stroke-width="2"/>
+  <rect x="10" y="10" width="280" height="480" rx="10" fill="none" stroke="#e9c46a" stroke-width="1.5"/>
+</svg>

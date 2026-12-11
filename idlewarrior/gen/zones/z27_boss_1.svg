@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="body" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#8a6bb0"/>
+      <stop offset="1" stop-color="#4a3466"/>
+    </radialGradient>
+    <radialGradient id="head" cx="0.4" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#9677bd"/>
+      <stop offset="1" stop-color="#523a72"/>
+    </radialGradient>
+    <linearGradient id="belly" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d4e39a"/>
+      <stop offset="1" stop-color="#8faa58"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5d8a4a"/>
+      <stop offset="1" stop-color="#2f4a35"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f2ffb0"/>
+      <stop offset="0.6" stop-color="#b6f04a"/>
+      <stop offset="1" stop-color="#6cbf2a"/>
+    </radialGradient>
+    <radialGradient id="aura" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#a6e85a" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#a6e85a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8c86a"/>
+      <stop offset="1" stop-color="#9a7a3a"/>
+    </linearGradient>
+    <linearGradient id="root" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a6a4a"/>
+      <stop offset="1" stop-color="#5a4030"/>
+    </linearGradient>
+  </defs>
+
+  <!-- aura and shadow -->
+  <ellipse cx="52" cy="60" rx="46" ry="36" fill="url(#aura)"/>
+  <ellipse cx="54" cy="92" rx="40" ry="4.5" fill="#3d2f52" opacity="0.45"/>
+  <ellipse cx="30" cy="92" rx="10" ry="2.2" fill="#7bc23a" opacity="0.6"/>
+
+  <!-- roots behind -->
+  <path d="M4 92 C8 82 6 74 12 66 C14 72 12 82 14 92 Z" fill="url(#root)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M90 92 C92 80 98 74 98 66 C94 70 88 78 84 92 Z" fill="url(#root)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- wing -->
+  <path d="M60 48 L74 12 L80 24 L88 16 L88 32 L96 32 L86 44 L92 50 L76 54 Z" fill="url(#wing)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M64 46 L76 20 M70 50 L86 28 M74 52 L90 46" stroke="#2B2540" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+  <circle cx="82" cy="38" r="1.6" fill="#2B2540" opacity="0.6"/>
+  <circle cx="74" cy="34" r="1.1" fill="#2B2540" opacity="0.6"/>
+
+  <!-- tail -->
+  <path d="M78 84 C92 84 96 72 90 64 C86 59 80 62 82 67" fill="none" stroke="#2B2540" stroke-width="11" stroke-linecap="round"/>
+  <path d="M78 84 C92 84 96 72 90 64 C86 59 80 62 82 67" fill="none" stroke="#5e4482" stroke-width="7" stroke-linecap="round"/>
+  <polygon points="80,64 76,58 84,60" fill="#7bc23a" stroke="#2B2540" stroke-width="1.6" stroke-linejoin="round"/>
+
+  <!-- body coil -->
+  <ellipse cx="60" cy="78" rx="24" ry="14" fill="url(#body)" stroke="#2B2540" stroke-width="2"/>
+  <path d="M42 84 C50 90 68 90 78 84 C70 86 52 86 42 84 Z" fill="url(#belly)" stroke="#2B2540" stroke-width="1.5"/>
+  <!-- back spikes on body -->
+  <polygon points="58,64 62,57 65,65" fill="#7bc23a" stroke="#2B2540" stroke-width="1.6" stroke-linejoin="round"/>
+  <polygon points="67,66 72,60 73,69" fill="#7bc23a" stroke="#2B2540" stroke-width="1.6" stroke-linejoin="round"/>
+  <!-- rot spots -->
+  <circle cx="66" cy="76" r="3" fill="#7bc23a" opacity="0.75"/>
+  <circle cx="72" cy="80" r="1.6" fill="#7bc23a" opacity="0.75"/>
+  <circle cx="56" cy="72" r="1.8" fill="#3a2850" opacity="0.6"/>
+
+  <!-- neck -->
+  <path d="M58 74 C54 62 48 54 38 46" fill="none" stroke="#2B2540" stroke-width="17" stroke-linecap="round"/>
+  <path d="M58 74 C54 62 48 54 38 46" fill="none" stroke="#6a4e92" stroke-width="13" stroke-linecap="round"/>
+  <path d="M48 74 C46 66 42 60 36 54" fill="none" stroke="#b8cf7a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M45 66 L49 64 M42 61 L46 59" stroke="#2B2540" stroke-width="1" stroke-linecap="round"/>
+  <polygon points="52,56 58,50 57,59" fill="#7bc23a" stroke="#2B2540" stroke-width="1.6" stroke-linejoin="round"/>
+
+  <!-- front claws -->
+  <ellipse cx="44" cy="89" rx="7" ry="3.5" fill="#5e4482" stroke="#2B2540" stroke-width="2"/>
+  <path d="M38 90 L35 92 M41 91 L39 93 M44 91 L43 93" stroke="#e8e0c8" stroke-width="1.6" stroke-linecap="round"/>
+  <ellipse cx="58" cy="90" rx="6" ry="3" fill="#5e4482" stroke="#2B2540" stroke-width="2"/>
+  <path d="M53 91 L51 93 M56 91.5 L55 93.5" stroke="#e8e0c8" stroke-width="1.6" stroke-linecap="round"/>
+
+  <!-- back horn -->
+  <path d="M42 32 C48 20 58 16 66 18 C58 22 52 28 48 36 Z" fill="#cfc4a8" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- head -->
+  <ellipse cx="34" cy="40" rx="15" ry="13" fill="url(#head)" stroke="#2B2540" stroke-width="2"/>
+  <!-- snout -->
+  <path d="M24 34 C14 34 7 40 8 47 C9 52 16 54 26 52 C30 48 30 38 24 34 Z" fill="url(#head)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <!-- jaw / mouth -->
+  <path d="M9 48 C16 51 24 51 32 48" fill="none" stroke="#2B2540" stroke-width="1.8" stroke-linecap="round"/>
+  <polygon points="13,49 14.5,53 16,49.6" fill="#f4eed8" stroke="#2B2540" stroke-width="1" stroke-linejoin="round"/>
+  <polygon points="21,50.2 22.5,54 24,50" fill="#f4eed8" stroke="#2B2540" stroke-width="1" stroke-linejoin="round"/>
+  <!-- drool of rot -->
+  <path d="M18 51 C18 55 17 57 18 59 C19 57 19.5 55 19 51 Z" fill="#9be04a" stroke="#2B2540" stroke-width="1"/>
+  <circle cx="18.5" cy="61.5" r="1.2" fill="#9be04a" stroke="#2B2540" stroke-width="0.8"/>
+  <!-- nostrils -->
+  <ellipse cx="11.5" cy="41" rx="1.2" ry="0.8" fill="#2B2540"/>
+  <ellipse cx="15.5" cy="39.5" rx="1" ry="0.7" fill="#2B2540"/>
+  <path d="M10 37 C9 34 11 32 12 33" fill="none" stroke="#9be04a" stroke-width="1" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- eye -->
+  <ellipse cx="30" cy="39" rx="5.5" ry="5" fill="url(#glow)" stroke="#2B2540" stroke-width="1.8"/>
+  <ellipse cx="29" cy="39.5" rx="1.2" ry="3.4" fill="#2B2540"/>
+  <circle cx="31.5" cy="37" r="1.2" fill="#ffffff"/>
+  <path d="M23 33 L36 35" stroke="#2B2540" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- cheek scales -->
+  <path d="M38 44 C40 46 42 46 44 44 M40 48 C42 50 44 49 45 47" fill="none" stroke="#3a2850" stroke-width="1.2" stroke-linecap="round"/>
+  <circle cx="42" cy="36" r="1.8" fill="#7bc23a" opacity="0.8"/>
+
+  <!-- front horn -->
+  <path d="M36 30 C38 20 46 14 54 14 C46 18 42 24 40 33 Z" fill="#e6dcc0" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- rotten crown -->
+  <polygon points="24,30 25,21 28.5,26 31,18 34,25 37.5,20 38,29" fill="url(#gold)" stroke="#2B2540" stroke-width="1.8" stroke-linejoin="round"/>
+  <rect x="24" y="27.5" width="14" height="3" rx="1" fill="#b8963e" stroke="#2B2540" stroke-width="1.4"/>
+  <circle cx="31" cy="24" r="1.6" fill="url(#glow)" stroke="#2B2540" stroke-width="0.8"/>
+  <path d="M34.5 30 C34.5 32 35 33 34.6 34" fill="none" stroke="#9be04a" stroke-width="1.2" stroke-linecap="round"/>
+
+  <!-- floating spores -->
+  <circle cx="8" cy="26" r="2" fill="url(#glow)" stroke="#2B2540" stroke-width="1"/>
+  <circle cx="14" cy="16" r="1.2" fill="#b6f04a"/>
+  <circle cx="94" cy="58" r="1.6" fill="url(#glow)" stroke="#2B2540" stroke-width="0.8"/>
+  <circle cx="50" cy="10" r="1.3" fill="#b6f04a"/>
+  <circle cx="22" cy="70" r="1.5" fill="url(#glow)" stroke="#2B2540" stroke-width="0.8"/>
+
+  <!-- foreground root -->
+  <path d="M24 92 C26 86 32 84 34 80 C36 84 32 88 34 92 Z" fill="url(#root)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="30" cy="87" r="1.2" fill="#7bc23a"/>
+</svg>
