@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="gold" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FFF6C2"/><stop offset="1" stop-color="#E3A93A"/></radialGradient>
+<radialGradient id="armor" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#A9C6EE"/></radialGradient>
+<linearGradient id="wing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#BFD8FF"/></linearGradient>
+<linearGradient id="wingB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4EEFF"/><stop offset="1" stop-color="#9DB8E8"/></linearGradient>
+<linearGradient id="cape" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E8FF0"/><stop offset="1" stop-color="#3346A8"/></linearGradient>
+<radialGradient id="gem" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#F0FDFF"/><stop offset="1" stop-color="#3FB4EE"/></radialGradient>
+<radialGradient id="cloud" cx="50%" cy="30%" r="70%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9DCF7"/></radialGradient>
+</defs>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<g transform="rotate(-12 52 80)">
+<g transform="rotate(-14 52 10) translate(-3 1)">
+<ellipse cx="52" cy="10" rx="15" ry="4.5" fill="none" stroke-width="5"/>
+<ellipse cx="52" cy="10" rx="15" ry="4.5" fill="none" stroke="#FFD95A" stroke-width="2.5"/>
+</g>
+<path d="M42,48 C34,30 22,18 8,16 C10,24 13,28 18,31 C12,33 11,36 14,39 C18,41 22,42 26,42 C22,46 22,49 26,51 C32,53 38,53 44,52 Z" fill="url(#wingB)"/>
+<path d="M58,48 C66,30 80,14 96,10 C94,20 92,26 86,30 C92,31 94,34 92,38 C88,40 84,42 80,42 C85,45 86,48 82,51 C74,53 66,54 58,54 Z" fill="url(#wing)"/>
+<path d="M70,40 L84,34 M68,46 L80,45" fill="none" stroke-width="1.5"/>
+<path d="M42,50 Q56,46 66,50 Q72,64 78,84 Q72,82 68,86 Q63,82 58,86 Q54,82 48,84 Z" fill="url(#cape)"/>
+</g>
+<rect x="40" y="72" width="8" height="15" rx="3" fill="url(#armor)"/>
+<rect x="53" y="72" width="8" height="15" rx="3" fill="url(#armor)"/>
+<path d="M30,92 Q24,92 25,87 Q26,83 31,84 Q33,79 39,81 Q44,78 49,81 Q55,78 60,81 Q66,79 69,84 Q75,83 76,88 Q76,92 70,92 Z" fill="url(#cloud)"/>
+<g transform="rotate(-12 52 80)">
+<path d="M38,54 Q52,47 65,54 Q68,64 64,74 Q52,80 40,74 Q36,64 38,54 Z" fill="url(#armor)"/>
+<path d="M42,54 Q52,52 61,54 L58,66 Q52,70 46,66 Z" fill="url(#gold)"/>
+<circle cx="52" cy="60" r="3.5" fill="url(#gem)"/>
+<rect x="39" y="70" width="26" height="5" rx="2" fill="url(#gold)"/>
+<g transform="rotate(18 64 56)">
+<circle cx="70" cy="66" r="11" fill="url(#gem)"/>
+<circle cx="70" cy="66" r="7" fill="none" stroke="#E3A93A" stroke-width="2"/>
+<polygon points="70,60 71.8,64.2 76,66 71.8,67.8 70,72 68.2,67.8 64,66 68.2,64.2" fill="#FFE27A" stroke-width="1.2"/>
+</g>
+<g transform="rotate(-18 27 63)">
+<rect x="22.5" y="22" width="3" height="68" rx="1.5" fill="url(#gold)"/>
+<circle cx="24" cy="90" r="2" fill="url(#gold)"/>
+<path d="M24,24 Q16,22 13,17 Q18,26 24,28 Q30,26 35,17 Q32,22 24,24 Z" fill="url(#gold)"/>
+<polygon points="24,3 29.5,15 24,24 18.5,15" fill="url(#gem)"/>
+<path d="M24,6 L24,20" stroke="#FFFFFF" stroke-width="1"/>
+</g>
+<path d="M34,36 Q34,18 51,18 Q67,18 67,35 Q67,46 56,48 L42,48 Q34,46 34,36 Z" fill="url(#armor)"/>
+<polygon points="43,22 45,12 49,19 52,7 55,19 59,12 61,22" fill="url(#gold)"/>
+<path d="M64,30 Q74,22 81,13 Q79,24 73,30 Q78,30 81,26 Q76,36 66,39 Z" fill="url(#wing)"/>
+<path d="M34.5,31 Q50,25 66.5,31" fill="none" stroke-width="5"/>
+<path d="M34.5,31 Q50,25 66.5,31" fill="none" stroke="#F2C24E" stroke-width="2.5"/>
+<path d="M35,33 Q44,30 55,33 L55,43 Q46,47 36,43 Q34,38 35,33 Z" fill="#1E2A55"/>
+<path d="M38.5,35.5 L44,38 L38.5,40.5" fill="none" stroke="#7FF6FF" stroke-width="2"/>
+<path d="M53.5,35.5 L48.5,38 L53.5,40.5" fill="none" stroke="#7FF6FF" stroke-width="2"/>
+<circle cx="52" cy="23" r="2.5" fill="url(#gem)" stroke-width="1.5"/>
+<ellipse cx="65" cy="52" rx="7" ry="5.5" fill="url(#gold)"/>
+<path d="M36,55 Q30,58 26,62 L30,66 Q35,62 41,59 Z" fill="url(#armor)"/>
+<ellipse cx="38" cy="53" rx="8" ry="6" fill="url(#gold)"/>
+<circle cx="27" cy="63" r="4.5" fill="url(#gold)"/>
+</g>
+<path d="M41,75 L47,75 L45.5,81 L41.5,80 Z" fill="url(#gold)"/>
+<path d="M56,75 L62,75 L61.5,80 L57.5,81 Z" fill="url(#gold)"/>
+<path d="M63,17 Q67,22 67,25 A3.5,3.5 0 0 1 60,25 Q60,22 63,17 Z" fill="#9FE4FF" stroke-width="1.5"/>
+<polygon points="84,24 86,29.5 91.5,31 86,32.5 84,38 82,32.5 76.5,31 82,29.5" fill="#FFF3A6" stroke-width="1.5"/>
+<polygon points="91,44 92.2,47.3 95.5,48.5 92.2,49.7 91,53 89.8,49.7 86.5,48.5 89.8,47.3" fill="#FFE27A" stroke-width="1.2"/>
+<polygon points="76,12 77,15 80,16 77,17 76,20 75,17 72,16 75,15" fill="#BFF4FF" stroke-width="1.2"/>
+<path d="M88,62 L96,60 M86,68 L94,69" fill="none" stroke-width="1.5"/>
+<polygon points="12,36 13.2,39.8 17,41 13.2,42.2 12,46 10.8,42.2 7,41 10.8,39.8" fill="#FFF3A6" stroke-width="1.2"/>
+</g>
+</svg>
