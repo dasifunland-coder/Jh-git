@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="meat" cx="0.4" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#E8834A"/>
+<stop offset="0.6" stop-color="#B9512A"/>
+<stop offset="1" stop-color="#7E3118"/>
+</radialGradient>
+<linearGradient id="bone" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFBF0"/>
+<stop offset="1" stop-color="#E6D9BC"/>
+</linearGradient>
+</defs>
+<ellipse cx="52" cy="91" rx="34" ry="3.5" fill="#2B2540" opacity="0.2"/>
+<g stroke="#2B2540" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M70 30 L86 14" stroke-width="13"/>
+<path d="M70 30 L86 14" stroke="url(#bone)" stroke-width="8.6"/>
+<circle cx="83" cy="9" r="6.5" fill="url(#bone)"/>
+<circle cx="91" cy="17" r="6.5" fill="url(#bone)"/>
+<path d="M76 24 L86 14" stroke="url(#bone)" stroke-width="8.6" stroke-linecap="butt"/>
+<path d="M66 31 C76 40 76 58 66 72 C54 88 28 92 16 82 C6 72 10 50 24 38 C36 26 56 22 66 31 Z" fill="url(#meat)"/>
+<path d="M22 46 C30 36 44 30 54 32" fill="none" stroke="#F6B07A" stroke-width="3.5" opacity="0.85"/>
+<path d="M32 58 L44 50 M40 70 L54 60 M24 72 L32 66" fill="none" stroke="#6E2A14" stroke-width="2.5"/>
+<path d="M20 80 C30 86 48 84 60 74" fill="none" stroke="#7E3118" stroke-width="2" opacity="0.6"/>
+<ellipse cx="66" cy="33" rx="7" ry="5" fill="#F2E3C4" transform="rotate(-45 66 33)"/>
+<path d="M60 76 C62 82 58 86 56 84 C55 82 57 79 60 76 Z" fill="#E8834A" stroke-width="1.6"/>
+</g>
+<ellipse cx="30" cy="44" rx="5" ry="2.5" fill="#FFE0C0" opacity="0.8" transform="rotate(-35 30 44)"/>
+<circle cx="80" cy="7" r="1.8" fill="#fff"/>
+<circle cx="88" cy="15" r="1.8" fill="#fff"/>
+</svg>

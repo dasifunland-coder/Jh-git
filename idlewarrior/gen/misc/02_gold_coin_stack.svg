@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#C4721A"/>
+      <stop offset="0.45" stop-color="#F7B93A"/>
+      <stop offset="1" stop-color="#B8661A"/>
+    </linearGradient>
+    <radialGradient id="face" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#FFF4B0"/>
+      <stop offset="0.6" stop-color="#FFD54F"/>
+      <stop offset="1" stop-color="#F2AE2E"/>
+    </radialGradient>
+    <radialGradient id="front" cx="0.38" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#FFF4B0"/>
+      <stop offset="0.6" stop-color="#FFD34A"/>
+      <stop offset="1" stop-color="#E99E25"/>
+    </radialGradient>
+  </defs>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- right stack -->
+    <path d="M50 77 V85 A20 7 0 0 0 90 85 V77 Z" fill="url(#side)"/>
+    <ellipse cx="70" cy="77" rx="20" ry="7" fill="url(#face)"/>
+    <path d="M49 69 V77 A20 7 0 0 0 89 77 V69 Z" fill="url(#side)"/>
+    <ellipse cx="69" cy="69" rx="20" ry="7" fill="url(#face)"/>
+    <path d="M51 61 V69 A20 7 0 0 0 91 69 V61 Z" fill="url(#side)"/>
+    <ellipse cx="71" cy="61" rx="20" ry="7" fill="url(#face)"/>
+    <ellipse cx="71" cy="61" rx="13" ry="4.4" fill="none" stroke="#D9922A" stroke-width="1.5"/>
+    <!-- left stack -->
+    <path d="M16 75 V84 A24 8 0 0 0 64 84 V75 Z" fill="url(#side)"/>
+    <ellipse cx="40" cy="75" rx="24" ry="8" fill="url(#face)"/>
+    <path d="M17 66 V75 A24 8 0 0 0 65 75 V66 Z" fill="url(#side)"/>
+    <ellipse cx="41" cy="66" rx="24" ry="8" fill="url(#face)"/>
+    <path d="M15 57 V66 A24 8 0 0 0 63 66 V57 Z" fill="url(#side)"/>
+    <ellipse cx="39" cy="57" rx="24" ry="8" fill="url(#face)"/>
+    <path d="M17 48 V57 A24 8 0 0 0 65 57 V48 Z" fill="url(#side)"/>
+    <ellipse cx="41" cy="48" rx="24" ry="8" fill="url(#face)"/>
+    <path d="M16 39 V48 A24 8 0 0 0 64 48 V39 Z" fill="url(#side)"/>
+    <ellipse cx="40" cy="39" rx="24" ry="8" fill="url(#face)"/>
+    <ellipse cx="40" cy="39" rx="16" ry="5.3" fill="none" stroke="#D9922A" stroke-width="1.5"/>
+    <polygon points="40,35.5 45,39 40,42.5 35,39" fill="#F2AE2E" stroke-width="1.5"/>
+    <!-- standing coin -->
+    <circle cx="83" cy="80" r="12" fill="#C4721A"/>
+    <circle cx="80" cy="80" r="12" fill="url(#front)"/>
+    <circle cx="80" cy="80" r="8" fill="none" stroke="#D9922A" stroke-width="1.5"/>
+    <polygon points="80,74.5 83.5,80 80,85.5 76.5,80" fill="#F2AE2E" stroke-width="1.5"/>
+    <!-- sparkles -->
+    <path d="M20 14 Q21 20 27 21 Q21 22 20 28 Q19 22 13 21 Q19 20 20 14 Z" fill="#FFFFFF"/>
+    <path d="M84 38 Q84.7 42 88.5 42.7 Q84.7 43.4 84 47.5 Q83.3 43.4 79.5 42.7 Q83.3 42 84 38 Z" fill="#FFFFFF" stroke-width="1.6"/>
+  </g>
+  <!-- highlights -->
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-width="2" opacity="0.85">
+    <path d="M24 37 Q28 33.5 35 33"/>
+    <path d="M20 79 V83"/>
+    <path d="M20 61 V65"/>
+    <path d="M73 73 Q74 70 77 69"/>
+  </g>
+</svg>

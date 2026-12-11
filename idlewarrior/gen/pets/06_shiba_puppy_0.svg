@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="fur" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#F6A955"/>
+      <stop offset="1" stop-color="#D9782A"/>
+    </radialGradient>
+    <radialGradient id="cream" cx="0.5" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#FFF8EC"/>
+      <stop offset="1" stop-color="#F7E2C4"/>
+    </radialGradient>
+    <linearGradient id="scarf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E8485A"/>
+      <stop offset="1" stop-color="#B92F45"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ground shadow -->
+  <ellipse cx="48" cy="92" rx="28" ry="3.5" fill="#2B2540" opacity="0.2"/>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- curled tail -->
+    <path d="M30 66 C16 66 12 52 20 45 C28 38 38 44 35 52 C33 57 26 56 26 51" fill="url(#fur)"/>
+    <path d="M24 50 C24 46 30 45 31 49" fill="none" stroke="#FFF1DC" stroke-width="2.5"/>
+
+    <!-- back legs (far side) -->
+    <rect x="27" y="78" width="10" height="14" rx="5" fill="#C96E25"/>
+    <rect x="53" y="78" width="10" height="14" rx="5" fill="#C96E25"/>
+
+    <!-- body -->
+    <ellipse cx="46" cy="73" rx="24" ry="16" fill="url(#fur)"/>
+    <!-- chest -->
+    <ellipse cx="59" cy="75" rx="9" ry="10" fill="url(#cream)" stroke="none"/>
+
+    <!-- front legs -->
+    <rect x="35" y="80" width="11" height="12" rx="5.5" fill="url(#fur)"/>
+    <rect x="61" y="80" width="11" height="12" rx="5.5" fill="url(#fur)"/>
+    <path d="M36 89 H45 M62 89 H71" stroke="#FFF1DC" stroke-width="2.5"/>
+
+    <!-- scarf -->
+    <path d="M44 60 C52 68 68 68 78 60 L79 65 C68 74 52 74 43 66 Z" fill="url(#scarf)"/>
+    <path d="M50 67 L44 78 L52 76 L55 69 Z" fill="url(#scarf)"/>
+
+    <!-- ears -->
+    <path d="M44 36 L47 13 L62 27 Z" fill="url(#fur)"/>
+    <path d="M47.5 31 L49 19 L57 27 Z" fill="#F3B0A6" stroke="none"/>
+    <path d="M66 25 L80 11 L83 34 Z" fill="url(#fur)"/>
+    <path d="M70 25 L78 17 L80 29 Z" fill="#F3B0A6" stroke="none"/>
+
+    <!-- head -->
+    <ellipse cx="62" cy="45" rx="25" ry="21" fill="url(#fur)"/>
+
+    <!-- cheeks & muzzle -->
+    <path d="M52 55 C56 64 74 66 84 58 C88 54 88 46 82 44 C76 42 70 48 62 48 C55 48 50 50 52 55 Z" fill="url(#cream)" stroke="none"/>
+    <ellipse cx="78" cy="52" rx="10" ry="7.5" fill="url(#cream)"/>
+
+    <!-- brow spots -->
+    <ellipse cx="64" cy="33" rx="3" ry="2" fill="#FFF1DC" stroke="none"/>
+    <ellipse cx="77" cy="33" rx="2.5" ry="1.8" fill="#FFF1DC" stroke="none"/>
+
+    <!-- eyes -->
+    <ellipse cx="65" cy="40" rx="4" ry="5" fill="#2B2540" stroke="none"/>
+    <circle cx="66.3" cy="38.3" r="1.6" fill="#FFFFFF" stroke="none"/>
+    <ellipse cx="79" cy="40" rx="3" ry="4.2" fill="#2B2540" stroke="none"/>
+    <circle cx="80" cy="38.6" r="1.2" fill="#FFFFFF" stroke="none"/>
+
+    <!-- nose -->
+    <ellipse cx="86" cy="48.5" rx="3.6" ry="2.8" fill="#2B2540"/>
+    <ellipse cx="85.3" cy="47.6" rx="1.2" ry="0.7" fill="#FFFFFF" stroke="none"/>
+
+    <!-- mouth -->
+    <path d="M85 51.5 C84 55 80 56 78 53.5" fill="none" stroke-width="1.8"/>
+    <path d="M79.5 55 C80 58.5 83.5 58.5 84 55" fill="#F2727F" stroke-width="1.5"/>
+
+    <!-- blush -->
+    <ellipse cx="62" cy="50" rx="3.5" ry="2" fill="#F48A8A" opacity="0.6" stroke="none"/>
+  </g>
+</svg>

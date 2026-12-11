@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="65%">
+      <stop offset="0" stop-color="#9BF2D2"/>
+      <stop offset="0.6" stop-color="#3FCB9F"/>
+      <stop offset="1" stop-color="#1E8F78"/>
+    </radialGradient>
+    <linearGradient id="tw" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#C6F5FF"/>
+    </linearGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#B9C7E0"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="96" height="96" rx="18" fill="url(#bg)" stroke="#2B2540" stroke-width="2"/>
+  <ellipse cx="50" cy="92" rx="16" ry="3.5" fill="#2B2540" opacity="0.3"/>
+  <path d="M16 30 Q50 14 84 30 Q80 44 68 52 Q61 64 56 76 Q53 86 50 92 Q47 86 45 78 Q39 64 32 54 Q19 44 16 30 Z" fill="url(#tw)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <g fill="none" stroke="#6FD3E8" stroke-width="2.5" stroke-linecap="round">
+    <path d="M24 34 Q50 44 76 33"/>
+    <path d="M32 47 Q52 55 68 46"/>
+    <path d="M40 62 Q52 67 60 60"/>
+    <path d="M46 75 Q52 78 55 73"/>
+  </g>
+  <path d="M30 26 Q50 20 70 26" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M10 62 Q20 76 50 76 Q80 76 90 60" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+  <path d="M14 70 Q26 82 50 82" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  <g transform="rotate(-18 50 50)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round">
+    <path d="M30 46 L76 46 L84 50 L76 54 L30 54 Z" fill="url(#blade)"/>
+    <line x1="34" y1="50" x2="74" y2="50" stroke="#8C9BB8" stroke-width="1.5"/>
+    <rect x="24" y="40" width="7" height="20" rx="3" fill="#FFC94A"/>
+    <rect x="13" y="46.5" width="11" height="7" rx="2" fill="#8A5A3C"/>
+    <circle cx="11" cy="50" r="4" fill="#FFC94A"/>
+  </g>
+  <g fill="#FFFFFF" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round">
+    <polygon points="82,14 84,19 89,21 84,23 82,28 80,23 75,21 80,19"/>
+    <polygon points="18,10 19.5,13.5 23,15 19.5,16.5 18,20 16.5,16.5 13,15 16.5,13.5"/>
+  </g>
+  <circle cx="86" cy="76" r="2.5" fill="#FFFFFF" stroke="#2B2540" stroke-width="1.5"/>
+</svg>

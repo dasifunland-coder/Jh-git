@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="bodyG" cx="0.6" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#FFE36B"/>
+      <stop offset="0.55" stop-color="#FF9A2E"/>
+      <stop offset="1" stop-color="#E8452C"/>
+    </radialGradient>
+    <linearGradient id="flameG" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#E8352C"/>
+      <stop offset="0.5" stop-color="#FF8A2B"/>
+      <stop offset="1" stop-color="#FFE36B"/>
+    </linearGradient>
+    <linearGradient id="tailG" x1="1" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#E8352C"/>
+      <stop offset="0.5" stop-color="#FF8A2B"/>
+      <stop offset="1" stop-color="#FFE36B"/>
+    </linearGradient>
+    <linearGradient id="wingG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFD24A"/>
+      <stop offset="1" stop-color="#F0602A"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tail flames -->
+    <path d="M36,66 C24,66 14,58 8,48 C14,52 18,52 21,51 C14,46 11,40 10,32 C16,40 22,44 26,46 C24,40 24,34 26,28 C30,38 34,46 42,54 Z" fill="url(#tailG)"/>
+    <!-- feet -->
+    <ellipse cx="43" cy="90" rx="5" ry="2" fill="#FFB42E"/>
+    <ellipse cx="57" cy="90" rx="5" ry="2" fill="#FFB42E"/>
+    <!-- body -->
+    <ellipse cx="49" cy="69" rx="22" ry="19" fill="url(#bodyG)"/>
+    <!-- head crest -->
+    <path d="M50,28 C46,20 46,12 50,6 C51,12 54,15 56,16 C56,10 60,5 64,3 C62,9 63,14 66,18 C68,14 71,12 75,12 C71,16 70,22 68,28 Z" fill="url(#flameG)"/>
+    <!-- head -->
+    <circle cx="58" cy="42" r="19" fill="url(#bodyG)"/>
+    <!-- belly -->
+    <ellipse cx="55" cy="74" rx="11" ry="9" fill="#FFF1B0" stroke="none"/>
+    <!-- wing -->
+    <path d="M30,64 C36,56 48,58 50,66 C51,74 44,80 34,80 C38,77 38,75 36,73 C40,71 38,69 32,68 Z" fill="url(#wingG)"/>
+    <!-- beak -->
+    <path d="M75,41 L86,46 L75,51 Z" fill="#FFC233"/>
+    <!-- eye -->
+    <ellipse cx="66" cy="40" rx="4.5" ry="6" fill="#2B2540"/>
+    <circle cx="67.6" cy="37.4" r="1.8" fill="#FFFFFF" stroke="none"/>
+    <circle cx="64.8" cy="43" r="0.9" fill="#FFFFFF" stroke="none"/>
+    <!-- brave brow -->
+    <path d="M61,31 L70,33" fill="none" stroke-width="2.2"/>
+    <!-- blush -->
+    <ellipse cx="69" cy="50" rx="4" ry="2.3" fill="#FF6F7D" opacity="0.6" stroke="none"/>
+    <!-- head shine -->
+    <ellipse cx="52" cy="32" rx="4" ry="2.5" fill="#FFF6C8" opacity="0.7" stroke="none"/>
+  </g>
+</svg>

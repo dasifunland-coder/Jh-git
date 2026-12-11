@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="bg" cx="50%" cy="38%" r="70%">
+<stop offset="0" stop-color="#FFB347"/>
+<stop offset="0.6" stop-color="#E8731E"/>
+<stop offset="1" stop-color="#B2461A"/>
+</radialGradient>
+<linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#D98A12"/>
+<stop offset="0.5" stop-color="#F2B42A"/>
+<stop offset="1" stop-color="#C4700E"/>
+</linearGradient>
+<radialGradient id="top" cx="40%" cy="35%" r="70%">
+<stop offset="0" stop-color="#FFF6B0"/>
+<stop offset="0.6" stop-color="#FFD84A"/>
+<stop offset="1" stop-color="#F0A920"/>
+</radialGradient>
+<radialGradient id="big" cx="38%" cy="32%" r="75%">
+<stop offset="0" stop-color="#FFF8C4"/>
+<stop offset="0.55" stop-color="#FFD43F"/>
+<stop offset="1" stop-color="#E39614"/>
+</radialGradient>
+</defs>
+<rect x="2" y="2" width="96" height="96" rx="18" fill="url(#bg)" stroke="#2B2540" stroke-width="2"/>
+<ellipse cx="50" cy="91" rx="38" ry="4" fill="#7A2E12" opacity="0.35"/>
+<g stroke="#FFF1C2" stroke-width="3" stroke-linecap="round" opacity="0.85">
+<line x1="14" y1="22" x2="34" y2="22"/>
+<line x1="10" y1="32" x2="40" y2="32"/>
+<line x1="18" y1="42" x2="42" y2="42"/>
+</g>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round">
+<g transform="translate(34,81)">
+<path d="M-16,0 L-16,5 A16,6 0 0 0 16,5 L16,0 Z" fill="url(#side)"/>
+<ellipse rx="16" ry="6" fill="url(#top)"/>
+</g>
+<g transform="translate(66,81)">
+<path d="M-16,0 L-16,5 A16,6 0 0 0 16,5 L16,0 Z" fill="url(#side)"/>
+<ellipse rx="16" ry="6" fill="url(#top)"/>
+</g>
+<g transform="translate(34,74)">
+<path d="M-16,0 L-16,5 A16,6 0 0 0 16,5 L16,0 Z" fill="url(#side)"/>
+<ellipse rx="16" ry="6" fill="url(#top)"/>
+</g>
+<g transform="translate(66,74)">
+<path d="M-16,0 L-16,5 A16,6 0 0 0 16,5 L16,0 Z" fill="url(#side)"/>
+<ellipse rx="16" ry="6" fill="url(#top)"/>
+<ellipse rx="10" ry="3.5" fill="none" stroke="#C4700E" stroke-width="1.5"/>
+</g>
+<g transform="translate(35,67)">
+<path d="M-16,0 L-16,5 A16,6 0 0 0 16,5 L16,0 Z" fill="url(#side)"/>
+<ellipse rx="16" ry="6" fill="url(#top)"/>
+</g>
+<g transform="translate(33,60)">
+<path d="M-16,0 L-16,5 A16,6 0 0 0 16,5 L16,0 Z" fill="url(#side)"/>
+<ellipse rx="16" ry="6" fill="url(#top)"/>
+<ellipse rx="10" ry="3.5" fill="none" stroke="#C4700E" stroke-width="1.5"/>
+</g>
+<g transform="translate(66,36) rotate(-15)">
+<ellipse cx="0" cy="0" rx="17" ry="18" fill="#C4700E"/>
+<ellipse cx="-2.5" cy="0" rx="16" ry="18" fill="url(#big)"/>
+<ellipse cx="-2.5" cy="0" rx="10.5" ry="12" fill="none" stroke="#D98A12" stroke-width="2"/>
+<polygon points="-2.5,-7 -0.5,-2 4.5,-2 0.5,1.5 2,6.5 -2.5,3.5 -7,6.5 -5.5,1.5 -9.5,-2 -4.5,-2" fill="#FFF2A0" stroke="#C4700E" stroke-width="1.5"/>
+</g>
+<g transform="translate(24,16) rotate(20)">
+<ellipse cx="0" cy="0" rx="6" ry="7.5" fill="#C4700E"/>
+<ellipse cx="-1" cy="0" rx="5.5" ry="7.5" fill="url(#big)"/>
+</g>
+</g>
+<path d="M57,27 Q60,24 64,24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
+<polygon points="86,14 88,20 94,22 88,24 86,30 84,24 78,22 84,20" fill="#FFFBE0" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="86,56 87.3,59.7 91,61 87.3,62.3 86,66 84.7,62.3 81,61 84.7,59.7" fill="#FFFBE0" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="50" cy="52" r="2" fill="#FFFBE0"/>
+<circle cx="12" cy="56" r="1.8" fill="#FFFBE0"/>
+</svg>

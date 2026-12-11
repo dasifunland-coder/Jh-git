@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="bg" cx="50%" cy="40%" r="65%">
+<stop offset="0%" stop-color="#8FE3FF"/>
+<stop offset="100%" stop-color="#3A8FD9"/>
+</radialGradient>
+<linearGradient id="blade" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0%" stop-color="#FFFFFF"/>
+<stop offset="50%" stop-color="#CFF4FF"/>
+<stop offset="100%" stop-color="#7FD3F5"/>
+</linearGradient>
+<linearGradient id="guard" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#9FE8FF"/>
+<stop offset="100%" stop-color="#4AA8E0"/>
+</linearGradient>
+</defs>
+<rect x="4" y="4" width="92" height="88" rx="18" fill="url(#bg)" stroke="#2B2540" stroke-width="2.5"/>
+<ellipse cx="50" cy="30" rx="30" ry="16" fill="#FFFFFF" opacity="0.18"/>
+<g transform="rotate(35 50 48)">
+<path d="M50 10 L59 24 L59 62 L41 62 L41 24 Z" fill="url(#blade)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<path d="M50 14 L50 60" stroke="#7FD3F5" stroke-width="2" stroke-linecap="round"/>
+<path d="M44 26 L44 56" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+<polygon points="41,34 35,30 41,42" fill="#CFF4FF" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="59,44 66,40 59,52" fill="#CFF4FF" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<path d="M30 62 Q50 56 70 62 Q72 68 66 69 L34 69 Q28 68 30 62 Z" fill="url(#guard)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="50" cy="64.5" r="3.5" fill="#FFFFFF" stroke="#2B2540" stroke-width="1.5"/>
+<rect x="46" y="69" width="8" height="14" rx="3" fill="#5B4A8B" stroke="#2B2540" stroke-width="2"/>
+<line x1="46.5" y1="74" x2="53.5" y2="74" stroke="#2B2540" stroke-width="1.2"/>
+<line x1="46.5" y1="78" x2="53.5" y2="78" stroke="#2B2540" stroke-width="1.2"/>
+<circle cx="50" cy="86" r="4" fill="url(#guard)" stroke="#2B2540" stroke-width="2"/>
+</g>
+<path d="M20 22 L22 26 L26 28 L22 30 L20 34 L18 30 L14 28 L18 26 Z" fill="#FFFFFF" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M78 70 L79.5 73 L82.5 74.5 L79.5 76 L78 79 L76.5 76 L73.5 74.5 L76.5 73 Z" fill="#FFFFFF" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="80" cy="22" r="2" fill="#FFFFFF"/>
+<circle cx="22" cy="74" r="1.8" fill="#FFFFFF"/>
+</svg>

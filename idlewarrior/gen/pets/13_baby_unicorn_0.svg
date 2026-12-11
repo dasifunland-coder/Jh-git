@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <radialGradient id="coat" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E3D8F5"/>
+    </radialGradient>
+    <linearGradient id="horn" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#FFC23D"/>
+      <stop offset="1" stop-color="#FFF0A8"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="47" cy="92" rx="28" ry="3" fill="#2B2540" opacity="0.15"/>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tail -->
+    <circle cx="25" cy="62" r="7" fill="#8FD8FF"/>
+    <circle cx="19" cy="70" r="6" fill="#B99CFF"/>
+    <circle cx="24" cy="77" r="5" fill="#FF9ECF"/>
+    <!-- back legs -->
+    <path d="M28 76 v12 a4 4 0 0 0 4 4 h1 a4 4 0 0 0 4 -4 v-12 z" fill="#E3D8F5"/>
+    <path d="M51 76 v12 a4 4 0 0 0 4 4 h1 a4 4 0 0 0 4 -4 v-12 z" fill="#E3D8F5"/>
+    <!-- body -->
+    <ellipse cx="45" cy="70" rx="22" ry="15" fill="url(#coat)"/>
+    <!-- front legs -->
+    <path d="M36 78 v10 a4 4 0 0 0 4 4 h1 a4 4 0 0 0 4 -4 v-10 z" fill="url(#coat)"/>
+    <path d="M59 76 v12 a4 4 0 0 0 4 4 h1 a4 4 0 0 0 4 -4 v-12 z" fill="url(#coat)"/>
+    <!-- hooves -->
+    <path d="M28 87 h9 v1 a4 4 0 0 1 -4 4 h-1 a4 4 0 0 1 -4 -4 z" fill="#9C86D6"/>
+    <path d="M51 87 h9 v1 a4 4 0 0 1 -4 4 h-1 a4 4 0 0 1 -4 -4 z" fill="#9C86D6"/>
+    <path d="M36 87 h9 v1 a4 4 0 0 1 -4 4 h-1 a4 4 0 0 1 -4 -4 z" fill="#B7A5E8"/>
+    <path d="M59 87 h9 v1 a4 4 0 0 1 -4 4 h-1 a4 4 0 0 1 -4 -4 z" fill="#B7A5E8"/>
+    <!-- mane back -->
+    <circle cx="58" cy="26" r="7" fill="#FF9ECF"/>
+    <circle cx="50" cy="32" r="7" fill="#B99CFF"/>
+    <circle cx="46" cy="41" r="7" fill="#8FD8FF"/>
+    <circle cx="46" cy="51" r="6" fill="#FF9ECF"/>
+    <!-- ear -->
+    <path d="M53 33 L55 18 L63 28 Z" fill="#FFFFFF"/>
+    <path d="M55.5 29 L56 23 L59.5 27.5 Z" fill="#FFB8D9" stroke="none"/>
+    <!-- head outlines -->
+    <ellipse cx="78" cy="52" rx="10" ry="8"/>
+    <circle cx="64" cy="44" r="19"/>
+  </g>
+  <!-- head fills merged -->
+  <ellipse cx="78" cy="52" rx="10" ry="8" fill="#F6F1FC"/>
+  <circle cx="64" cy="44" r="19" fill="url(#coat)"/>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- horn -->
+    <polygon points="62,28 71,26 73,7" fill="url(#horn)"/>
+    <line x1="64" y1="23" x2="70.5" y2="21.5"/>
+    <line x1="67" y1="16" x2="71.5" y2="15"/>
+    <!-- forelock -->
+    <path d="M56 27 Q63 22 70 28 Q66 31 63 30 Q61 34 56 33 Z" fill="#FF9ECF"/>
+    <!-- eye -->
+    <ellipse cx="72" cy="43" rx="4.5" ry="6" fill="#2B2540"/>
+    <!-- smile -->
+    <path d="M77 57 Q80 59 83 56" fill="none" stroke-width="1.6"/>
+  </g>
+  <circle cx="73.5" cy="40.5" r="1.8" fill="#FFFFFF"/>
+  <circle cx="70.5" cy="46" r="1" fill="#FFFFFF"/>
+  <circle cx="84" cy="50" r="1.2" fill="#2B2540"/>
+  <ellipse cx="68" cy="53" rx="3.5" ry="2.2" fill="#FFA6CF" opacity="0.8"/>
+  <path d="M33 64 q4 -3 8 0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+</svg>

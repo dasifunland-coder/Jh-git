@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="stone" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#D8CEBC"/>
+      <stop offset="1" stop-color="#9A8D7A"/>
+    </radialGradient>
+    <radialGradient id="stoneDark" cx="0.4" cy="0.35" r="0.8">
+      <stop offset="0" stop-color="#A89B87"/>
+      <stop offset="1" stop-color="#776B5C"/>
+    </radialGradient>
+    <radialGradient id="rune" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#E8FFFF"/>
+      <stop offset="0.5" stop-color="#6FF0F0"/>
+      <stop offset="1" stop-color="#2BB3C8"/>
+    </radialGradient>
+    <linearGradient id="moss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9BE36A"/>
+      <stop offset="1" stop-color="#5AAE3E"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="51" cy="92" rx="27" ry="3.5" fill="#2B2540" opacity="0.2"/>
+
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- back arm -->
+    <ellipse cx="27" cy="67" rx="8" ry="11" fill="url(#stoneDark)" transform="rotate(15 27 67)"/>
+    <!-- back foot -->
+    <rect x="33" y="79" width="14" height="13" rx="5" fill="url(#stoneDark)"/>
+    <!-- body -->
+    <path d="M30 63 Q28 47 43 46 L62 46 Q75 48 73 63 Q74 83 60 85 L43 85 Q29 84 30 63Z" fill="url(#stone)"/>
+    <!-- front foot -->
+    <rect x="53" y="79" width="16" height="13" rx="5" fill="url(#stone)"/>
+    <!-- chest rune -->
+    <circle cx="57" cy="66" r="6" fill="url(#rune)"/>
+    <!-- head -->
+    <path d="M27 39 Q25 17 48 15 Q73 14 75 36 Q77 53 58 54 L42 54 Q27 53 27 39Z" fill="url(#stone)"/>
+    <!-- moss -->
+    <path d="M33 23 Q36 15 44 16 Q48 12 54 15 Q61 13 65 19 Q60 22 55 20 Q51 24 46 21 Q40 25 33 23Z" fill="url(#moss)"/>
+    <!-- sprout -->
+    <path d="M50 15 Q50 10 51 7" fill="none"/>
+    <path d="M51 8 Q56 3 60 6 Q56 10 51 8Z" fill="#8FDC5E"/>
+    <path d="M51 9 Q46 5 43 8 Q47 11 51 9Z" fill="#8FDC5E"/>
+    <!-- front arm raised fist -->
+    <ellipse cx="77" cy="62" rx="9" ry="10" fill="url(#stone)" transform="rotate(-20 77 62)"/>
+  </g>
+
+  <!-- cracks -->
+  <g stroke="#2B2540" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.6">
+    <path d="M33 34 L37 38 L35 43"/>
+    <path d="M38 70 L42 74"/>
+    <path d="M73 58 L76 61"/>
+  </g>
+
+  <!-- rune glow lines -->
+  <path d="M57 62 L57 70 M54 66 L60 66" stroke="#E8FFFF" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- face -->
+  <ellipse cx="56" cy="36" rx="3.6" ry="4.6" fill="#2B2540"/>
+  <ellipse cx="68" cy="35.5" rx="3.6" ry="4.6" fill="#2B2540"/>
+  <circle cx="57.2" cy="34.2" r="1.4" fill="#FFFFFF"/>
+  <circle cx="69.2" cy="33.7" r="1.4" fill="#FFFFFF"/>
+  <ellipse cx="51.5" cy="43" rx="3" ry="1.8" fill="#F29BA8" opacity="0.7"/>
+  <ellipse cx="72" cy="42.5" rx="2.6" ry="1.8" fill="#F29BA8" opacity="0.7"/>
+  <path d="M59 43 Q62.5 46.5 66 43" stroke="#2B2540" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <!-- brave brows -->
+  <path d="M53 29.5 L58.5 30.5 M66 30 L71 28.5" stroke="#2B2540" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- highlights -->
+  <path d="M33 30 Q35 22 42 20" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.5"/>
+  <path d="M35 56 Q36 51 40 50" stroke="#FFFFFF" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="0.45"/>
+</svg>

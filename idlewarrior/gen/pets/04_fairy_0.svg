@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="skin" cx="0.6" cy="0.4" r="0.7"><stop offset="0" stop-color="#FFE9DA"/><stop offset="1" stop-color="#F7C6A8"/></radialGradient>
+<radialGradient id="wing" cx="0.7" cy="0.6" r="0.8"><stop offset="0" stop-color="#E8FFFB"/><stop offset="1" stop-color="#9FE3F0"/></radialGradient>
+<linearGradient id="dress" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8EE08A"/><stop offset="1" stop-color="#4FB86A"/></linearGradient>
+<linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD86B"/><stop offset="1" stop-color="#F2A93B"/></linearGradient>
+<radialGradient id="star" cx="0.5" cy="0.5" r="0.6"><stop offset="0" stop-color="#FFFBD0"/><stop offset="1" stop-color="#FFD23F"/></radialGradient>
+</defs>
+<ellipse cx="52" cy="92" rx="16" ry="3" fill="#2B2540" opacity="0.2"/>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M44 56 C30 30 10 30 12 44 C14 56 30 62 44 60 Z" fill="url(#wing)"/>
+<path d="M44 62 C30 64 16 76 22 82 C28 87 40 76 45 66 Z" fill="url(#wing)"/>
+<path d="M40 52 C30 44 22 42 18 44" fill="none" stroke="#6CC4D6" stroke-width="1.5"/>
+<line x1="47" y1="80" x2="46" y2="89" stroke-width="2"/>
+<line x1="56" y1="80" x2="57" y2="89" stroke-width="2"/>
+<ellipse cx="45" cy="90" rx="4" ry="2.5" fill="#E85D8A"/>
+<ellipse cx="58" cy="90" rx="4" ry="2.5" fill="#E85D8A"/>
+<path d="M46 58 L58 58 L66 80 Q52 85 38 80 Z" fill="url(#dress)"/>
+<path d="M58 63 Q66 64 72 58" fill="none" stroke-width="2"/>
+<circle cx="72" cy="58" r="3.2" fill="url(#skin)"/>
+<line x1="73" y1="58" x2="80" y2="46" stroke-width="2.5"/>
+<line x1="73" y1="58" x2="80" y2="46" stroke="#B07A4A" stroke-width="1"/>
+<polygon points="82,36 84.5,41.5 90,42 86,46 87.2,51.5 82,48.6 76.8,51.5 78,46 74,42 79.5,41.5" fill="url(#star)"/>
+<circle cx="54" cy="38" r="19" fill="url(#skin)"/>
+<path d="M35 40 C32 20 50 14 62 18 C72 21 76 30 73 36 C66 30 58 28 52 26 C50 32 44 34 40 34 C39 40 38 46 35 48 Z" fill="url(#hair)"/>
+<path d="M36 46 C30 52 34 58 40 56" fill="url(#hair)"/>
+<ellipse cx="57" cy="41" rx="2.6" ry="3.6" fill="#2B2540"/>
+<ellipse cx="67" cy="41" rx="2.6" ry="3.6" fill="#2B2540"/>
+<path d="M60 48 Q63 51 66 48" fill="none" stroke-width="1.8"/>
+<path d="M44 22 L48 12 L52 22" fill="#FF8FB5"/>
+</g>
+<circle cx="58" cy="39.5" r="1" fill="#fff"/>
+<circle cx="68" cy="39.5" r="1" fill="#fff"/>
+<ellipse cx="53" cy="46" rx="3" ry="1.8" fill="#FF9AA8" opacity="0.7"/>
+<ellipse cx="71" cy="46" rx="2.2" ry="1.6" fill="#FF9AA8" opacity="0.7"/>
+<circle cx="90" cy="34" r="1.3" fill="#FFE97A"/>
+<circle cx="76" cy="32" r="1" fill="#FFE97A"/>
+<circle cx="92" cy="50" r="1" fill="#FFE97A"/>
+</svg>

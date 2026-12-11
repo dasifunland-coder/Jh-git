@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="65%">
+      <stop offset="0" stop-color="#FF8A5C"/>
+      <stop offset="1" stop-color="#D9384A"/>
+    </radialGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.5" stop-color="#E4ECF7"/>
+      <stop offset="1" stop-color="#A9B8D0"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE27A"/>
+      <stop offset="1" stop-color="#F0A93A"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="94" height="94" rx="18" fill="url(#bg)" stroke="#2B2540" stroke-width="2.5"/>
+  <rect x="7" y="7" width="86" height="40" rx="14" fill="#FFFFFF" opacity="0.12"/>
+  <ellipse cx="50" cy="92" rx="22" ry="3" fill="#2B2540" opacity="0.25"/>
+  <path d="M14 46 Q46 18 88 24 Q50 30 14 46Z" fill="#FFF6D8" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M12 64 Q48 38 90 44 Q52 50 12 64Z" fill="#FFF6D8" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <g transform="rotate(-38 50 54)">
+    <polygon points="50,12 57,21 57,62 43,62 43,21" fill="url(#blade)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="50" y1="20" x2="50" y2="58" stroke="#8A9AB8" stroke-width="1.5" stroke-linecap="round"/>
+    <rect x="35" y="61" width="30" height="7" rx="3.5" fill="url(#gold)" stroke="#2B2540" stroke-width="2"/>
+    <rect x="46" y="68" width="8" height="14" rx="2.5" fill="#7A4A9E" stroke="#2B2540" stroke-width="2"/>
+    <circle cx="50" cy="85" r="5" fill="url(#gold)" stroke="#2B2540" stroke-width="2"/>
+  </g>
+  <g transform="rotate(38 50 54)">
+    <polygon points="50,12 57,21 57,62 43,62 43,21" fill="url(#blade)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="50" y1="20" x2="50" y2="58" stroke="#8A9AB8" stroke-width="1.5" stroke-linecap="round"/>
+    <rect x="35" y="61" width="30" height="7" rx="3.5" fill="url(#gold)" stroke="#2B2540" stroke-width="2"/>
+    <rect x="46" y="68" width="8" height="14" rx="2.5" fill="#3E7BD6" stroke="#2B2540" stroke-width="2"/>
+    <circle cx="50" cy="85" r="5" fill="url(#gold)" stroke="#2B2540" stroke-width="2"/>
+  </g>
+  <circle cx="50" cy="54" r="4" fill="#FFF6D8" stroke="#2B2540" stroke-width="2"/>
+  <path d="M80 12 L82 17 L87 19 L82 21 L80 26 L78 21 L73 19 L78 17Z" fill="#FFF6D8" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

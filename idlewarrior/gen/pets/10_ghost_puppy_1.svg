@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <radialGradient id="gb" cx="0.45" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.6" stop-color="#E3F1FF"/>
+      <stop offset="1" stop-color="#B7D3F2"/>
+    </radialGradient>
+    <radialGradient id="gh" cx="0.4" cy="0.35" r="0.8">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.65" stop-color="#E6F3FF"/>
+      <stop offset="1" stop-color="#BBD6F3"/>
+    </radialGradient>
+    <linearGradient id="sc" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF6B6B"/>
+      <stop offset="1" stop-color="#D9405A"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="56" cy="92" rx="24" ry="3" fill="#2B2540" fill-opacity="0.2"/>
+
+  <!-- far ear -->
+  <path d="M68 26 C70 16 78 12 82 16 C85 20 82 28 76 32 Z" fill="#A9C6E8" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- ghost body with wispy tail -->
+  <path d="M30 62 C30 50 42 45 55 47 C68 49 76 58 76 70 L76 84 Q72 90 67 86 Q62 91 57 86 Q52 91 47 86 Q42 90 37 85 Q30 84 26 79 Q17 78 12 70 Q10 64 15 62 Q14 68 20 70 Q24 70 26 67 Q28 65 30 62 Z" fill="url(#gb)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- paws -->
+  <ellipse cx="63" cy="88.5" rx="5" ry="3.5" fill="#EEF6FF" stroke="#2B2540" stroke-width="2"/>
+  <ellipse cx="73" cy="88.5" rx="5" ry="3.5" fill="#EEF6FF" stroke="#2B2540" stroke-width="2"/>
+
+  <!-- head -->
+  <circle cx="62" cy="40" r="19" fill="url(#gh)" stroke="#2B2540" stroke-width="2"/>
+
+  <!-- snout -->
+  <ellipse cx="77" cy="47" rx="10" ry="7.5" fill="#F7FBFF" stroke="#2B2540" stroke-width="2"/>
+  <ellipse cx="85" cy="43.5" rx="3.2" ry="2.5" fill="#2B2540"/>
+  <circle cx="84" cy="42.6" r="0.9" fill="#FFFFFF"/>
+  <path d="M76 50 Q79 53 83 49" fill="none" stroke="#2B2540" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M78 51.5 Q79.5 56 82 51" fill="#FF8FA3" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+
+  <!-- near floppy ear -->
+  <path d="M50 26 C42 24 38 32 40 42 C41 48 46 50 49 46 C52 40 54 32 50 26 Z" fill="#A9C6E8" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- eyes -->
+  <ellipse cx="63" cy="37" rx="3.6" ry="4.6" fill="#2B2540"/>
+  <circle cx="64.2" cy="35.3" r="1.5" fill="#FFFFFF"/>
+  <ellipse cx="74" cy="35.5" rx="3" ry="4" fill="#2B2540"/>
+  <circle cx="75" cy="34" r="1.2" fill="#FFFFFF"/>
+  <path d="M59 30 Q63 28 66 30" fill="none" stroke="#2B2540" stroke-width="1.6" stroke-linecap="round"/>
+
+  <!-- blush -->
+  <ellipse cx="66" cy="45" rx="3.2" ry="1.8" fill="#FF9DB5" fill-opacity="0.7"/>
+
+  <!-- brave scarf -->
+  <path d="M46 55 Q60 62 74 55 L75 60 Q60 67 46 60 Z" fill="url(#sc)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M48 58 L38 66 L44 67 L42 72 L52 61 Z" fill="#E2485F" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="66,61 67.6,64.2 71,64.6 68.5,66.9 69.2,70.2 66,68.6 62.8,70.2 63.5,66.9 61,64.6 64.4,64.2" fill="#FFD34D" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+
+  <!-- ghostly sparkles -->
+  <circle cx="22" cy="56" r="1.6" fill="#CFE6FF" stroke="#2B2540" stroke-width="1"/>
+  <circle cx="16" cy="50" r="1" fill="#CFE6FF"/>
+</svg>

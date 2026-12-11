@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="65%">
+      <stop offset="0" stop-color="#A3264A"/>
+      <stop offset="0.6" stop-color="#6E1534"/>
+      <stop offset="1" stop-color="#3D0B22"/>
+    </radialGradient>
+    <linearGradient id="fang" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF8A96"/>
+      <stop offset="0.5" stop-color="#F0304E"/>
+      <stop offset="1" stop-color="#A80F30"/>
+    </linearGradient>
+    <radialGradient id="drop" cx="40%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#FF6A7C"/>
+      <stop offset="1" stop-color="#C0102F"/>
+    </radialGradient>
+    <radialGradient id="heart" cx="40%" cy="35%" r="65%">
+      <stop offset="0" stop-color="#FFC2CC"/>
+      <stop offset="1" stop-color="#FF4F6E"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FF4F6E" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FF4F6E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="4" y="4" width="92" height="88" rx="18" fill="url(#bg)" stroke="#2B2540" stroke-width="2.5"/>
+  <rect x="9" y="8" width="82" height="10" rx="5" fill="#FFFFFF" opacity="0.12"/>
+  <circle cx="48" cy="48" r="34" fill="url(#glow)"/>
+  <ellipse cx="45" cy="88" rx="12" ry="2.5" fill="#2B2540" opacity="0.35"/>
+  <path d="M24 22 Q50 10 74 22 Q74 28 68 28 Q50 22 30 28 Q24 28 24 22 Z" fill="#F27A9A" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M30 26 Q50 20 68 26 Q64 50 46 70 Q43 73 42 69 Q39 46 30 26 Z" fill="url(#fang)" stroke="#2B2540" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M36 30 Q40 44 43 58" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  <path d="M45 74 Q38 82 39 86 A6.5 6.5 0 0 0 51 86 Q52 82 45 74 Z" fill="url(#drop)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="42.5" cy="83.5" r="1.6" fill="#FFFFFF" opacity="0.8"/>
+  <path d="M74 80 C63 72 64 63 69.5 63 C72 63 73.5 65 74 67 C74.5 65 76 63 78.5 63 C84 63 85 72 74 80 Z" fill="url(#heart)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="69.5" cy="67" r="1.5" fill="#FFFFFF" opacity="0.85"/>
+  <path d="M58 72 Q62 78 66 76" fill="none" stroke="#FF8A96" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <polygon points="22,58 23.5,62 27.5,63.5 23.5,65 22,69 20.5,65 16.5,63.5 20.5,62" fill="#FFD1DA"/>
+  <polygon points="78,36 79,38.5 81.5,39.5 79,40.5 78,43 77,40.5 74.5,39.5 77,38.5" fill="#FFD1DA"/>
+</svg>

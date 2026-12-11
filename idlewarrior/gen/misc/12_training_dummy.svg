@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="sack" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#F3DDA8"/>
+      <stop offset="1" stop-color="#C99A5B"/>
+    </radialGradient>
+    <radialGradient id="head" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#F6E3B4"/>
+      <stop offset="1" stop-color="#D2A464"/>
+    </radialGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#A9693A"/>
+      <stop offset="1" stop-color="#7A4524"/>
+    </linearGradient>
+    <radialGradient id="target" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF6B6B"/>
+      <stop offset="1" stop-color="#D93A4A"/>
+    </radialGradient>
+  </defs>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- ground shadow -->
+    <ellipse cx="50" cy="92" rx="22" ry="4" fill="#2B2540" opacity="0.25" stroke="none"/>
+    <!-- base -->
+    <path d="M36 92 L40 84 H60 L64 92 Z" fill="url(#wood)"/>
+    <!-- post -->
+    <rect x="46" y="66" width="8" height="20" rx="2" fill="url(#wood)"/>
+    <!-- crossbar arms -->
+    <rect x="12" y="38" width="76" height="8" rx="4" fill="url(#wood)"/>
+    <!-- arm wraps -->
+    <path d="M14 40 L13 47 M10 40 Q8 42 10 45" fill="none"/>
+    <circle cx="13" cy="42" r="5.5" fill="url(#sack)"/>
+    <circle cx="87" cy="42" r="5.5" fill="url(#sack)"/>
+    <!-- body sack -->
+    <path d="M30 40 Q28 70 36 72 Q50 76 64 72 Q72 70 70 40 Q66 30 50 30 Q34 30 30 40 Z" fill="url(#sack)"/>
+    <!-- rope belt -->
+    <path d="M32 62 Q50 67 68 62" fill="none" stroke-width="3.5"/>
+    <path d="M32 62 Q50 67 68 62" fill="none" stroke="#E0B86E" stroke-width="1.5"/>
+    <!-- target -->
+    <circle cx="50" cy="48" r="9" fill="url(#target)"/>
+    <circle cx="50" cy="48" r="5.5" fill="#FFF3DC"/>
+    <circle cx="50" cy="48" r="2.5" fill="#D93A4A"/>
+    <!-- stitches -->
+    <path d="M36 70 L38 66 M44 72 L45 68 M56 72 L55 68 M64 70 L62 66" fill="none" stroke-width="1.5"/>
+    <!-- head -->
+    <circle cx="50" cy="20" r="14" fill="url(#head)"/>
+    <!-- head tie tuft -->
+    <path d="M46 7 Q42 2 44 1 Q48 3 50 6 Q52 3 56 1 Q58 2 54 7 Z" fill="#E0B86E"/>
+    <!-- X eyes -->
+    <path d="M41 16 L45 20 M45 16 L41 20 M55 16 L59 20 M59 16 L55 20" fill="none" stroke-width="2.2"/>
+    <!-- stitched mouth -->
+    <path d="M44 26 Q50 29 56 26" fill="none"/>
+    <path d="M46 25 L46 28.5 M50 26 L50 29.5 M54 25 L54 28.5" fill="none" stroke-width="1.3"/>
+    <!-- patch -->
+    <rect x="57" y="22" width="5" height="5" rx="1" fill="#9BC8E8" stroke-width="1.5" transform="rotate(12 59.5 24.5)"/>
+  </g>
+  <!-- highlights -->
+  <ellipse cx="44" cy="13" rx="4" ry="2.5" fill="#FFFFFF" opacity="0.55"/>
+  <ellipse cx="38" cy="40" rx="3" ry="6" fill="#FFFFFF" opacity="0.4"/>
+</svg>

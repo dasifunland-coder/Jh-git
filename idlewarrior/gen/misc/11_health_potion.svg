@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="liq" cx="0.4" cy="0.4" r="0.7">
+<stop offset="0" stop-color="#ff7a8a"/>
+<stop offset="0.6" stop-color="#e8304a"/>
+<stop offset="1" stop-color="#a8183a"/>
+</radialGradient>
+<radialGradient id="glass" cx="0.35" cy="0.3" r="0.8">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/>
+<stop offset="1" stop-color="#cfe8ff" stop-opacity="0.6"/>
+</radialGradient>
+<linearGradient id="cork" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#d9a066"/>
+<stop offset="1" stop-color="#a86a3a"/>
+</linearGradient>
+</defs>
+<ellipse cx="50" cy="92" rx="26" ry="4" fill="#2B2540" opacity="0.25"/>
+<path d="M41 22 L59 22 L59 38 C74 43 82 55 82 66 C82 82 68 92 50 92 C32 92 18 82 18 66 C18 55 26 43 41 38 Z" fill="url(#glass)" stroke="#2B2540" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M22 64 C30 58 40 62 50 60 C60 58 70 56 78 62 C80 66 79 72 79 72 C77 83 65 89 50 89 C35 89 23 83 21 72 C21 69 21 66 22 64 Z" fill="url(#liq)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<path d="M45 70 L55 70 L55 64 L61 64 L61 74 L55 74 L55 80 L45 80 L45 74 L39 74 L39 64 L45 64 Z" transform="translate(0 -1) scale(1)" fill="#fff4f0" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round" opacity="0.95"/>
+<circle cx="66" cy="70" r="2.5" fill="#ffb3bd"/>
+<circle cx="32" cy="76" r="1.8" fill="#ffb3bd"/>
+<path d="M30 52 C32 47 36 44 40 43" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="28" cy="58" r="2" fill="#ffffff"/>
+<rect x="38" y="31" width="24" height="6" rx="3" fill="#8fd3ff" stroke="#2B2540" stroke-width="2"/>
+<path d="M40 10 C40 7 60 7 60 10 L61 22 C61 25 39 25 39 22 Z" fill="url(#cork)" stroke="#2B2540" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M44 12 L45 20" stroke="#f2c894" stroke-width="2" stroke-linecap="round"/>
+<path d="M76 30 L78 25 L80 30 L85 32 L80 34 L78 39 L76 34 L71 32 Z" fill="#ffe27a" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>
