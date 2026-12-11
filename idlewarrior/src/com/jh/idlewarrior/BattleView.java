@@ -64,7 +64,7 @@ public class BattleView extends View {
 
         // 바닥
         fill.setColor(0x3A000000);
-        r.set(6, GROUND - 7, 194, GROUND + 9);
+        if (s.travel) r.set(WX - 24, GROUND - 4, WX + 24, GROUND + 6); else r.set(6, GROUND - 7, 194, GROUND + 9);
         c.drawOval(r, fill);
 
         // 광폭화 중에는 불꽃 기운이 감돈다
@@ -117,6 +117,15 @@ public class BattleView extends View {
             order.set(j + 1, m);
         }
         for (GameState.Mon m : order) monster(c, s, m, t);
+
+        if (s.travel && !s.dead) {
+            // 걸어가는 뒤로 흙먼지가 인다
+            for (int i = 0; i < 3; i++) {
+                float k = (float) ((t * 2.2 + i / 3.0) % 1);
+                fill.setColor(Color.argb((int) (120 * (1 - k)), 190, 170, 140));
+                c.drawCircle(WX - s.face * (14 + k * 22), GROUND - 1 - k * 6, 2.5f + k * 4, fill);
+            }
+        }
 
         // 전사 (치는 몬스터 쪽을 바라본다)
         float lunge = pulse(t - s.atkAnim, 0.2f) * 10;
@@ -189,7 +198,7 @@ public class BattleView extends View {
         // 스테이지 표시 (전사가 말하는 동안에는 같은 자리에 말풍선)
         boolean talking = s.speech != null && t - s.speechAt < 3.2;
         String label = talking ? s.speech
-                : GameState.ZONE[s.zone()] + " " + s.stage + (s.boss ? "  BOSS" : s.feverOn() ? "  FEVER x2" : "  " + s.kills + "/" + s.killsNeed());
+                : GameState.ZONE[s.zone()] + " " + s.stage + (s.boss ? "  BOSS" : s.travel ? "  이동 중…" : s.feverOn() ? "  FEVER x2" : "  " + s.kills + "/" + s.killsNeed());
         text.setTextSize(talking ? 9f : 9.5f);
         float half = text.measureText(label) / 2 + 6;
         float cx = talking ? Math.max(half + 2, Math.min(W - half - 2, WX)) : 100;
@@ -233,9 +242,11 @@ public class BattleView extends View {
         // 그림은 100x100 좌표계로 그려져 있고, 발이 y=92, 몸 중심이 x=45, 검 손잡이가 (64,66)이다
         final float k = 0.62f;
         float left = WX - 45 * k, top = GROUND + 2 - 92 * k;
-        float bob = s.dead ? 0 : (float) Math.sin(t * 3) * 1.2f;
+        // 이동 중에는 통통 뛰듯이 걷는다
+        float bob = s.dead ? 0 : s.travel ? -Math.abs((float) Math.sin(t * 11)) * 3.5f : (float) Math.sin(t * 3) * 1.2f;
         c.save();
         if (s.dead) c.rotate(-80, WX, GROUND - 11);
+        else if (s.travel) c.rotate(6, WX, GROUND);
         c.translate(0, bob);
         r.set(left, top, left + 100 * k, top + 100 * k);
         bmp.setColorFilter(null);

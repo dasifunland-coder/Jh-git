@@ -66,6 +66,7 @@ public class GameState {
     public double gold, exp;
     public float hunger = 80, mood = 80;
     public boolean boss;
+    public boolean roam = true;   // 싸우는 사이사이 화면 안을 돌아다닌다
     // 환생해도 남는 값
     public int souls, rebirths, bestStage = 1;
     // 자리를 비운 동안 쌓인 보상 (메뉴에서 보여주고 비운다)
@@ -79,6 +80,9 @@ public class GameState {
     public transient ArrayList<Corpse> corpses = new ArrayList<>();
     public transient double feverUntil = -1, flashAt = -9, hitStop;
     public transient int fever, swing;
+    // 이동: 남은 몬스터를 정리하면(travelWanted) 새 자리로 걸어간다(travel). 창을 옮기는 일은 서비스가 한다.
+    public transient boolean travelWanted, travel;
+    public transient double lastTravel;
     public transient Mon target;
     public transient int face = 1, combo;
     public transient boolean dead, ready;
@@ -209,6 +213,12 @@ public class GameState {
     public static final int FEVER_HITS = 60;
 
     /** 스테이지가 오를수록 한 번에 몰려오는 수와 잡아야 하는 수가 늘어난다. */
+    public void endTravel() {
+        travel = false; travelWanted = false;
+        lastTravel = time;
+        spawnT = 0.2;
+    }
+
     private int maxAlive() { return boss ? 1 : Math.min(14, 3 + stage / 5); }
     public int killsNeed() { return KILLS_PER_STAGE + Math.min(40, stage / 2); }
 
@@ -276,7 +286,12 @@ public class GameState {
 
         // 몬스터가 화면 곳곳에서 나온다
         spawnT -= dt;
-        boolean room = boss ? mons.isEmpty() : mons.size() < maxAlive() && kills + mons.size() < killsNeed();
+        if (roam && !boss && !travelWanted && time - lastTravel > 40) travelWanted = true;
+        if (travelWanted && mons.isEmpty()) {
+            travel = true;   // 서비스가 도착하면 endTravel()을 부른다
+            return;
+        }
+        boolean room = travelWanted ? false : boss ? mons.isEmpty() : mons.size() < maxAlive() && kills + mons.size() < killsNeed();
         if (spawnT <= 0 && room) { spawnOne(); spawnT = boss ? 0.5 : (0.1 + rnd.nextDouble() * 0.3) * (mons.size() < maxAlive() / 2 ? 0.5 : 1); }
 
         // 다가와서 맨 앞줄이 되면 때린다
@@ -295,7 +310,7 @@ public class GameState {
             m.atkAt = time; hurtAnim = time + 0.12;
             pop(fmt(dmg), 0xFFFF6B6B, WX, false);
             if (hp <= 0) {
-                hp = 0; dead = true; reviveT = 4; combo = 0; fever = 0; feverUntil = -1;
+                hp = 0; dead = true; reviveT = 4; combo = 0; travelWanted = false; travel = false; fever = 0; feverUntil = -1;
                 if (boss) { boss = false; kills = 0; }
                 events |= EV_DOWN;
                 pop("쓰러졌다…", 0xFFFF6B6B, WX, true);
@@ -447,6 +462,7 @@ public class GameState {
             pop("STAGE " + stage, 0xFF7CF29C, WX, true);
             say(m.zoneBoss ? Lines.BOSS_WIN : Lines.STAGE_UP);
             spawnT = 0.6;
+            if (roam) travelWanted = true;
         } else if (boss) {
             // 보스가 나온 뒤에 잡힌 잔몹은 세지 않는다
         } else if (rush()) {

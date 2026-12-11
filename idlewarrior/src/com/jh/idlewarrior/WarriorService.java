@@ -32,7 +32,9 @@ public class WarriorService extends Service implements MenuPanel.Host {
     private MenuPanel menu;
     private boolean menuShown, dragging;
     private long menuClosedAt, lastFrame, lastSave, lastMenuRefresh, rebirthAskedAt;
-    private float px, py, downX, downY, startX, startY;
+    private float px, py, downX, downY, startX, startY, goX, goY;
+    private boolean roaming;
+    private final java.util.Random rnd = new java.util.Random();
     private int sw, sh, vw, vh;
     private GameState s;
 
@@ -188,6 +190,8 @@ public class WarriorService extends Service implements MenuPanel.Host {
         s.update(dt);
         s.touch(System.currentTimeMillis());
 
+        roam((float) dt);
+
         int ev = s.events;
         s.events = 0;
         if ((ev & (GameState.EV_ITEM | GameState.EV_STAGE)) != 0) Game.vibrate(this, 30);
@@ -201,6 +205,34 @@ public class WarriorService extends Service implements MenuPanel.Host {
             lastMenuRefresh = now;
             menu.refresh(s, null);
         }
+    }
+
+    /** 전사가 이동하려 하면 새 자리를 골라 창을 그쪽으로 조금씩 옮긴다. */
+    private void roam(float dt) {
+        if (!s.travel) { roaming = false; return; }
+        if (dragging || menuShown) return;   // 손으로 잡고 있거나 메뉴를 보는 동안에는 기다린다
+        if (!roaming) {
+            // 너무 가까운 곳은 피해서 화면 안의 새 자리를 고른다
+            for (int i = 0; i < 8; i++) {
+                goX = -vw * 0.1f + rnd.nextFloat() * (sw - vw * 0.8f);
+                goY = vh * 0.5f + rnd.nextFloat() * (sh - vh * 2.2f);
+                if (Math.hypot(goX - px, goY - py) > sw * 0.3f) break;
+            }
+            roaming = true;
+        }
+        float dx = goX - px, dy = goY - py;
+        float dist = (float) Math.hypot(dx, dy), step = 150 * getResources().getDisplayMetrics().density * dt;
+        if (Math.abs(dx) > 2) s.face = dx > 0 ? 1 : -1;
+        if (dist <= step) {
+            px = goX; py = goY;
+            roaming = false;
+            s.endTravel();
+            Game.prefs(this).edit().putFloat("px", px).putFloat("py", py).apply();
+        } else {
+            px += dx / dist * step; py += dy / dist * step;
+        }
+        clamp();
+        apply();
     }
 
     // ---------- 터치 ----------
@@ -270,6 +302,11 @@ public class WarriorService extends Service implements MenuPanel.Host {
             case MenuPanel.UP_HP: m = s.upgrade(1); break;
             case MenuPanel.UP_CRIT: m = s.upgrade(2); break;
             case MenuPanel.UP_SPD: m = s.upgrade(3); break;
+            case MenuPanel.ROAM:
+                s.roam = !s.roam;
+                if (!s.roam) { s.endTravel(); roaming = false; }
+                m = s.roam ? "이제 화면 안을 돌아다니며 싸워요" : "이제 한자리에서 싸워요";
+                break;
             case MenuPanel.REBIRTH:
                 // 되돌릴 수 없으므로 4초 안에 두 번 눌러야 실행한다
                 if (s.rebirthGain() > 0 && SystemClock.uptimeMillis() - rebirthAskedAt > 4000) {
