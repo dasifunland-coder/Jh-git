@@ -23,6 +23,7 @@ public class BattleView extends View {
     private static final LightingColorFilter GOLD = new LightingColorFilter(0xFFFFE08A, 0xFF503000);
     private static final LightingColorFilter CHARGE = new LightingColorFilter(0xFFFF6060, 0xFF600000);
     private static final LightingColorFilter RAGE = new LightingColorFilter(0xFFFFB0A0, 0xFF200000);
+    private static final LightingColorFilter HURT = new LightingColorFilter(0xFFFF9C9C, 0xFF500000);
     private static final LightingColorFilter STUN = new LightingColorFilter(0xFF9090FF, 0xFF202040);
     private final java.util.ArrayList<GameState.Mon> order = new java.util.ArrayList<>();
 
@@ -65,9 +66,13 @@ public class BattleView extends View {
         if (sh > 0) c.translate((float) Math.sin(t * 90) * 2.6f * sh, (float) Math.cos(t * 70) * 1.6f * sh);
 
         // 바닥
-        fill.setColor(0x3A000000);
-        if (s.travel) r.set(WX - 24, GROUND - 4, WX + 24, GROUND + 6); else r.set(6, GROUND - 7, 194, GROUND + 9);
-        c.drawOval(r, fill);
+        weather(c, s, t);
+        bossDim(c, s, t);
+        if (!s.travel) {
+            fill.setColor(0x24000000);
+            r.set(6, GROUND - 7, 194, GROUND + 9);
+            c.drawOval(r, fill);
+        }
 
         // 광폭화 중에는 불꽃 기운이 감돈다
         if (t < s.berserkUntil && !s.dead) {
@@ -140,8 +145,11 @@ public class BattleView extends View {
         }
 
         // 전사 (치는 몬스터 쪽을 바라본다)
-        float lunge = pulse(t - s.atkAnim, 0.2f) * 10;
+        float atkA = (float) ((t - s.atkAnim) / ATK_DUR);
+        boolean slam = s.swing > 0 && s.swing % 3 == 0;
+        float lunge = s.dead ? 0 : strike(atkA) * (slam ? 13 : 9);
         float hurt = pulse(t - s.hurtAnim, 0.2f);
+        shadow(c, WX + s.face * lunge, GROUND + 3, 15, s.dead ? 1 : 1 - jump(atkA, slam) / 30f);
         c.save();
         c.scale(s.face, 1, WX, 0);
         if (s.pets() > 0) {
@@ -271,21 +279,85 @@ public class BattleView extends View {
         final float k = 0.62f;
         float left = WX - 45 * k, top = GROUND + 2 - 92 * k;
         // 이동 중에는 통통 뛰듯이 걷는다
-        float bob = s.dead ? 0 : s.travel ? -Math.abs((float) Math.sin(t * 11)) * 3.5f : (float) Math.sin(t * 3) * 1.2f;
+        float a = s.dead ? 9 : (float) ((t - s.atkAnim) / ATK_DUR);
+        boolean slam = s.swing > 0 && s.swing % 3 == 0;
+        float hurtK = s.dead ? 0 : pulse(t - s.hurtAnim, 0.2f);
+        float step = (float) Math.sin(t * 11);
+        float bob = s.dead ? 0 : s.travel ? -Math.abs(step) * 3.5f : -jump(a, slam);
+        // 숨쉬기: 발은 땅에 붙인 채 몸만 살짝 늘었다 줄었다 한다
+        float br = s.dead || s.travel ? 0 : (float) Math.sin(t * 3.2) * 0.018f;
         c.save();
         if (s.dead) c.rotate(-80, WX, GROUND - 11);
-        else if (s.travel) c.rotate(6, WX, GROUND);
+        else if (s.travel) c.rotate(6 + step * 3, WX, GROUND);
+        else c.rotate(strike(a) * (slam ? 13 : 8) - hurtK * 9, WX, GROUND);
         c.translate(0, bob);
+        c.scale(1 - br, 1 + br, WX, GROUND);
         r.set(left, top, left + 100 * k, top + 100 * k);
-        bmp.setColorFilter(null);
+        bmp.setColorFilter(hurtK > 0.3f ? HURT : null);
         String look = s.look();
         draw(c, look + "_body");
         boolean sad = s.hunger <= 0 || s.mood <= 0;
         draw(c, look + (s.dead ? "_face_dead" : sad ? "_face_sad" : "_face_normal"));
-        float swing = s.dead ? 40 : pulse(t - s.atkAnim, 0.2f) * 95;
-        c.rotate(swing, left + 64 * k, top + 66 * k);
-        draw(c, look + "_weapon");
+        float swing = s.dead ? 40 : swingAngle(a) * (slam ? 1.25f : 1);
+        float hx = left + 64 * k, hy = top + 66 * k;
+        c.rotate(swing, hx, hy);
+        if (!held(c, s.weaponKey(), hx, hy, k)) draw(c, look + "_weapon");
         c.restore();
+    }
+
+    static final float ATK_DUR = 0.26f;
+
+    /** 휘두르기 각도: 살짝 뒤로 젖혔다가(준비) 크게 내려치고 천천히 돌아온다. */
+    static float swingAngle(float a) {
+        if (a < 0 || a >= 1) return 0;
+        if (a < 0.18f) return -32 * ease(a / 0.18f);
+        if (a < 0.45f) return -32 + 142 * ease((a - 0.18f) / 0.27f);
+        return 110 * (1 - ease((a - 0.45f) / 0.55f));
+    }
+
+    /** 몸이 앞으로 실리는 정도 (0~1). 내려치는 순간에 가장 크다. */
+    static float strike(float a) {
+        if (a < 0 || a >= 1) return 0;
+        if (a < 0.18f) return -0.25f * ease(a / 0.18f);
+        if (a < 0.45f) return -0.25f + 1.25f * ease((a - 0.18f) / 0.27f);
+        return 1 - ease((a - 0.45f) / 0.55f);
+    }
+
+    /** 내려찍기(3타)는 뛰어올랐다가 찍는다. */
+    static float jump(float a, boolean slam) {
+        if (!slam || a < 0 || a >= 0.5f) return 0;
+        return (float) Math.sin(a / 0.5f * Math.PI) * 9;
+    }
+
+    static float ease(float x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+
+    // 무기 아이콘을 손에 쥐는 방법: {종류, 손잡이 x, 손잡이 y} (아이콘 크기에 대한 비율)
+    // 종류 0 = 손잡이가 왼쪽 아래인 대각선, 1 = 세로로 선 것, 2 = 가운데를 쥐는 것(활·책), 3 = 손잡이가 오른쪽 아래, 4 = 낫(날이 얼굴을 가리지 않게 뒤집어 든다)
+    private static final float[][][] HOLD = {
+            {{0, .26f, .78f}, {0, .30f, .80f}, {2, .5f, .5f}, {0, .33f, .82f}, {0, .20f, .82f}, {3, .74f, .78f}, {0, .24f, .78f}, {1, .5f, .78f}},
+            {{0, .18f, .82f}, {1, .5f, .80f}, {2, .5f, .5f}, {1, .5f, .82f}, {1, .5f, .82f}, {1, .5f, .80f}, null, {0, .20f, .86f}},
+            {{0, .16f, .84f}, {2, .5f, .5f}, {4, .30f, .86f}, {1, .5f, .84f}, {1, .5f, .82f}, {2, .5f, .5f}, {1, .5f, .86f}, {2, .5f, .5f}},
+            {null, null, {0, .18f, .86f}, {1, .5f, .82f}, {0, .26f, .84f}, {4, .42f, .88f}, {2, .5f, .5f}, null},
+    };
+
+    /** 장착한 무기 아이콘을 손 위치에 맞춰 그린다. 그림이 없으면 false (직업 기본 무기를 그린다). */
+    private boolean held(Canvas c, String key, float hx, float hy, float k) {
+        if (key == null) return false;
+        Bitmap b = sprite(key);
+        int rar = key.charAt(4) - '0', idx = key.charAt(6) - '0';
+        float[] h = b == null || rar < 0 || rar > 3 || idx < 0 || idx > 7 ? null : HOLD[rar][idx];
+        if (h == null) return false;
+        float sz = (h[0] == 2 ? 34 : 46) * k;
+        c.save();
+        c.translate(hx, hy);
+        if (h[0] == 0) c.rotate(-22); else if (h[0] == 1) c.rotate(20); else if (h[0] == 3) { c.rotate(-22); c.scale(-1, 1); } else if (h[0] == 4) { c.rotate(65); c.scale(-1, 1); }
+        float gx = h[1];
+        if (h[0] == 2) c.translate(5 * k, -4 * k);
+        r.set(-gx * sz, -h[2] * sz, (1 - gx) * sz, (1 - h[2]) * sz);
+        bmp.setColorFilter(null);
+        c.drawBitmap(b, null, r, bmp);
+        c.restore();
+        return true;
     }
 
     /** 파티 동료: 전사 뒤쪽 줄에 조금 작게 서서 각자 싸운다. */
@@ -293,10 +365,15 @@ public class BattleView extends View {
         // 몬스터 무리에 가려지지 않도록 한 단 높은 뒷줄에 선다
         final float k = 0.46f, x = GameState.allyX(i), gy = GROUND - 17;
         float left = x - 45 * k, top = gy + 2 - 92 * k;
-        float bob = (float) Math.sin(t * 3 + i * 2) * 1f;
+        float br = s.travel ? 0 : (float) Math.sin(t * 3 + i * 2) * 0.02f;
+        float act = pulse(t - s.allyAnim[i], 0.25f);
+        shadow(c, x, gy + 3, 11, 1);
         c.save();
         c.scale(s.dead ? 1 : s.allyFace[i], 1, x, 0);
-        c.translate(0, s.travel ? -Math.abs((float) Math.sin(t * 11 + i)) * 2.5f : bob);
+        c.translate(0, s.travel ? -Math.abs((float) Math.sin(t * 11 + i)) * 2.5f : 0);
+        // 쏘거나 주문을 욀 때 반동으로 몸이 뒤로 젖혀진다
+        c.rotate(-act * (i == 2 ? 4 : 7), x, gy);
+        c.scale(1 - br, 1 + br, x, gy);
         r.set(left, top, left + 100 * k, top + 100 * k);
         bmp.setColorFilter(null);
         draw(c, "a" + i + "_body");
@@ -320,12 +397,22 @@ public class BattleView extends View {
         if (b == null) b = sprite("m_" + m.key);
         float x = (float) m.x, size = m.boss ? 78 : m.golden ? 48 : 40;
         float in = (float) Math.min(1, (t - m.born) / 0.45);   // 등장 진행도
-        float bite = pulse(t - m.atkAt, 0.3f) * 10 * -m.side;
-        float hit = pulse(t - m.hitAt, 0.18f);
-        float bob = (float) Math.sin(t * 4 + m.born * 7) * 1.3f;
-        float sq = 1 + (float) Math.sin(t * 5 + m.born * 3) * 0.03f + hit * 0.12f;
+        // 때릴 때는 살짝 물러났다가 덮친다
+        float aa = (float) ((t - m.atkAt) / 0.32);
+        float bite = strike(aa) * (m.boss ? 14 : 10) * -m.side;
+        float hit = pulse(t - m.hitAt, 0.2f);
+        // 걸어올 때는 통통 뛰고, 서 있을 때는 숨만 쉰다
+        double ph = t * (m.boss ? 6 : 10) + m.born * 7;
+        float hop = m.moving && in >= 1 ? (float) Math.abs(Math.sin(ph)) : 0;
+        float bob = -hop * (m.boss ? 2.5f : 4);
+        // 떨어져 내려온 몬스터는 착지할 때 납작해진다
+        float land = m.entry == 1 ? pulse(t - m.born - 0.45, 0.22f) : 0;
+        float sq = 1 + (float) Math.sin(t * (m.boss ? 2.6 : 4.2) + m.born * 3) * 0.028f + hit * 0.2f + land * 0.22f - hop * 0.07f
+                + Math.max(0, strike(aa)) * 0.1f;
         float drop = m.entry == 1 ? (1 - in * in) * -90 : 0;
         float rise = m.entry == 2 ? in : 1;
+        float size0 = m.boss ? 78 : m.golden ? 48 : 40;
+        if (rise > 0.3f) shadow(c, x + bite, GROUND + 2 + m.lane * 4, size0 * 0.36f, 1 - Math.min(0.7f, (hop * 4 - drop) / 60f));
         c.save();
         c.translate(bite + hit * 3 * m.side, drop + m.lane * 4);
         if (m.entry == 2 && in < 1) {
@@ -336,7 +423,9 @@ public class BattleView extends View {
         }
         c.save();
         // 그림은 왼쪽을 보고 있으므로 왼쪽에서 오는 몬스터는 뒤집는다
-        c.scale(m.side < 0 ? -sq : sq, rise / sq, x, GROUND);
+        // 맞으면 뒤로 젖혀지고, 걸을 때는 앞으로 기운다
+        c.rotate(m.side * hit * (m.boss ? 5 : 13) - m.side * hop * 3, x, GROUND + 3);
+        c.scale(m.side < 0 ? -sq : sq, rise / sq, x, GROUND + 3);
         r.set(x - size / 2, GROUND + 3 - size + bob, x + size / 2, GROUND + 3 + bob);
         // 강타를 모으는 보스는 붉게 깜빡이고, 분노한 보스는 붉은 기가 돈다
         boolean charging = m.chargeAt >= 0 && Math.sin((t - m.chargeAt) * 30) > 0;
@@ -380,6 +469,96 @@ public class BattleView extends View {
     }
 
     // ---------- 부품 ----------
+
+    /** 발밑 그림자. k가 작을수록(공중에 뜰수록) 작고 옅어진다. */
+    private void shadow(Canvas c, float x, float y, float w, float k) {
+        k = Math.max(0.3f, Math.min(1, k));
+        fill.setColor(Color.argb((int) (70 * k), 0, 0, 0));
+        r.set(x - w * k, y - w * 0.22f * k, x + w * k, y + w * 0.22f * k);
+        c.drawOval(r, fill);
+    }
+
+    // 지역 분위기: 0 없음, 1 잎, 2 반딧불·혼불, 3 모래바람, 4 눈, 5 불씨, 6 물방울, 7 먼지, 8 빛가루
+    private static int weatherOf(String zone) {
+        if (has(zone, "초원", "숲", "세계수")) return 1;
+        if (has(zone, "늪", "묘지", "그림자", "마계", "혼돈", "성당")) return 2;
+        if (has(zone, "사막", "피라미드")) return 3;
+        if (has(zone, "서리", "고원")) return 4;
+        if (has(zone, "화산", "지옥", "용")) return 5;
+        if (has(zone, "해안")) return 6;
+        if (has(zone, "소굴", "광산", "전초")) return 7;
+        return 8;
+    }
+
+    private static boolean has(String s, String... keys) {
+        for (String k : keys) if (s.contains(k)) return true;
+        return false;
+    }
+
+    private static float rnd(int i, int salt) {
+        int h = i * 374761393 + salt * 668265263;
+        h = (h ^ (h >>> 13)) * 1274126177;
+        return ((h ^ (h >>> 16)) & 0xFFFF) / 65536f;
+    }
+
+    /** 지역마다 다른 입자가 떠다닌다. 바탕화면 위에 얹히는 것이라 옅고 적게 그린다. */
+    private void weather(Canvas c, GameState s, double t) {
+        int kind = weatherOf(GameState.ZONE[s.zone()]);
+        final int n = 14;
+        for (int i = 0; i < n; i++) {
+            float sp = 0.07f + rnd(i, 1) * 0.08f;                 // 화면을 한 번 지나는 속도
+            float k = (float) ((t * sp + rnd(i, 2)) % 1);          // 0~1 진행도
+            float bx = rnd(i, 3) * W, sway = (float) Math.sin(t * (1 + rnd(i, 4)) + i) * 6;
+            float fade = Math.min(1, Math.min(k, 1 - k) * 5);      // 나타났다 사라질 때 부드럽게
+            float x, y, rad = 0.9f + rnd(i, 5) * 1.1f;
+            int col;
+            switch (kind) {
+                case 1: x = bx + sway + k * 30; y = 20 + k * 92; col = i % 3 == 0 ? 0xFFFFB7D5 : 0xFF8FD46A; break;
+                case 2: x = bx + sway; y = 112 - k * 80; col = i % 2 == 0 ? 0xFFB9FF8A : 0xFFC9A6FF; fade *= 0.6f + 0.4f * (float) Math.sin(t * 5 + i); break;
+                case 3: x = (bx + (float) (t * 60 * (0.6 + rnd(i, 6)))) % W; y = 60 + rnd(i, 7) * 52 + sway * 0.3f; col = 0xFFE6C98A; fade = 0.7f; break;
+                case 4: x = bx + sway; y = 18 + k * 94; col = 0xFFFFFFFF; break;
+                case 5: x = bx + sway; y = 112 - k * 90; col = i % 2 == 0 ? 0xFFFF8A3C : 0xFFFFD34D; rad *= 0.8f; break;
+                case 6: x = bx + sway * 0.5f; y = 112 - k * 70; col = 0xFFA6E4FF; break;
+                case 7: x = bx + sway; y = 40 + rnd(i, 7) * 60 + k * 14; col = 0xFFCDBFA8; fade *= 0.7f; break;
+                default: x = bx + sway * 0.4f; y = 30 + rnd(i, 7) * 70 - k * 10; col = 0xFFFFF3B0; fade *= 0.5f + 0.5f * (float) Math.sin(t * 6 + i * 2); break;
+            }
+            int al = (int) (150 * Math.max(0, fade));
+            if (al <= 0) continue;
+            fill.setColor((col & 0xFFFFFF) | (al << 24));
+            if (kind == 1) {
+                // 잎은 빙글빙글 돌며 떨어진다
+                c.save();
+                c.rotate((float) (t * 120 * (rnd(i, 8) - 0.5) + i * 40), x, y);
+                r.set(x - rad * 1.8f, y - rad * 0.8f, x + rad * 1.8f, y + rad * 0.8f);
+                c.drawOval(r, fill);
+                c.restore();
+            } else if (kind == 3) {
+                r.set(x - rad * 4, y - 0.4f, x + rad * 4, y + 0.4f);
+                c.drawRoundRect(r, 0.4f, 0.4f, fill);
+            } else if (kind == 6) {
+                stroke(fill.getColor(), 0.5f);
+                c.drawCircle(x, y, rad * 1.3f, line);
+            } else {
+                c.drawCircle(x, y, rad, fill);
+                if (kind == 2 || kind == 5 || kind == 8) {
+                    fill.setColor((col & 0xFFFFFF) | ((al / 4) << 24));
+                    c.drawCircle(x, y, rad * 2.6f, fill);
+                }
+            }
+        }
+    }
+
+    /** 보스가 나타나는 순간 주변이 잠깐 어두워진다 (가장자리는 투명해서 네모난 틀이 보이지 않는다). */
+    private void bossDim(Canvas c, GameState s, double t) {
+        float k = 0;
+        for (GameState.Mon m : s.mons) if (m.boss) k = Math.max(k, pulse(t - m.born, 1.4f));
+        if (k <= 0.02f) return;
+        int a = (int) (150 * k);
+        fill.setShader(new RadialGradient(WX, 62, 110, new int[]{Color.argb(a, 20, 10, 40), Color.argb(a * 2 / 3, 20, 10, 40), 0},
+                new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, W, H, fill);
+        fill.setShader(null);
+    }
 
     private void bar(Canvas c, float cx, float y, float w, float k, int color) {
         k = Math.max(0, Math.min(1, k));

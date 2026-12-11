@@ -191,7 +191,8 @@ public class MenuPanel extends LinearLayout {
             item[i] = label(13, 0xFF2B2540, true);
             icon[i] = new ImageView(c);
             LinearLayout ir = row();
-            ir.addView(icon[i], new LayoutParams(dp(34), dp(34)));
+            icon[i].setPadding(dp(3), dp(3), dp(3), dp(3));
+            ir.addView(icon[i], new LayoutParams(dp(42), dp(42)));
             LayoutParams tl = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 3.2f);
             tl.leftMargin = dp(8);
             ir.addView(item[i], tl);
@@ -269,6 +270,7 @@ public class MenuPanel extends LinearLayout {
             if (rar >= 0 && id == 0) id = res("i_" + "wac".charAt(i) + rar);
             icon[i].setImageResource(id);
             icon[i].setAlpha(rar < 0 ? 0f : 1f);
+            frame(i, rar);
         }
         feedBtn.setAlpha(s.gold >= s.feedCost() ? 1f : 0.45f);
         soundBtn.setText(s.sound ? "효과음 켬" : "효과음 끔");
@@ -412,12 +414,36 @@ public class MenuPanel extends LinearLayout {
         return t;
     }
 
+    private static int mix(int a, int b, float k) {
+        int r = (int) (((a >> 16) & 255) + ((((b >> 16) & 255) - ((a >> 16) & 255)) * k));
+        int g = (int) (((a >> 8) & 255) + ((((b >> 8) & 255) - ((a >> 8) & 255)) * k));
+        int bl = (int) ((a & 255) + (((b & 255) - (a & 255)) * k));
+        return 0xFF000000 | (r << 16) | (g << 8) | bl;
+    }
+
+    private final int[] frameRar = {-2, -2, -2};
+
+    /** 장비 아이콘 뒤에 등급 색 테두리를 깐다. */
+    private void frame(int i, int rar) {
+        if (frameRar[i] == rar) return;
+        frameRar[i] = rar;
+        if (rar < 0) { icon[i].setBackground(null); return; }
+        int col = GameState.RARITY_COLOR[rar];
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{mix(col, 0xFFFFFFFF, 0.9f), mix(col, 0xFFFFFFFF, 0.62f)});
+        g.setCornerRadius(dp(9));
+        g.setStroke(dp(rar >= 2 ? 2 : 1), col);
+        icon[i].setBackground(g);
+    }
+
     private TextView button(LinearLayout parent, final int id, int color) {
         TextView b = label(13, 0xFF2B2540, true);
         b.setGravity(Gravity.CENTER);
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(color);
+        // 위쪽이 살짝 밝은 그라데이션과 테두리로 눌러 보고 싶은 버튼 느낌을 낸다
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{mix(color, 0xFFFFFFFF, 0.45f), color, mix(color, 0xFF2B2540, 0.06f)});
         g.setCornerRadius(dp(14));
+        g.setStroke(dp(1), mix(color, 0xFF2B2540, 0.16f));
         b.setBackground(g);
         b.setPadding(dp(4), dp(10), dp(4), dp(10));
         b.setOnClickListener(new OnClickListener() {

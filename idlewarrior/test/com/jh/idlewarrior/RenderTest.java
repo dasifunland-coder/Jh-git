@@ -68,6 +68,21 @@ public class RenderTest {
         cell(c, ctx, d, 2, 1);
         save(bmp, "battle.png");
 
+        // 무기 아이콘을 손에 쥔 모습 점검: 등급 4 x 종류 8, 가만히 선 자세와 휘두르는 자세
+        Bitmap wb = Bitmap.createBitmap(CW * 8, CH * 8, Bitmap.Config.ARGB_8888);
+        Canvas wc = new Canvas(wb);
+        wc.drawColor(0xFFDCE8F2);
+        for (int rr = 0; rr < 4; rr++) for (int i = 0; i < 8; i++) for (int ph = 0; ph < 2; ph++) {
+            GameState g = new GameState();
+            g.rnd = new Random(3);
+            g.wRar = rr; g.wLv = i; g.level = 30; g.topLevel = 30; g.job = (rr + i) % 4 == 0 ? -1 : (rr + i) % 4;
+            g.update(0.05);
+            g.mons.clear();
+            if (ph == 1) { g.atkAnim = g.time - 0.11; g.swing = 1; }
+            cell(wc, ctx, g, i, rr + ph * 4);
+        }
+        save(wb, "weapons.png");
+
         MenuPanel m = new MenuPanel(ctx, new MenuPanel.Host() {
             @Override public void act(int id) { }
             @Override public void close() { }

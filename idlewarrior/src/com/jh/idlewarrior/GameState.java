@@ -542,6 +542,7 @@ public class GameState {
         boolean summoned, minion;
         int swings;
         double tAtk;
+        public boolean moving;   // 걸어오는 중 (그릴 때 통통 뛰게 한다)
     }
 
     /** 잠깐 떴다 사라지는 이펙트 그림. */
@@ -662,11 +663,12 @@ public class GameState {
 
         // 다가와서 맨 앞줄이 되면 때린다
         for (Mon m : mons) {
+            m.moving = false;
             if (time - m.born < ENTRY_SEC) continue;
             if (time < m.stunUntil) { if (m.chargeAt >= 0) { m.chargeAt = -9; m.swings++; pop("저지!", 0xFF7CE0FF, (float) m.x, true); } continue; }
             double want = WX + m.side * ((m.boss ? 50 : 30) + 12 * rank(m));
             double step = 80 * dt;
-            if (Math.abs(m.x - want) > step) { m.x += m.x < want ? step : -step; continue; }
+            if (Math.abs(m.x - want) > step) { m.x += m.x < want ? step : -step; m.moving = true; continue; }
             m.x = want;
             if (rank(m) > 0) continue;
             m.tAtk -= dt;
@@ -1128,6 +1130,9 @@ public class GameState {
         if (mile && ready) { flashAt = time; sfx |= SFX_LEVEL; pop(UP[kind] + " " + upLv(kind) / MILESTONE * MILESTONE + "단계! ×1.25", 0xFFFFE14D, WX, true); }
         return UP[kind] + " 훈련 +" + done + (mile ? " · 마일스톤 달성, ×1.25!" : "") + " · " + upInfo(kind);
     }
+
+    /** 손에 든 무기 그림 (장비가 없으면 null). */
+    public String weaponKey() { return wRar < 0 ? null : "it_w" + wRar + "_" + wLv % 8; }
 
     public int itemLv(int slot) { return slot == 0 ? wLv : slot == 1 ? aLv : cLv; }
 
