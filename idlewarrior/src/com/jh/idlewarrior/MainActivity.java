@@ -19,6 +19,8 @@ import android.widget.TextView;
 public class MainActivity extends Activity {
     private TextView status, overlayBtn, notiBtn, toggleBtn;
     private BattleView preview;
+    private LinearLayout dex;
+    private TextView dexHead;
     private float d;
 
     @Override
@@ -68,10 +70,22 @@ public class MainActivity extends Activity {
         });
 
         TextView tip = text("전사는 화면 위에서 알아서 몬스터와 싸워요. 전사를 누르면 먹이기·훈련·장비 메뉴가 나오고, 끌어서 옮길 수도 있어요.\n"
-                + "10마리를 잡으면 보스가 나오고, 보스를 이기면 다음 스테이지로 가요. 화면을 꺼 둬도 최대 8시간치 보상이 쌓여요.", 13, 0xFF6B6480, false);
+                + "몬스터 무리를 잡으면 보스가 나오고, 보스를 이기면 다음 스테이지로 가요. 화면을 꺼 둬도 최대 8시간치 보상이 쌓이고 스테이지도 올라가요.", 13, 0xFF6B6480, false);
         tip.setGravity(Gravity.CENTER);
         root.addView(tip, lp(-1, 20));
-        setContentView(root);
+
+        dexHead = text("", 18, 0xFF2B2540, true);
+        root.addView(dexHead, lp(-1, 28));
+        dex = new LinearLayout(this);
+        dex.setOrientation(LinearLayout.VERTICAL);
+        root.addView(dex, lp(-1, 8));
+
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        sv.setBackgroundColor(0xFFE6ECFA);
+        sv.setFitsSystemWindows(true);
+        root.setFitsSystemWindows(false);
+        sv.addView(root);
+        setContentView(sv);
     }
 
     private boolean shouldAskNoti() {
@@ -113,6 +127,35 @@ public class MainActivity extends Activity {
         notiBtn.setAlpha(notiOk() ? 0.5f : 1f);
         toggleBtn.setText(WarriorService.running ? "전사 숨기기" : "전사 화면에 불러내기");
         toggleBtn.setAlpha(overlay ? 1f : 0.5f);
+        fillDex(s);
+    }
+
+    /** 만난 몬스터는 그림과 설명을, 아직 못 만난 몬스터는 그림자만 보여준다. */
+    private void fillDex(GameState s) {
+        dexHead.setText("몬스터 도감 " + s.seenCount() + "/" + Goals.DEX_KEY.length + "   ·   업적 " + s.achDone() + "/" + s.achTotal());
+        dex.removeAllViews();
+        for (int i = 0; i < Goals.DEX_KEY.length; i++) {
+            int id = getResources().getIdentifier("m_" + Goals.DEX_KEY[i], "drawable", getPackageName());
+            if (id == 0) continue;   // 그림이 없는 몬스터는 게임에 나오지 않는다
+            boolean seen = s.hasSeen(Goals.DEX_KEY[i]);
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            GradientDrawable g = new GradientDrawable();
+            g.setColor(seen ? 0xFFFFFFFF : 0xFFDDE3F2);
+            g.setCornerRadius(dp(14));
+            row.setBackground(g);
+            row.setPadding(dp(10), dp(8), dp(10), dp(8));
+            android.widget.ImageView iv = new android.widget.ImageView(this);
+            iv.setImageResource(id);
+            if (!seen) { iv.setColorFilter(0xFF2B2540); iv.setAlpha(0.25f); }
+            row.addView(iv, new LinearLayout.LayoutParams(dp(52), dp(52)));
+            TextView t = text(seen ? Goals.DEX_NAME[i] + "\n" + Goals.DEX_DESC[i] + ("?".equals(Goals.DEX_WEAK[i]) ? "" : "\n약점: " + Goals.DEX_WEAK[i])
+                    : "???\n아직 만나지 못했어요", 13, seen ? 0xFF2B2540 : 0xFF8A8399, false);
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -2, 1);
+            tl.leftMargin = dp(10);
+            row.addView(t, tl);
+            dex.addView(row, lp(-1, 6));
+        }
     }
 
     private void toggle() {

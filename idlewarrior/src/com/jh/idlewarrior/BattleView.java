@@ -21,6 +21,8 @@ public class BattleView extends View {
     private static final int INK = 0xFF2B2540;
     private static final float GROUND = GameState.GROUND, WX = GameState.WX;
     private static final LightingColorFilter GOLD = new LightingColorFilter(0xFFFFE08A, 0xFF503000);
+    private static final LightingColorFilter CHARGE = new LightingColorFilter(0xFFFF6060, 0xFF600000);
+    private static final LightingColorFilter RAGE = new LightingColorFilter(0xFFFFB0A0, 0xFF200000);
     private static final LightingColorFilter STUN = new LightingColorFilter(0xFF9090FF, 0xFF202040);
     private final java.util.ArrayList<GameState.Mon> order = new java.util.ArrayList<>();
 
@@ -77,6 +79,14 @@ public class BattleView extends View {
             bmp.setAlpha(255);
         }
 
+        if (t < s.guardUntil && !s.dead) {
+            // 철벽: 푸른 보호막
+            float gr = 30 + 2 * (float) Math.sin(t * 8);
+            fill.setColor(0x553F8CFF);
+            c.drawCircle(WX, GROUND - 26, gr, fill);
+            stroke(0xCC9FD0FF, 1.6f);
+            c.drawCircle(WX, GROUND - 26, gr, line);
+        }
         if (s.feverOn() && !s.dead) {
             float a = 0.6f + 0.3f * (float) Math.sin(t * 12);
             float g = 34 + 3 * (float) Math.sin(t * 7);
@@ -139,7 +149,10 @@ public class BattleView extends View {
             float pb = (float) Math.sin(t * 3.4 + 1) * 1.6f;
             r.set(WX - 44, GROUND - 22 + pb, WX - 20, GROUND + 2 + pb);
             bmp.setColorFilter(null);
-            draw(c, "p_" + (s.pets() - 1));
+            // 영혼석이 모이면 펫이 자란 모습으로 바뀐다 (그 단계 그림이 없으면 아기 모습)
+            String pk = "p_" + (s.pets() - 1);
+            if (s.petStage() > 1 && sprite(pk + "_" + s.petStage()) != null) { pk += "_" + s.petStage(); r.inset(-3, -3); r.offset(0, -3); }
+            draw(c, pk);
         }
         c.translate(lunge - hurt * 4, 0);
         warrior(c, s, t);
@@ -198,7 +211,7 @@ public class BattleView extends View {
             r.set(16 - sz / 2, 34 - sz / 2, 16 + sz / 2, 34 + sz / 2);
             bmp.setColorFilter(null);
             bmp.setAlpha((int) (255 * Math.min(1, (1 - ck) * 3)));
-            draw(c, "s_" + s.castSkill);
+            draw(c, s.castSkill == 7 ? "c" + s.job + "1_icon" : "s_" + s.castSkill);
             bmp.setAlpha(255);
         }
 
@@ -213,7 +226,7 @@ public class BattleView extends View {
         // 스테이지 표시 (전사가 말하는 동안에는 같은 자리에 말풍선)
         boolean talking = s.speech != null && t - s.speechAt < 3.2;
         String label = talking ? s.speech
-                : GameState.ZONE[s.zone()] + " " + s.stage + (s.boss ? "  BOSS" : s.travel ? "  이동 중…" : s.feverOn() ? "  FEVER x2" : "  " + s.kills + "/" + s.killsNeed());
+                : GameState.ZONE[s.zone()] + " " + s.stage + (s.boss ? "  BOSS" : s.travel ? "  이동 중…" : s.holdAtk > 0 ? "  수련 중 " + s.kills + "/" + s.killsNeed() : s.feverOn() ? "  FEVER x2" : "  " + s.kills + "/" + s.killsNeed());
         text.setTextSize(talking ? 9f : 9.5f);
         float half = text.measureText(label) / 2 + 6;
         float cx = talking ? Math.max(half + 2, Math.min(W - half - 2, WX)) : 100;
@@ -325,7 +338,9 @@ public class BattleView extends View {
         // 그림은 왼쪽을 보고 있으므로 왼쪽에서 오는 몬스터는 뒤집는다
         c.scale(m.side < 0 ? -sq : sq, rise / sq, x, GROUND);
         r.set(x - size / 2, GROUND + 3 - size + bob, x + size / 2, GROUND + 3 + bob);
-        bmp.setColorFilter(hit > 0.25f ? FLASH : m.golden ? GOLD : null);
+        // 강타를 모으는 보스는 붉게 깜빡이고, 분노한 보스는 붉은 기가 돈다
+        boolean charging = m.chargeAt >= 0 && Math.sin((t - m.chargeAt) * 30) > 0;
+        bmp.setColorFilter(hit > 0.25f ? FLASH : charging ? CHARGE : m.rage ? RAGE : m.golden ? GOLD : null);
         if (t < m.stunUntil) bmp.setColorFilter(STUN);
         if (b != null) c.drawBitmap(b, null, r, bmp);
         bmp.setColorFilter(null);

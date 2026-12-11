@@ -20,7 +20,7 @@ public class MenuPanel extends LinearLayout {
         void close();
     }
 
-    public static final int FEED = 0, CHEER = 1, UP_ATK = 2, UP_HP = 3, UP_CRIT = 4, REBIRTH = 5, UP_SPD = 6, ROAM = 7, JOB0 = 10, ALLY0 = 20;
+    public static final int FEED = 0, CHEER = 1, UP_ATK = 2, UP_HP = 3, UP_CRIT = 4, REBIRTH = 5, UP_SPD = 6, ROAM = 7, SOUND = 8, JOB0 = 10, ALLY0 = 20;
 
     private final Host host;
     private final float d;
@@ -28,9 +28,10 @@ public class MenuPanel extends LinearLayout {
     private final TextView feedBtn, cheerBtn, rebirthBtn, rebirthInfo, roamBtn;
     private final TextView[] upBtn = new TextView[4], item = new TextView[3];
     private final ImageView[] icon = new ImageView[3], skill = new ImageView[GameState.SKILL.length];
-    private final LinearLayout[] page = new LinearLayout[3];
-    private final TextView[] tab = new TextView[3], jobBtn = new TextView[4], allyBtn = new TextView[3];
-    private TextView jobInfo, allyInfo;
+    private final LinearLayout[] page = new LinearLayout[4];
+    private final TextView[] tab = new TextView[4], jobBtn = new TextView[4], allyBtn = new TextView[3];
+    private TextView jobInfo, allyInfo, soundBtn, achHead, achList;
+    private final TextView[] quest = new TextView[3];
     private final TextView[] skillLabel = new TextView[GameState.SKILL.length];
 
     public MenuPanel(Context c, Host h) {
@@ -78,12 +79,12 @@ public class MenuPanel extends LinearLayout {
 
         // 내용이 많아서 세 쪽으로 나눈다
         LinearLayout tb = row();
-        final String[] tn = {"성장", "전직·파티", "장비·환생"};
-        for (int i = 0; i < 3; i++) {
+        final String[] tn = {"성장", "전직·파티", "장비·환생", "목표"};
+        for (int i = 0; i < 4; i++) {
             final int n = i;
             page[i] = new LinearLayout(c);
             page[i].setOrientation(VERTICAL);
-            tab[i] = label(13, 0xFF2B2540, true);
+            tab[i] = label(12, 0xFF2B2540, true);
             tab[i].setText(tn[i]);
             tab[i].setGravity(Gravity.CENTER);
             tab[i].setPadding(dp(4), dp(7), dp(4), dp(7));
@@ -91,11 +92,11 @@ public class MenuPanel extends LinearLayout {
                 @Override public void onClick(View v) { show(n); }
             });
             LayoutParams tl = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1);
-            tl.leftMargin = tl.rightMargin = dp(3);
+            tl.leftMargin = tl.rightMargin = dp(2);
             tb.addView(tab[i], tl);
         }
         addView(tb, top(2));
-        for (int i = 0; i < 3; i++) addView(page[i], top(6));
+        for (int i = 0; i < 4; i++) addView(page[i], top(6));
         LinearLayout pg = page[0];
 
         pg.addView(section("돌봄"), top(2));
@@ -192,11 +193,35 @@ public class MenuPanel extends LinearLayout {
             ir.addView(item[i], tl);
             pg.addView(ir, top(3));
         }
+        LinearLayout rsnd = row();
+        TextView sl = label(12, 0xFF8A8399, true);
+        sl.setText("타격·처치 효과음");
+        rsnd.addView(sl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 2.2f));
+        soundBtn = button(rsnd, SOUND, 0xFFDFF3E4);
+        soundBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
+        page[2].addView(rsnd, top(6));
+
+        pg = page[3];
+        pg.addView(section("오늘의 의뢰 (셋 다 끝내면 영혼석 +1 · 자정에 새로 받아요)"), top(2));
+        for (int i = 0; i < 3; i++) {
+            quest[i] = label(12, 0xFF2B2540, false);
+            GradientDrawable qb = new GradientDrawable();
+            qb.setColor(0xFFF3EEFF);
+            qb.setCornerRadius(dp(10));
+            quest[i].setBackground(qb);
+            quest[i].setPadding(dp(8), dp(6), dp(8), dp(6));
+            pg.addView(quest[i], top(4));
+        }
+        achHead = section("");
+        pg.addView(achHead, top(10));
+        achList = label(11, 0xFF4A4460, false);
+        achList.setLineSpacing(dp(2), 1f);
+        pg.addView(achList, top(2));
         show(0);
     }
 
     public void show(int n) {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             page[i].setVisibility(i == n ? VISIBLE : GONE);
             GradientDrawable g = new GradientDrawable();
             g.setColor(i == n ? 0xFF2B2540 : 0xFFECE8F4);
@@ -236,6 +261,19 @@ public class MenuPanel extends LinearLayout {
             icon[i].setAlpha(rar < 0 ? 0f : 1f);
         }
         feedBtn.setAlpha(s.gold >= s.feedCost() ? 1f : 0.45f);
+        soundBtn.setText(s.sound ? "효과음 켬" : "효과음 끔");
+        soundBtn.setAlpha(s.sound ? 1f : 0.55f);
+        for (int i = 0; i < 3; i++) {
+            quest[i].setText(s.questText(i));
+            quest[i].setAlpha(s.questDone(i) ? 0.5f : 1f);
+        }
+        achHead.setText("업적 " + s.achDone() + "/" + s.achTotal() + " · 도감 " + s.seenCount() + "/" + Goals.DEX_KEY.length + " (도감은 앱을 열면 볼 수 있어요)");
+        StringBuilder ab = new StringBuilder();
+        for (int i = 0; i < Goals.ACH_GOAL.length; i++) {
+            String a = s.achNext(i);
+            if (a != null) ab.append(ab.length() > 0 ? "\n" : "").append("· ").append(a);
+        }
+        achList.setText(ab.length() > 0 ? ab : "모든 업적을 달성했어요!");
         roamBtn.setText(s.roam ? "돌아다니기 켬" : "돌아다니기 끔");
         roamBtn.setAlpha(s.roam ? 1f : 0.55f);
         for (int i = 0; i < skill.length; i++) {
@@ -251,7 +289,7 @@ public class MenuPanel extends LinearLayout {
         }
         jobInfo.setText(!s.canJob() ? "레벨 " + GameState.JOB_LV + "이 되면 네 가지 길 중 하나를 고를 수 있어요.\n레벨 40·70·100에 한 단계씩 승급해요."
                 : s.job < 0 ? "직업을 골라 보세요. 레벨 40·70·100에 한 단계씩 승급하며 모습과 능력이 바뀌어요."
-                : s.jobTitle() + ": " + s.jobDesc(s.job));
+                : s.jobTitle() + ": " + s.jobDesc(s.job) + "\n전용 기술 · " + s.jobSkillDesc(s.job));
         StringBuilder ad = new StringBuilder();
         for (int i = 0; i < 3; i++) {
             int lv = s.allyLv(i);
@@ -262,7 +300,8 @@ public class MenuPanel extends LinearLayout {
         allyInfo.setText(ad);
         int gain = s.rebirthGain();
         rebirthInfo.setText("영혼석 " + s.souls + "개 (능력치·골드 +" + (s.souls * 5) + "%)\n동료 펫 " + s.pets() + "/" + GameState.PET.length
-                + (s.pets() > 0 ? " · " + GameState.PET[s.pets() - 1] : ""));
+                + (s.pets() > 0 ? " · " + GameState.PET[s.pets() - 1] + " " + s.petStage() + "단계" : "")
+                + (s.petStage() < 3 ? "\n영혼석 " + (s.petStage() == 1 ? 20 : 60) + "개에 펫이 자라요" : ""));
         rebirthBtn.setText(gain > 0 ? "환생하기\n영혼석 +" + gain : "환생\n스테이지 " + GameState.REBIRTH_STAGE + "부터");
         rebirthBtn.setAlpha(gain > 0 ? 1f : 0.45f);
     }

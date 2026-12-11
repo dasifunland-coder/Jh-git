@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">떠돌이 전사</string>
-    <color name="icon_bg">#FF2B3A67</color>
+    <color name="icon_bg">#FF4AA8FF</color>
 </resources>
