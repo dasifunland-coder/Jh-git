@@ -15,14 +15,16 @@ public class GameState {
     public static final int[] RARITY_COLOR = {0xFF8A8399, 0xFF3F8CFF, 0xFFA05BF0, 0xFFFF9A1F};
     static final double[] RARITY_MULT = {1, 1.6, 2.4, 3.8};
     public static final String[] SLOT = {"무기", "갑옷", "장신구"};
-    static final String[][] ITEM_NAME = {
-            {"낡은 검", "강철 검", "룬 대검", "용살자의 검"},
-            {"가죽 갑옷", "사슬 갑옷", "기사 갑옷", "용비늘 갑옷"},
-            {"구리 반지", "은 목걸이", "마력의 부적", "왕의 인장"}};
     public static final int STAGES_PER_ZONE = 5;
     public static final int REBIRTH_STAGE = 30;
+    // 기술: 레벨이 되면 배우고, 쿨타임마다 알아서 쓴다
+    public static final String[] SKILL = {"강타", "방패 치기", "회오리", "치유의 빛", "광폭화", "번개", "운석"};
+    public static final int[] SKILL_LV = {5, 10, 20, 30, 45, 60, 80};
+    static final double[] SKILL_CD = {6, 10, 14, 18, 30, 20, 40};
+    static final double[] SKILL_DMG = {3, 2, 4.5, 0, 0, 8, 20};
+    static final int HEAL = 3, BERSERK = 4, BASH = 1;
     public static final String[] PET = {"말랑이", "여우", "부엉이", "아기 용", "요정", "마법사 고양이", "시바", "펭귄", "아기 불사조", "꼬마 골렘", "유령 강아지", "토끼 기사", "고슴도치", "아기 유니콘", "마법책", "보물 두더지"};
-    public static final String[] ZONE = {"초원", "숲", "고블린 소굴", "늪지", "묘지", "오크 요새", "사막", "피라미드", "해안", "광산", "설원", "폐허 성", "화산", "폭풍 봉우리", "마계", "심연", "용의 둥지"};
+    public static final String[] ZONE = {"햇살 초원", "속삭이는 숲", "고블린 소굴", "안개 늪지", "고대 묘지", "오크 전초기지", "타는 사막", "잊힌 피라미드", "산호 해안", "버려진 광산", "서리 고원", "저주받은 왕도", "불꽃 화산", "부유섬 군도", "마계 변경", "그림자 계곡", "용들의 무덤"};
     static final String[][] ZONE_MON = {
             {"mushroom", "bee", "boar"},
             {"wolf_pup", "spider", "snake"},
@@ -64,6 +66,9 @@ public class GameState {
     private transient double wT, mT, spawnT, reviveT;
     public transient ArrayList<Pop> pops = new ArrayList<>();
     public transient String speech;
+    public transient double[] skillT = {3, 5, 7, 9, 11, 13, 15};
+    public transient double berserkUntil = -1, castAt = -9;
+    public transient int castSkill = -1;
     public transient double speechAt = -99, nextIdle = 8;
     transient Random rnd = new Random();
 
@@ -113,7 +118,7 @@ public class GameState {
 
     public double atk() {
         return (10 + 3 * (level - 1) + 4 * atkUp) * levelMult() * (1 + itemBonus(wLv, wRar)) * (1 + 0.5 * itemBonus(cLv, cRar)) * hungerMult()
-                * soulMult() * (1 + 0.03 * pets());
+                * soulMult() * (1 + 0.03 * pets()) * (time < berserkUntil ? 1.8 : 1);
     }
 
     public double maxHp() {
@@ -163,6 +168,7 @@ public class GameState {
             if (spawnT <= 0) { spawn(); if (boss) say(Lines.BOSS_START); }
             return;
         }
+        if (castSkills(dt)) return;
         wT -= dt;
         if (wT <= 0) {
             wT = 0.8;
@@ -188,6 +194,38 @@ public class GameState {
                 say(Lines.DEFEATED);
             }
         }
+    }
+
+    public boolean hasSkill(int i) { return level >= SKILL_LV[i]; }
+
+    /** 쿨타임이 끝난 기술을 하나 쓴다. 그 기술로 몬스터가 죽었으면 true. */
+    private boolean castSkills(double dt) {
+        boolean cast = false;
+        for (int i = 0; i < SKILL.length; i++) {
+            if (!hasSkill(i)) continue;
+            skillT[i] -= dt;
+            if (cast || skillT[i] > 0) continue;
+            if (i == HEAL && hp > maxHp() * 0.6) continue;   // 치유는 체력이 깎였을 때만
+            skillT[i] = SKILL_CD[i];
+            cast = true;
+            castSkill = i; castAt = time;
+            if (i == HEAL) {
+                double h = maxHp() * 0.35;
+                hp = Math.min(maxHp(), hp + h);
+                pop("+" + fmt(h), 0xFF7CF29C, false, true);
+            } else if (i == BERSERK) {
+                berserkUntil = time + 8;
+                pop("광폭화!", 0xFFFF6B6B, false, true);
+            } else {
+                double dmg = atk() * SKILL_DMG[i] * (0.9 + 0.2 * rnd.nextDouble());
+                monHp -= dmg;
+                atkAnim = time; hitAnim = time + 0.12;
+                if (i == BASH) mT += 2.5;   // 방패 치기는 몬스터를 잠깐 멈춘다
+                pop(SKILL[i] + " " + fmt(dmg), 0xFFFFA23F, true, true);
+                if (monHp <= 0) { onKill(); return true; }
+            }
+        }
+        return false;
     }
 
     private void onKill() {
@@ -217,7 +255,11 @@ public class GameState {
     private void gainExp(double e) {
         exp += e;
         boolean up = false;
+        int before = level;
         while (exp >= expNeed()) { exp -= expNeed(); level++; up = true; }
+        for (int i = 0; i < SKILL.length; i++) {
+            if (ready && before < SKILL_LV[i] && level >= SKILL_LV[i]) pop("새 기술: " + SKILL[i] + "!", 0xFFFFA23F, false, true);
+        }
         if (up) {
             events |= EV_LEVEL;
             if (ready) { hp = maxHp(); pop("LEVEL UP!", 0xFF7CE0FF, false, true); say(Lines.LEVEL_UP); }
@@ -338,8 +380,13 @@ public class GameState {
     public String itemText(int slot) {
         int lv = slot == 0 ? wLv : slot == 1 ? aLv : cLv, rar = slot == 0 ? wRar : slot == 1 ? aRar : cRar;
         if (rar < 0) return SLOT[slot] + ": 없음";
-        return SLOT[slot] + ": [" + RARITY[rar] + "] " + ITEM_NAME[slot][rar] + " +" + lv
+        return SLOT[slot] + ": [" + RARITY[rar] + "] " + Items.NAME[slot][rar][lv % 8] + " +" + lv
                 + "  (" + (slot == 0 ? "공격" : slot == 1 ? "체력" : "공격·체력") + " +" + Math.round(itemBonus(lv, rar) * (slot == 2 ? 50 : 100)) + "%)";
+    }
+
+    public String itemDesc(int slot) {
+        int lv = slot == 0 ? wLv : slot == 1 ? aLv : cLv, rar = slot == 0 ? wRar : slot == 1 ? aRar : cRar;
+        return rar < 0 ? "" : Items.DESC[slot][rar][lv % 8];
     }
 
     public int itemRarity(int slot) { return slot == 0 ? wRar : slot == 1 ? aRar : cRar; }

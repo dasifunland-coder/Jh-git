@@ -50,7 +50,7 @@ public class RenderTest {
         Canvas c = new Canvas(bmp);
         c.drawColor(0xFFDCE8F2);
         cell(c, ctx, make(1, false, 0.62), 0, 0);
-        GameState pt = make(13, false, 0.3);
+        GameState pt = make(13, false, 3.15);
         pt.rebirths = 4; pt.souls = 12;
         cell(c, ctx, pt, 1, 0);
         GameState h = make(27, false, 0.92);
@@ -61,6 +61,7 @@ public class RenderTest {
         cell(c, ctx, d, 0, 1);
         cell(c, ctx, make(15, true, 0.3), 1, 1);
         d = make(85, true, 0.3);
+        d.castSkill = 5; d.castAt = d.time - 0.2;
         cell(c, ctx, d, 2, 1);
         save(bmp, "battle.png");
 

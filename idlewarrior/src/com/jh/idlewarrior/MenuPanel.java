@@ -2,6 +2,7 @@ package com.jh.idlewarrior;
 
 import android.content.Context;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
@@ -23,7 +24,8 @@ public class MenuPanel extends LinearLayout {
     private final TextView title, gold, stats, care, msg;
     private final TextView feedBtn, cheerBtn, rebirthBtn, rebirthInfo;
     private final TextView[] upBtn = new TextView[3], item = new TextView[3];
-    private final ImageView[] icon = new ImageView[3];
+    private final ImageView[] icon = new ImageView[3], skill = new ImageView[GameState.SKILL.length];
+    private final TextView[] skillLabel = new TextView[GameState.SKILL.length];
 
     public MenuPanel(Context c, Host h) {
         super(c);
@@ -53,6 +55,11 @@ public class MenuPanel extends LinearLayout {
 
         gold = label(15, 0xFFB8791A, true);
         addView(gold, top(4));
+        Drawable coin = getResources().getDrawable(res("i_gold"), null);
+        coin.setBounds(0, 0, dp(22), dp(22));
+        gold.setCompoundDrawables(coin, null, null, null);
+        gold.setCompoundDrawablePadding(dp(6));
+        gold.setGravity(Gravity.CENTER_VERTICAL);
         stats = label(13, 0xFF4A4460, false);
         addView(stats, top(2));
         care = label(13, 0xFF4A4460, false);
@@ -67,6 +74,8 @@ public class MenuPanel extends LinearLayout {
         LinearLayout r1 = row();
         feedBtn = button(r1, FEED, 0xFFFFE9B8);
         cheerBtn = button(r1, CHEER, 0xFFFFE9B8);
+        iconTop(feedBtn, "i_meat");
+        iconTop(cheerBtn, "i_cheer");
         addView(r1, top(4));
 
         addView(section("훈련 (골드 사용)"), top(10));
@@ -74,12 +83,31 @@ public class MenuPanel extends LinearLayout {
         upBtn[0] = button(r2, UP_ATK, 0xFFE3ECFF);
         upBtn[1] = button(r2, UP_HP, 0xFFE3ECFF);
         upBtn[2] = button(r2, UP_CRIT, 0xFFE3ECFF);
+        iconTop(upBtn[0], "i_atk");
+        iconTop(upBtn[1], "i_hp");
+        iconTop(upBtn[2], "i_crit");
         addView(r2, top(4));
+
+        addView(section("기술 (레벨이 오르면 배우고, 알아서 써요)"), top(10));
+        LinearLayout rs = row();
+        for (int i = 0; i < skill.length; i++) {
+            LinearLayout col = new LinearLayout(c);
+            col.setOrientation(VERTICAL);
+            col.setGravity(Gravity.CENTER_HORIZONTAL);
+            skill[i] = new ImageView(c);
+            skill[i].setImageResource(res("s_" + i));
+            col.addView(skill[i], new LayoutParams(dp(36), dp(36)));
+            skillLabel[i] = label(10, 0xFF4A4460, true);
+            skillLabel[i].setGravity(Gravity.CENTER);
+            col.addView(skillLabel[i]);
+            rs.addView(col, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
+        }
+        addView(rs, top(4));
 
         addView(section("환생 (처음부터 다시 시작하고 영구 보너스를 받아요)"), top(10));
         LinearLayout r3 = row();
         ImageView emblem = new ImageView(c);
-        emblem.setImageResource(getResources().getIdentifier("i_rebirth", "drawable", c.getPackageName()));
+        emblem.setImageResource(res("i_rebirth"));
         r3.addView(emblem, new LayoutParams(dp(40), dp(40)));
         rebirthInfo = label(12, 0xFF4A4460, false);
         LayoutParams il = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.3f);
@@ -103,21 +131,22 @@ public class MenuPanel extends LinearLayout {
 
     public void refresh(GameState s, String message) {
         title.setText("Lv." + s.level + " 떠돌이 전사 · " + GameState.ZONE[s.zone()] + " " + s.stage);
-        gold.setText("💰 " + GameState.fmt(s.gold) + " G     경험치 " + (int) (100 * s.exp / s.expNeed()) + "%");
+        gold.setText(GameState.fmt(s.gold) + " G     경험치 " + (int) (100 * s.exp / s.expNeed()) + "%");
         stats.setText("공격력 " + GameState.fmt(s.atk()) + "  ·  체력 " + GameState.fmt(s.maxHp())
                 + "  ·  치명타 " + Math.round(s.critChance() * 100) + "%");
         care.setText("포만감 " + Math.round(s.hunger) + "%" + (s.hungerMult() < 1 ? " (공격력 감소!)" : "")
                 + "  ·  사기 " + Math.round(s.mood) + "%" + (s.moodMult() > 1 ? " (보상 +20%)" : s.moodMult() < 1 ? " (보상 감소!)" : ""));
         String m = message != null ? message : s.need();
         msg.setText(m != null ? m : "열심히 싸우는 중이에요 ⚔️");
-        feedBtn.setText("🍖 먹이기\n" + GameState.fmt(s.feedCost()) + " G");
-        cheerBtn.setText("📣 응원하기\n무료");
-        upBtn[0].setText("⚔️ 공격 " + s.atkUp + "\n" + GameState.fmt(s.upCost(0)) + " G");
-        upBtn[1].setText("❤️ 체력 " + s.hpUp + "\n" + GameState.fmt(s.upCost(1)) + " G");
-        upBtn[2].setText(s.critUp >= 45 ? "🎯 치명타\n최대" : "🎯 치명타 " + s.critUp + "\n" + GameState.fmt(s.upCost(2)) + " G");
+        feedBtn.setText("먹이기\n" + GameState.fmt(s.feedCost()) + " G");
+        cheerBtn.setText("응원하기\n무료");
+        upBtn[0].setText("공격 " + s.atkUp + "\n" + GameState.fmt(s.upCost(0)) + " G");
+        upBtn[1].setText("체력 " + s.hpUp + "\n" + GameState.fmt(s.upCost(1)) + " G");
+        upBtn[2].setText(s.critUp >= 45 ? "치명타\n최대" : "치명타 " + s.critUp + "\n" + GameState.fmt(s.upCost(2)) + " G");
         for (int i = 0; i < 3; i++) {
             upBtn[i].setAlpha(s.gold >= s.upCost(i) && !(i == 2 && s.critUp >= 45) ? 1f : 0.45f);
-            item[i].setText(s.itemText(i));
+            String desc = s.itemDesc(i);
+            item[i].setText(s.itemText(i) + (desc.isEmpty() ? "" : "\n" + desc));
             int rar = s.itemRarity(i);
             item[i].setTextColor(rar < 0 ? 0xFF8A8399 : GameState.RARITY_COLOR[rar]);
             int id = rar < 0 ? 0 : getResources().getIdentifier("i_" + "wac".charAt(i) + rar, "drawable", getContext().getPackageName());
@@ -125,6 +154,11 @@ public class MenuPanel extends LinearLayout {
             icon[i].setAlpha(rar < 0 ? 0f : 1f);
         }
         feedBtn.setAlpha(s.gold >= s.feedCost() ? 1f : 0.45f);
+        for (int i = 0; i < skill.length; i++) {
+            boolean has = s.hasSkill(i);
+            skill[i].setAlpha(has ? 1f : 0.3f);
+            skillLabel[i].setText(has ? GameState.SKILL[i] : "Lv." + GameState.SKILL_LV[i]);
+        }
         int gain = s.rebirthGain();
         rebirthInfo.setText("영혼석 " + s.souls + "개 (능력치·골드 +" + (s.souls * 5) + "%)\n동료 펫 " + s.pets() + "/" + GameState.PET.length
                 + (s.pets() > 0 ? " · " + GameState.PET[s.pets() - 1] : ""));
@@ -133,6 +167,18 @@ public class MenuPanel extends LinearLayout {
     }
 
     // ---------- 뷰 만들기 ----------
+
+    private int res(String name) {
+        return getResources().getIdentifier(name, "drawable", getContext().getPackageName());
+    }
+
+    /** 버튼 글자 위에 그림 아이콘을 올린다. */
+    private void iconTop(TextView b, String name) {
+        Drawable d = getResources().getDrawable(res(name), null);
+        d.setBounds(0, 0, dp(30), dp(30));
+        b.setCompoundDrawables(null, d, null, null);
+        b.setCompoundDrawablePadding(dp(2));
+    }
 
     private int dp(float v) { return Math.round(v * d); }
 

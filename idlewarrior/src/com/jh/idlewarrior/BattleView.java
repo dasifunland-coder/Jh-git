@@ -90,6 +90,17 @@ public class BattleView extends View {
         }
         bar(c, WX, 34, 44, (float) (s.hp / s.maxHp()), 0xFF4CD080);
 
+        // 방금 쓴 기술 아이콘
+        float ck = (float) ((t - s.castAt) / 1.0);
+        if (s.castSkill >= 0 && ck >= 0 && ck < 1) {
+            float sz = 26 + pulse(t - s.castAt, 0.25f) * 6;
+            r.set(104 - sz / 2, 52 - ck * 8 - sz / 2, 104 + sz / 2, 52 - ck * 8 + sz / 2);
+            bmp.setColorFilter(null);
+            bmp.setAlpha((int) (255 * Math.min(1, (1 - ck) * 3)));
+            draw(c, "s_" + s.castSkill);
+            bmp.setAlpha(255);
+        }
+
         // 스테이지 표시 (전사가 말하는 동안에는 같은 자리에 말풍선)
         boolean talking = s.speech != null && t - s.speechAt < 3.2;
         String label = talking ? s.speech
