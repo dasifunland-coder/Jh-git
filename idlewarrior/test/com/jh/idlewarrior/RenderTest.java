@@ -50,7 +50,9 @@ public class RenderTest {
         Canvas c = new Canvas(bmp);
         c.drawColor(0xFFDCE8F2);
         cell(c, ctx, make(1, false, 0.62), 0, 0);
-        cell(c, ctx, make(13, false, 0.3), 1, 0);
+        GameState pt = make(13, false, 0.3);
+        pt.rebirths = 4; pt.souls = 12;
+        cell(c, ctx, pt, 1, 0);
         GameState h = make(27, false, 0.92);
         h.hunger = 0; h.say(Lines.STARVING);
         cell(c, ctx, h, 2, 0);
@@ -66,7 +68,8 @@ public class RenderTest {
             @Override public void act(int id) { }
             @Override public void close() { }
         });
-        GameState s = make(12, false, 1);
+        GameState s = make(32, false, 1);
+        s.rebirths = 2; s.souls = 9;
         s.gold = 15300; s.wLv = 11; s.wRar = 2; s.aLv = 9; s.aRar = 1; s.cLv = 12; s.cRar = 3;
         m.refresh(s, null);
         m.measure(View.MeasureSpec.makeMeasureSpec(680, View.MeasureSpec.EXACTLY),

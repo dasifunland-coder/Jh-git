@@ -59,6 +59,14 @@ public class BattleView extends View {
         r.set(18, GROUND - 7, 182, GROUND + 9);
         c.drawOval(r, fill);
 
+        // 동료 펫 (가장 최근에 합류한 한 마리가 전사 뒤를 따라다닌다)
+        if (s.pets() > 0) {
+            float pb = (float) Math.sin(t * 3.4 + 1) * 1.6f;
+            r.set(4, GROUND - 30 + pb, 36, GROUND + 2 + pb);
+            bmp.setColorFilter(null);
+            draw(c, "p_" + (s.pets() - 1));
+        }
+
         // 전사
         float lunge = pulse(t - s.atkAnim, 0.28f) * 14;
         float hurt = pulse(t - s.hurtAnim, 0.2f);

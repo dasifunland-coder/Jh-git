@@ -31,7 +31,7 @@ public class WarriorService extends Service implements MenuPanel.Host {
     private WindowManager.LayoutParams lp, mlp;
     private MenuPanel menu;
     private boolean menuShown, dragging;
-    private long menuClosedAt, lastFrame, lastSave, lastMenuRefresh;
+    private long menuClosedAt, lastFrame, lastSave, lastMenuRefresh, rebirthAskedAt;
     private float px, py, downX, downY, startX, startY;
     private int sw, sh, vw, vh;
     private GameState s;
@@ -269,12 +269,22 @@ public class WarriorService extends Service implements MenuPanel.Host {
             case MenuPanel.UP_ATK: m = s.upgrade(0); break;
             case MenuPanel.UP_HP: m = s.upgrade(1); break;
             case MenuPanel.UP_CRIT: m = s.upgrade(2); break;
+            case MenuPanel.REBIRTH:
+                // 되돌릴 수 없으므로 4초 안에 두 번 눌러야 실행한다
+                if (s.rebirthGain() > 0 && SystemClock.uptimeMillis() - rebirthAskedAt > 4000) {
+                    rebirthAskedAt = SystemClock.uptimeMillis();
+                    m = "레벨·골드·장비가 초기화돼요. 한 번 더 누르면 환생합니다!";
+                } else {
+                    rebirthAskedAt = 0;
+                    m = s.rebirth();
+                }
+                break;
             default: return;
         }
         Game.vibrate(this, 20);
         Game.save(this);
         Game.clearIfFine(this);
         menu.refresh(s, m);
-        lastMenuRefresh = SystemClock.uptimeMillis() + 2500;
+        lastMenuRefresh = SystemClock.uptimeMillis() + 4000;
     }
 }

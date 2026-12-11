@@ -20,6 +20,8 @@ public class GameState {
             {"가죽 갑옷", "사슬 갑옷", "기사 갑옷", "용비늘 갑옷"},
             {"구리 반지", "은 목걸이", "마력의 부적", "왕의 인장"}};
     public static final int STAGES_PER_ZONE = 5;
+    public static final int REBIRTH_STAGE = 30;
+    public static final String[] PET = {"말랑이", "여우", "부엉이", "아기 용", "요정", "마법사 고양이", "시바", "펭귄", "아기 불사조", "꼬마 골렘", "유령 강아지", "토끼 기사", "고슴도치", "아기 유니콘", "마법책", "보물 두더지"};
     public static final String[] ZONE = {"초원", "숲", "고블린 소굴", "늪지", "묘지", "오크 요새", "사막", "피라미드", "해안", "광산", "설원", "폐허 성", "화산", "폭풍 봉우리", "마계", "심연", "용의 둥지"};
     static final String[][] ZONE_MON = {
             {"mushroom", "bee", "boar"},
@@ -49,6 +51,8 @@ public class GameState {
     public double gold, exp;
     public float hunger = 80, mood = 80;
     public boolean boss;
+    // 환생해도 남는 값
+    public int souls, rebirths, bestStage = 1;
     // 자리를 비운 동안 쌓인 보상 (메뉴에서 보여주고 비운다)
     public int bankSec, pendKills, pendItems;
     public double pendGold, pendExp;
@@ -77,6 +81,30 @@ public class GameState {
 
     static double itemBonus(int lv, int rar) { return rar < 0 ? 0 : (0.10 + 0.03 * lv) * RARITY_MULT[rar]; }
 
+    /** 영혼석 하나당 공격력·체력·골드가 5%씩 영구히 오른다. */
+    public double soulMult() { return 1 + 0.05 * souls; }
+
+    /** 환생할 때마다 동료 펫이 하나씩 합류하고, 한 마리당 공격력이 3% 오른다. */
+    public int pets() { return Math.min(rebirths, PET.length); }
+
+    /** 지금 환생하면 받는 영혼석. 스테이지 30부터 가능하다. */
+    public int rebirthGain() { return stage >= REBIRTH_STAGE ? (stage - 20) / 2 : 0; }
+
+    public String rebirth() {
+        int gain = rebirthGain();
+        if (gain == 0) return "스테이지 " + REBIRTH_STAGE + "부터 환생할 수 있어요";
+        souls += gain;
+        rebirths++;
+        level = 1; stage = 1; kills = 0; atkUp = 0; hpUp = 0; critUp = 0;
+        wLv = aLv = cLv = 0; wRar = aRar = cRar = -1;
+        gold = 0; exp = 0; boss = false; dead = false;
+        hp = maxHp();
+        spawn();
+        events |= EV_STAGE;
+        String pet = rebirths <= PET.length ? " 동료 " + PET[rebirths - 1] + " 합류!" : "";
+        return "환생 완료! 영혼석 +" + gain + "." + pet;
+    }
+
     public double hungerMult() { return hunger <= 0 ? 0.5 : hunger < 30 ? 0.8 : 1.0; }
     public double moodMult() { return mood >= 50 ? 1.2 : mood <= 0 ? 0.8 : 1.0; }
 
@@ -84,11 +112,12 @@ public class GameState {
     double levelMult() { return Math.pow(1.03, level - 1); }
 
     public double atk() {
-        return (10 + 3 * (level - 1) + 4 * atkUp) * levelMult() * (1 + itemBonus(wLv, wRar)) * (1 + 0.5 * itemBonus(cLv, cRar)) * hungerMult();
+        return (10 + 3 * (level - 1) + 4 * atkUp) * levelMult() * (1 + itemBonus(wLv, wRar)) * (1 + 0.5 * itemBonus(cLv, cRar)) * hungerMult()
+                * soulMult() * (1 + 0.03 * pets());
     }
 
     public double maxHp() {
-        return (120 + 20 * (level - 1) + 30 * hpUp) * levelMult() * (1 + itemBonus(aLv, aRar)) * (1 + 0.5 * itemBonus(cLv, cRar));
+        return (120 + 20 * (level - 1) + 30 * hpUp) * levelMult() * (1 + itemBonus(aLv, aRar)) * (1 + 0.5 * itemBonus(cLv, cRar)) * soulMult();
     }
 
     public double critChance() { return 0.05 + 0.01 * critUp; }
@@ -164,7 +193,7 @@ public class GameState {
     private void onKill() {
         totalKills++;
         double mm = moodMult();
-        double g = goldAt(stage) * (boss ? 10 : 1) * mm, e = expAt(stage) * (boss ? 8 : 1) * mm;
+        double g = goldAt(stage) * (boss ? 10 : 1) * mm * soulMult(), e = expAt(stage) * (boss ? 8 : 1) * mm;
         gold += g;
         pop("+" + fmt(g) + "G", 0xFFFFD34D, true, false);
         gainExp(e);
@@ -173,6 +202,7 @@ public class GameState {
         if (boss) {
             boolean zoneCleared = zoneBoss();
             boss = false; kills = 0; stage++;
+            bestStage = Math.max(bestStage, stage);
             hp = maxHp();
             events |= EV_STAGE;
             pop("STAGE " + stage, 0xFF7CF29C, false, true);
@@ -256,7 +286,7 @@ public class GameState {
         int n = (int) (sec / killTime);
         if (n <= 0) return;
         double mm = moodMult();
-        double g = goldAt(stage) * n * mm, e = expAt(stage) * n * mm;
+        double g = goldAt(stage) * n * mm * soulMult(), e = expAt(stage) * n * mm;
         gold += g; pendGold += g; pendExp += e; pendKills += n; totalKills += n;
         gainExp(e);
         int rolls = (int) Math.min(40, Math.round(n * 0.08));
