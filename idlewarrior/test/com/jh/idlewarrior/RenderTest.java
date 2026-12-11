@@ -39,6 +39,7 @@ public class RenderTest {
         v.layout(0, 0, CW, CH);
         c.save();
         c.translate(col * CW, row * CH);
+        c.clipRect(0, 0, CW, CH);   // 실제 화면처럼 뷰 밖은 잘라낸다
         v.draw(c);
         c.restore();
     }
@@ -49,19 +50,18 @@ public class RenderTest {
         Bitmap bmp = Bitmap.createBitmap(CW * 3, CH * 2, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
         c.drawColor(0xFFDCE8F2);
-        cell(c, ctx, make(1, false, 0.62), 0, 0);
-        GameState pt = make(13, false, 3.15);
+        cell(c, ctx, make(1, false, 3.2), 0, 0);
+        GameState pt = make(13, false, 6.05);
         pt.rebirths = 4; pt.souls = 12;
         cell(c, ctx, pt, 1, 0);
-        GameState h = make(27, false, 0.92);
+        GameState h = make(27, false, 4.3);
         h.hunger = 0; h.say(Lines.STARVING);
         cell(c, ctx, h, 2, 0);
         GameState d = make(4, true, 1.65);
         d.hunger = 0; d.hp = 0; d.dead = true; d.say(Lines.DEFEATED);
         cell(c, ctx, d, 0, 1);
-        cell(c, ctx, make(15, true, 0.3), 1, 1);
-        d = make(85, true, 0.3);
-        d.castSkill = 5; d.castAt = d.time - 0.2;
+        cell(c, ctx, make(15, true, 2.6), 1, 1);
+        d = make(85, false, 21.3);
         cell(c, ctx, d, 2, 1);
         save(bmp, "battle.png");
 

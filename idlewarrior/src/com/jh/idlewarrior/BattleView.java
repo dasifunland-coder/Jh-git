@@ -19,7 +19,9 @@ import android.view.View;
 public class BattleView extends View {
     public static final float W = 200, H = 120;
     private static final int INK = 0xFF2B2540;
-    private static final float GROUND = 104, WX = 62, MX = 146;
+    private static final float GROUND = GameState.GROUND, WX = GameState.WX;
+    private static final LightingColorFilter STUN = new LightingColorFilter(0xFF9090FF, 0xFF202040);
+    private final java.util.ArrayList<GameState.Mon> order = new java.util.ArrayList<>();
 
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -28,7 +30,7 @@ public class BattleView extends View {
     private final Path path = new Path();
     private final Paint bmp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private static final LightingColorFilter FLASH = new LightingColorFilter(0xFF808080, 0xFF7F7F7F);
-    private final LruCache<String, Bitmap> sprites = new LruCache<>(12);
+    private final LruCache<String, Bitmap> sprites = new LruCache<>(40);
 
     public GameState state;
 
@@ -54,51 +56,88 @@ public class BattleView extends View {
 
     private void draw(Canvas c, GameState s) {
         double t = s.time;
+        // 치명타나 기술이 꽂히면 화면이 잠깐 흔들린다
+        float sh = pulse(t - s.shakeAt, 0.22f);
+        c.save();
+        if (sh > 0) c.translate((float) Math.sin(t * 90) * 2.6f * sh, (float) Math.cos(t * 70) * 1.6f * sh);
+
         // 바닥
         fill.setColor(0x3A000000);
-        r.set(18, GROUND - 7, 182, GROUND + 9);
+        r.set(6, GROUND - 7, 194, GROUND + 9);
         c.drawOval(r, fill);
 
-        // 동료 펫 (가장 최근에 합류한 한 마리가 전사 뒤를 따라다닌다)
+        // 광폭화 중에는 불꽃 기운이 감돈다
+        if (t < s.berserkUntil && !s.dead) {
+            float a = 0.55f + 0.25f * (float) Math.sin(t * 9);
+            r.set(WX - 30, GROUND - 52, WX + 30, GROUND + 8);
+            bmp.setColorFilter(null);
+            bmp.setAlpha((int) (255 * a));
+            draw(c, "fx_rage");
+            bmp.setAlpha(255);
+        }
+
+        // 몬스터: 멀리 있는 것부터 그려서 앞줄이 위에 오게 한다
+        order.clear();
+        order.addAll(s.mons);
+        for (int i = 1; i < order.size(); i++) {
+            GameState.Mon m = order.get(i);
+            int j = i - 1;
+            while (j >= 0 && Math.abs(order.get(j).x - WX) < Math.abs(m.x - WX)) { order.set(j + 1, order.get(j)); j--; }
+            order.set(j + 1, m);
+        }
+        for (GameState.Mon m : order) monster(c, s, m, t);
+
+        // 전사 (치는 몬스터 쪽을 바라본다)
+        float lunge = pulse(t - s.atkAnim, 0.2f) * 10;
+        float hurt = pulse(t - s.hurtAnim, 0.2f);
+        c.save();
+        c.scale(s.face, 1, WX, 0);
         if (s.pets() > 0) {
+            // 가장 최근에 합류한 동료 펫이 등 뒤에서 따라다닌다
             float pb = (float) Math.sin(t * 3.4 + 1) * 1.6f;
-            r.set(4, GROUND - 30 + pb, 36, GROUND + 2 + pb);
+            r.set(WX - 44, GROUND - 22 + pb, WX - 20, GROUND + 2 + pb);
             bmp.setColorFilter(null);
             draw(c, "p_" + (s.pets() - 1));
         }
-
-        // 전사
-        float lunge = pulse(t - s.atkAnim, 0.28f) * 14;
-        float hurt = pulse(t - s.hurtAnim, 0.2f);
-        c.save();
         c.translate(lunge - hurt * 4, 0);
         warrior(c, s, t);
         c.restore();
+        bar(c, WX, GROUND - 60, 36, (float) (s.hp / s.maxHp()), 0xFF4CD080);
 
-        // 몬스터
-        boolean alive = s.monHp > 0;
-        if (alive) {
-            float bite = pulse(t - s.monAnim, 0.3f) * 14;
-            float hit = pulse(t - s.hitAnim, 0.2f);
+        // 이펙트
+        for (GameState.Fx f : s.fxs) {
+            float k = (float) ((t - f.born) / f.dur);
+            if (k < 0 || k >= 1) continue;
+            float sz = f.size * (0.55f + 0.55f * (float) Math.sqrt(k));
+            float y = f.y - (f.rise ? k * 12 : 0);
+            r.set(f.x - sz / 2, y - sz / 2, f.x + sz / 2, y + sz / 2);
+            bmp.setColorFilter(null);
+            bmp.setAlpha((int) (255 * Math.min(1, (1 - k) * 2.2f)));
             c.save();
-            c.translate(-bite + hit * 5, 0);
-            float sc = s.boss ? 1.3f : 1f;
-            c.scale(sc, sc, MX, GROUND);
-            monster(c, s, t, hit > 0.3f);
+            if (f.flip) c.scale(-1, 1, f.x, 0);
+            draw(c, f.key);
             c.restore();
-            bar(c, MX, s.boss ? 20 : 34, 44, (float) (s.monHp / s.monMax), 0xFFFF5470);
+            bmp.setAlpha(255);
         }
-        bar(c, WX, 34, 44, (float) (s.hp / s.maxHp()), 0xFF4CD080);
+        c.restore();
 
         // 방금 쓴 기술 아이콘
         float ck = (float) ((t - s.castAt) / 1.0);
         if (s.castSkill >= 0 && ck >= 0 && ck < 1) {
-            float sz = 26 + pulse(t - s.castAt, 0.25f) * 6;
-            r.set(104 - sz / 2, 52 - ck * 8 - sz / 2, 104 + sz / 2, 52 - ck * 8 + sz / 2);
+            float sz = 20 + pulse(t - s.castAt, 0.25f) * 6;
+            r.set(16 - sz / 2, 34 - sz / 2, 16 + sz / 2, 34 + sz / 2);
             bmp.setColorFilter(null);
             bmp.setAlpha((int) (255 * Math.min(1, (1 - ck) * 3)));
             draw(c, "s_" + s.castSkill);
             bmp.setAlpha(255);
+        }
+
+        // 연속 타격 수
+        if (s.combo >= 5 && t - s.comboAt < 2.5 && !s.dead) {
+            float bump = pulse(t - s.comboAt, 0.18f);
+            text.setTextAlign(Paint.Align.RIGHT);
+            outlined(c, s.combo + " HIT", 196, 33, 9.5f + bump * 3 + Math.min(3, s.combo / 40f), s.combo >= 50 ? 0xFFFF6B4A : 0xFFFFC21F, 255);
+            text.setTextAlign(Paint.Align.CENTER);
         }
 
         // 스테이지 표시 (전사가 말하는 동안에는 같은 자리에 말풍선)
@@ -107,7 +146,7 @@ public class BattleView extends View {
                 : GameState.ZONE[s.zone()] + " " + s.stage + (s.boss ? "  BOSS" : "  " + s.kills + "/" + GameState.KILLS_PER_STAGE);
         text.setTextSize(talking ? 9f : 9.5f);
         float half = text.measureText(label) / 2 + 6;
-        float cx = talking ? Math.max(half + 2, Math.min(W - half - 2, WX + 14)) : 100;
+        float cx = talking ? Math.max(half + 2, Math.min(W - half - 2, WX)) : 100;
         r.set(cx - half, 4, cx + half, 18);
         fill.setColor(talking ? 0xF2FFFFFF : s.boss ? 0xE6B3243C : 0xCC2B2540);
         c.drawRoundRect(r, 7, 7, fill);
@@ -115,11 +154,11 @@ public class BattleView extends View {
             stroke(INK, 1.2f);
             c.drawRoundRect(r, 7, 7, line);
             path.reset();
-            path.moveTo(WX - 3, 17.5f); path.lineTo(WX, 24); path.lineTo(WX + 5, 17.5f);
+            path.moveTo(WX - 4, 17.5f); path.lineTo(WX, 24); path.lineTo(WX + 4, 17.5f);
             fill.setColor(0xFFFFFFFF);
             c.drawPath(path, fill);
-            c.drawLine(WX - 3, 18, WX, 24, line);
-            c.drawLine(WX, 24, WX + 5, 18, line);
+            c.drawLine(WX - 4, 18, WX, 24, line);
+            c.drawLine(WX, 24, WX + 4, 18, line);
         }
         text.setColor(talking ? INK : Color.WHITE);
         c.drawText(label, cx, 14.4f, text);
@@ -127,11 +166,12 @@ public class BattleView extends View {
         // 숫자 팝업
         for (int i = s.pops.size() - 1; i >= 0; i--) {
             GameState.Pop p = s.pops.get(i);
-            float k = (float) ((t - p.born) / (p.big ? 1.4 : 0.9));
+            float k = (float) ((t - p.born) / (p.big ? 1.2 : 0.8));
             if (k >= 1) { s.pops.remove(i); continue; }
-            float x = (p.onMonster ? MX : WX) + ((i * 37) % 21 - 10);
-            float y = (p.big ? 30 : 52) - k * 20;
-            outlined(c, p.text, x, y, p.big ? 11.5f : 9.5f, p.color, (int) (255 * Math.min(1, (1 - k) * 2.5f)));
+            float x = Math.max(14, Math.min(W - 14, p.x + ((i * 37) % 17 - 8)));
+            float y = (p.big ? 40 : 56) - k * 20;
+            float grow = p.big ? 1 + pulse(t - p.born, 0.2f) * 0.5f : 1;
+            outlined(c, p.text, x, y, (p.big ? 11f : 9f) * grow, p.color, (int) (255 * Math.min(1, (1 - k) * 2.5f)));
         }
     }
 
@@ -145,18 +185,18 @@ public class BattleView extends View {
 
     private void warrior(Canvas c, GameState s, double t) {
         // 그림은 100x100 좌표계로 그려져 있고, 발이 y=92, 몸 중심이 x=45, 검 손잡이가 (64,66)이다
-        final float k = 0.74f;
+        final float k = 0.62f;
         float left = WX - 45 * k, top = GROUND + 2 - 92 * k;
         float bob = s.dead ? 0 : (float) Math.sin(t * 3) * 1.2f;
         c.save();
-        if (s.dead) c.rotate(-80, WX, GROUND - 13);
+        if (s.dead) c.rotate(-80, WX, GROUND - 11);
         c.translate(0, bob);
         r.set(left, top, left + 100 * k, top + 100 * k);
         bmp.setColorFilter(null);
         draw(c, "w_body");
         boolean sad = s.hunger <= 0 || s.mood <= 0;
         draw(c, s.dead ? "w_face_dead" : sad ? "w_face_sad" : "w_face_normal");
-        float swing = s.dead ? 40 : pulse(t - s.atkAnim, 0.28f) * 85;
+        float swing = s.dead ? 40 : pulse(t - s.atkAnim, 0.2f) * 95;
         c.rotate(swing, left + 64 * k, top + 66 * k);
         draw(c, "w_weapon");
         c.restore();
@@ -169,33 +209,53 @@ public class BattleView extends View {
 
     // ---------- 몬스터 ----------
 
-    private void monster(Canvas c, GameState s, double t, boolean flash) {
-        Bitmap b = sprite("m_" + s.monsterKey());
-        float size = 62, bob = (float) Math.sin(t * 4) * 1.5f;
-        float sq = 1 + (float) Math.sin(t * 5) * 0.03f;
-        r.set(MX - size / 2, GROUND + 3 - size + bob, MX + size / 2, GROUND + 3 + bob);
+    private void monster(Canvas c, GameState s, GameState.Mon m, double t) {
+        Bitmap b = sprite("m_" + m.key);
+        float x = (float) m.x, size = m.boss ? 78 : 44;
+        float in = (float) Math.min(1, (t - m.born) / 0.45);   // 등장 진행도
+        float bite = pulse(t - m.atkAt, 0.3f) * 10 * -m.side;
+        float hit = pulse(t - m.hitAt, 0.18f);
+        float bob = (float) Math.sin(t * 4 + m.born * 7) * 1.3f;
+        float sq = 1 + (float) Math.sin(t * 5 + m.born * 3) * 0.03f + hit * 0.12f;
+        float drop = m.entry == 1 ? (1 - in * in) * -90 : 0;
+        float rise = m.entry == 2 ? in : 1;
         c.save();
-        c.scale(sq, 1 / sq, MX, GROUND);
-        bmp.setColorFilter(flash ? FLASH : null);
+        c.translate(bite + hit * 3 * m.side, drop);
+        if (m.entry == 2 && in < 1) {
+            // 땅에서 솟아오르는 동안 흙먼지
+            fill.setColor(0x66806A50);
+            r.set(x - 16, GROUND - 3, x + 16, GROUND + 5);
+            c.drawOval(r, fill);
+        }
+        c.save();
+        // 그림은 왼쪽을 보고 있으므로 왼쪽에서 오는 몬스터는 뒤집는다
+        c.scale(m.side < 0 ? -sq : sq, rise / sq, x, GROUND);
+        r.set(x - size / 2, GROUND + 3 - size + bob, x + size / 2, GROUND + 3 + bob);
+        bmp.setColorFilter(hit > 0.25f ? FLASH : null);
+        if (t < m.stunUntil) bmp.setColorFilter(STUN);
         if (b != null) c.drawBitmap(b, null, r, bmp);
+        bmp.setColorFilter(null);
         c.restore();
-        if (s.boss && !s.zoneBoss()) {
+        float top = GROUND + 3 - size + bob;
+        if (m.boss && !m.zoneBoss) {
             // 일반 스테이지 보스는 왕관을 씌워 구분한다
-            float top = r.top - 4;
+            float ct = top - 4;
             path.reset();
-            path.moveTo(MX - 10, top + 8);
-            path.lineTo(MX - 11, top - 2);
-            path.lineTo(MX - 5, top + 3);
-            path.lineTo(MX, top - 4);
-            path.lineTo(MX + 5, top + 3);
-            path.lineTo(MX + 11, top - 2);
-            path.lineTo(MX + 10, top + 8);
+            path.moveTo(x - 10, ct + 8);
+            path.lineTo(x - 11, ct - 2);
+            path.lineTo(x - 5, ct + 3);
+            path.lineTo(x, ct - 4);
+            path.lineTo(x + 5, ct + 3);
+            path.lineTo(x + 11, ct - 2);
+            path.lineTo(x + 10, ct + 8);
             path.close();
             fill.setColor(0xFFFFD34D);
             c.drawPath(path, fill);
             stroke(0xFFB8902A, 1.4f);
             c.drawPath(path, line);
         }
+        if (in >= 1) bar(c, x, top - (m.boss ? 12 : 6), m.boss ? 50 : 24, (float) (m.hp / m.max), 0xFFFF5470);
+        c.restore();
     }
 
     private Bitmap sprite(String key) {

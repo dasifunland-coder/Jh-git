@@ -159,7 +159,9 @@ public class MenuPanel extends LinearLayout {
             item[i].setText(s.itemText(i) + (desc.isEmpty() ? "" : "\n" + desc));
             int rar = s.itemRarity(i);
             item[i].setTextColor(rar < 0 ? 0xFF8A8399 : GameState.RARITY_COLOR[rar]);
-            int id = rar < 0 ? 0 : getResources().getIdentifier("i_" + "wac".charAt(i) + rar, "drawable", getContext().getPackageName());
+            // 장비마다 따로 그린 아이콘이 있으면 그것을, 없으면 등급 공통 아이콘을 쓴다
+            int id = rar < 0 ? 0 : res("it_" + "wac".charAt(i) + rar + "_" + s.itemLv(i) % 8);
+            if (rar >= 0 && id == 0) id = res("i_" + "wac".charAt(i) + rar);
             icon[i].setImageResource(id);
             icon[i].setAlpha(rar < 0 ? 0f : 1f);
         }
