@@ -24,7 +24,7 @@ public class GameState {
     static final double[] SKILL_DMG = {3, 2, 4.5, 0, 0, 8, 20};
     static final int HEAL = 3, BERSERK = 4, BASH = 1, WHIRL = 2, BOLT = 5, METEOR = 6;
     public static final String[] PET = {"말랑이", "여우", "부엉이", "아기 용", "요정", "마법사 고양이", "시바", "펭귄", "아기 불사조", "꼬마 골렘", "유령 강아지", "토끼 기사", "고슴도치", "아기 유니콘", "마법책", "보물 두더지"};
-    public static final String[] ZONE = {"햇살 초원", "속삭이는 숲", "고블린 소굴", "안개 늪지", "고대 묘지", "오크 전초기지", "타는 사막", "잊힌 피라미드", "산호 해안", "버려진 광산", "서리 고원", "저주받은 왕도", "불꽃 화산", "부유섬 군도", "마계 변경", "그림자 계곡", "용들의 무덤"};
+    public static final String[] ZONE = {"햇살 초원", "속삭이는 숲", "고블린 소굴", "안개 늪지", "고대 묘지", "오크 전초기지", "타는 사막", "잊힌 피라미드", "산호 해안", "버려진 광산", "서리 고원", "저주받은 왕도", "불꽃 화산", "부유섬 군도", "마계 변경", "그림자 계곡", "용들의 무덤", "핏빛 대성당", "수정 미궁", "금단의 마도탑", "부유섬 군도", "천공의 성", "그림자 계곡", "혼돈의 균열", "마계 변경", "지옥 성채", "용들의 무덤", "세계수의 뿌리", "신들의 전장", "종말의 왕좌"};
     static final String[][] ZONE_MON = {
             {"mushroom", "bee", "boar"},
             {"wolf_pup", "spider", "snake"},
@@ -42,8 +42,21 @@ public class GameState {
             {"thunder_bird", "storm_elemental", "griffin"},
             {"demon", "succubus_bat", "cerberus_pup"},
             {"wraith", "eyeball_monster", "shadow_assassin"},
-            {"bone_dragon", "unicorn_corrupted", "angel_fallen"}};
-    static final String[] ZONE_BOSS = {"mushroom_king", "treant", "goblin_king", "hydra", "vampire", "orc_warlord", "anubis_guard", "sphinx", "kraken_tentacle", "cyclops", "yeti", "dark_knight", "wyvern", "phoenix_chick", "demon_lord", "lich", "ancient_dragon"};
+            {"bone_dragon", "unicorn_corrupted", "angel_fallen"},
+            {"z17_m0", "z17_m1", "z17_m2", "z17_m3"},
+            {"z18_m0", "z18_m1", "z18_m2", "z18_m3"},
+            {"z19_m0", "z19_m1", "z19_m2", "z19_m3"},
+            {"z20_m1", "z20_m2", "z20_m3"},
+            {"z21_m0", "z21_m1", "z21_m2", "z21_m3"},
+            {"z22_m0", "z22_m1", "z22_m2", "z22_m3"},
+            {"z23_m0", "z23_m2", "z23_m3"},
+            {"z24_m0", "z24_m1", "z24_m2", "z24_m3"},
+            {"z25_m1", "z25_m2"},
+            {"z26_m0", "z26_m1", "z26_m2", "z26_m3"},
+            {"z27_m0", "z27_m2", "z27_m3"},
+            {"z28_m0", "z28_m2", "z28_m3"},
+            {"z29_m0", "z29_m1", "z29_m2", "z29_m3"}};
+    static final String[] ZONE_BOSS = {"mushroom_king", "treant", "goblin_king", "hydra", "vampire", "orc_warlord", "anubis_guard", "sphinx", "kraken_tentacle", "cyclops", "yeti", "dark_knight", "wyvern", "phoenix_chick", "demon_lord", "lich", "ancient_dragon", "z17_boss", "z18_boss", "z19_boss", "z20_boss", "z21_boss", "z22_boss", "z23_boss", "z24_boss", "z25_boss", "z26_boss", "z27_boss", "z28_boss", "z29_boss"};
 
     // 저장되는 값
     public long lastSeen;
@@ -63,6 +76,9 @@ public class GameState {
     public transient double hp, time, atkAnim = -9, hurtAnim = -9, comboAt = -9, shakeAt = -9;
     public transient ArrayList<Mon> mons = new ArrayList<>();
     public transient ArrayList<Fx> fxs = new ArrayList<>();
+    public transient ArrayList<Corpse> corpses = new ArrayList<>();
+    public transient double feverUntil = -1, flashAt = -9, hitStop;
+    public transient int fever, swing;
     public transient Mon target;
     public transient int face = 1, combo;
     public transient boolean dead, ready;
@@ -155,7 +171,7 @@ public class GameState {
 
     /** 지금 싸우는 몬스터의 그림 이름. */
     public String monsterKey() {
-        return zoneBoss() ? ZONE_BOSS[zone()] : ZONE_MON[zone()][(stage - 1) % 3];
+        return zoneBoss() ? ZONE_BOSS[zone()] : ZONE_MON[zone()][(stage - 1) % ZONE_MON[zone()].length];
     }
 
     // ---------- 실시간 전투 ----------
@@ -165,14 +181,20 @@ public class GameState {
         public double x, hp, max, hitAt = -9, atkAt = -9, born, stunUntil;
         public int side;      // -1 왼쪽, +1 오른쪽
         public int entry;     // 0 화면 밖에서 걸어온다, 1 하늘에서 떨어진다, 2 땅에서 솟는다
-        public boolean boss, zoneBoss;
+        public boolean boss, zoneBoss, golden;
         public String key;
+        public float lane;    // 앞뒤 줄 (-1 뒤쪽 ~ +1 앞쪽)
         double tAtk;
     }
 
     /** 잠깐 떴다 사라지는 이펙트 그림. */
     public static class Fx {
         public String key; public float x, y, size; public double born, dur; public boolean rise, flip;
+    }
+
+    /** 쓰러져서 화면 밖으로 날아가는 몬스터. */
+    public static class Corpse {
+        public String key; public float x, y, vx, vy, size; public double born; public int side; public boolean golden;
     }
 
     public static final float WX = 100, GROUND = 104;
@@ -184,18 +206,29 @@ public class GameState {
         spawnT = 0.3;
     }
 
-    private int maxAlive() { return boss ? 1 : Math.min(4, 2 + stage / 8); }
+    public static final int FEVER_HITS = 60;
+
+    /** 스테이지가 오를수록 한 번에 몰려오는 수와 잡아야 하는 수가 늘어난다. */
+    private int maxAlive() { return boss ? 1 : Math.min(14, 3 + stage / 5); }
+    public int killsNeed() { return KILLS_PER_STAGE + Math.min(40, stage / 2); }
+
+    /** 수가 늘어나는 만큼 한 마리의 체력과 보상은 조금씩 줄인다. */
+    double swarmScale() { return Math.sqrt((double) KILLS_PER_STAGE / killsNeed()); }
+
+    public boolean feverOn() { return time < feverUntil; }
 
     private void spawnOne() {
         Mon m = new Mon();
         m.boss = boss; m.zoneBoss = zoneBoss();
-        m.key = boss ? monsterKey() : ZONE_MON[zone()][rnd.nextInt(3)];
-        m.max = m.hp = monHpAt(stage) * (boss ? 6 : 1);
+        m.key = boss ? monsterKey() : ZONE_MON[zone()][rnd.nextInt(ZONE_MON[zone()].length)];
+        m.golden = !boss && rnd.nextDouble() < 0.04;   // 가끔 황금 몬스터: 튼튼하지만 골드를 잔뜩 준다
+        m.max = m.hp = monHpAt(stage) * (boss ? 6 : swarmScale() * (m.golden ? 4 : 1));
+        m.lane = boss ? 0 : rnd.nextFloat() * 2 - 1;
         int l = 0, r = 0;
         for (Mon o : mons) { if (o.side < 0) l++; else r++; }
         m.side = boss ? face : l < r ? -1 : r < l ? 1 : rnd.nextBoolean() ? 1 : -1;
         m.entry = boss ? 0 : rnd.nextInt(3);
-        m.x = m.entry == 0 ? WX + m.side * 128 : WX + m.side * (52 + rnd.nextInt(40));
+        m.x = m.entry == 0 ? WX + m.side * (124 + rnd.nextInt(20)) : WX + m.side * (40 + rnd.nextInt(56));
         m.born = time;
         m.tAtk = 0.7 + rnd.nextDouble() * 0.6;
         mons.add(m);
@@ -227,9 +260,12 @@ public class GameState {
 
     public void update(double dt) {
         if (!ready) { ready = true; hp = maxHp(); resetBattle(); wT = 0.4; }
+        // 세게 꽂힌 순간에는 시간이 잠깐 느려진다
+        if (hitStop > 0) { hitStop -= dt; dt *= 0.12; }
         time += dt;
         decay(dt);
         for (int i = fxs.size() - 1; i >= 0; i--) if (time - fxs.get(i).born > fxs.get(i).dur) fxs.remove(i);
+        for (int i = corpses.size() - 1; i >= 0; i--) if (time - corpses.get(i).born > 0.8) corpses.remove(i);
         if (!dead && time >= nextIdle) say(hunger <= 0 ? Lines.STARVING : hunger < 30 ? Lines.HUNGRY : Lines.IDLE);
         if (dead) {
             reviveT -= dt;
@@ -240,14 +276,14 @@ public class GameState {
 
         // 몬스터가 화면 곳곳에서 나온다
         spawnT -= dt;
-        boolean room = boss ? mons.isEmpty() : mons.size() < maxAlive() && kills + mons.size() < KILLS_PER_STAGE;
-        if (spawnT <= 0 && room) { spawnOne(); spawnT = boss ? 0.5 : 0.35 + rnd.nextDouble() * 0.4; }
+        boolean room = boss ? mons.isEmpty() : mons.size() < maxAlive() && kills + mons.size() < killsNeed();
+        if (spawnT <= 0 && room) { spawnOne(); spawnT = boss ? 0.5 : (0.1 + rnd.nextDouble() * 0.3) * (mons.size() < maxAlive() / 2 ? 0.5 : 1); }
 
         // 다가와서 맨 앞줄이 되면 때린다
         for (Mon m : mons) {
             if (time - m.born < ENTRY_SEC || time < m.stunUntil) continue;
-            double want = WX + m.side * ((m.boss ? 50 : 30) + 22 * rank(m));
-            double step = 75 * dt;
+            double want = WX + m.side * ((m.boss ? 50 : 30) + 12 * rank(m));
+            double step = 80 * dt;
             if (Math.abs(m.x - want) > step) { m.x += m.x < want ? step : -step; continue; }
             m.x = want;
             if (rank(m) > 0) continue;
@@ -259,7 +295,7 @@ public class GameState {
             m.atkAt = time; hurtAnim = time + 0.12;
             pop(fmt(dmg), 0xFFFF6B6B, WX, false);
             if (hp <= 0) {
-                hp = 0; dead = true; reviveT = 4; combo = 0;
+                hp = 0; dead = true; reviveT = 4; combo = 0; fever = 0; feverUntil = -1;
                 if (boss) { boss = false; kills = 0; }
                 events |= EV_DOWN;
                 pop("쓰러졌다…", 0xFFFF6B6B, WX, true);
@@ -274,26 +310,52 @@ public class GameState {
         wT -= dt;
         if (t == null) { wT = Math.max(wT, 0.05); return; }
         if (wT <= 0) {
-            wT = atkInterval();
+            wT = atkInterval() / (feverOn() ? 1.8 : 1);
             boolean crit = rnd.nextDouble() < critChance();
             double dmg = atk() * (0.9 + 0.2 * rnd.nextDouble()) * (crit ? 2 : 1);
             atkAnim = time;
-            fx("fx_slash", WX + face * 24, GROUND - 28, 40, 0.22, false, face < 0);
-            hit(t, dmg, crit, null);
+            swing++;
+            if (swing % 3 == 0) {
+                // 세 번째는 내려찍기: 양쪽 앞줄을 한꺼번에 날린다
+                fx("fx_slam", WX + face * 22, GROUND - 14, 72, 0.4, false, face < 0);
+                shakeAt = time; hitStop = Math.max(hitStop, 0.05);
+                for (Mon m : new ArrayList<>(mons)) if (inReach(m) || Math.abs(m.x - WX) < REACH + 14) hit(m, dmg * 1.5, crit, null, 16);
+            } else {
+                fx(swing % 3 == 1 ? "fx_slash" : "fx_slash2", WX + face * 26, GROUND - 28, 46, 0.22, false, face < 0);
+                // 칼이 닿는 같은 쪽 몬스터는 함께 베인다
+                int extra = 0;
+                for (Mon m : new ArrayList<>(mons)) {
+                    if (m == t || m.side != t.side || extra >= 3 || time - m.born < ENTRY_SEC || Math.abs(m.x - WX) > REACH + 26) continue;
+                    hit(m, dmg * 0.6, false, null, 4);
+                    extra++;
+                }
+                hit(t, dmg, crit, null, crit ? 10 : 6);
+            }
         }
     }
 
     /** 몬스터 한 마리에게 피해를 준다. 밀려나고, 번쩍이고, 숫자가 뜬다. */
-    private void hit(Mon m, double dmg, boolean crit, String label) {
+    private void hit(Mon m, double dmg, boolean crit, String label) { hit(m, dmg, crit, label, 12); }
+
+    private void hit(Mon m, double dmg, boolean crit, String label, double push) {
         if (m.hp <= 0) return;
         m.hp -= dmg;
-        m.hitAt = time + 0.08;
-        if (!m.boss) m.x += m.side * (crit || label != null ? 10 : 5);
+        m.hitAt = time + 0.05;
+        m.x += m.side * push * (m.boss ? 0.25 : m.golden ? 0.6 : 1);
         combo++; comboAt = time;
+        if (crit) hitStop = Math.max(hitStop, 0.05);
+        if (!feverOn() && ++fever >= FEVER_HITS) {
+            fever = 0;
+            feverUntil = time + 8;
+            flashAt = time;
+            fx("fx_fever", WX, GROUND - 36, 110, 0.8, false, false);
+            pop("FEVER!!", 0xFFFFE14D, WX, true);
+        }
         float ix = (float) (m.x - m.side * 6), iy = GROUND - (m.boss ? 34 : 22);
         fx(crit || label != null ? "fx_crit" : "fx_hit", ix, iy, crit || label != null ? 42 : 26, crit ? 0.35 : 0.25, false, false);
         if (crit || label != null) shakeAt = time;
-        pop((label != null ? label + " " : "") + fmt(dmg) + (crit ? "!" : ""),
+        // 함께 베인 몬스터까지 숫자를 띄우면 화면이 가려지므로 겨냥한 몬스터와 큰 타격만 보여준다
+        if (push > 4 || crit || label != null) pop((label != null ? label + " " : "") + fmt(dmg) + (crit ? "!" : ""),
                 label != null ? 0xFFFFA23F : crit ? 0xFFFFC21F : 0xFFFFFFFF, (float) m.x, crit || label != null);
         if (m.hp <= 0) onKill(m);
     }
@@ -324,6 +386,8 @@ public class GameState {
             } else {
                 double dmg = atk() * SKILL_DMG[i] * (0.9 + 0.2 * rnd.nextDouble());
                 atkAnim = time;
+                hitStop = Math.max(hitStop, 0.08);
+                if (i == METEOR || i == BOLT) flashAt = time;
                 if (i == WHIRL || i == METEOR) {
                     // 회오리는 가까운 몬스터 전부, 운석은 화면의 몬스터 전부를 친다
                     if (i == WHIRL) fx("fx_whirl", WX, GROUND - 34, 90, 0.6, false, false);
@@ -348,22 +412,33 @@ public class GameState {
     /** 두 대 안에 잡히는 약한 스테이지는 한 마리 잡을 때마다 바로 다음 스테이지로 넘어간다. 지역 보스 스테이지는 건너뛰지 않는다. */
     private boolean rush() {
         double base = atk() / (time < berserkUntil ? 1.8 : 1);
-        return stage % STAGES_PER_ZONE != 0 && base * 2 >= monHpAt(stage);
+        return stage % STAGES_PER_ZONE != 0 && base * 2 >= monHpAt(stage) * swarmScale();
     }
 
     private void onKill(Mon m) {
         mons.remove(m);
         if (target == m) target = null;
-        fx("fx_poof", (float) m.x, GROUND - (m.boss ? 30 : 20), m.boss ? 76 : 48, 0.45, false, false);
-        fx("fx_coins", (float) m.x, GROUND - 30, 30, 0.6, true, false);
+        // 맞은 반대쪽으로 빙글빙글 날아간다
+        Corpse c = new Corpse();
+        c.key = m.key; c.x = (float) m.x; c.y = m.lane * 4; c.side = m.side; c.golden = m.golden; c.born = time;
+        c.size = m.boss ? 78 : m.golden ? 48 : 40;
+        c.vx = m.side * (120 + rnd.nextInt(90)); c.vy = -(150 + rnd.nextInt(90));
+        corpses.add(c);
+        if (corpses.size() > 16) corpses.remove(0);
+        fx(m.boss ? "fx_boom" : "fx_poof", (float) m.x, GROUND - (m.boss ? 30 : 20), m.boss ? 96 : 40, m.boss ? 0.6 : 0.35, false, false);
+        if (m.boss || m.golden) {
+            fx("fx_coins", (float) m.x, GROUND - 30, m.boss ? 44 : 40, 0.7, true, false);
+            shakeAt = time; flashAt = time; hitStop = Math.max(hitStop, m.boss ? 0.3 : 0.08);
+        }
         totalKills++;
-        double mm = moodMult();
-        double g = goldAt(stage) * (m.boss ? 10 : 1) * mm * soulMult(), e = expAt(stage) * (m.boss ? 8 : 1) * mm;
+        double mm = moodMult() * (feverOn() ? 2 : 1);
+        double sw = m.boss ? 1 : swarmScale();
+        double g = goldAt(stage) * (m.boss ? 10 : m.golden ? 12 : 1) * sw * mm * soulMult(), e = expAt(stage) * (m.boss ? 8 : 1) * sw * moodMult();
         gold += g;
-        pop("+" + fmt(g) + "G", 0xFFFFD34D, (float) m.x, false);
+        if (m.boss || m.golden || mons.size() < 6 || rnd.nextInt(3) == 0) pop("+" + fmt(g) + "G", 0xFFFFD34D, (float) m.x, m.golden);
         gainExp(e);
         if (rnd.nextDouble() < (m.boss ? 0.35 : 0.08)) drop(m.boss, true);
-        hp = Math.min(maxHp(), hp + maxHp() * (m.boss ? 1 : 0.08));
+        hp = Math.min(maxHp(), hp + maxHp() * (m.boss ? 1 : 0.08 * sw));
         if (m.boss) {
             if (!boss) return;   // 쓰러졌다 일어난 뒤에 남아 있던 보스
             boss = false; kills = 0; stage++;
@@ -378,7 +453,7 @@ public class GameState {
             kills = 0; stage++;
             bestStage = Math.max(bestStage, stage);
             pop("돌파! STAGE " + stage, 0xFF7CF29C, WX, true);
-        } else if (++kills >= KILLS_PER_STAGE) {
+        } else if (++kills >= killsNeed()) {
             boss = true;
             spawnT = 0.6;
         }
@@ -425,14 +500,14 @@ public class GameState {
         Pop p = new Pop();
         p.text = t; p.color = color; p.x = x; p.big = big; p.born = time;
         pops.add(p);
-        if (pops.size() > 16) pops.remove(0);
+        if (pops.size() > 22) pops.remove(0);
     }
 
     private void fx(String key, float x, float y, float size, double dur, boolean rise, boolean flip) {
         Fx f = new Fx();
         f.key = key; f.x = x; f.y = y; f.size = size; f.dur = dur; f.rise = rise; f.flip = flip; f.born = time;
         fxs.add(f);
-        if (fxs.size() > 24) fxs.remove(0);
+        if (fxs.size() > 40) fxs.remove(0);
     }
 
     private void decay(double sec) {

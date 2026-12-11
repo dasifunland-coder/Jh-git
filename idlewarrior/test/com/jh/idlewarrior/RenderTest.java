@@ -54,14 +54,14 @@ public class RenderTest {
         GameState pt = make(13, false, 6.05);
         pt.rebirths = 4; pt.souls = 12;
         cell(c, ctx, pt, 1, 0);
-        GameState h = make(27, false, 4.3);
+        GameState h = make(47, false, 9.3);
         h.hunger = 0; h.say(Lines.STARVING);
         cell(c, ctx, h, 2, 0);
         GameState d = make(4, true, 1.65);
         d.hunger = 0; d.hp = 0; d.dead = true; d.say(Lines.DEFEATED);
         cell(c, ctx, d, 0, 1);
         cell(c, ctx, make(15, true, 2.6), 1, 1);
-        d = make(85, false, 21.3);
+        d = make(120, false, 21.3);
         cell(c, ctx, d, 2, 1);
         save(bmp, "battle.png");
 
