@@ -262,7 +262,7 @@ public class GameState {
     }
 
     /** 동료가 서 있는 자리: 전사 뒤쪽 줄. */
-    public static float allyX(int i) { return WX + (i == 0 ? -17 : i == 1 ? 17 : 0); }
+    public static float allyX(int i) { return WX + (i == 0 ? -24 : i == 1 ? 32 : -46); }
 
     /** 동료에게서 몬스터로 날아가는 화살·마법. */
     public static class Shot { public String key; public float x0, y0, x1, y1; public double born, dur; }
@@ -386,7 +386,7 @@ public class GameState {
         m.born = time;
         m.tAtk = 0.7 + rnd.nextDouble() * 0.6;
         mons.add(m);
-        if (boss) say(Lines.BOSS_START);
+        if (boss) { say(Lines.BOSS_START); fx("fx_warning", WX, 46, 40, 1.1, false, false); }
     }
 
     /** 같은 쪽에서 이 몬스터보다 전사에 가까운 몬스터 수. 0이면 맨 앞줄이다. */
@@ -514,7 +514,7 @@ public class GameState {
             fever = 0;
             feverUntil = time + 8;
             flashAt = time;
-            fx("fx_fever", WX, GROUND - 36, 110, 0.8, false, false);
+            fx("fx_feverburst", WX, GROUND - 36, 110, 0.8, false, false);
             pop("FEVER!!", 0xFFFFE14D, WX, true);
         }
         float ix = (float) (m.x - m.side * 6), iy = GROUND - (m.boss ? 34 : 22);
@@ -560,14 +560,16 @@ public class GameState {
                     for (Mon m : new ArrayList<>(mons)) {
                         if (time - m.born < ENTRY_SEC) continue;
                         if (i == WHIRL && Math.abs(m.x - WX) > 75) continue;
-                        if (i == METEOR) fx("fx_meteor", (float) m.x - 6, GROUND - 40, 76, 0.55, false, false);
+                        if (i == METEOR) { fx("fx_meteor", (float) m.x - 6, GROUND - 40, 76, 0.35, false, false); fx("fx_crater", (float) m.x, GROUND - 20, 64, 0.6, false, false); }
                         hit(m, dmg, false, SKILL[i]);
                     }
                 } else {
                     if (i == BASH) {
                         t.stunUntil = time + 2.5;   // 방패 치기는 몬스터를 잠깐 멈춘다
                         fx("fx_shock", (float) t.x - t.side * 10, GROUND - 24, 50, 0.4, false, false);
+                        fx("fx_ko", (float) t.x, GROUND - (t.boss ? 80 : 46), 30, 2.5, false, false);
                     }
+                    if (i == 0) fx("fx_slashx", (float) t.x, GROUND - 24, 60, 0.3, false, false);
                     if (i == BOLT) fx("fx_bolt", (float) t.x, GROUND - 42, 84, 0.45, false, false);
                     hit(t, dmg, false, SKILL[i]);
                 }
@@ -594,6 +596,7 @@ public class GameState {
         fx(m.boss ? "fx_boom" : "fx_poof", (float) m.x, GROUND - (m.boss ? 30 : 20), m.boss ? 96 : 40, m.boss ? 0.6 : 0.35, false, false);
         if (m.boss || m.golden) {
             fx("fx_coins", (float) m.x, GROUND - 30, m.boss ? 44 : 40, 0.7, true, false);
+            if (m.golden) fx("fx_glitter", (float) m.x, GROUND - 24, 60, 0.6, false, false);
             shakeAt = time; flashAt = time; hitStop = Math.max(hitStop, m.boss ? 0.3 : 0.08);
         }
         totalKills++;

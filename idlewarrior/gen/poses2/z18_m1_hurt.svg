@@ -1,0 +1,62 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#E9F7FF"/>
+<stop offset="0.35" stop-color="#A9E4FF"/>
+<stop offset="0.65" stop-color="#C9B6FF"/>
+<stop offset="1" stop-color="#FFB3D9"/>
+</linearGradient>
+<linearGradient id="facet" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"/>
+<stop offset="1" stop-color="#BDEBFF" stop-opacity="0.3"/>
+</linearGradient>
+<radialGradient id="core" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#FFFFFF"/>
+<stop offset="0.5" stop-color="#FFF3A8"/>
+<stop offset="1" stop-color="#FFB86B"/>
+</radialGradient>
+</defs>
+<ellipse cx="54" cy="92" rx="22" ry="3.5" fill="#2B2540" opacity="0.25"/>
+<!-- feet -->
+<polygon points="42,80 50,80 48,92 38,92" fill="#A9E4FF" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="58,80 66,80 68,92 58,92" fill="#C9B6FF" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<g transform="rotate(12 54 84)">
+<!-- rear crystal shards -->
+<polygon points="70,30 84,14 80,36" fill="#C9B6FF" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="74,48 92,42 78,58" fill="#FFB3D9" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<!-- body prism -->
+<path d="M52,12 L76,38 L70,76 Q52,86 34,76 L28,38 Z" fill="url(#body)" stroke="#2B2540" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M52,12 L40,40 L34,76" fill="none" stroke="#2B2540" stroke-width="1" opacity="0.35"/>
+<path d="M52,12 L62,42 L70,76" fill="none" stroke="#2B2540" stroke-width="1" opacity="0.35"/>
+<polygon points="52,14 32,38 40,40" fill="url(#facet)"/>
+<polygon points="36,46 40,44 38,66 34,64" fill="#FFFFFF" opacity="0.6"/>
+<!-- crown shards -->
+<polygon points="44,20 38,7 50,16" fill="#A9E4FF" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="58,18 66,7 62,22" fill="#FFB3D9" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<!-- face hurt -->
+<path d="M35,38 L43,42 L35,46" fill="none" stroke="#2B2540" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M58,38 L51,42 L58,46" fill="none" stroke="#2B2540" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M34,35 L43,32" stroke="#2B2540" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M50,32 L59,35" stroke="#2B2540" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M42,54 Q46,49 50,54 Q46,56 42,54 Z" fill="#FF7AA8" stroke="#2B2540" stroke-width="1.8" stroke-linejoin="round"/>
+<ellipse cx="35" cy="50" rx="3" ry="1.6" fill="#FF9EC4" opacity="0.7"/>
+<ellipse cx="59" cy="50" rx="2.6" ry="1.4" fill="#FF9EC4" opacity="0.7"/>
+<!-- core gem -->
+<polygon points="52,58 58,65 52,72 46,65" fill="url(#core)" stroke="#2B2540" stroke-width="1.8" stroke-linejoin="round"/>
+<!-- back arm flung -->
+<polygon points="70,54 84,46 76,62" fill="#C9B6FF" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<!-- front arm flung up -->
+<polygon points="32,54 20,42 22,58" fill="#A9E4FF" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<!-- sweat drop -->
+<path d="M70,20 Q75,27 72,30 Q68,31 67,27 Q67,24 70,20 Z" fill="#A9E4FF" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+</g>
+<!-- impact stars -->
+<path d="M14,34 L15.5,38 L19.5,39.5 L15.5,41 L14,45 L12.5,41 L8.5,39.5 L12.5,38 Z" fill="#FFF3A8" stroke="#2B2540" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M22,18 L23.2,21 L26.5,22 L23.2,23 L22,26 L20.8,23 L17.5,22 L20.8,21 Z" fill="#FFB3D9" stroke="#2B2540" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M12,54 L13,56.5 L15.5,57.5 L13,58.5 L12,61 L11,58.5 L8.5,57.5 L11,56.5 Z" fill="#A9E4FF" stroke="#2B2540" stroke-width="1.2" stroke-linejoin="round"/>
+<!-- impact lines -->
+<line x1="6" y1="28" x2="11" y2="31" stroke="#2B2540" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="4" y1="47" x2="9" y2="47" stroke="#2B2540" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="20" y1="66" x2="16" y2="70" stroke="#2B2540" stroke-width="1.8" stroke-linecap="round"/>
+<circle cx="88" cy="24" r="1.8" fill="#FFFFFF" stroke="#2B2540" stroke-width="1"/>
+</svg>

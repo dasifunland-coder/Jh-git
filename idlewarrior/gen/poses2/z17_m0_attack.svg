@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="robe" cx="0.4" cy="0.3" r="0.8"><stop offset="0" stop-color="#B0283A"/><stop offset="1" stop-color="#5E1020"/></radialGradient>
+<radialGradient id="hood" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#3E2E52"/><stop offset="1" stop-color="#1E1630"/></radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#C98A2A"/></linearGradient>
+<radialGradient id="eye" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFF4C0"/><stop offset="1" stop-color="#FF5A3A"/></radialGradient>
+</defs>
+<ellipse cx="50" cy="92" rx="30" ry="4" fill="#2B2540" opacity="0.25"/>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<!-- cape back, flying behind -->
+<path d="M60 42 Q84 48 92 80 L80 76 L82 88 L68 86 Z" fill="#3A0C18"/>
+<!-- staff (back hand, held back) -->
+<line x1="80" y1="86" x2="74" y2="38" stroke="#2B2540" stroke-width="5"/>
+<line x1="80" y1="86" x2="74" y2="38" stroke="#6B4A2A" stroke-width="2.5"/>
+<path d="M72 20 L74 40 M65 27 L79 25.5" fill="none" stroke="#2B2540" stroke-width="6"/>
+<path d="M72 20 L74 40 M65 27 L79 25.5" fill="none" stroke="url(#gold)" stroke-width="3"/>
+<circle cx="72.3" cy="26.5" r="2.5" fill="#E03048"/>
+<!-- feet: front foot forward-left, back foot pushing -->
+<ellipse cx="34" cy="89" rx="7.5" ry="3.5" fill="#2B2540"/>
+<ellipse cx="64" cy="89" rx="7" ry="3.5" fill="#2B2540" transform="rotate(-12 64 89)"/>
+<!-- robe, leaning left -->
+<path d="M32 50 Q24 70 26 89 L70 89 Q70 70 62 48 Z" fill="url(#robe)"/>
+<path d="M47 51 L46 89" fill="none" stroke="#E2B04A" stroke-width="3"/>
+<path d="M29 63 L66 61 L66.5 66 L29.5 68 Z" fill="#2B2540"/>
+<rect x="43" y="60.5" width="8" height="7" rx="1.5" fill="url(#gold)"/>
+<!-- collar -->
+<path d="M30 48 Q47 56 64 45 L62 52 Q47 61 32 55 Z" fill="url(#gold)"/>
+<circle cx="74" cy="58" r="5" fill="#F0D6C0"/>
+<path d="M60 50 Q68 54 72 57" fill="none" stroke="#2B2540" stroke-width="9"/>
+<path d="M60 50 Q68 54 72 57" fill="none" stroke="#8E1E2E" stroke-width="5"/>
+<!-- hood/head, tilted forward -->
+<g transform="rotate(-10 48 40) translate(-4 2)">
+<path d="M26 40 Q24 12 50 10 Q72 10 70 38 Q70 50 50 52 Q28 52 26 40 Z" fill="url(#hood)"/>
+<path d="M50 10 L46 2 L56 10 Z" fill="url(#hood)"/>
+<path d="M31 38 Q30 22 46 21 Q60 22 59 38 Q56 47 45 47 Q33 47 31 38 Z" fill="#120C1E"/>
+<ellipse cx="38" cy="32" rx="4" ry="4" fill="url(#eye)"/>
+<ellipse cx="50" cy="32" rx="4" ry="4" fill="url(#eye)"/>
+<path d="M32 25 L42 30 M46 30 L56 25" fill="none" stroke="#E03048" stroke-width="2.8"/>
+<!-- open snarling mouth -->
+<path d="M39 39 Q44 37 49 39 Q47 45 44 45 Q41 45 39 39 Z" fill="#E03048" stroke-width="1.5"/>
+<path d="M41 39.3 L42 41 L43 38.6 M45 38.6 L46 41 L47 39.2" fill="#FFF4C0" stroke-width="0.8"/>
+<path d="M62 18 L62 26 M59 21 L65 21" fill="none" stroke="#E2B04A" stroke-width="1.8"/>
+</g>
+<!-- front arm swinging censer forward -->
+<path d="M34 52 Q24 50 16 44" fill="none" stroke="#2B2540" stroke-width="9"/>
+<path d="M34 52 Q24 50 16 44" fill="none" stroke="#8E1E2E" stroke-width="5"/>
+<circle cx="15" cy="43" r="4" fill="#F0D6C0"/>
+<path d="M13 45 Q8 52 9 58" fill="none" stroke="#7A6A8A" stroke-width="1.5"/>
+<path d="M8 57 L3 62 L5 70 L13 70 L15 62 L11 57 Z" fill="url(#gold)" transform="rotate(25 9 63)"/>
+<line x1="4" y1="63" x2="14" y2="67" stroke-width="1.5"/>
+</g>
+<!-- swing trail -->
+<path d="M22 30 Q6 36 4 54" fill="none" stroke="#FFE08A" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+<path d="M26 34 Q12 40 10 50" fill="none" stroke="#FFE08A" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+<!-- censer flame bursting -->
+<path d="M2 62 Q-1 72 6 78 Q4 72 9 72 Q8 78 14 76 Q18 70 13 66 Q12 70 9 68 Q8 62 2 62 Z" fill="#FF6A3A" stroke="#2B2540" stroke-width="1.2"/>
+<path d="M6 71 Q7 68 9 69 Q10 72 8 74 Z" fill="#FFE08A"/>
+<g transform="rotate(-10 48 40) translate(-4 2)">
+<circle cx="37" cy="31" r="1.2" fill="#fff"/>
+<circle cx="49" cy="31" r="1.2" fill="#fff"/>
+<path d="M30 24 Q34 16 44 14" fill="none" stroke="#6A5A85" stroke-width="1.5" stroke-linecap="round"/>
+</g>
+</svg>

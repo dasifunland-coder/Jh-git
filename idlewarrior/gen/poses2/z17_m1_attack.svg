@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="robe" cx="0.4" cy="0.35" r="0.75">
+<stop offset="0" stop-color="#C8324A"/>
+<stop offset="1" stop-color="#6E1428"/>
+</radialGradient>
+<radialGradient id="hood" cx="0.4" cy="0.3" r="0.8">
+<stop offset="0" stop-color="#B02A40"/>
+<stop offset="1" stop-color="#5A0F22"/>
+</radialGradient>
+<radialGradient id="orb" cx="0.35" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#FFB3BE"/>
+<stop offset="0.5" stop-color="#E8304E"/>
+<stop offset="1" stop-color="#7A0E22"/>
+</radialGradient>
+<linearGradient id="staff" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#5A4060"/>
+<stop offset="1" stop-color="#3A2A44"/>
+</linearGradient>
+</defs>
+<ellipse cx="50" cy="92" rx="28" ry="4" fill="#2B2540" opacity="0.25"/>
+<path d="M4 30 Q10 22 18 24 M2 42 Q8 36 16 38 M8 52 Q12 48 18 50" fill="none" stroke="#E8304E" stroke-width="1.6" stroke-linecap="round" opacity="0.6"/>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M28 92 Q30 70 38 58 Q52 48 66 58 Q76 72 80 92 Z" fill="url(#robe)"/>
+<path d="M44 92 L48 80 L52 92 L56 80 L60 92 L64 80 L68 92" fill="#4A0C1C"/>
+<path d="M44 60 L50 90 L60 60 Z" fill="#E8D9C0"/>
+<path d="M51 65 L50 80 M46 70 L56 70" stroke="#9E1A30"/>
+<ellipse cx="34" cy="91" rx="7" ry="3" fill="#3A2A44"/>
+<ellipse cx="70" cy="91" rx="6" ry="3" fill="#3A2A44"/>
+<path d="M68 62 Q80 58 82 48" fill="none" stroke-width="7"/>
+<path d="M68 62 Q80 58 82 48" fill="none" stroke="#8E1C32" stroke-width="5"/>
+<circle cx="82" cy="46" r="3.5" fill="#E9D6C8"/>
+<g transform="rotate(-50 22 56)">
+<rect x="20" y="30" width="4" height="56" rx="2" fill="url(#staff)"/>
+<path d="M22 30 Q15 22 22 14 Q29 22 22 30 Z" fill="#C9A04A"/>
+<path d="M22 30 L15 34 M22 30 L29 34" fill="none"/>
+<circle cx="22" cy="22" r="6.5" fill="url(#orb)"/>
+<path d="M22 28 Q24 33 22 36 Q20 33 22 28 Z" fill="#E8304E"/>
+</g>
+<path d="M40 60 Q30 60 24 56" fill="none" stroke-width="7"/>
+<path d="M40 60 Q30 60 24 56" fill="none" stroke="#A8243A" stroke-width="5"/>
+<circle cx="22" cy="55" r="4" fill="#E9D6C8"/>
+<path d="M24 46 Q20 20 44 14 Q68 16 68 42 Q66 56 46 60 Q28 58 24 46 Z" fill="url(#hood)"/>
+<path d="M44 14 Q54 4 68 6 Q60 10 56 16 Z" fill="#7A1428"/>
+<ellipse cx="40" cy="42" rx="15" ry="13" fill="#1E1428"/>
+<path d="M27 38 L37 37 L36 42 Z" fill="#FF3B55" stroke="none"/>
+<path d="M44 42 L44 37 L53 38 Z" fill="#FF3B55" stroke="none"/>
+<circle cx="33" cy="40" r="1.2" fill="#FFE0E5" stroke="none"/>
+<circle cx="47" cy="40" r="1.2" fill="#FFE0E5" stroke="none"/>
+<path d="M32 47 Q40 45 48 47 Q46 54 40 55 Q34 54 32 47 Z" fill="#5A0F22" stroke="#FF6A80" stroke-width="1.2"/>
+<path d="M33 47.5 L35 50 L37 46.5 L39 50 L41 46.3 L43 50 L45 46.6 L47 48" fill="none" stroke="#FF6A80" stroke-width="1.2"/>
+<path d="M26 48 Q46 62 66 46 L64 54 Q46 64 28 56 Z" fill="#E0B84A"/>
+<circle cx="46" cy="58" r="3" fill="#E8304E"/>
+</g>
+<circle cx="13" cy="24" r="1.6" fill="#fff" opacity="0.8"/>
+<path d="M4 14 Q6 11 8 14 Q6 16 4 14 Z M12 8 Q14 5 16 8 Q14 10 12 8 Z" fill="#E8304E" opacity="0.7"/>
+</svg>

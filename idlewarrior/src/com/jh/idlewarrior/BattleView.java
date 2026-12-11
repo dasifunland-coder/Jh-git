@@ -277,7 +277,8 @@ public class BattleView extends View {
 
     /** 파티 동료: 전사 뒤쪽 줄에 조금 작게 서서 각자 싸운다. */
     private void ally(Canvas c, GameState s, int i, double t) {
-        final float k = 0.46f, x = GameState.allyX(i), gy = GROUND - 9;
+        // 몬스터 무리에 가려지지 않도록 한 단 높은 뒷줄에 선다
+        final float k = 0.46f, x = GameState.allyX(i), gy = GROUND - 17;
         float left = x - 45 * k, top = gy + 2 - 92 * k;
         float bob = (float) Math.sin(t * 3 + i * 2) * 1f;
         c.save();

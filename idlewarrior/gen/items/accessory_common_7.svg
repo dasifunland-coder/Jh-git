@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="st" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#e2e4ea"/><stop offset="1" stop-color="#8a8e9a"/></radialGradient>
+<radialGradient id="fc" cx="0.45" cy="0.4" r="0.7"><stop offset="0" stop-color="#fbf6e6"/><stop offset="1" stop-color="#ddd3b8"/></radialGradient>
+</defs>
+<path d="M42 26 C26 2, 74 2, 58 26" fill="none" stroke="#2B2540" stroke-width="8" stroke-linecap="round"/>
+<path d="M42 26 C26 2, 74 2, 58 26" fill="none" stroke="#9a6a44" stroke-width="4" stroke-linecap="round"/>
+<circle cx="50" cy="18" r="6" fill="none" stroke="#2B2540" stroke-width="6"/>
+<circle cx="50" cy="18" r="6" fill="none" stroke="#b8bcc6" stroke-width="2.5"/>
+<rect x="43" y="20" width="14" height="9" rx="3" fill="url(#st)" stroke="#2B2540" stroke-width="2"/>
+<circle cx="50" cy="58" r="34" fill="url(#st)" stroke="#2B2540" stroke-width="2.5"/>
+<circle cx="50" cy="58" r="28" fill="#6f7380" stroke="#2B2540" stroke-width="2"/>
+<circle cx="50" cy="58" r="25" fill="url(#fc)" stroke="#2B2540" stroke-width="1.5"/>
+<g stroke="#2B2540" stroke-width="2" stroke-linecap="round">
+<line x1="50" y1="35" x2="50" y2="39"/><line x1="50" y1="77" x2="50" y2="81"/>
+<line x1="27" y1="58" x2="31" y2="58"/><line x1="69" y1="58" x2="73" y2="58"/>
+</g>
+<g stroke="#8a8270" stroke-width="1.5" stroke-linecap="round">
+<line x1="34" y1="42" x2="36" y2="44"/><line x1="66" y1="42" x2="64" y2="44"/>
+<line x1="34" y1="74" x2="36" y2="72"/><line x1="66" y1="74" x2="64" y2="72"/>
+</g>
+<polygon points="50,38 56,58 44,58" fill="#d9534a" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="50,78 56,58 44,58" fill="#c9ccd4" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="50" cy="58" r="3.5" fill="#8a8e9a" stroke="#2B2540" stroke-width="1.5"/>
+<path d="M26 46 A27 27 0 0 1 40 32" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+<ellipse cx="40" cy="47" rx="5" ry="3" fill="#ffffff" opacity="0.5" transform="rotate(-35 40 47)"/>
+</svg>

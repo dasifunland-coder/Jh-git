@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="cov" cx="0.4" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#9d6bff"/>
+      <stop offset="1" stop-color="#4a2490"/>
+    </radialGradient>
+    <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6dc"/>
+      <stop offset="1" stop-color="#e8d3a2"/>
+    </linearGradient>
+    <radialGradient id="eye" cx="0.4" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#fffbe0"/>
+      <stop offset="1" stop-color="#ffd84a"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#e3b4ff" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#b46bff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="46" cy="91" rx="36" ry="2.5" fill="#2B2540" opacity="0.25" stroke="none"/>
+    <circle cx="8" cy="18" r="7" fill="url(#glow)" stroke="none"/>
+    <circle cx="90" cy="22" r="6" fill="url(#glow)" stroke="none"/>
+    <!-- speed lines -->
+    <path d="M90,50 L97,50 M88,58 L98,58 M91,66 L96,66" fill="none" stroke="#9d6bff" stroke-width="1.8"/>
+    <!-- feet -->
+    <ellipse cx="26" cy="88.5" rx="7" ry="3.5" fill="#4a2490"/>
+    <ellipse cx="66" cy="88.5" rx="7" ry="3.5" fill="#4a2490"/>
+    <g transform="translate(-6,0)">
+      <!-- spine -->
+      <rect x="76" y="40" width="10" height="46" rx="4" fill="#3a1b72"/>
+      <line x1="78" y1="54" x2="85" y2="54" stroke="#ffd84a" stroke-width="1.6"/>
+      <line x1="78" y1="74" x2="85" y2="74" stroke="#ffd84a" stroke-width="1.6"/>
+      <!-- mouth interior -->
+      <path d="M26,38 L80,68 L80,77 L18,77 Z" fill="#4a1640"/>
+      <!-- tongue lashing -->
+      <path d="M44,74 Q28,66 14,64 Q6,62 5,56 Q8,52 11,57 Q14,61 20,61 Q34,64 46,70 Z" fill="#ff7fa8"/>
+      <!-- bottom teeth -->
+      <path d="M22,73 L26,64 L30,73 Z M33,73 L37,65 L41,73 Z M45,74 L49,66 L53,74 Z M57,74 L60,69 L63,74 Z" fill="#fff"/>
+      <path d="M18,73 L78,74 L78,79 L18,79 Z" fill="url(#pg)"/>
+      <!-- bottom cover -->
+      <rect x="14" y="77" width="70" height="10" rx="4" fill="url(#cov)"/>
+      <!-- bookmark -->
+      <path d="M70,78 L66,86 L70,85 L70,90 L74,80 Z" fill="#e8344e"/>
+      <!-- top jaw opened wide -->
+      <g transform="rotate(16,80,68)">
+        <path d="M24,51 L28,61 L32,54 Z M34,55 L38,65 L42,58 Z M44,58 L48,67 L52,61 Z M54,62 L57,69 L60,64 Z" fill="#fff"/>
+        <path d="M20,46 L78,66 L78,71 L22,52 Z" fill="url(#pg)"/>
+        <path d="M14,32 Q14,24 22,25 L78,40 Q84,42 84,48 L84,62 Q84,68 78,66 L20,46 Q14,44 14,38 Z" fill="url(#cov)"/>
+        <path d="M22,30 L74,44 L74,56 L22,40 Z" fill="none" stroke="#ffd84a" stroke-width="1.4"/>
+        <!-- clasp -->
+        <rect x="11" y="32" width="8" height="10" rx="2" fill="#ffd84a"/>
+        <circle cx="15" cy="37" r="1.5" fill="#2B2540" stroke="none"/>
+        <!-- angry eye -->
+        <circle cx="45" cy="41" r="8.5" fill="url(#eye)"/>
+        <ellipse cx="41" cy="42" rx="2.6" ry="4.6" fill="#2B2540"/>
+        <circle cx="40" cy="40" r="1.1" fill="#fff" stroke="none"/>
+        <path d="M36.5,36 Q45,31 53.5,38 L53.5,33 L36.5,30 Z" fill="#6a3bc0" stroke="none"/>
+        <path d="M34,28 L56,39" fill="none" stroke-width="2.8"/>
+      </g>
+    </g>
+    <!-- broken chain flying -->
+    <ellipse cx="12" cy="38" rx="3" ry="2" fill="none" stroke="#9aa0b8" stroke-width="2.2"/>
+    <ellipse cx="6" cy="34" rx="2" ry="3" fill="none" stroke="#9aa0b8" stroke-width="2.2"/>
+    <!-- magic sparks -->
+    <path d="M8,14 L9,17 L12,18 L9,19 L8,22 L7,19 L4,18 L7,17 Z" fill="#f3d0ff" stroke-width="1.2"/>
+    <path d="M90,18 L91,21 L94,22 L91,23 L90,26 L89,23 L86,22 L89,21 Z" fill="#f3d0ff" stroke-width="1.2"/>
+    <circle cx="26" cy="8" r="2" fill="#c89bff" stroke-width="1.2"/>
+    <circle cx="70" cy="14" r="1.6" fill="#c89bff" stroke-width="1.2"/>
+  </g>
+</svg>

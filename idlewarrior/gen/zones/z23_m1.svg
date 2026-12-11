@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="body" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#a77bf0"/>
+      <stop offset="0.6" stop-color="#6b3fc0"/>
+      <stop offset="1" stop-color="#3f2380"/>
+    </radialGradient>
+    <radialGradient id="eye" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff8b0"/>
+      <stop offset="0.6" stop-color="#ffd23f"/>
+      <stop offset="1" stop-color="#ff8a1f"/>
+    </radialGradient>
+    <linearGradient id="rift" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.4" stop-color="#ff6fe0"/>
+      <stop offset="1" stop-color="#4de8ff"/>
+    </linearGradient>
+    <linearGradient id="horn" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#3a2a5c"/>
+      <stop offset="1" stop-color="#ff6fe0"/>
+    </linearGradient>
+    <radialGradient id="wing" cx="0.3" cy="0.6" r="0.8">
+      <stop offset="0" stop-color="#ff6fe0"/>
+      <stop offset="1" stop-color="#4a2a8a"/>
+    </radialGradient>
+  </defs>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tail -->
+    <path d="M72 76 Q88 76 88 62 Q88 52 82 48" fill="none" stroke="#2B2540" stroke-width="7"/>
+    <path d="M72 76 Q88 76 88 62 Q88 52 82 48" fill="none" stroke="#6b3fc0" stroke-width="3.5"/>
+    <polygon points="82,48 76,42 86,40 92,34 90,46" fill="url(#rift)"/>
+    <!-- wing -->
+    <path d="M70 46 Q80 28 94 30 Q88 36 90 40 Q84 40 84 46 Q78 44 74 52 Z" fill="url(#wing)"/>
+    <!-- back arm -->
+    <path d="M72 64 Q80 62 80 70 Q78 74 72 72 Z" fill="#5a33a8"/>
+    <!-- feet -->
+    <ellipse cx="42" cy="88.5" rx="7" ry="3.5" fill="#4a2a8a"/>
+    <ellipse cx="62" cy="88.5" rx="7" ry="3.5" fill="#4a2a8a"/>
+    <!-- horns -->
+    <path d="M36 44 Q26 36 28 20 Q34 30 44 38 Z" fill="url(#horn)"/>
+    <path d="M62 40 Q68 30 74 18 Q78 32 70 44 Z" fill="url(#horn)"/>
+    <!-- body -->
+    <path d="M52 36 Q78 36 78 62 Q78 87 52 87 Q26 87 26 62 Q26 36 52 36 Z" fill="url(#body)"/>
+    <!-- belly rift -->
+    <path d="M60 62 L56 68 L61 72 L55 78 L59 84 L64 77 L60 72 L65 67 Z" fill="url(#rift)" stroke-width="1.5"/>
+    <!-- forehead eye -->
+    <ellipse cx="50" cy="44" rx="3" ry="2.6" fill="url(#eye)" stroke-width="1.5"/>
+    <ellipse cx="49.3" cy="44" rx="0.8" ry="1.8" fill="#2B2540" stroke="none"/>
+    <!-- main eyes -->
+    <ellipse cx="38" cy="55" rx="7" ry="7.5" fill="url(#eye)"/>
+    <ellipse cx="36" cy="55.5" rx="2" ry="4.5" fill="#2B2540" stroke="none"/>
+    <circle cx="39.5" cy="52" r="1.6" fill="#fff" stroke="none"/>
+    <ellipse cx="54" cy="54" rx="5.5" ry="6" fill="url(#eye)"/>
+    <ellipse cx="52.5" cy="54.5" rx="1.6" ry="3.6" fill="#2B2540" stroke="none"/>
+    <circle cx="55.3" cy="51.8" r="1.2" fill="#fff" stroke="none"/>
+    <!-- angry brows -->
+    <path d="M31 46 L43 49" fill="none"/>
+    <path d="M49 48 L59 46" fill="none"/>
+    <!-- mouth -->
+    <path d="M31 66 Q40 73 50 67 Q41 70 31 66 Z" fill="#2B2540"/>
+    <polygon points="35,67.5 37,71 38.5,68.5" fill="#fff" stroke-width="1"/>
+    <polygon points="44,69 45.5,72 47,68.5" fill="#fff" stroke-width="1"/>
+    <!-- front arm with claws -->
+    <path d="M34 72 Q26 70 22 74 Q22 80 30 80 Q36 78 34 72 Z" fill="#7a4cd0"/>
+    <path d="M22 74 L17 72 M22 77 L16 77 M23 80 L18 82" fill="none"/>
+    <!-- floating chaos shards -->
+    <polygon points="14,44 18,38 21,45 17,49" fill="url(#rift)" stroke-width="1.5"/>
+    <polygon points="10,60 13,56 15,61 12,64" fill="#4de8ff" stroke-width="1.5"/>
+    <polygon points="20,28 23,25 24,30" fill="#ff6fe0" stroke-width="1.5"/>
+  </g>
+</svg>

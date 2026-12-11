@@ -1,0 +1,47 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="b" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#E8F4FF"/><stop offset="0.5" stop-color="#9FC8F2"/><stop offset="1" stop-color="#6A79D6"/></radialGradient>
+<linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBE6FF"/><stop offset="0.5" stop-color="#C79BF2"/><stop offset="1" stop-color="#7D5BD0"/></linearGradient>
+<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E8AA8"/><stop offset="1" stop-color="#5E5878"/></linearGradient>
+</defs>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="48" cy="92" rx="34" ry="3.5" fill="#2B2540" opacity="0.2" stroke="none"/>
+<path d="M60 72 L72 70 L84 88 Q78 93 70 91 Z" fill="url(#s)"/>
+<path d="M30 74 L44 74 L36 90 Q26 93 18 90 Z" fill="url(#s)"/>
+<g transform="translate(-6 2) rotate(-12 50 60)">
+<path d="M72 44 Q88 36 90 24 L86 18 Q78 18 76 26 L70 36 Z" fill="url(#s)"/>
+<polygon points="82,20 86,10 94,12 92,22" fill="url(#c)"/>
+<path d="M26 32 Q50 20 74 32 Q82 52 74 74 Q50 82 28 74 Q20 52 26 32 Z" fill="url(#b)"/>
+<polygon points="40,28 44,8 50,26" fill="url(#c)"/>
+<polygon points="50,26 58,4 62,28" fill="url(#c)"/>
+<polygon points="62,28 72,14 72,32" fill="url(#c)"/>
+<polygon points="66,56 76,50 74,64" fill="url(#c)"/>
+<path d="M30 50 Q38 44 46 48 Q44 58 34 58 Q28 56 30 50 Z" fill="#E8F4FF" stroke="none" opacity="0.5"/>
+<path d="M30 40 Q42 34 58 40 L56 52 Q44 56 32 52 Z" fill="#3B3360"/>
+<ellipse cx="38" cy="46" rx="4.5" ry="3.2" fill="#7FF6FF"/>
+<ellipse cx="51" cy="46" rx="4.5" ry="3.2" fill="#7FF6FF"/>
+<circle cx="37" cy="45.5" r="1.3" fill="#FFFFFF" stroke="none"/>
+<circle cx="50" cy="45.5" r="1.3" fill="#FFFFFF" stroke="none"/>
+<line x1="32" y1="39" x2="42" y2="44"/>
+<line x1="57" y1="39" x2="47" y2="44"/>
+<path d="M36 58 Q44 55 52 58 Q50 68 44 68 Q38 68 36 58 Z" fill="#3B3360"/>
+<polygon points="39,58 41,61 43,57.5" fill="#FFFFFF" stroke="none"/>
+<polygon points="45,57.5 47,61 49,58" fill="#FFFFFF" stroke="none"/>
+<path d="M40 66 Q44 63 48 66" fill="none" stroke="#C79BF2" stroke-width="1.5"/>
+<line x1="58" y1="62" x2="64" y2="58" stroke="#5B6FC8" stroke-width="1.5"/>
+<line x1="32" y1="68" x2="38" y2="72" stroke="#5B6FC8" stroke-width="1.5"/>
+</g>
+<path d="M26 50 Q16 46 10 50 L10 58 Q18 62 26 60 Z" fill="url(#s)"/>
+<polygon points="1,48 10,44 15,52 11,62 3,62" fill="url(#c)"/>
+<line x1="4" y1="51" x2="10" y2="48" stroke="#FFFFFF" stroke-width="1.5"/>
+<line x1="2" y1="40" x2="10" y2="38" stroke="#9FC8F2" stroke-width="1.5"/>
+<line x1="1" y1="68" x2="9" y2="70" stroke="#9FC8F2" stroke-width="1.5"/>
+<line x1="20" y1="36" x2="26" y2="32" stroke="#9FC8F2" stroke-width="1.5"/>
+</g>
+<g fill="#FFFFFF" stroke="none">
+<polygon points="37,13 39,21 37,21"/>
+<polygon points="50,9 52,17 50,17"/>
+<circle cx="18" cy="28" r="1.5"/>
+<circle cx="80" cy="44" r="1.2"/>
+</g>
+</svg>

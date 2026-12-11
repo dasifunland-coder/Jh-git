@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="body" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#8A6BD8"/>
+      <stop offset="1" stop-color="#4E3A92"/>
+    </radialGradient>
+    <radialGradient id="orb" cx="0.4" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.4" stop-color="#7FF3FF"/>
+      <stop offset="1" stop-color="#2E8BD8"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#7FF3FF" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#7FF3FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C25BD6"/>
+      <stop offset="1" stop-color="#6A2E8F"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="50" cy="92" rx="26" ry="3.5" fill="#2B2540" opacity="0.25"/>
+  <!-- tail whipping back -->
+  <path d="M70 80 Q90 82 94 68 Q96 58 90 52" fill="none" stroke="#2B2540" stroke-width="7" stroke-linecap="round"/>
+  <path d="M70 80 Q90 82 94 68 Q96 58 90 52" fill="none" stroke="#5A44A3" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="89" cy="51" r="4.5" fill="url(#orb)" stroke="#2B2540" stroke-width="2"/>
+  <!-- wings flared back -->
+  <path d="M64 50 Q76 28 96 28 Q89 36 92 42 Q84 42 84 50 Q77 47 70 58 Z" fill="url(#wing)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <!-- body leaning forward -->
+  <path d="M32 70 Q34 54 52 56 Q72 58 72 76 Q72 90 60 91 L42 91 Q32 88 32 70 Z" fill="url(#body)" stroke="#2B2540" stroke-width="2"/>
+  <ellipse cx="49" cy="76" rx="9" ry="9" fill="#B9A3F0"/>
+  <!-- feet: front planted forward, back pushing -->
+  <ellipse cx="38" cy="90" rx="6.5" ry="3" fill="#6A50B8" stroke="#2B2540" stroke-width="2"/>
+  <ellipse cx="64" cy="90" rx="6" ry="3" fill="#6A50B8" stroke="#2B2540" stroke-width="2" transform="rotate(-12 64 90)"/>
+  <!-- ears swept back -->
+  <path d="M28 38 L28 14 L42 30 Z" fill="url(#body)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M29 33 L29.5 21 L37 30 Z" fill="#E59BE0"/>
+  <path d="M52 30 L72 16 L68 38 Z" fill="url(#body)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M57 30 L69 21 L66 34 Z" fill="#E59BE0"/>
+  <!-- head tilted forward -->
+  <g transform="rotate(-8 44 48)">
+    <ellipse cx="44" cy="48" rx="23" ry="19" fill="url(#body)" stroke="#2B2540" stroke-width="2"/>
+    <!-- rune glowing -->
+    <path d="M41 31 L44 36 L47 31 M44 36 L44 40" fill="none" stroke="#7FF3FF" stroke-width="2" stroke-linecap="round"/>
+    <!-- eyes, fierce -->
+    <ellipse cx="32" cy="48" rx="5.5" ry="5.5" fill="#FFF6A8" stroke="#2B2540" stroke-width="2"/>
+    <ellipse cx="49" cy="48" rx="5.5" ry="5.5" fill="#FFF6A8" stroke="#2B2540" stroke-width="2"/>
+    <ellipse cx="30.5" cy="49" rx="2" ry="3.4" fill="#2B2540"/>
+    <ellipse cx="47.5" cy="49" rx="2" ry="3.4" fill="#2B2540"/>
+    <circle cx="31.5" cy="47" r="0.9" fill="#FFFFFF"/>
+    <circle cx="48.5" cy="47" r="0.9" fill="#FFFFFF"/>
+    <path d="M25 40 L38 45" stroke="#2B2540" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M56 40 L43 45" stroke="#2B2540" stroke-width="2.4" stroke-linecap="round"/>
+    <!-- open roaring mouth -->
+    <path d="M32 56 Q38 55 44 56 Q43 64 38 64 Q33 64 32 56 Z" fill="#7A2246" stroke="#2B2540" stroke-width="1.8" stroke-linejoin="round"/>
+    <ellipse cx="38" cy="61.5" rx="3" ry="1.6" fill="#E57AA8"/>
+    <polygon points="33.5,56.2 35,59.5 36.5,56.2" fill="#FFFFFF" stroke="#2B2540" stroke-width="1"/>
+    <polygon points="40,56.2 41.5,59.5 43,56.2" fill="#FFFFFF" stroke="#2B2540" stroke-width="1"/>
+    <ellipse cx="25" cy="54" rx="3" ry="1.8" fill="#E59BE0" opacity="0.7"/>
+  </g>
+  <!-- collar gem -->
+  <path d="M32 63 Q46 68 64 62" fill="none" stroke="#2B2540" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M32 63 Q46 68 64 62" fill="none" stroke="#D84E8E" stroke-width="2" stroke-linecap="round"/>
+  <polygon points="47,63 51,67 47,71 43,67" fill="#7FF3FF" stroke="#2B2540" stroke-width="1.6"/>
+  <!-- mana blast thrust forward -->
+  <path d="M2 62 Q8 66 4 70 Q9 72 3 78" fill="none" stroke="#7FF3FF" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="12" cy="70" r="15" fill="url(#glow)"/>
+  <circle cx="13" cy="70" r="8.5" fill="url(#orb)" stroke="#2B2540" stroke-width="2"/>
+  <path d="M8.5 70 Q9.5 64.5 14 65.5 Q17.5 66.5 16.5 70 Q15.5 72 13 71" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M3 58 L6 61 M1 72 L4.5 71 M14 55 L14 58.5 M3 82 L6 79" stroke="#7FF3FF" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- speed lines -->
+  <path d="M78 66 L88 66 M76 72 L84 72" stroke="#B9A3F0" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/>
+  <!-- paw thrust out -->
+  <ellipse cx="24" cy="71" rx="5.5" ry="4" fill="#7A5CCB" stroke="#2B2540" stroke-width="2"/>
+  <!-- sparkles -->
+  <path d="M10 34 L11.5 38 L15.5 39.5 L11.5 41 L10 45 L8.5 41 L4.5 39.5 L8.5 38 Z" fill="#FFF6A8" stroke="#2B2540" stroke-width="1.2" stroke-linejoin="round"/>
+  <circle cx="80" cy="20" r="1.8" fill="#7FF3FF"/>
+</svg>

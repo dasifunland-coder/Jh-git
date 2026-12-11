@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="robe" cx="0.4" cy="0.3" r="0.8"><stop offset="0" stop-color="#B0283A"/><stop offset="1" stop-color="#5E1020"/></radialGradient>
+<radialGradient id="hood" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#3E2E52"/><stop offset="1" stop-color="#1E1630"/></radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#C98A2A"/></linearGradient>
+<radialGradient id="eye" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFF4C0"/><stop offset="1" stop-color="#FF5A3A"/></radialGradient>
+</defs>
+<ellipse cx="54" cy="92" rx="26" ry="4" fill="#2B2540" opacity="0.25"/>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<!-- feet -->
+<ellipse cx="46" cy="90" rx="7" ry="3.5" fill="#2B2540"/>
+<ellipse cx="62" cy="90" rx="7" ry="3.5" fill="#2B2540"/>
+<g transform="rotate(9 54 90)">
+<!-- cape back, fluttering -->
+<path d="M64 40 Q86 50 84 86 L68 89 Z" fill="#3A0C18"/>
+<!-- robe -->
+<path d="M38 48 Q32 70 32 89 L74 89 Q74 70 68 48 Z" fill="url(#robe)"/>
+<path d="M53 50 L53 89" fill="none" stroke="#E2B04A" stroke-width="3"/>
+<rect x="36" y="62" width="34" height="5" rx="2" fill="#2B2540"/>
+<rect x="49" y="61" width="8" height="7" rx="1.5" fill="url(#gold)"/>
+<!-- collar -->
+<path d="M36 47 Q53 56 70 47 L68 54 Q53 61 38 54 Z" fill="url(#gold)"/>
+<!-- staff tilted back -->
+<g transform="rotate(14 72 60)">
+<line x1="72" y1="86" x2="72" y2="36" stroke="#2B2540" stroke-width="5"/>
+<line x1="72" y1="86" x2="72" y2="36" stroke="#6B4A2A" stroke-width="2.5"/>
+<path d="M72 18 L72 38 M65 25 L79 25" fill="none" stroke="#2B2540" stroke-width="6"/>
+<path d="M72 18 L72 38 M65 25 L79 25" fill="none" stroke="url(#gold)" stroke-width="3"/>
+<circle cx="72" cy="25" r="2.5" fill="#E03048"/>
+</g>
+<circle cx="72" cy="58" r="5" fill="#F0D6C0"/>
+<!-- head, tilted back further -->
+<g transform="rotate(8 50 50) translate(2 1)">
+<path d="M26 40 Q24 12 50 10 Q72 10 70 38 Q70 50 50 52 Q28 52 26 40 Z" fill="url(#hood)"/>
+<path d="M50 10 L48 2 L56 10 Z" fill="url(#hood)"/>
+<path d="M31 38 Q30 22 46 21 Q60 22 59 38 Q56 47 45 47 Q33 47 31 38 Z" fill="#120C1E"/>
+<!-- squeezed eyes > < -->
+<path d="M35 31 L41 34.5 L35 38" fill="none" stroke="#FF5A3A" stroke-width="3.2"/>
+<path d="M53 31 L47 34.5 L53 38" fill="none" stroke="#FF5A3A" stroke-width="3.2"/>
+<path d="M35 31 L41 34.5 L35 38" fill="none" stroke="#FFF4C0" stroke-width="1.3"/>
+<path d="M53 31 L47 34.5 L53 38" fill="none" stroke="#FFF4C0" stroke-width="1.3"/>
+<!-- worried brows -->
+<path d="M33 26 L41 28.5 M47 28.5 L55 26" fill="none" stroke="#E03048" stroke-width="2.5"/>
+<!-- wobbly mouth -->
+<path d="M40 42 Q42 40 44 42 Q46 44 48 42" fill="none" stroke="#FF5A3A" stroke-width="1.5"/>
+<path d="M62 18 L62 26 M59 21 L65 21" fill="none" stroke="#E2B04A" stroke-width="1.8"/>
+<path d="M30 24 Q34 16 44 14" fill="none" stroke="#6A5A85" stroke-width="1.5"/>
+</g>
+<!-- front arm flung up -->
+<path d="M40 52 Q30 48 27 40" fill="none" stroke="#2B2540" stroke-width="9"/>
+<path d="M40 52 Q30 48 27 40" fill="none" stroke="#8E1E2E" stroke-width="5"/>
+<circle cx="26" cy="38" r="4" fill="#F0D6C0"/>
+</g>
+<!-- censer swinging -->
+<path d="M23 40 Q16 42 13 48" fill="none" stroke="#7A6A8A" stroke-width="1.5"/>
+<g transform="rotate(25 13 48) translate(-1 -27)">
+<path d="M14 75 L10 80 L12 88 L20 88 L22 80 L18 75 Z" fill="url(#gold)"/>
+<line x1="11" y1="82" x2="21" y2="82" stroke-width="1.5"/>
+</g>
+</g>
+<!-- sputtering flame -->
+<path d="M8 50 Q5 46 8 43 Q9 46 11 46 Q12 44 13 46 Q12 49 10 50 Z" fill="#FF6A3A" stroke="#2B2540" stroke-width="1.2"/>
+<!-- impact stars -->
+<polygon transform="translate(20 20)" points="0,-5 1.2,-1.6 4.8,-1.5 1.9,0.6 2.9,4 0,2 -2.9,4 -1.9,0.6 -4.8,-1.5 -1.2,-1.6" fill="#FFE08A" stroke="#2B2540" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon transform="translate(12 31) scale(0.7)" points="0,-5 1.2,-1.6 4.8,-1.5 1.9,0.6 2.9,4 0,2 -2.9,4 -1.9,0.6 -4.8,-1.5 -1.2,-1.6" fill="#FFE08A" stroke="#2B2540" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon transform="translate(32 8) scale(0.6)" points="0,-5 1.2,-1.6 4.8,-1.5 1.9,0.6 2.9,4 0,2 -2.9,4 -1.9,0.6 -4.8,-1.5 -1.2,-1.6" fill="#FFE08A" stroke="#2B2540" stroke-width="1.8" stroke-linejoin="round"/>
+<!-- sweat drop -->
+<path d="M80 14 Q84 20 82 23 Q80 25.5 78 23 Q76 20 80 14 Z" fill="#8FD3FF" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="79" cy="21.5" r="0.8" fill="#fff"/>
+</svg>

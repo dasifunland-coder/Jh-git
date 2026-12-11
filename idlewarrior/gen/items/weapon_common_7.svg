@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#A9825A"/>
+<stop offset="0.5" stop-color="#8A6440"/>
+<stop offset="1" stop-color="#6B4A2E"/>
+</linearGradient>
+<radialGradient id="orb" cx="0.4" cy="0.35" r="0.65">
+<stop offset="0" stop-color="#F2F4F7"/>
+<stop offset="0.6" stop-color="#BFC6CF"/>
+<stop offset="1" stop-color="#8E96A1"/>
+</radialGradient>
+<linearGradient id="leather" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#8C7A68"/>
+<stop offset="1" stop-color="#5E5045"/>
+</linearGradient>
+</defs>
+<ellipse cx="50" cy="92" rx="12" ry="2.5" fill="#2B2540" opacity="0.2"/>
+<path d="M46 34 C45 50 47 62 46 76 C45.5 82 46 88 47 91 L53 91 C54 86 53.5 80 54 74 C55 60 54 48 55 34 Z" fill="url(#wood)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<path d="M54 58 C58 56 60 53 61 50" fill="none" stroke="#2B2540" stroke-width="2" stroke-linecap="round"/>
+<circle cx="61.5" cy="49" r="2" fill="#7FA35A" stroke="#2B2540" stroke-width="1.5"/>
+<path d="M38 28 C34 18 40 8 50 7 C60 8 66 18 62 28 C60 33 56 36 54 36 L46 36 C44 36 40 33 38 28 Z" fill="url(#wood)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<path d="M42 27 C40 20 44 14 50 13.5 C56 14 60 20 58 27 C56 31 53 32 50 32 C47 32 44 31 42 27 Z" fill="#5A3E26" stroke="#2B2540" stroke-width="1.5"/>
+<circle cx="50" cy="23" r="7.5" fill="url(#orb)" stroke="#2B2540" stroke-width="2"/>
+<ellipse cx="47.5" cy="20.5" rx="2.2" ry="1.6" fill="#FFFFFF" opacity="0.85"/>
+<rect x="44" y="40" width="12" height="9" rx="2" fill="url(#leather)" stroke="#2B2540" stroke-width="2"/>
+<line x1="44.5" y1="43.5" x2="55.5" y2="43.5" stroke="#2B2540" stroke-width="1" opacity="0.6"/>
+<line x1="44.5" y1="46" x2="55.5" y2="46" stroke="#2B2540" stroke-width="1" opacity="0.6"/>
+<rect x="45" y="84" width="10" height="5" rx="1.5" fill="#9AA1AB" stroke="#2B2540" stroke-width="2"/>
+<path d="M48 54 C48 64 49 70 48 78" fill="none" stroke="#C9A57C" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+<circle cx="66" cy="16" r="1.5" fill="#D8DDE3" stroke="#2B2540" stroke-width="1"/>
+<circle cx="35" cy="13" r="1.2" fill="#D8DDE3" stroke="#2B2540" stroke-width="1"/>
+</svg>

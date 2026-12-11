@@ -29,6 +29,7 @@ public class RenderTest {
         s.stage = stage; s.boss = boss; s.kills = 4; s.level = stage * 2; s.atkUp = stage * 2; s.hpUp = stage * 3;
         s.topLevel = s.level; s.bestStage = stage;
         if (stage >= 13) s.job = stage % 4;
+        s.ally0 = stage >= 10 ? 3 : 0; s.ally1 = stage >= 25 ? 2 : 0; s.ally2 = stage >= 45 ? 1 : 0;
         for (double t = 0; t < seconds; t += 0.05) s.update(0.05);
         return s;
     }
