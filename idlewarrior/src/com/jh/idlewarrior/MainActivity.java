@@ -20,7 +20,8 @@ public class MainActivity extends Activity {
     private TextView status, overlayBtn, notiBtn, toggleBtn;
     private BattleView preview;
     private LinearLayout dex;
-    private TextView dexHead;
+    private TextView dexHead, resetBtn;
+    private long resetAskedAt;
     private float d;
 
     @Override
@@ -73,6 +74,12 @@ public class MainActivity extends Activity {
                 + "몬스터 무리를 잡으면 보스가 나오고, 보스를 이기면 다음 스테이지로 가요. 화면을 꺼 둬도 최대 8시간치 보상이 쌓이고 스테이지도 올라가요.", 13, 0xFF6B6480, false);
         tip.setGravity(Gravity.CENTER);
         root.addView(tip, lp(-1, 20));
+
+        resetBtn = button(root, 0xFFF3D6D6);
+        resetBtn.setTextSize(13);
+        resetBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { reset(); }
+        });
 
         dexHead = text("", 18, 0xFF2B2540, true);
         root.addView(dexHead, lp(-1, 28));
@@ -127,6 +134,7 @@ public class MainActivity extends Activity {
         notiBtn.setAlpha(notiOk() ? 0.5f : 1f);
         toggleBtn.setText(WarriorService.running ? "전사 숨기기" : "전사 화면에 불러내기");
         toggleBtn.setAlpha(overlay ? 1f : 0.5f);
+        if (resetAskedAt == 0 || android.os.SystemClock.uptimeMillis() - resetAskedAt > 5000) resetBtn.setText("처음부터 다시 하기 (테스트용 초기화)");
         fillDex(s);
     }
 
@@ -156,6 +164,28 @@ public class MainActivity extends Activity {
             row.addView(t, tl);
             dex.addView(row, lp(-1, 6));
         }
+    }
+
+    /** 테스트용 초기화. 되돌릴 수 없으므로 5초 안에 두 번 눌러야 한다. */
+    private void reset() {
+        long now = android.os.SystemClock.uptimeMillis();
+        if (now - resetAskedAt > 5000) {
+            resetAskedAt = now;
+            resetBtn.setText("정말 처음부터 다시 할까요? 레벨·영혼석·업적·도감이 모두 지워져요.\n한 번 더 누르면 초기화합니다");
+            return;
+        }
+        resetAskedAt = 0;
+        // 떠 있는 전사는 옛 기록을 들고 있으므로 내렸다가 새 기록으로 다시 띄운다
+        boolean was = WarriorService.running;
+        Intent i = new Intent(this, WarriorService.class);
+        if (was) { stopService(i); WarriorService.running = false; }
+        Game.reset(this);
+        Game.state(this).update(0);
+        preview.state = Game.state(this);
+        preview.invalidate();
+        if (was && Settings.canDrawOverlays(this)) { startForegroundService(i); WarriorService.running = true; }
+        refresh();
+        status.setText("처음부터 다시 시작했어요! Lv.1 · STAGE 1");
     }
 
     private void toggle() {

@@ -20,16 +20,19 @@ public class MenuPanel extends LinearLayout {
         void close();
     }
 
-    public static final int FEED = 0, CHEER = 1, UP_ATK = 2, UP_HP = 3, UP_CRIT = 4, REBIRTH = 5, UP_SPD = 6, ROAM = 7, SOUND = 8, JOB0 = 10, ALLY0 = 20;
+    public static final int FEED = 0, CHEER = 1, UP_ATK = 2, UP_HP = 3, UP_CRIT = 4, REBIRTH = 5, UP_SPD = 6, ROAM = 7, SOUND = 8, UP_CDMG = 30, UP_GOLD = 31, UP_REGEN = 32, BUYN = 33, ENH0 = 40, JOB0 = 10, ALLY0 = 20;
 
     private final Host host;
     private final float d;
     private final TextView title, gold, stats, care, msg;
     private final TextView feedBtn, cheerBtn, rebirthBtn, rebirthInfo, roamBtn;
-    private final TextView[] upBtn = new TextView[4], item = new TextView[3];
+    private final TextView[] upBtn = new TextView[7], enhBtn = new TextView[3], item = new TextView[3];
     private final ImageView[] icon = new ImageView[3], skill = new ImageView[GameState.SKILL.length];
     private final LinearLayout[] page = new LinearLayout[4];
     private final TextView[] tab = new TextView[4], jobBtn = new TextView[4], allyBtn = new TextView[3];
+    private static final int[] UP_ID = {UP_ATK, UP_HP, UP_CRIT, UP_SPD, UP_CDMG, UP_GOLD, UP_REGEN};
+    private TextView buyBtn, upInfo;
+    private int lastUp;
     private TextView jobInfo, allyInfo, soundBtn, achHead, achList;
     private final TextView[] quest = new TextView[3];
     private final TextView[] skillLabel = new TextView[GameState.SKILL.length];
@@ -107,19 +110,20 @@ public class MenuPanel extends LinearLayout {
         iconTop(cheerBtn, "i_cheer");
         pg.addView(r1, top(4));
 
-        pg.addView(section("훈련 (골드 사용 · 누르고 있으면 계속 올라요)"), top(10));
-        LinearLayout r2 = row();
-        upBtn[0] = button(r2, UP_ATK, 0xFFE3ECFF);
-        upBtn[1] = button(r2, UP_HP, 0xFFE3ECFF);
-        upBtn[2] = button(r2, UP_CRIT, 0xFFE3ECFF);
-        upBtn[3] = button(r2, UP_SPD, 0xFFE3ECFF);
-        iconTop(upBtn[3], "i_spd");
-        int[] upId = {UP_ATK, UP_HP, UP_CRIT, UP_SPD};
-        for (int i = 0; i < 4; i++) holdRepeat(upBtn[i], upId[i]);
-        iconTop(upBtn[0], "i_atk");
-        iconTop(upBtn[1], "i_hp");
-        iconTop(upBtn[2], "i_crit");
+        pg.addView(section("훈련 (누르고 있으면 계속 · 공격과 체력은 25단계마다 ×1.25)"), top(10));
+        LinearLayout r2 = row(), r2b = row();
+        String[] upIcon = {"i_atk", "i_hp", "i_crit", "i_spd", "fx_crit", "i_gold", "fx_heal"};
+        for (int i = 0; i < 7; i++) {
+            upBtn[i] = button(i < 4 ? r2 : r2b, UP_ID[i], 0xFFE3ECFF);
+            iconTop(upBtn[i], upIcon[i]);
+            holdRepeat(upBtn[i], UP_ID[i]);
+        }
+        buyBtn = button(r2b, BUYN, 0xFFFFE9B8);
         pg.addView(r2, top(4));
+        pg.addView(r2b, top(6));
+        upInfo = label(11, 0xFF4A4460, false);
+        upInfo.setMinLines(2);
+        pg.addView(upInfo, top(4));
 
         pg.addView(section("기술 (레벨이 오르면 배우고, 알아서 써요)"), top(10));
         LinearLayout rs = row();
@@ -149,7 +153,7 @@ public class MenuPanel extends LinearLayout {
         jobInfo.setMinLines(2);
         pg.addView(jobInfo, top(4));
 
-        pg.addView(section("파티 (스테이지를 올리면 합류 · 골드로 강화 · 누르고 있으면 계속)"), top(10));
+        pg.addView(section("파티 (차례대로 영입 · 골드로 강화 · 누르고 있으면 계속)"), top(10));
         LinearLayout ra = row();
         for (int i = 0; i < 3; i++) {
             allyBtn[i] = button(ra, ALLY0 + i, 0xFFDFF3E4);
@@ -182,15 +186,19 @@ public class MenuPanel extends LinearLayout {
         roamBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
         pg.addView(rr, top(10));
 
-        pg.addView(section("장비 (더 좋은 것을 주우면 자동으로 바꿔요)"), top(10));
+        pg.addView(section("장비 (자동으로 바꿔 껴요 · 강화는 칸에 남고 실패해도 안 깎여요)"), top(10));
         for (int i = 0; i < 3; i++) {
             item[i] = label(13, 0xFF2B2540, true);
             icon[i] = new ImageView(c);
             LinearLayout ir = row();
             ir.addView(icon[i], new LayoutParams(dp(34), dp(34)));
-            LayoutParams tl = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1);
+            LayoutParams tl = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 3.2f);
             tl.leftMargin = dp(8);
             ir.addView(item[i], tl);
+            enhBtn[i] = button(ir, ENH0 + i, 0xFFFFE9B8);
+            enhBtn[i].setTextSize(11);
+            enhBtn[i].setPadding(dp(2), dp(6), dp(2), dp(6));
+            holdRepeat(enhBtn[i], ENH0 + i);
             pg.addView(ir, top(3));
         }
         LinearLayout rsnd = row();
@@ -243,13 +251,15 @@ public class MenuPanel extends LinearLayout {
         msg.setText(m != null ? m : "열심히 싸우는 중이에요 ⚔️");
         feedBtn.setText("먹이기\n" + GameState.fmt(s.feedCost()) + " G");
         cheerBtn.setText("응원하기\n무료");
-        upBtn[0].setText("공격 " + s.atkUp + "\n" + GameState.fmt(s.upCost(0)) + " G");
-        upBtn[1].setText("체력 " + s.hpUp + "\n" + GameState.fmt(s.upCost(1)) + " G");
-        upBtn[2].setText(s.critUp >= 45 ? "치명타\n최대" : "치명타 " + s.critUp + "\n" + GameState.fmt(s.upCost(2)) + " G");
-        upBtn[3].setText(s.spdUp >= GameState.SPD_MAX ? "속도\n최대" : "속도 " + s.spdUp + "\n" + GameState.fmt(s.upCost(3)) + " G");
-        upBtn[3].setAlpha(s.gold >= s.upCost(3) && s.spdUp < GameState.SPD_MAX ? 1f : 0.45f);
+        for (int i = 0; i < 7; i++) {
+            upBtn[i].setText(s.upMaxed(i) ? GameState.UP[i] + "\n최대" : GameState.UP[i] + " " + s.upLv(i) + "\n" + GameState.fmt(s.upCost(i)) + " G");
+            upBtn[i].setAlpha(!s.upMaxed(i) && s.gold >= s.upCost(i) ? 1f : 0.45f);
+        }
+        buyBtn.setText("한 번에\n" + (s.buyN == 0 ? "최대" : "×" + s.buyN));
+        upInfo.setText(GameState.UP[lastUp] + ": " + s.upInfo(lastUp));
         for (int i = 0; i < 3; i++) {
-            upBtn[i].setAlpha(s.gold >= s.upCost(i) && !(i == 2 && s.critUp >= 45) ? 1f : 0.45f);
+            enhBtn[i].setText(s.itemRarity(i) < 0 ? "강화" : "강화 +" + (s.enh(i) + 1) + "\n" + GameState.fmt(s.enhCost(i)) + "G " + Math.round(s.enhRate(i) * 100) + "%");
+            enhBtn[i].setAlpha(s.itemRarity(i) >= 0 && s.gold >= s.enhCost(i) ? 1f : 0.45f);
             String desc = s.itemDesc(i);
             item[i].setText(s.itemText(i) + (desc.isEmpty() ? "" : "\n" + desc));
             int rar = s.itemRarity(i);
@@ -293,8 +303,8 @@ public class MenuPanel extends LinearLayout {
         StringBuilder ad = new StringBuilder();
         for (int i = 0; i < 3; i++) {
             int lv = s.allyLv(i);
-            allyBtn[i].setText(lv == 0 ? GameState.ALLY[i] + "\n스테이지 " + GameState.ALLY_STAGE[i] : GameState.ALLY[i] + " Lv." + lv + "\n" + GameState.fmt(s.allyCost(i)) + " G");
-            allyBtn[i].setAlpha(lv > 0 && s.gold >= s.allyCost(i) ? 1f : 0.45f);
+            allyBtn[i].setText(lv == 0 ? (s.allyOpen(i) ? GameState.ALLY[i] + " 영입\n" + GameState.fmt(s.allyHire(i)) + " G" : GameState.ALLY[i] + "\n" + s.allyNeed(i)) : GameState.ALLY[i] + " Lv." + lv + "\n" + GameState.fmt(s.allyCost(i)) + " G");
+            allyBtn[i].setAlpha(lv > 0 ? (s.gold >= s.allyCost(i) ? 1f : 0.45f) : s.allyOpen(i) && s.gold >= s.allyHire(i) ? 1f : 0.45f);
             ad.append(i > 0 ? "\n" : "").append(GameState.ALLY[i]).append(": ").append(s.allyDesc(i));
         }
         allyInfo.setText(ad);
@@ -325,6 +335,7 @@ public class MenuPanel extends LinearLayout {
                 int a = e.getActionMasked();
                 if (a == MotionEvent.ACTION_DOWN) {
                     stopHold();
+                    for (int k = 0; k < UP_ID.length; k++) if (UP_ID[k] == id) lastUp = k;
                     host.act(id);
                     holdTask = new Runnable() {
                         @Override public void run() {

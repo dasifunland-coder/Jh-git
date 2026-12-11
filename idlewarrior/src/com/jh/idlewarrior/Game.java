@@ -33,6 +33,19 @@ public final class Game {
         return state;
     }
 
+    /** 테스트용: 모든 진행을 지우고 처음부터 다시 시작한다. 창 위치와 권한 관련 설정은 남긴다. */
+    public static synchronized void reset(Context c) {
+        SharedPreferences p = prefs(c);
+        float px = p.getFloat("px", -1), py = p.getFloat("py", -1);
+        boolean enabled = p.getBoolean("enabled", false), asked = p.getBoolean("askedNoti", false);
+        SharedPreferences.Editor e = p.edit().clear();
+        if (px >= 0) e.putFloat("px", px).putFloat("py", py);
+        e.putBoolean("enabled", enabled).putBoolean("askedNoti", asked).apply();
+        state = new GameState();
+        state.lastSeen = System.currentTimeMillis();
+        save(c);
+    }
+
     public static synchronized void save(Context c) {
         final SharedPreferences.Editor e = prefs(c).edit();
         state(c).save(new GameState.Sink() {

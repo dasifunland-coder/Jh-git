@@ -352,6 +352,13 @@ public class WarriorService extends Service implements MenuPanel.Host {
             case MenuPanel.UP_HP: m = s.upgrade(1); break;
             case MenuPanel.UP_CRIT: m = s.upgrade(2); break;
             case MenuPanel.UP_SPD: m = s.upgrade(3); break;
+            case MenuPanel.UP_CDMG: m = s.upgrade(4); break;
+            case MenuPanel.UP_GOLD: m = s.upgrade(5); break;
+            case MenuPanel.UP_REGEN: m = s.upgrade(6); break;
+            case MenuPanel.BUYN:
+                s.buyN = s.buyN == 1 ? 10 : s.buyN == 10 ? 100 : s.buyN == 100 ? 0 : 1;
+                m = "훈련을 한 번에 " + (s.buyN == 0 ? "살 수 있는 만큼" : s.buyN + "단계씩") + " 올려요";
+                break;
             case MenuPanel.SOUND:
                 s.sound = !s.sound;
                 if (s.sound) loadSounds();
@@ -373,7 +380,8 @@ public class WarriorService extends Service implements MenuPanel.Host {
                 }
                 break;
             default:
-                if (id >= MenuPanel.ALLY0 && id < MenuPanel.ALLY0 + 3) m = s.allyUp(id - MenuPanel.ALLY0);
+                if (id >= MenuPanel.ENH0 && id < MenuPanel.ENH0 + 3) m = s.enhance(id - MenuPanel.ENH0);
+                else if (id >= MenuPanel.ALLY0 && id < MenuPanel.ALLY0 + 3) m = s.allyUp(id - MenuPanel.ALLY0);
                 else if (id >= MenuPanel.JOB0 && id < MenuPanel.JOB0 + 4) m = s.setJob(id - MenuPanel.JOB0);
                 else return;
         }

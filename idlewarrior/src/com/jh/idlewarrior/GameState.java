@@ -69,6 +69,9 @@ public class GameState {
     // 전직과 파티 (환생해도 남는다)
     public int job = -1, topLevel = 1;
     public int ally0, ally1, ally2;   // 동료 레벨. 0이면 아직 합류하지 않았다
+    // 추가 훈련과 장비 강화 (환생하면 초기화)
+    public int critDmgUp, goldUp, regenUp, enhW, enhA, enhC;
+    public int buyN = 1;          // 한 번에 살 훈련 횟수. 0이면 살 수 있는 만큼
     public boolean roam = true;
     public boolean sound;         // 효과음 (다른 앱 위에 떠 있으므로 기본은 꺼짐)
     // 업적·의뢰·도감용 기록
@@ -140,7 +143,7 @@ public class GameState {
         if (gain == 0) return "스테이지 " + REBIRTH_STAGE + "부터 환생할 수 있어요";
         souls += gain;
         rebirths++;
-        level = 1; stage = 1; kills = 0; atkUp = 0; hpUp = 0; critUp = 0; spdUp = 0;
+        level = 1; stage = 1; kills = 0; atkUp = 0; hpUp = 0; critUp = 0; spdUp = 0; critDmgUp = 0; goldUp = 0; regenUp = 0; enhW = enhA = enhC = 0; holdAtk = 0;
         wLv = aLv = cLv = 0; wRar = aRar = cRar = -1;
         gold = 0; exp = 0; boss = false; dead = false;
         hp = maxHp();
@@ -323,7 +326,7 @@ public class GameState {
     // ---------- 파티 ----------
 
     public static final String[] ALLY = {"궁수", "마법사", "사제"};
-    public static final int[] ALLY_STAGE = {10, 25, 45};
+    public static final int[] ALLY_STAGE = {20, 50, 80};
     static final double[] ALLY_COST = {150, 600, 2500};
     public transient double[] allyT = {1, 2, 3}, allyAnim = {-9, -9, -9};
     public transient int[] allyFace = {1, 1, 1};
@@ -333,15 +336,31 @@ public class GameState {
     public double allyCost(int i) { return ALLY_COST[i] * Math.pow(1.16, allyLv(i)); }
     double allyPow(int i) { return 1 + 0.1 * (allyLv(i) - 1); }
 
+    /** 동료는 차례대로 풀린다: 궁수 → 마법사(궁수 Lv.5) → 사제(마법사 Lv.5). 조건이 되면 골드를 내고 영입한다. */
+    public boolean allyOpen(int i) { return bestStage >= ALLY_STAGE[i] && (i == 0 || allyLv(i - 1) >= 5); }
+    public double allyHire(int i) { return ALLY_COST[i] * 5; }
+
+    public String allyNeed(int i) {
+        if (bestStage < ALLY_STAGE[i]) return "스테이지 " + ALLY_STAGE[i];
+        return ALLY[i - 1] + " Lv.5 필요";
+    }
+
     public String allyDesc(int i) {
-        if (allyLv(i) == 0) return "스테이지 " + ALLY_STAGE[i] + " 도달 시 합류";
+        if (allyLv(i) == 0) return allyOpen(i) ? "영입할 수 있어요 (" + fmt(allyHire(i)) + " G)" : allyNeed(i) + (i > 0 && bestStage < ALLY_STAGE[i] ? ", " + ALLY[i - 1] + " Lv.5" : "") + " 조건으로 영입";
         if (i == 0) return "멀리 있는 몬스터를 활로 쏜다 (공격력의 " + Math.round(35 * allyPow(0)) + "%)";
         if (i == 1) return "몬스터 무리를 폭발로 날린다 (공격력의 " + Math.round(60 * allyPow(1)) + "%)";
         return "전사의 체력을 회복시킨다 (" + String.format(java.util.Locale.US, "%.1f", 5 * (1 + 0.06 * (allyLv(2) - 1))) + "%)";
     }
 
     public String allyUp(int i) {
-        if (allyLv(i) == 0) return "스테이지 " + ALLY_STAGE[i] + "에 도달하면 " + ALLY[i] + "가 합류해요";
+        if (allyLv(i) == 0) {
+            if (!allyOpen(i)) return ALLY[i] + " 영입 조건: " + allyNeed(i);
+            if (gold < allyHire(i)) return "골드가 부족해요 (" + fmt(allyHire(i)) + "G 필요)";
+            gold -= allyHire(i);
+            setAlly(i, 1);
+            if (ready) { pop(ALLY[i] + " 합류!", 0xFF7CE0FF, WX, true); fx("fx_levelup", allyX(i), GROUND - 34, 50, 0.9, true, false); sfx |= SFX_GOAL; }
+            return ALLY[i] + "이(가) 파티에 합류했어요! " + allyDesc(i);
+        }
         double c = allyCost(i);
         if (gold < c) return "골드가 부족해요 (" + fmt(c) + "G 필요)";
         gold -= c;
@@ -349,15 +368,10 @@ public class GameState {
         return ALLY[i] + " Lv." + allyLv(i) + "! " + allyDesc(i);
     }
 
-    /** 최고 스테이지에 따라 동료가 합류하고, 각자 알아서 싸운다. */
+    /** 영입한 동료가 각자 알아서 싸운다. */
     private void party(double dt) {
         for (int i = 0; i < 3; i++) {
-            if (allyLv(i) == 0) {
-                if (bestStage < ALLY_STAGE[i]) continue;
-                setAlly(i, 1);
-                pop(ALLY[i] + " 합류!", 0xFF7CE0FF, WX, true);
-                fx("fx_levelup", allyX(i), GROUND - 34, 50, 0.9, true, false);
-            }
+            if (allyLv(i) == 0) continue;
             allyT[i] -= dt;
             if (allyT[i] > 0) continue;
             if (i == 2) {
@@ -419,12 +433,12 @@ public class GameState {
     double levelMult() { return Math.pow(1.03, level - 1); }
 
     public double atk() {
-        return (10 + 3 * (level - 1) + 4 * atkUp) * levelMult() * (1 + itemBonus(wLv, wRar)) * (1 + 0.5 * itemBonus(cLv, cRar)) * hungerMult()
+        return (10 + 3 * (level - 1) + 4 * atkUp) * milestone(atkUp) * levelMult() * (1 + gear(0)) * (1 + 0.5 * gear(2)) * hungerMult()
                 * soulMult() * (1 + petBonus()) * jobAtk() * (time < berserkUntil ? 1.8 : 1);
     }
 
     public double maxHp() {
-        return (120 + 20 * (level - 1) + 30 * hpUp) * levelMult() * (1 + itemBonus(aLv, aRar)) * (1 + 0.5 * itemBonus(cLv, cRar)) * soulMult() * jobHp();
+        return (120 + 20 * (level - 1) + 30 * hpUp) * milestone(hpUp) * levelMult() * (1 + gear(1)) * (1 + 0.5 * gear(2)) * soulMult() * jobHp();
     }
 
     public double critChance() { return 0.05 + 0.01 * critUp + (job == 3 ? 0.02 * tier() : 0); }
@@ -437,11 +451,68 @@ public class GameState {
     /** 1초에 휘두르는 횟수. */
     public double atkSpeed() { return 1 / atkInterval(); }
 
-    public double upCost(int kind) {
-        if (kind == 0) return 10 * Math.pow(1.13, atkUp);
-        if (kind == 1) return 10 * Math.pow(1.13, hpUp);
-        if (kind == 3) return 80 * Math.pow(1.25, spdUp);
-        return 60 * Math.pow(1.3, critUp);
+    // ---------- 훈련 ----------
+    // 방치형 게임에서 흔히 쓰는 짜임새를 따른다: 값은 조금씩, 비용은 곱으로 오르고,
+    // 25단계마다 큰 보너스(마일스톤)가 붙으며, 한 번에 1·10·100·최대치를 살 수 있다.
+
+    public static final String[] UP = {"공격", "체력", "치명타", "속도", "치명 피해", "골드", "회복"};
+    static final int[] UP_MAX = {0, 0, 45, SPD_MAX, 150, 0, 60};          // 0이면 끝이 없다
+    static final double[] UP_BASE = {10, 10, 60, 80, 100, 50, 40}, UP_GROW = {1.13, 1.13, 1.3, 1.25, 1.12, 1.15, 1.15};
+    public static final int MILESTONE = 25;
+
+    /** 공격·체력 훈련은 25단계마다 그 능력치가 1.25배가 된다. */
+    public static double milestone(int lv) { return Math.pow(1.25, lv / MILESTONE); }
+
+    public int upLv(int k) {
+        switch (k) { case 0: return atkUp; case 1: return hpUp; case 2: return critUp; case 3: return spdUp; case 4: return critDmgUp; case 5: return goldUp; default: return regenUp; }
+    }
+
+    private void setUp(int k, int v) {
+        switch (k) { case 0: atkUp = v; break; case 1: hpUp = v; break; case 2: critUp = v; break; case 3: spdUp = v; break; case 4: critDmgUp = v; break; case 5: goldUp = v; break; default: regenUp = v; }
+    }
+
+    public boolean upMaxed(int k) { return UP_MAX[k] > 0 && upLv(k) >= UP_MAX[k]; }
+
+    public double upCost(int kind) { return UP_BASE[kind] * Math.pow(UP_GROW[kind], upLv(kind)); }
+
+    /** 지금 효과를 한 줄로. */
+    public String upInfo(int k) {
+        switch (k) {
+            case 0: return "공격력 +" + 4 * atkUp + (atkUp >= MILESTONE ? " ×" + String.format(java.util.Locale.US, "%.2f", milestone(atkUp)) : "") + " · " + (atkUp / MILESTONE + 1) * MILESTONE + "단계에 ×1.25";
+            case 1: return "체력 +" + 30 * hpUp + (hpUp >= MILESTONE ? " ×" + String.format(java.util.Locale.US, "%.2f", milestone(hpUp)) : "") + " · " + (hpUp / MILESTONE + 1) * MILESTONE + "단계에 ×1.25";
+            case 2: return "치명타 확률 " + Math.round(critChance() * 100) + "%";
+            case 3: return "공격속도 +" + 3 * spdUp + "%";
+            case 4: return "치명타 피해 " + Math.round(critMult() * 100) + "%";
+            case 5: return "골드 획득 +" + 2 * goldUp + "%";
+            default: return "1초마다 체력 " + String.format(java.util.Locale.US, "%.2f", 0.05 * regenUp) + "% 회복";
+        }
+    }
+
+    public double critMult() { return 2 + 0.02 * critDmgUp; }
+    public double goldMult() { return 1 + 0.02 * goldUp; }
+
+    // ---------- 장비 강화 ----------
+    // 칸(무기·갑옷·장신구)에 붙는 강화라서 더 좋은 장비로 바뀌어도 강화는 남는다. 실패하면 골드만 사라지고 단계는 내려가지 않는다.
+
+    public int enh(int slot) { return slot == 0 ? enhW : slot == 1 ? enhA : enhC; }
+    public double enhCost(int slot) { return 300 * Math.pow(1.3, enh(slot)); }
+    public double enhRate(int slot) { return enh(slot) < 5 ? 1 : Math.max(0.3, 1 - 0.1 * (enh(slot) - 4)); }
+
+    /** 강화를 반영한 장비 보너스. 강화 한 단계마다 장비 효과가 10%씩 커진다. */
+    double gear(int slot) {
+        return (slot == 0 ? itemBonus(wLv, wRar) : slot == 1 ? itemBonus(aLv, aRar) : itemBonus(cLv, cRar)) * (1 + 0.1 * enh(slot));
+    }
+
+    public String enhance(int slot) {
+        if (itemRarity(slot) < 0) return SLOT[slot] + "이(가) 없어요. 장비를 주운 뒤에 강화할 수 있어요";
+        double c = enhCost(slot);
+        if (gold < c) return "골드가 부족해요 (" + fmt(c) + "G 필요)";
+        gold -= c;
+        upgrades++;
+        if (rnd.nextDouble() >= enhRate(slot)) return SLOT[slot] + " 강화 실패… (단계는 그대로예요)";
+        if (slot == 0) enhW++; else if (slot == 1) enhA++; else enhC++;
+        if (ready) { fx("fx_glitter", WX, GROUND - 30, 56, 0.5, false, false); sfx |= SFX_GOAL; }
+        return SLOT[slot] + " +" + enh(slot) + " 강화 성공!";
     }
 
     public double feedCost() { return Math.ceil(goldAt(stage) * 12); }
@@ -577,6 +648,7 @@ public class GameState {
             return;
         }
         if (time - comboAt > 2.5) combo = 0;
+        if (regenUp > 0) hp = Math.min(maxHp(), hp + maxHp() * 0.0005 * regenUp * dt);
 
         // 몬스터가 화면 곳곳에서 나온다
         spawnT -= dt;
@@ -646,7 +718,7 @@ public class GameState {
         if (wT <= 0) {
             wT = atkInterval() / (feverOn() ? 1.8 : 1);
             boolean crit = rnd.nextDouble() < critChance();
-            double dmg = atk() * (0.9 + 0.2 * rnd.nextDouble()) * (crit ? 2 : 1);
+            double dmg = atk() * (0.9 + 0.2 * rnd.nextDouble()) * (crit ? critMult() : 1);
             atkAnim = time;
             swing++;
             if (swing % 3 == 0) {
@@ -856,7 +928,7 @@ public class GameState {
         if (m.minion) { gold += goldAt(stage) * swarmScale(); return; }
         double mm = moodMult() * (feverOn() ? 2 : 1);
         double sw = m.boss ? 1 : swarmScale();
-        double g = goldAt(stage) * (m.boss ? 10 : m.golden ? 12 : 1) * sw * mm * soulMult(), e = expAt(stage) * (m.boss ? 8 : 1) * sw * moodMult();
+        double g = goldAt(stage) * (m.boss ? 10 : m.golden ? 12 : 1) * sw * mm * soulMult() * goldMult(), e = expAt(stage) * (m.boss ? 8 : 1) * sw * moodMult();
         gold += g;
         if (m.boss || m.golden || mons.size() < 6 || rnd.nextInt(3) == 0) pop("+" + fmt(g) + "G", 0xFFFFD34D, (float) m.x, m.golden);
         gainExp(e);
@@ -969,7 +1041,7 @@ public class GameState {
         int n = 0, bossN = 0, startStage = stage;
         while (rem > 1) {
             // 사냥하며 레벨이 오르면 더 멀리 갈 수 있으므로 매번 지금 능력치로 다시 따진다
-            double avg = atk() * mult * (1 + critChance());
+            double avg = atk() * mult * (1 + critChance() * (critMult() - 1));
             // 베기에 함께 맞는 몬스터와 내려찍기, 동료의 몫을 더한 초당 피해
             double dps = avg / atkInterval() * 1.7 * partyMult();
             double hpM = monHpAt(stage) * swarmScale(stage);
@@ -995,7 +1067,7 @@ public class GameState {
                 ee = expAt(stage) * (swarmScale(stage) * need + 8);
                 stage++; stageUps++;
             }
-            g += ge * mm * soulMult(); e += ee * mm;
+            g += ge * mm * soulMult() * goldMult(); e += ee * mm;
             gainExp(ee * mm);
         }
         if (n <= 0) return;
@@ -1042,18 +1114,19 @@ public class GameState {
     }
 
     public String upgrade(int kind) {
-        if (kind == 2 && critUp >= 45) return "치명타는 최대예요!";
-        if (kind == 3 && spdUp >= SPD_MAX) return "공격속도는 최대예요!";
-        double c = upCost(kind);
-        if (gold < c) return "골드가 부족해요 (" + fmt(c) + "G 필요)";
-        gold -= c;
-        upgrades++;
-        if (kind == 0) atkUp++;
-        else if (kind == 1) { hpUp++; hp = Math.min(maxHp(), hp + 30); }
-        else if (kind == 3) spdUp++;
-        else critUp++;
-        if (kind == 3) return "공격속도 훈련 완료!";
-        return kind == 0 ? "공격 훈련 완료!" : kind == 1 ? "체력 훈련 완료!" : "치명타 훈련 완료!";
+        if (upMaxed(kind)) return UP[kind] + " 훈련은 최대예요!";
+        if (gold < upCost(kind)) return "골드가 부족해요 (" + fmt(upCost(kind)) + "G 필요)";
+        int want = buyN == 0 ? 1000 : buyN, done = 0, before = upLv(kind);
+        while (done < want && !upMaxed(kind) && gold >= upCost(kind)) {
+            gold -= upCost(kind);
+            setUp(kind, upLv(kind) + 1);
+            done++;
+        }
+        upgrades += done;
+        if (kind == 1) hp = Math.min(maxHp(), hp + 30 * done);
+        boolean mile = kind <= 1 && upLv(kind) / MILESTONE > before / MILESTONE;
+        if (mile && ready) { flashAt = time; sfx |= SFX_LEVEL; pop(UP[kind] + " " + upLv(kind) / MILESTONE * MILESTONE + "단계! ×1.25", 0xFFFFE14D, WX, true); }
+        return UP[kind] + " 훈련 +" + done + (mile ? " · 마일스톤 달성, ×1.25!" : "") + " · " + upInfo(kind);
     }
 
     public int itemLv(int slot) { return slot == 0 ? wLv : slot == 1 ? aLv : cLv; }
@@ -1062,7 +1135,8 @@ public class GameState {
         int lv = slot == 0 ? wLv : slot == 1 ? aLv : cLv, rar = slot == 0 ? wRar : slot == 1 ? aRar : cRar;
         if (rar < 0) return SLOT[slot] + ": 없음";
         return SLOT[slot] + ": [" + RARITY[rar] + "] " + Items.NAME[slot][rar][lv % 8] + " +" + lv
-                + "  (" + (slot == 0 ? "공격" : slot == 1 ? "체력" : "공격·체력") + " +" + Math.round(itemBonus(lv, rar) * (slot == 2 ? 50 : 100)) + "%)";
+                + (enh(slot) > 0 ? " ★" + enh(slot) : "")
+                + "  (" + (slot == 0 ? "공격" : slot == 1 ? "체력" : "공격·체력") + " +" + Math.round(gear(slot) * (slot == 2 ? 50 : 100)) + "%)";
     }
 
     public String itemDesc(int slot) {
