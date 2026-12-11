@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="glow" cx="50" cy="50" r="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFBE0" stop-opacity="0.9"/>
+      <stop offset="0.5" stop-color="#FFE45C" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#FFC93C" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="star" cx="50" cy="48" r="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFDF0"/>
+      <stop offset="0.45" stop-color="#FFF07A"/>
+      <stop offset="1" stop-color="#FFC42E"/>
+    </radialGradient>
+  </defs>
+  <circle cx="50" cy="50" r="46" fill="url(#glow)"/>
+  <g stroke="#2B2540" stroke-width="2" stroke-linecap="round" opacity="0.7">
+    <line x1="16" y1="16" x2="22" y2="22"/>
+    <line x1="84" y1="16" x2="78" y2="22"/>
+    <line x1="16" y1="84" x2="22" y2="78"/>
+    <line x1="84" y1="84" x2="78" y2="78"/>
+  </g>
+  <polygon points="50,10 55.4,37.1 71.2,28.8 62.9,44.6 90,50 62.9,55.4 71.2,71.2 55.4,62.9 50,90 44.6,62.9 28.8,71.2 37.1,55.4 10,50 37.1,44.6 28.8,28.8 44.6,37.1" fill="url(#star)" stroke="#2B2540" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="50,28 53,42.9 61.7,38.3 57.1,47 72,50 57.1,53 61.7,61.7 53,57.1 50,72 47,57.1 38.3,61.7 42.9,53 28,50 42.9,47 38.3,38.3 47,42.9" fill="#FFFFFF" opacity="0.9" stroke-linejoin="round"/>
+  <circle cx="50" cy="50" r="6" fill="#FFFFFF"/>
+  <ellipse cx="45" cy="44" rx="3" ry="2" fill="#FFFFFF" opacity="0.9"/>
+  <g fill="#FFF3A0" stroke="#2B2540" stroke-width="1.6" stroke-linejoin="round">
+    <polygon points="82,30 83.5,34 87.5,35.5 83.5,37 82,41 80.5,37 76.5,35.5 80.5,34"/>
+    <polygon points="20,66 21.3,69.5 24.8,70.8 21.3,72.1 20,75.6 18.7,72.1 15.2,70.8 18.7,69.5"/>
+  </g>
+  <g fill="#FFFFFF" stroke="#2B2540" stroke-width="1.5">
+    <circle cx="24" cy="32" r="2.5"/>
+    <circle cx="76" cy="70" r="2.5"/>
+  </g>
+  <circle cx="66" cy="16" r="1.8" fill="#FFE45C" opacity="0.8"/>
+  <circle cx="34" cy="85" r="1.8" fill="#FFE45C" opacity="0.8"/>
+</svg>

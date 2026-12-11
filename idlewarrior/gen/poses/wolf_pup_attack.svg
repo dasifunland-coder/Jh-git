@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="fur" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#b3bbdc"/>
+      <stop offset="1" stop-color="#7a83ad"/>
+    </radialGradient>
+    <radialGradient id="head" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#bcc4e4"/>
+      <stop offset="1" stop-color="#8089b4"/>
+    </radialGradient>
+    <linearGradient id="belly" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2f4fb"/>
+      <stop offset="1" stop-color="#d3d8ec"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="52" cy="92" rx="34" ry="3.5" fill="#2B2540" opacity="0.2"/>
+  <g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- speed lines -->
+    <line x1="88" y1="30" x2="97" y2="30" stroke-width="1.6" opacity="0.5"/>
+    <line x1="84" y1="24" x2="94" y2="24" stroke-width="1.6" opacity="0.5"/>
+    <line x1="90" y1="36" x2="97" y2="36" stroke-width="1.6" opacity="0.5"/>
+    <!-- tail (raised, bristling) -->
+    <path d="M72 66 C84 62 92 50 88 32 C86 39 82 40 80 36 C80 44 77 47 74 46 C76 52 72 57 66 60 Z" fill="url(#fur)"/>
+    <path d="M85 38 C85 41 83 43 81 42 C83 40 84 38 85 38 Z" fill="#e6e9f6" stroke="none"/>
+    <!-- back legs (pushing off) -->
+    <path d="M66 74 L70 90 Q71 92 74 92 L79 92 Q81 92 80 89 L74 72 Z" fill="#6c7499"/>
+    <path d="M74 68 L82 89 Q83 92 86 92 L91 92 Q93 92 92 89 L82 68 Z" fill="url(#fur)"/>
+    <!-- body (lunging, tilted down-left) -->
+    <ellipse cx="58" cy="68" rx="20" ry="12.5" fill="url(#fur)" transform="rotate(-12 58 68)"/>
+    <path d="M42 62 Q50 66 49 78 Q43 80 39 74 Z" fill="url(#belly)" stroke="none"/>
+    <!-- front legs (reaching forward) -->
+    <path d="M50 74 L46 90 Q46 92 49 92 L54 92 Q56 92 56 89 L58 76 Z" fill="#6c7499"/>
+    <path d="M36 70 L26 87 Q24 91 28 91.5 L35 92 Q38 92 38 89 L45 74 Z" fill="url(#fur)"/>
+    <line x1="29.5" y1="92" x2="30.5" y2="89"/>
+    <line x1="33" y1="92" x2="34" y2="89"/>
+    <!-- ears (swept back) -->
+    <path d="M30 34 L36 9 L44 28 Z" fill="url(#head)"/>
+    <path d="M46 28 L66 14 L58 38 Z" fill="url(#head)"/>
+    <path d="M32 30 L36 16 L41 27 Z" fill="#f2a6b8" stroke="none"/>
+    <path d="M50 28 L61 20 L56 33 Z" fill="#f2a6b8" stroke="none"/>
+    <!-- head -->
+    <path d="M40 26 C54 26 62 36 60 48 C59 56 56 60 50 63 L54 66 L46 66 L47 69 L38 66 C28 66 20 60 20 50 C20 36 28 26 40 26 Z" fill="url(#head)" transform="rotate(-6 40 46) translate(-3 2)"/>
+    <!-- snout: upper jaw -->
+    <path d="M28 45 C20 41 11 42 9 46 C8 50 12 52 18 52 L30 52 C33 51 33 47 28 45 Z" fill="url(#belly)"/>
+    <!-- open mouth -->
+    <path d="M14 52 L31 52 C32 56 30 60 26 62 C21 63 15 60 14 56 Z" fill="#7a2f45"/>
+    <path d="M19 59 C21 57 25 57 28 59 C26 61 22 62 19 59 Z" fill="#f2a6b8" stroke="none"/>
+    <!-- fangs -->
+    <path d="M16 52 L17.5 56 L19 52 Z" fill="#ffffff" stroke-width="1.2"/>
+    <path d="M25 52 L26.5 56 L28 52 Z" fill="#ffffff" stroke-width="1.2"/>
+    <!-- lower jaw -->
+    <path d="M14 56 C16 62 22 65 27 63 C31 62 33 59 32 55 C31 60 26 62 22 61 C18 60 15 58 14 56 Z" fill="url(#belly)"/>
+    <ellipse cx="10.5" cy="45" rx="3.6" ry="2.6" fill="#2B2540"/>
+    <!-- eyes (narrowed, fierce) -->
+    <ellipse cx="29" cy="39" rx="3.4" ry="3.6" fill="#2B2540"/>
+    <ellipse cx="43" cy="38" rx="3.8" ry="4" fill="#2B2540"/>
+    <circle cx="28" cy="38" r="1.3" fill="#ffffff" stroke="none"/>
+    <circle cx="42" cy="36.8" r="1.5" fill="#ffffff" stroke="none"/>
+    <!-- angry brows -->
+    <path d="M23 31 L33 35.5" fill="none" stroke-width="2.8"/>
+    <path d="M49 30 L39 34.5" fill="none" stroke-width="2.8"/>
+    <!-- cheek blush -->
+    <ellipse cx="48" cy="48" rx="3.5" ry="2" fill="#f2a6b8" stroke="none" opacity="0.7"/>
+    <!-- attack burst -->
+    <path d="M5 38 L2 34" fill="none" stroke-width="1.8"/>
+    <path d="M4 50 L0 50" fill="none" stroke-width="1.8"/>
+    <path d="M6 61 L2 65" fill="none" stroke-width="1.8"/>
+  </g>
+</svg>

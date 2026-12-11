@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="sh" cx="0.45" cy="0.4" r="0.65">
+<stop offset="0" stop-color="#8fd07a"/>
+<stop offset="0.7" stop-color="#4f9a4a"/>
+<stop offset="1" stop-color="#2f6a3a"/>
+</radialGradient>
+<radialGradient id="sc" cx="0.4" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#e3c88a"/>
+<stop offset="1" stop-color="#a87d44"/>
+</radialGradient>
+<radialGradient id="gem" cx="0.4" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#f0d4ff"/>
+<stop offset="0.5" stop-color="#b56cf0"/>
+<stop offset="1" stop-color="#6a2aa8"/>
+</radialGradient>
+<linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#c88cf5"/>
+<stop offset="1" stop-color="#7a3cc0"/>
+</linearGradient>
+</defs>
+<ellipse cx="50" cy="92" rx="30" ry="3.5" fill="#2B2540" opacity="0.25"/>
+<path d="M50 6 C70 6 88 18 89 44 C90 68 72 86 50 91 C28 86 10 68 11 44 C12 18 30 6 50 6Z" fill="url(#rim)" stroke="#2B2540" stroke-width="2.2"/>
+<path d="M50 12 C67 12 83 22 83 44 C83 65 68 80 50 85 C32 80 17 65 17 44 C17 22 33 12 50 12Z" fill="url(#sh)" stroke="#2B2540" stroke-width="2"/>
+<polygon points="50,34 62,41 62,55 50,62 38,55 38,41" fill="url(#sc)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<path d="M50 34 L50 14 M62 41 L76 30 M62 55 L76 66 M50 62 L50 83 M38 55 L24 66 M38 41 L24 30" stroke="#2B2540" stroke-width="2" stroke-linecap="round"/>
+<path d="M34 18 L50 14 L66 18 L76 30 L62 41 L50 34 L38 41 L24 30Z" fill="#c4a36a" opacity="0.5"/>
+<path d="M24 66 L38 55 L50 62 L62 55 L76 66 L66 77 L50 83 L34 77Z" fill="#c4a36a" opacity="0.35"/>
+<path d="M28 26 Q32 20 40 18" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.6"/>
+<circle cx="50" cy="48" r="7" fill="url(#gem)" stroke="#2B2540" stroke-width="2"/>
+<circle cx="47.5" cy="45.5" r="2" fill="#ffffff" opacity="0.85"/>
+<circle cx="50" cy="9.5" r="2.5" fill="url(#gem)" stroke="#2B2540" stroke-width="1.5"/>
+<circle cx="14" cy="44" r="2.5" fill="url(#gem)" stroke="#2B2540" stroke-width="1.5"/>
+<circle cx="86" cy="44" r="2.5" fill="url(#gem)" stroke="#2B2540" stroke-width="1.5"/>
+<path d="M82 14 L83.5 18 L87.5 19.5 L83.5 21 L82 25 L80.5 21 L76.5 19.5 L80.5 18Z" fill="#e2b8ff" stroke="#2B2540" stroke-width="1"/>
+<path d="M18 76 L19 79 L22 80 L19 81 L18 84 L17 81 L14 80 L17 79Z" fill="#e2b8ff" stroke="#2B2540" stroke-width="0.8"/>
+</svg>

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="body" cx="0.4" cy="0.35" r="0.75">
+<stop offset="0" stop-color="#9BDB6A"/>
+<stop offset="0.6" stop-color="#5FAE45"/>
+<stop offset="1" stop-color="#3C7F37"/>
+</radialGradient>
+<linearGradient id="thorn" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#F6E6C0"/>
+<stop offset="1" stop-color="#D99A7A"/>
+</linearGradient>
+<radialGradient id="leaf" cx="0.3" cy="0.3" r="0.8">
+<stop offset="0" stop-color="#B8EE7E"/>
+<stop offset="1" stop-color="#4E9C3E"/>
+</radialGradient>
+</defs>
+<ellipse cx="52" cy="92" rx="26" ry="3.5" fill="#2B2540" opacity="0.25"/>
+<!-- back arm -->
+<path d="M74,66 C84,68 90,62 87,56 C85,52 80,54 82,58" fill="none" stroke="#2B2540" stroke-width="7" stroke-linecap="round"/>
+<path d="M74,66 C84,68 90,62 87,56 C85,52 80,54 82,58" fill="none" stroke="#3C7F37" stroke-width="3.5" stroke-linecap="round"/>
+<!-- roots -->
+<path d="M38,82 C37,89 33,91 27,92 L45,92 C44,89 45,86 46,84 Z" fill="#4E8C3A" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<path d="M58,84 C59,89 63,91 71,92 L54,92 C54,89 53,87 52,85 Z" fill="#4E8C3A" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<!-- thorns on body -->
+<g fill="url(#thorn)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round">
+<polygon points="64,41 75,29 72,46"/>
+<polygon points="76,52 89,50 78,61"/>
+<polygon points="76,70 87,76 72,79"/>
+<polygon points="49,39 53,26 58,39"/>
+<polygon points="34,47 26,40 38,43"/>
+</g>
+<!-- body -->
+<path d="M30,70 C26,52 36,38 54,38 C72,38 80,52 78,68 C76,82 66,88 52,88 C38,88 32,80 30,70 Z" fill="url(#body)" stroke="#2B2540" stroke-width="2.2"/>
+<!-- vine pattern -->
+<path d="M35,79 C46,74 60,81 72,73" fill="none" stroke="#2F6A2E" stroke-width="2" stroke-linecap="round"/>
+<path d="M44,44 C52,48 62,42 71,50" fill="none" stroke="#2F6A2E" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M68,62 C72,64 74,60 72,58" fill="none" stroke="#2F6A2E" stroke-width="1.6" stroke-linecap="round"/>
+<g fill="url(#thorn)" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round">
+<polygon points="62,80 64,85 67,79"/>
+<polygon points="66,47 70,43 70,49"/>
+</g>
+<!-- sprout -->
+<path d="M50,39 C49,34 46,31 42,29" fill="none" stroke="#2B2540" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M50,39 C49,34 46,31 42,29" fill="none" stroke="#4E9C3E" stroke-width="2" stroke-linecap="round"/>
+<path d="M43,30 C36,32 30,28 28,22 C35,20 41,24 43,30 Z" fill="url(#leaf)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<path d="M47,33 C50,27 56,25 61,27 C58,32 52,34 47,33 Z" fill="url(#leaf)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="42" cy="29" r="3" fill="#E85A84" stroke="#2B2540" stroke-width="1.8"/>
+<!-- front arm (whip) -->
+<path d="M34,68 C24,71 15,65 15,55 C15,46 24,44 26,50 C27,54 22,56 20,53" fill="none" stroke="#2B2540" stroke-width="8" stroke-linecap="round"/>
+<path d="M34,68 C24,71 15,65 15,55 C15,46 24,44 26,50 C27,54 22,56 20,53" fill="none" stroke="#6FBF4E" stroke-width="4.2" stroke-linecap="round"/>
+<g fill="url(#thorn)" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round">
+<polygon points="14,58 8,58 13,54"/>
+<polygon points="18,47 15,41 21,45"/>
+<polygon points="24,68 22,74 28,69"/>
+</g>
+<!-- face -->
+<ellipse cx="40" cy="59" rx="5.5" ry="6.5" fill="#FFFFFF" stroke="#2B2540" stroke-width="1.8"/>
+<ellipse cx="54" cy="58" rx="5.5" ry="6.5" fill="#FFFFFF" stroke="#2B2540" stroke-width="1.8"/>
+<circle cx="38" cy="60" r="3.2" fill="#2B2540"/>
+<circle cx="52" cy="59" r="3.2" fill="#2B2540"/>
+<circle cx="37" cy="58.5" r="1.1" fill="#FFFFFF"/>
+<circle cx="51" cy="57.5" r="1.1" fill="#FFFFFF"/>
+<path d="M33,51 L45,54" stroke="#2B2540" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M49,53 L61,49" stroke="#2B2540" stroke-width="2.6" stroke-linecap="round"/>
+<ellipse cx="34" cy="68" rx="3" ry="1.8" fill="#F08AA0" opacity="0.7"/>
+<ellipse cx="60" cy="67" rx="3" ry="1.8" fill="#F08AA0" opacity="0.7"/>
+<path d="M39,70 Q46,76 53,69 Q46,71 39,70 Z" fill="#8A2E4A" stroke="#2B2540" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="41,70.3 42.5,73 43.5,70.6" fill="#FFFFFF"/>
+<polygon points="49,70.4 50,72.8 51.3,69.8" fill="#FFFFFF"/>
+</svg>

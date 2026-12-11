@@ -1,0 +1,49 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%">
+<stop offset="0%" stop-color="#FFD27A" stop-opacity="0.7"/>
+<stop offset="60%" stop-color="#FFB347" stop-opacity="0.25"/>
+<stop offset="100%" stop-color="#FF9A1F" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0%" stop-color="#D9821E"/>
+<stop offset="40%" stop-color="#FFD966"/>
+<stop offset="70%" stop-color="#F7B733"/>
+<stop offset="100%" stop-color="#C96E12"/>
+</linearGradient>
+<radialGradient id="water" cx="45%" cy="40%" r="60%">
+<stop offset="0%" stop-color="#E8FFFF"/>
+<stop offset="60%" stop-color="#6FE3F0"/>
+<stop offset="100%" stop-color="#2FA8D6"/>
+</radialGradient>
+<radialGradient id="gem" cx="40%" cy="35%" r="60%">
+<stop offset="0%" stop-color="#FFE0F0"/>
+<stop offset="100%" stop-color="#E0336B"/>
+</radialGradient>
+</defs>
+<circle cx="50" cy="50" r="46" fill="url(#glow)"/>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M50 8 C44 16 40 22 42 30 C38 28 33 30 32 35 L68 35 C67 30 62 28 58 30 C60 22 56 16 50 8 Z" fill="url(#water)"/>
+<path d="M30 37 C26 33 22 36 24 40 M70 37 C74 33 78 36 76 40" fill="none" stroke="#2FA8D6"/>
+<ellipse cx="50" cy="90" rx="22" ry="4" fill="#C96E12"/>
+<path d="M30 90 C30 84 36 82 50 82 C64 82 70 84 70 90 Z" fill="url(#gold)"/>
+<path d="M44 82 L45 68 L55 68 L56 82 Z" fill="url(#gold)"/>
+<ellipse cx="50" cy="68" rx="9" ry="3.5" fill="url(#gold)"/>
+<path d="M24 36 L76 36 C76 52 66 63 50 63 C34 63 24 52 24 36 Z" fill="url(#gold)"/>
+<ellipse cx="50" cy="36" rx="26" ry="5" fill="url(#water)"/>
+<circle cx="50" cy="49" r="5" fill="url(#gem)"/>
+<path d="M37 49 L41 46 L41 52 Z M63 49 L59 46 L59 52 Z" fill="#FFE9A8"/>
+</g>
+<path d="M30 42 C31 50 35 56 40 59" stroke="#FFF6D0" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M48 14 C46 18 45 22 46 26" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round"/>
+<circle cx="48" cy="47.5" r="1.5" fill="#FFFFFF"/>
+<g fill="#FFF4C2" stroke="#2B2540" stroke-width="1">
+<path d="M17 20 L19 25 L24 27 L19 29 L17 34 L15 29 L10 27 L15 25 Z"/>
+<path d="M83 52 L84.5 56 L88 57 L84.5 58.5 L83 62 L81.5 58.5 L78 57 L81.5 56 Z"/>
+<path d="M80 16 L81 19 L84 20 L81 21 L80 24 L79 21 L76 20 L79 19 Z"/>
+</g>
+<circle cx="18" cy="62" r="1.8" fill="#FFE07A"/>
+<circle cx="70" cy="12" r="1.5" fill="#FFE07A"/>
+<circle cx="35" cy="20" r="1.6" fill="#BFF6FF" stroke="#2B2540" stroke-width="0.8"/>
+<circle cx="65" cy="22" r="1.4" fill="#BFF6FF" stroke="#2B2540" stroke-width="0.8"/>
+</svg>

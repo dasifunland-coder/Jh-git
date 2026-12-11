@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="gem" cx="42%" cy="60%" r="60%">
+<stop offset="0" stop-color="#BFF1FF"/>
+<stop offset="0.45" stop-color="#4FA8F0"/>
+<stop offset="1" stop-color="#1F4FB8"/>
+</radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#FFE89A"/>
+<stop offset="0.5" stop-color="#F2BE45"/>
+<stop offset="1" stop-color="#C98A22"/>
+</linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%">
+<stop offset="0" stop-color="#7FD4FF" stop-opacity="0.55"/>
+<stop offset="1" stop-color="#7FD4FF" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<ellipse cx="50" cy="66" rx="36" ry="30" fill="url(#glow)"/>
+<path d="M50 22 C50 8 64 4 67 12 C69 19 63 24 60 29" fill="none" stroke="#2B2540" stroke-width="6" stroke-linecap="round"/>
+<path d="M50 22 C50 8 64 4 67 12 C69 19 63 24 60 29" fill="none" stroke="url(#gold)" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M50 26 C60 40 74 52 74 68 A24 24 0 0 1 26 68 C26 52 40 40 50 26 Z" fill="url(#gold)" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/>
+<path d="M50 33 C57 44 69 54 69 68 A19 19 0 0 1 31 68 C31 54 43 44 50 33 Z" fill="url(#gem)" stroke="#2B2540" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M50 33 L44 60 L50 87 M50 33 L56 60 L50 87 M31 68 L44 60 L56 60 L69 68" fill="none" stroke="#1B3A8C" stroke-width="1" stroke-opacity="0.45"/>
+<ellipse cx="41" cy="62" rx="4" ry="8" fill="#FFFFFF" opacity="0.7" transform="rotate(20 41 62)"/>
+<circle cx="57" cy="76" r="2" fill="#FFFFFF" opacity="0.6"/>
+<circle cx="50" cy="24" r="5" fill="url(#gold)" stroke="#2B2540" stroke-width="2"/>
+<circle cx="48.5" cy="22.5" r="1.5" fill="#FFF6D0"/>
+<circle cx="50" cy="91" r="1" fill="#2B2540" opacity="0"/>
+<path d="M80 40 L82 45 L87 47 L82 49 L80 54 L78 49 L73 47 L78 45 Z" fill="#9EE3FF" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M20 32 L21.5 36 L25 37.5 L21.5 39 L20 43 L18.5 39 L15 37.5 L18.5 36 Z" fill="#9EE3FF" stroke="#2B2540" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="18" cy="80" r="2.5" fill="#6CC6FF" stroke="#2B2540" stroke-width="1.2"/>
+<circle cx="83" cy="78" r="2" fill="#6CC6FF" stroke="#2B2540" stroke-width="1.2"/>
+</svg>

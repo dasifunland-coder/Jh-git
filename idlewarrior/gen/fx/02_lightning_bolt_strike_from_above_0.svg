@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="g" cx="50%" cy="50%" r="50%">
+<stop offset="0" stop-color="#FFF7B0" stop-opacity="0.9"/>
+<stop offset="0.6" stop-color="#FFD84A" stop-opacity="0.4"/>
+<stop offset="1" stop-color="#FFB020" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFBD0"/>
+<stop offset="0.5" stop-color="#FFE24D"/>
+<stop offset="1" stop-color="#FFB627"/>
+</linearGradient>
+<radialGradient id="c" cx="50%" cy="40%" r="60%">
+<stop offset="0" stop-color="#B8C8FF"/>
+<stop offset="1" stop-color="#6E6A9E"/>
+</radialGradient>
+</defs>
+<ellipse cx="50" cy="88" rx="30" ry="12" fill="url(#g)"/>
+<ellipse cx="50" cy="50" rx="22" ry="40" fill="url(#g)" opacity="0.5"/>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M22 18 Q18 8 30 8 Q34 1 45 4 Q52 -1 60 5 Q72 3 74 12 Q84 13 78 21 Q70 26 50 24 Q28 26 22 18 Z" fill="url(#c)"/>
+<path d="M50 20 L38 50 L49 50 L40 74 L45 74 L38 92 L64 62 L53 62 L63 42 L53 42 L60 20 Z" fill="url(#b)"/>
+<polygon points="34,86 26,80 30,88" fill="#FFE24D"/>
+<polygon points="66,86 74,80 70,88" fill="#FFE24D"/>
+<line x1="28" y1="66" x2="22" y2="62" stroke="#FFD84A" opacity="0.8"/>
+<line x1="72" y1="54" x2="79" y2="50" stroke="#FFD84A" opacity="0.8"/>
+</g>
+<path d="M53 24 L44 47 L48 47" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+<path d="M47 54 L42 70" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+<ellipse cx="38" cy="12" rx="6" ry="2.5" fill="#FFFFFF" opacity="0.45"/>
+<circle cx="24" cy="44" r="2" fill="#FFF3A0" stroke="#2B2540" stroke-width="1.5"/>
+<circle cx="76" cy="70" r="2" fill="#FFF3A0" stroke="#2B2540" stroke-width="1.5"/>
+<circle cx="70" cy="34" r="1.5" fill="#FFFFFF" opacity="0.8"/>
+<ellipse cx="50" cy="92" rx="14" ry="3" fill="#FFF7B0" opacity="0.6"/>
+</svg>

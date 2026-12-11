@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="a" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#6b5a8e"/><stop offset="1" stop-color="#2f2645"/></radialGradient>
+<radialGradient id="b" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#ff4a3d"/></radialGradient>
+<linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a1f3a"/><stop offset="1" stop-color="#4a0f25"/></linearGradient>
+<linearGradient id="d" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8e4f5"/><stop offset="1" stop-color="#9c94b8"/></linearGradient>
+</defs>
+<g stroke="#2B2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="52" cy="92" rx="26" ry="3" fill="#2B2540" opacity="0.25" stroke="none"/>
+<path d="M60 48 Q84 58 80 88 Q70 82 64 88 Q60 80 54 86 Z" fill="url(#c)"/>
+<rect x="40" y="76" width="9" height="15" rx="3" fill="#3a3055"/>
+<rect x="54" y="76" width="9" height="15" rx="3" fill="#3a3055"/>
+<path d="M37 92 Q37 86 44 86 Q50 86 50 92 Z" fill="#4a3d6b"/>
+<path d="M52 92 Q52 86 58 86 Q65 86 65 92 Z" fill="#4a3d6b"/>
+<path d="M36 56 Q36 48 51 48 Q66 48 66 56 L64 78 Q51 84 38 78 Z" fill="url(#a)"/>
+<path d="M44 58 L51 66 L58 58" fill="none" stroke="#ff6a4d" stroke-width="2"/>
+<circle cx="51" cy="68" r="3" fill="url(#b)"/>
+<path d="M60 50 Q72 46 72 56 Q68 62 62 60 Z" fill="#5a4a7e"/>
+<line x1="24" y1="20" x2="30" y2="80" stroke="#2B2540" stroke-width="2"/>
+<path d="M22 14 L30 16 L33 74 L27 76 Z" fill="url(#d)"/>
+<path d="M26 18 L29 70" stroke="#ff4a3d" stroke-width="1.5"/>
+<rect x="23" y="72" width="14" height="4" rx="2" fill="#c9a23a" transform="rotate(-6 30 74)"/>
+<rect x="28" y="76" width="4" height="9" rx="1.5" fill="#4a3d6b"/>
+<circle cx="31" cy="70" r="5" fill="#5a4a7e"/>
+<path d="M40 54 Q30 60 31 70" fill="none" stroke="#2B2540" stroke-width="6"/>
+<path d="M40 54 Q30 60 31 70" fill="none" stroke="#5a4a7e" stroke-width="3"/>
+<path d="M30 30 Q28 12 50 10 Q72 12 70 32 Q70 48 50 50 Q30 48 30 30 Z" fill="url(#a)"/>
+<path d="M36 18 Q26 10 22 2 Q34 6 40 14 Z" fill="#c9a23a"/>
+<path d="M64 18 Q74 10 78 2 Q66 6 60 14 Z" fill="#c9a23a"/>
+<path d="M34 26 Q50 22 64 28 L62 38 Q48 34 34 36 Z" fill="#1a1528"/>
+<path d="M36 30 L44 31 L42 34 L36 33 Z" fill="url(#b)" stroke="none"/>
+<path d="M48 31 L55 32 L54 35 L48 34 Z" fill="url(#b)" stroke="none"/>
+<line x1="50" y1="38" x2="50" y2="47" stroke="#2B2540" stroke-width="1.5"/>
+<path d="M44 10 L50 2 L56 10" fill="#ff4a3d"/>
+<path d="M33 22 Q46 16 58 18" fill="none" stroke="#9c8ec0" stroke-width="1.5"/>
+</g>
+</svg>
