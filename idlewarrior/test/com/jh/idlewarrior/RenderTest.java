@@ -82,7 +82,7 @@ public class RenderTest {
             cell(dotC, ctx, p1, 0, row);
             GameState p2 = make(15, false, 6.0); p2.pixel = row == 0; p2.wRar = 2; p2.wLv = 0; p2.rebirths = 3; p2.atkAnim = p2.time - 0.11;
             cell(dotC, ctx, p2, 1, row);
-            GameState p3 = make(60, true, 3.4); p3.pixel = row == 0;
+            GameState p3 = make(5, true, 2.4); p3.pixel = row == 0;
             cell(dotC, ctx, p3, 2, row);
         }
         save(dotB, "pixel.png");

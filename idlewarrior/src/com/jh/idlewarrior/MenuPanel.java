@@ -222,7 +222,7 @@ public class MenuPanel extends LinearLayout {
         page[2].addView(rsnd, top(6));
         LinearLayout rpx = row();
         TextView pl = label(12, 0xFF8A8399, true);
-        pl.setText("도트 그래픽 시범 (전사 기본 모습과 햇살 초원만)");
+        pl.setText("도트 그래픽 (전투 화면 전체)");
         rpx.addView(pl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 2.2f));
         pixBtn = button(rpx, PIXEL, 0xFFE3E0FF);
         pixBtn.setPadding(dp(4), dp(6), dp(4), dp(6));

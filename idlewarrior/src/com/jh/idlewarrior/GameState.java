@@ -109,7 +109,7 @@ public class GameState {
     public transient Ev ev;
     transient double evT = 40;
     public boolean eventsOn = true;
-    public boolean pixel = true;   // 도트 그래픽 시범 (도트 그림이 있는 캐릭터만 바뀐다)
+    public boolean pixel = true;   // 도트 그래픽 (끄면 원래 그림)
     public int evCaught;
     public transient double buffAtkUntil = -1, buffGoldUntil = -1, bossUntil = -1, bossLimit = 30;
     public transient int deathStreak;

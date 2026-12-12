@@ -364,7 +364,7 @@ public class WarriorService extends Service implements MenuPanel.Host {
                 break;
             case MenuPanel.PIXEL:
                 s.pixel = !s.pixel;
-                m = s.pixel ? "도트 그래픽 시범을 켰어요 (전사 기본 모습·햇살 초원)" : "원래 그림으로 돌아왔어요";
+                m = s.pixel ? "도트 그래픽을 켰어요" : "원래 그림으로 돌아왔어요";
                 break;
             case MenuPanel.EVT:
                 s.eventsOn = !s.eventsOn;
