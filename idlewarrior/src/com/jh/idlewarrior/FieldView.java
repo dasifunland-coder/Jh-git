@@ -16,6 +16,8 @@ public class FieldView extends View {
     public BattleView battle;
     /** 전투 창의 위치(이 뷰 기준 픽셀)와 전투 화면 1단위의 픽셀 수 */
     public float winX, winY, unit = 1;
+    /** 실제 화면 크기와 이 창의 화면상 위치. 튀어나올 자리(화면 비율)를 이 창 좌표로 바꿀 때 쓴다. 0이면 이 창 크기를 화면으로 본다. */
+    public float scrW, scrH, offX, offY;
     /** 배경화면의 대표 색. 몬스터가 이 색 그림자로 빠져나온 뒤 제 색을 찾는다. */
     public int tint = 0xFF5A6C8C;
     public boolean darkWall;
@@ -26,6 +28,16 @@ public class FieldView extends View {
 
     public FieldView(Context c) { super(c); ring.setStyle(Paint.Style.STROKE); }
 
+    /** 지금 화면 어딘가에서 달려오는 몬스터가 있는지. 없으면 다시 그릴 필요가 없다. */
+    static boolean busy(GameState s) {
+        if (s == null) return false;
+        for (int i = 0; i < s.mons.size(); i++) {
+            GameState.Mon m = s.mons.get(i);
+            if (m.fromX >= 0 && s.time < m.born && m.lead > 0) return true;
+        }
+        return false;
+    }
+
     static float ease(float x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
 
     @Override
@@ -33,14 +45,12 @@ public class FieldView extends View {
         GameState s = state;
         if (s == null || battle == null || getVisibility() != VISIBLE) return;
         double t = s.time;
-        boolean any = false;
-        float w = getWidth(), h = getHeight(), u = unit;
+        float w = scrW > 0 ? scrW : getWidth(), h = scrH > 0 ? scrH : getHeight(), u = unit;
         for (int i = 0; i < s.mons.size(); i++) {
             GameState.Mon m = s.mons.get(i);
             if (m.fromX < 0 || t >= m.born || m.lead <= 0) continue;
-            any = true;
             float p = (float) Math.max(0, Math.min(1, 1 - (m.born - t) / m.lead));
-            float ox = m.fromX * w, oy = m.fromY * h;
+            float ox = m.fromX * w - offX, oy = m.fromY * h - offY;
             // 전투 창의 그쪽 가장자리, 발 높이
             float tx = winX + (GameState.WX + m.side * 104) * u, ty = winY + (GameState.GROUND + 3 + m.lane * 4) * u;
             float e = Math.min(1, p / 0.3f);             // 튀어나오는 단계
@@ -83,6 +93,6 @@ public class FieldView extends View {
             // 그림은 왼쪽을 본다: 오른쪽으로 달릴 때는 뒤집는다
             battle.runner(c, s, m, r, tx > ox, tint, 1 - ease(e * 1.4f));
         }
-        postInvalidateDelayed(any ? 33 : 120);
+        // 스스로 다시 그리지 않는다: 달려오는 몬스터가 있을 때만 서비스의 매 프레임 처리가 다시 그리게 한다 (배터리)
     }
 }

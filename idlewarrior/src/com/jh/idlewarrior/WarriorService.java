@@ -39,6 +39,7 @@ public class WarriorService extends Service implements MenuPanel.Host {
     private float[] gridPts;
     private final int[] locA = new int[2], locB = new int[2];
     private long wallReadAt;
+    private boolean fieldBusy;
     // 작게 접기: 꾹 누르면 작은 아이콘으로 줄어들고, 아이콘을 누르면 다시 펼쳐진다
     private boolean mini, longFired;
     private int fullW, fullH, miniSize;
@@ -275,7 +276,7 @@ public class WarriorService extends Service implements MenuPanel.Host {
             if (show) field.invalidate();
         }
         s.fieldLive = show;
-        if (!show) return;
+        if (!show) { fieldBusy = false; return; }
         float[] p = IconScout.on ? IconScout.pts : null;
         s.fieldPts = p != null ? p : gridPts;
         view.getLocationOnScreen(locA);
@@ -283,6 +284,11 @@ public class WarriorService extends Service implements MenuPanel.Host {
         field.winX = locA[0] - locB[0];
         field.winY = locA[1] - locB[1];
         field.unit = Math.min(view.getWidth() / BattleView.W, view.getHeight() / BattleView.H);
+        field.scrW = sw; field.scrH = sh; field.offX = locB[0]; field.offY = locB[1];
+        // 달려오는 몬스터가 있는 동안과, 다 도착한 직후 한 번(지우기)만 다시 그린다
+        boolean busy = FieldView.busy(s);
+        if (busy || fieldBusy) field.invalidate();
+        fieldBusy = busy;
         if (now - wallReadAt > 30000 || wallReadAt == 0) {
             wallReadAt = now;
             if (Build.VERSION.SDK_INT >= 27) {

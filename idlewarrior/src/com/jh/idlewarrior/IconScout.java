@@ -2,6 +2,7 @@ package com.jh.idlewarrior;
 
 import android.accessibilityservice.AccessibilityService;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Rect;
 import android.os.SystemClock;
@@ -9,6 +10,7 @@ import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 
 /**
  * 아이콘 연동(선택 기능): 홈 화면이 떠 있는지와 앱 아이콘이 놓인 자리만 알아낸다.
@@ -21,28 +23,46 @@ public class IconScout extends AccessibilityService {
     /** 아이콘 가운데 자리들 (x, y 쌍, 화면 크기에 대한 비율). 못 찾았으면 null. */
     public static volatile float[] pts;
 
-    private String launcher;
-    private long lastScan;
+    /** 홈 화면 앱 패키지들. 기본 홈 앱을 아직 안 골랐거나(선택 창이 뜨는 상태) 나중에 바꿔도 맞게, 홈 화면 앱 전부를 홈으로 본다. */
+    private final HashSet<String> launchers = new HashSet<>();
+    private long lastScan, lastResolve;
 
     @Override
     protected void onServiceConnected() {
-        Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
-        ResolveInfo r = getPackageManager().resolveActivity(i, 0);
-        launcher = r != null && r.activityInfo != null ? r.activityInfo.packageName : null;
+        resolveLaunchers();
         on = true;
         home = true;
+    }
+
+    private void resolveLaunchers() {
+        lastResolve = SystemClock.uptimeMillis();
+        HashSet<String> set = new HashSet<>();
+        try {
+            Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+            for (ResolveInfo r : getPackageManager().queryIntentActivities(i, PackageManager.MATCH_DEFAULT_ONLY))
+                if (r.activityInfo != null) set.add(r.activityInfo.packageName);
+        } catch (RuntimeException ignored) { }
+        // 기본 홈 앱이 안 정해졌을 때 나오는 선택 창(android)이나 설정 앱의 대체 홈은 홈 화면으로 치지 않는다
+        set.remove("android");
+        set.remove("com.android.settings");
+        set.remove(getPackageName());
+        launchers.clear();
+        launchers.addAll(set);
     }
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent e) {
         CharSequence p = e.getPackageName();
-        if (p == null || launcher == null) return;
+        if (p == null) return;
         String pkg = p.toString();
         // 우리 오버레이와 알림창·키보드 같은 시스템 창은 화면 전환으로 치지 않는다
         if (pkg.equals(getPackageName()) || pkg.equals("com.android.systemui") || pkg.equals("android")) return;
-        if (e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) home = pkg.equals(launcher);
-        if (!pkg.equals(launcher)) return;
         long now = SystemClock.uptimeMillis();
+        if (e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            if (now - lastResolve > 60000) resolveLaunchers();   // 홈 앱을 새로 깔거나 바꿨을 수 있다
+            home = launchers.contains(pkg);
+        }
+        if (!launchers.contains(pkg)) return;
         if (now - lastScan < 1200) return;
         lastScan = now;
         scan();
@@ -51,9 +71,14 @@ public class IconScout extends AccessibilityService {
     private void scan() {
         AccessibilityNodeInfo root;
         try { root = getRootInActiveWindow(); } catch (RuntimeException ex) { return; }
-        if (root == null || root.getPackageName() == null || !root.getPackageName().toString().equals(launcher)) return;
+        if (root == null || root.getPackageName() == null || !launchers.contains(root.getPackageName().toString())) return;
         float d = getResources().getDisplayMetrics().density;
-        int sw = getResources().getDisplayMetrics().widthPixels, sh = getResources().getDisplayMetrics().heightPixels;
+        // 아이콘 위치(getBoundsInScreen)는 실제 화면 좌표이므로, 상태 표시줄·내비게이션 바를 포함한 실제 화면 크기로 나눈다
+        android.util.DisplayMetrics real = new android.util.DisplayMetrics();
+        try {
+            ((android.view.WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay().getRealMetrics(real);
+        } catch (RuntimeException ex) { real = getResources().getDisplayMetrics(); }
+        int sw = real.widthPixels, sh = real.heightPixels;
         ArrayList<AccessibilityNodeInfo> todo = new ArrayList<>();
         ArrayList<Float> out = new ArrayList<>();
         todo.add(root);
