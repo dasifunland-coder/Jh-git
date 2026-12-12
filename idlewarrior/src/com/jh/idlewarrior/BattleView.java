@@ -587,7 +587,7 @@ public class BattleView extends View {
         if (pixel) {
             int n = frames(pk + "_atk");
             float pa = (float) ((t - m.atkAt + 0.1) / 0.42);
-            b = n > 1 && pa >= 0 && pa < 1 ? sprite(pk + "_atk_" + Math.min(n - 1, 1 + (int) (pa * (n - 1)))) : null;
+            b = n > 1 && pa >= 0 && pa < 1 ? sprite(pk + "_atk_" + atkFrame(pa, n)) : null;
             if (b == null) b = pb;
         }
         float in = (float) Math.min(1, (t - m.born) / 0.45);   // 등장 진행도

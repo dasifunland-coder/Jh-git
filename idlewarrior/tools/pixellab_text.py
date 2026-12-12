@@ -131,10 +131,12 @@ def anims(kind, only, floor):
 def build():
     """raw/ → 게임 칸. 캐릭터는 발이 높이의 92%, 몸 중심이 45%에 오게 옮기고, 몬스터·펫은 여백을 잘라 칸을 채운다."""
     flip = set(open(FLIP).read().split()) if os.path.exists(FLIP) else set()
+    noanim = set(open(T + 'noanim.txt').read().split()) if os.path.exists(T + 'noanim.txt') else set()   # 동작이 어색해 정지 그림만 쓰는 것
     groups = {}
     for f in sorted(glob.glob(RAW + '*.png')):
         n = os.path.basename(f)[:-4]
         base = re.sub(r'_(idle|(atk|walk)_\d+)$', '', n)
+        if base in noanim and n != base: continue
         groups.setdefault(base, []).append(n)
     made = 0
     for base, names in groups.items():
