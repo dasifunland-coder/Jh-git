@@ -28,4 +28,8 @@ for f in sorted(glob.glob(R + 'p_*.png')):
     conv(f, R + 'px_' + os.path.basename(f), 28, 14); n += 1
 for f in sorted(glob.glob(R + 'it_w*.png')):
     conv(f, R + 'px_' + os.path.basename(f), 30, 14); n += 1
+# 메뉴 아이콘: 화면에 보이는 크기(dp)와 비슷한 칸 수로 줄인다
+for pat, px in (('i_*.png', 26), ('s_*.png', 30), ('it_[ac]*.png', 30), ('c[0-3][1-4]_icon.png', 36), ('a[0-2]_icon.png', 36)):
+    for f in sorted(glob.glob(R + pat)):
+        conv(f, R + 'px_' + os.path.basename(f), px, 16); n += 1
 print(n, 'files')

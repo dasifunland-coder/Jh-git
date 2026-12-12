@@ -44,11 +44,7 @@ public class MenuPanel extends LinearLayout {
         setOrientation(VERTICAL);
         int p = dp(16);
         setPadding(p, p, p, p);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xFFFFFBF5);
-        bg.setCornerRadius(dp(24));
-        bg.setStroke(dp(2), 0xFFD8DEF0);
-        setBackground(bg);
+        setBackground(new Box(0xFFFFFBF5, 24, 2, 0xFFD8DEF0, false));
         setElevation(dp(8));
 
         LinearLayout head = row();
@@ -65,7 +61,7 @@ public class MenuPanel extends LinearLayout {
 
         gold = label(15, 0xFFB8791A, true);
         addView(gold, top(4));
-        Drawable coin = getResources().getDrawable(res("i_gold"), null);
+        Drawable coin = art("i_gold");
         coin.setBounds(0, 0, dp(22), dp(22));
         gold.setCompoundDrawables(coin, null, null, null);
         gold.setCompoundDrawablePadding(dp(6));
@@ -77,11 +73,7 @@ public class MenuPanel extends LinearLayout {
         // 다음 목표: 바로 다음 보상이 무엇이고 얼마나 남았는지 항상 보여 준다
         goal = label(12, 0xFF7A4A00, true);
         goal.setPadding(dp(10), dp(6), dp(10), dp(6));
-        GradientDrawable gb = new GradientDrawable();
-        gb.setColor(0xFFFFF0C2);
-        gb.setCornerRadius(dp(10));
-        gb.setStroke(dp(1), 0xFFF0CF7A);
-        goal.setBackground(gb);
+        goal.setBackground(new Box(0xFFFFF0C2, 10, 1, 0xFFF0CF7A, false));
         addView(goal, top(6));
 
         msg = label(13, 0xFF3F6BD9, true);
@@ -141,7 +133,7 @@ public class MenuPanel extends LinearLayout {
             col.setOrientation(VERTICAL);
             col.setGravity(Gravity.CENTER_HORIZONTAL);
             skill[i] = new ImageView(c);
-            skill[i].setImageResource(res("s_" + i));
+            skill[i].setImageDrawable(art("s_" + i));
             col.addView(skill[i], new LayoutParams(dp(36), dp(36)));
             skillLabel[i] = label(10, 0xFF4A4460, true);
             skillLabel[i].setGravity(Gravity.CENTER);
@@ -178,7 +170,7 @@ public class MenuPanel extends LinearLayout {
         pg.addView(section("환생 (처음부터 다시 시작하고 영구 보너스를 받아요)"), top(2));
         LinearLayout r3 = row();
         ImageView emblem = new ImageView(c);
-        emblem.setImageResource(res("i_rebirth"));
+        emblem.setImageDrawable(art("i_rebirth"));
         r3.addView(emblem, new LayoutParams(dp(40), dp(40)));
         rebirthInfo = label(12, 0xFF4A4460, false);
         LayoutParams il = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.3f);
@@ -222,7 +214,7 @@ public class MenuPanel extends LinearLayout {
         page[2].addView(rsnd, top(6));
         LinearLayout rpx = row();
         TextView pl = label(12, 0xFF8A8399, true);
-        pl.setText("도트 그래픽 (전투 화면 전체)");
+        pl.setText("도트 그래픽 (전투 화면과 메뉴)");
         rpx.addView(pl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 2.2f));
         pixBtn = button(rpx, PIXEL, 0xFFE3E0FF);
         pixBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
@@ -232,10 +224,7 @@ public class MenuPanel extends LinearLayout {
         pg.addView(section("오늘의 의뢰 (셋 다 끝내면 영혼석 +1 · 자정에 새로 받아요)"), top(2));
         for (int i = 0; i < 3; i++) {
             quest[i] = label(12, 0xFF2B2540, false);
-            GradientDrawable qb = new GradientDrawable();
-            qb.setColor(0xFFF3EEFF);
-            qb.setCornerRadius(dp(10));
-            quest[i].setBackground(qb);
+            quest[i].setBackground(new Box(0xFFF3EEFF, 10, 0, 0, false));
             quest[i].setPadding(dp(8), dp(6), dp(8), dp(6));
             pg.addView(quest[i], top(4));
         }
@@ -250,15 +239,13 @@ public class MenuPanel extends LinearLayout {
     public void show(int n) {
         for (int i = 0; i < 4; i++) {
             page[i].setVisibility(i == n ? VISIBLE : GONE);
-            GradientDrawable g = new GradientDrawable();
-            g.setColor(i == n ? 0xFF2B2540 : 0xFFECE8F4);
-            g.setCornerRadius(dp(12));
-            tab[i].setBackground(g);
+            tab[i].setBackground(new Box(i == n ? 0xFF2B2540 : 0xFFECE8F4, 12, 0, 0, false));
             tab[i].setTextColor(i == n ? 0xFFFFFFFF : 0xFF4A4460);
         }
     }
 
     public void refresh(GameState s, String message) {
+        if (pixel != s.pixel) { pixel = s.pixel; redraw(this); }
         title.setText("Lv." + s.level + " " + s.jobTitle() + " · " + GameState.ZONE[s.zone()] + " " + s.stage);
         gold.setText(GameState.fmt(s.gold) + " G     경험치 " + (int) (100 * s.exp / s.expNeed()) + "%");
         stats.setText("공격력 " + GameState.fmt(s.atk()) + "  ·  체력 " + GameState.fmt(s.maxHp())
@@ -284,9 +271,10 @@ public class MenuPanel extends LinearLayout {
             int rar = s.itemRarity(i);
             item[i].setTextColor(rar < 0 ? 0xFF8A8399 : GameState.RARITY_COLOR[rar]);
             // 장비마다 따로 그린 아이콘이 있으면 그것을, 없으면 등급 공통 아이콘을 쓴다
-            int id = rar < 0 ? 0 : res("it_" + "wac".charAt(i) + rar + "_" + s.itemLv(i) % 8);
-            if (rar >= 0 && id == 0) id = res("i_" + "wac".charAt(i) + rar);
-            icon[i].setImageResource(id);
+            String in = rar < 0 ? null : "it_" + "wac".charAt(i) + rar + "_" + s.itemLv(i) % 8;
+            if (in != null && res(in) == 0) in = "i_" + "wac".charAt(i) + rar;
+            if (in == null) icon[i].setImageDrawable(null); else if (!in.equals(iconName[i])) icon[i].setImageDrawable(art(in));
+            iconName[i] = in;
             icon[i].setAlpha(rar < 0 ? 0f : 1f);
             frame(i, rar);
         }
@@ -400,15 +388,105 @@ public class MenuPanel extends LinearLayout {
     private void iconTop(TextView b, String name) { iconTop(b, name, 30); }
 
     private void iconTop(TextView b, String name, int size) {
-        int id = res(name);
-        if (id == 0) return;
-        Drawable d = getResources().getDrawable(id, null);
+        Drawable d = art(name);
+        if (d == null) return;
         d.setBounds(0, 0, dp(size), dp(size));
         b.setCompoundDrawables(null, d, null, null);
         b.setCompoundDrawablePadding(dp(2));
     }
 
     private int dp(float v) { return Math.round(v * d); }
+
+    // ---------- 도트 모드 ----------
+
+    private boolean pixel;
+    private final String[] iconName = new String[3];
+
+    /** 그림 아이콘. 도트 판(px_)이 있으면 함께 들고 있다가, 그릴 때 지금 모드에 맞는 쪽을 그린다. */
+    private Drawable art(String name) {
+        int id = res(name);
+        if (id == 0) return null;
+        return new Art(getResources().getDrawable(id, null), res("px_" + name));
+    }
+
+    private final class Art extends Drawable {
+        private final Drawable soft;
+        private android.graphics.drawable.BitmapDrawable px;
+        private final int pxId;
+
+        Art(Drawable soft, int pxId) { this.soft = soft; this.pxId = pxId; }
+
+        @Override public void draw(android.graphics.Canvas c) {
+            Drawable dr = soft;
+            if (pixel && pxId != 0) {
+                if (px == null) {
+                    px = new android.graphics.drawable.BitmapDrawable(getResources(), android.graphics.BitmapFactory.decodeResource(getResources(), pxId));
+                    px.setFilterBitmap(false);   // 확대해도 칸이 번지지 않게
+                    px.setAntiAlias(false);
+                }
+                dr = px;
+            }
+            dr.setBounds(getBounds());
+            dr.draw(c);
+        }
+
+        @Override public int getIntrinsicWidth() { return soft.getIntrinsicWidth(); }
+        @Override public int getIntrinsicHeight() { return soft.getIntrinsicHeight(); }
+        @Override public void setAlpha(int a) { soft.setAlpha(a); if (px != null) px.setAlpha(a); }
+        @Override public void setColorFilter(android.graphics.ColorFilter f) { }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+    }
+
+    /** 카드·버튼 배경. 보통은 둥근 모서리, 도트 모드에서는 모서리가 계단진 도트 테두리로 그린다. */
+    private final class Box extends Drawable {
+        private final int color, strokeCol;
+        private final boolean raised;
+        private final GradientDrawable soft;
+        private final android.graphics.Paint p = new android.graphics.Paint();
+
+        Box(int color, float radiusDp, int strokeDp, int strokeCol, boolean raised) {
+            this.color = color; this.strokeCol = strokeCol; this.raised = raised;
+            if (raised) soft = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{mix(color, 0xFFFFFFFF, 0.45f), color, mix(color, 0xFF2B2540, 0.06f)});
+            else { soft = new GradientDrawable(); soft.setColor(color); }
+            soft.setCornerRadius(dp(radiusDp));
+            if (strokeDp > 0) soft.setStroke(dp(strokeDp), strokeCol);
+        }
+
+        @Override protected void onBoundsChange(android.graphics.Rect b) { soft.setBounds(b); }
+
+        @Override public void draw(android.graphics.Canvas c) {
+            if (!pixel) { soft.draw(c); return; }
+            android.graphics.Rect b = getBounds();
+            int u = dp(2);   // 도트 한 칸
+            p.setColor(strokeCol != 0 ? mix(strokeCol, 0xFF2B2540, 0.5f) : mix(color, 0xFF2B2540, 0.45f));
+            c.drawRect(b.left + u, b.top, b.right - u, b.bottom, p);
+            c.drawRect(b.left, b.top + u, b.right, b.bottom - u, p);
+            p.setColor(color);
+            c.drawRect(b.left + u, b.top + u, b.right - u, b.bottom - u, p);
+            if (raised) {
+                // 위는 밝게, 아래는 어둡게 한 줄씩 넣어 튀어나온 버튼처럼 보이게 한다
+                p.setColor(mix(color, 0xFFFFFFFF, 0.6f));
+                c.drawRect(b.left + u, b.top + u, b.right - u, b.top + 2 * u, p);
+                p.setColor(mix(color, 0xFF2B2540, 0.2f));
+                c.drawRect(b.left + u, b.bottom - 3 * u, b.right - u, b.bottom - u, p);
+            }
+        }
+
+        @Override public void getOutline(android.graphics.Outline o) { if (pixel) o.setRect(getBounds()); else soft.getOutline(o); }
+        @Override public void setAlpha(int a) { }
+        @Override public void setColorFilter(android.graphics.ColorFilter f) { }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+    }
+
+    private static void redraw(View v) {
+        v.invalidate();
+        v.invalidateOutline();
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) redraw(g.getChildAt(i));
+        }
+    }
 
     private LayoutParams top(int m) {
         LayoutParams lp = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
@@ -452,22 +530,14 @@ public class MenuPanel extends LinearLayout {
         frameRar[i] = rar;
         if (rar < 0) { icon[i].setBackground(null); return; }
         int col = GameState.RARITY_COLOR[rar];
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{mix(col, 0xFFFFFFFF, 0.9f), mix(col, 0xFFFFFFFF, 0.62f)});
-        g.setCornerRadius(dp(9));
-        g.setStroke(dp(rar >= 2 ? 2 : 1), col);
-        icon[i].setBackground(g);
+        icon[i].setBackground(new Box(mix(col, 0xFFFFFFFF, 0.78f), 9, rar >= 2 ? 2 : 1, col, false));
     }
 
     private TextView button(LinearLayout parent, final int id, int color) {
         TextView b = label(13, 0xFF2B2540, true);
         b.setGravity(Gravity.CENTER);
         // 위쪽이 살짝 밝은 그라데이션과 테두리로 눌러 보고 싶은 버튼 느낌을 낸다
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{mix(color, 0xFFFFFFFF, 0.45f), color, mix(color, 0xFF2B2540, 0.06f)});
-        g.setCornerRadius(dp(14));
-        g.setStroke(dp(1), mix(color, 0xFF2B2540, 0.16f));
-        b.setBackground(g);
+        b.setBackground(new Box(color, 14, 1, mix(color, 0xFF2B2540, 0.16f), true));
         b.setPadding(dp(4), dp(10), dp(4), dp(10));
         b.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) { host.act(id); }
