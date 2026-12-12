@@ -34,6 +34,18 @@ public class WarriorService extends Service implements MenuPanel.Host {
     private long menuClosedAt, lastFrame, lastSave, lastMenuRefresh, rebirthAskedAt;
     private float px, py, downX, downY, startX, startY, goX, goY;
     private boolean roaming;
+    // 작게 접기: 꾹 누르면 작은 아이콘으로 줄어들고, 아이콘을 누르면 다시 펼쳐진다
+    private boolean mini, longFired;
+    private int fullW, fullH, miniSize;
+    private float miniTravel;
+    private final Runnable longPress = new Runnable() {
+        @Override public void run() {
+            if (dragging) return;
+            longFired = true;
+            Game.vibrate(WarriorService.this, 35);
+            setMini(!mini);
+        }
+    };
     private final java.util.Random rnd = new java.util.Random();
     private int sw, sh, vw, vh;
     private GameState s;
@@ -78,6 +90,7 @@ public class WarriorService extends Service implements MenuPanel.Host {
         float d = getResources().getDisplayMetrics().density;
         vw = Math.round(BattleView.W * 1.05f * d);
         vh = Math.round(BattleView.H * 1.05f * d);
+        fullW = vw; fullH = vh; miniSize = Math.round(60 * d);
         readScreen();
 
         view = new BattleView(this);
@@ -101,6 +114,7 @@ public class WarriorService extends Service implements MenuPanel.Host {
             stopSelf();
             return;
         }
+        if (Game.prefs(this).getBoolean("mini", false)) setMini(true);
 
         menu = new MenuPanel(this, this);
         mlp = new WindowManager.LayoutParams(Math.min(Math.round(340 * d), sw - Math.round(24 * d)),
@@ -165,6 +179,23 @@ public class WarriorService extends Service implements MenuPanel.Host {
         try { wm.updateViewLayout(view, lp); } catch (RuntimeException ignored) { }
     }
 
+    /** 창을 작은 아이콘 크기로 줄이거나 원래 크기로 되돌린다. 가운데 자리는 그대로 둔다. */
+    private void setMini(boolean on) {
+        if (mini == on) return;
+        if (on) close();
+        float cx = px + vw / 2f, cy = py + vh / 2f;
+        mini = on;
+        view.mini = on;
+        vw = on ? miniSize : fullW;
+        vh = on ? miniSize : fullH;
+        px = cx - vw / 2f; py = cy - vh / 2f;
+        clamp();
+        lp.width = vw; lp.height = vh;
+        apply();
+        view.invalidate();
+        Game.prefs(this).edit().putBoolean("mini", on).putFloat("px", px).putFloat("py", py).apply();
+    }
+
     private void startLoop() {
         if (fighting) return;
         // 화면이 꺼져 있던 동안의 보상을 먼저 계산한다
@@ -211,7 +242,12 @@ public class WarriorService extends Service implements MenuPanel.Host {
 
     /** 전사가 이동하려 하면 새 자리를 골라 창을 그쪽으로 조금씩 옮긴다. */
     private void roam(float dt) {
-        if (!s.travel) { roaming = false; return; }
+        if (!s.travel) { roaming = false; miniTravel = 0; return; }
+        if (mini) {   // 접혀 있을 때는 자리를 옮기지 않고 잠깐 걷는 시늉만 한다
+            miniTravel += dt;
+            if (miniTravel > 1.2f) { miniTravel = 0; roaming = false; s.endTravel(); }
+            return;
+        }
         if (dragging || menuShown) return;   // 손으로 잡고 있거나 메뉴를 보는 동안에는 기다린다
         if (!roaming) {
             // 너무 가까운 곳은 피해서 화면 안의 새 자리를 고른다
@@ -290,13 +326,16 @@ public class WarriorService extends Service implements MenuPanel.Host {
     private boolean touch(MotionEvent e) {
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                dragging = false;
+                dragging = false; longFired = false;
+                h.removeCallbacks(longPress);
+                if (!menuShown) h.postDelayed(longPress, 480);
                 downX = e.getRawX(); downY = e.getRawY();
                 startX = px; startY = py;
                 return true;
             case MotionEvent.ACTION_MOVE:
                 float mx = e.getRawX() - downX, my = e.getRawY() - downY;
-                if (!dragging && Math.hypot(mx, my) > ViewConfiguration.get(this).getScaledTouchSlop()) dragging = true;
+                if (longFired) return true;
+                if (!dragging && Math.hypot(mx, my) > ViewConfiguration.get(this).getScaledTouchSlop()) { dragging = true; h.removeCallbacks(longPress); }
                 if (dragging) {
                     px = startX + mx; py = startY + my;
                     clamp();
@@ -305,9 +344,14 @@ public class WarriorService extends Service implements MenuPanel.Host {
                 return true;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
+                h.removeCallbacks(longPress);
+                if (longFired) { longFired = false; dragging = false; return true; }
                 if (dragging) {
                     dragging = false;
                     Game.prefs(this).edit().putFloat("px", px).putFloat("py", py).apply();
+                } else if (e.getActionMasked() == MotionEvent.ACTION_UP && mini) {
+                    Game.vibrate(this, 20);
+                    setMini(false);
                 } else if (e.getActionMasked() == MotionEvent.ACTION_UP) {
                     // 깜짝 이벤트를 맞혔으면 보상을 주고, 아니면 메뉴를 연다
                     float u = Math.min(view.getWidth() / BattleView.W, view.getHeight() / BattleView.H);

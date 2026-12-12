@@ -50,12 +50,51 @@ public class BattleView extends View {
     @Override
     protected void onDraw(Canvas c) {
         if (state == null) return;
+        if (mini) {
+            float mu = Math.min(getWidth(), getHeight()) / 40f;
+            c.save();
+            c.scale(mu, mu);
+            mini(c, state);
+            c.restore();
+            postInvalidateDelayed(40);
+            return;
+        }
         float u = Math.min(getWidth() / W, getHeight() / H);
         c.save();
         c.scale(u, u);
         draw(c, state);
         c.restore();
         postInvalidateDelayed(33);
+    }
+
+    /** 작게 접은 모습: 동그란 아이콘 안에서 전사가 계속 싸우고(움직이고), 테두리 고리가 체력을 보여 준다. */
+    public boolean mini;
+    private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final android.graphics.Path miniClip = new android.graphics.Path();
+
+    private void mini(Canvas c, GameState s) {
+        double t = s.time;
+        boolean boss = false;
+        for (GameState.Mon m : s.mons) if (m.boss) boss = true;
+        fill.setColor(s.feverOn() ? 0xF05A3A1E : boss ? 0xF04A2430 : 0xF0283044);
+        c.drawCircle(20, 20, 19, fill);
+        ring.setStyle(Paint.Style.STROKE);
+        ring.setStrokeWidth(2.4f);
+        ring.setColor(0x50FFFFFF);
+        c.drawCircle(20, 20, 17.8f, ring);
+        ring.setColor(s.dead ? 0xFFE05050 : 0xFF4CD080);
+        r.set(2.2f, 2.2f, 37.8f, 37.8f);
+        c.drawArc(r, -90, 360 * (float) Math.max(0, Math.min(1, s.hp / s.maxHp())), false, ring);
+        c.save();
+        miniClip.rewind();
+        miniClip.addCircle(20, 20, 16.4f, android.graphics.Path.Direction.CW);
+        c.clipPath(miniClip);
+        final float k = 0.5f;
+        c.translate(21 - WX * k, 34 - GROUND * k);
+        c.scale(k, k);
+        bmp.setAlpha(255);
+        warrior(c, s, t);
+        c.restore();
     }
 
     private void draw(Canvas c, GameState s) {

@@ -98,6 +98,22 @@ public class RenderTest {
         }
         save(wkB, "walk.png");
 
+        // 작게 접은 아이콘: 평소·공격 순간·쓰러졌을 때
+        Bitmap mnB = Bitmap.createBitmap(180 * 3, 180, Bitmap.Config.ARGB_8888);
+        Canvas mnC = new Canvas(mnB);
+        mnC.drawColor(0xFFDCE8F2);
+        for (int i = 0; i < 3; i++) {
+            GameState ms = make(i == 1 ? 30 : 3, false, 3.0);
+            if (i == 1) ms.atkAnim = ms.time - 0.12;
+            if (i == 2) { ms.hp = 0; ms.dead = true; } else ms.hp = ms.maxHp() * 0.7;
+            BattleView v = new BattleView(ctx);
+            v.state = ms; v.mini = true;
+            v.measure(View.MeasureSpec.makeMeasureSpec(160, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(160, View.MeasureSpec.EXACTLY));
+            v.layout(0, 0, 160, 160);
+            mnC.save(); mnC.translate(i * 180 + 10, 10); v.draw(mnC); mnC.restore();
+        }
+        save(mnB, "mini.png");
+
         // 무기 아이콘을 손에 쥔 모습 점검: 등급 4 x 종류 8, 가만히 선 자세와 휘두르는 자세
         Bitmap wb = Bitmap.createBitmap(CW * 8, CH * 8, Bitmap.Config.ARGB_8888);
         Canvas wc = new Canvas(wb);
