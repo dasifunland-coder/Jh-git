@@ -350,6 +350,11 @@ public class BattleView extends View {
     private int frames(String base) {
         Integer n = frameN.get(base);
         if (n == null) {
+            if (base.startsWith("px_mb_")) {   // 보스 큰 판은 작은 판의 프레임 수를 따른다
+                n = frames("px_m_" + base.substring(6));
+                frameN.put(base, n);
+                return n;
+            }
             int k = 0;
             while (getResources().getIdentifier(base + "_" + k, "drawable", getContext().getPackageName()) != 0) k++;
             frameN.put(base, n = k);
@@ -608,7 +613,7 @@ public class BattleView extends View {
         if (b == null) b = sprite("m_" + m.key);
         float x = (float) m.x, size = m.boss ? 78 : m.golden ? 48 : 40;
         // 도트 그림이 있는 몬스터는 그것으로 바꾸고, 공격은 프레임을 넘겨 가며 보여 준다
-        // 보스로 크게 나올 때는 큰 판(px_mb_)을 써서 도트 칸 크기를 맞춘다 (지역 보스는 기본 그림이 이미 큰 판)
+        // 보스로 크게 나올 때는 큰 판(px_mb_, 작은 판에서 도트를 쪼개 만든 것)을 써서 도트 칸 크기를 맞춘다 (지역 보스는 기본 그림이 이미 큰 판)
         String pk = s.pixel ? (m.boss && sprite("px_mb_" + m.key) != null ? "px_mb_" : "px_m_") + m.key : null;
         Bitmap pb = pk != null ? sprite(pk) : null;
         boolean pixel = pb != null;
@@ -685,11 +690,55 @@ public class BattleView extends View {
         Bitmap b = sprites.get(key);
         if (b == null) {
             int id = getResources().getIdentifier(key, "drawable", getContext().getPackageName());
+            if (id == 0 && key.startsWith("px_mb_")) return bossSprite(key);
             if (id == 0) return null;
             b = BitmapFactory.decodeResource(getResources(), id);
             if (b != null) sprites.put(key, b);
         }
         return b;
+    }
+
+    /** 작은 판에서 이보다 작은 그림은 보스로 키울 때 도트를 한 번 쪼갠다 (지역 보스는 이미 큰 판). */
+    static final int BOSS_SPLIT_MAX = 72;
+    private final java.util.HashSet<String> noBoss = new java.util.HashSet<>();
+
+    /**
+     * 일반 몬스터가 스테이지 보스로 크게 나올 때 쓸 큰 판(px_mb_)을 작은 판(px_m_)에서 만든다.
+     * 작은 판을 그대로 두 배 가까이 키우면 도트 한 칸이 다른 몬스터의 두 배라 굵어 보이므로,
+     * 도트 그림용 확대(Scale2x)로 칸을 반으로 쪼개 둔다. 대각선 외곽선은 계단이 잘게 다듬어진다.
+     */
+    private Bitmap bossSprite(String key) {
+        if (noBoss.contains(key)) return null;
+        Bitmap src = sprite("px_m_" + key.substring(6));
+        if (src == null || src.getWidth() >= BOSS_SPLIT_MAX) { noBoss.add(key); return null; }
+        int w = src.getWidth(), h = src.getHeight();
+        int[] in = new int[w * h];
+        src.getPixels(in, 0, w, 0, 0, w, h);
+        Bitmap b = Bitmap.createBitmap(w * 2, h * 2, Bitmap.Config.ARGB_8888);
+        b.setPixels(scale2x(in, w, h), 0, w * 2, 0, 0, w * 2, h * 2);
+        sprites.put(key, b);
+        return b;
+    }
+
+    /** Scale2x(EPX): 도트 한 칸을 2x2로 나누되, 이웃이 같은 색으로 꺾이는 모서리만 그 색으로 채운다. */
+    static int[] scale2x(int[] p, int w, int h) {
+        int[] o = new int[w * h * 4];
+        int ow = w * 2;
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            int e = p[y * w + x];
+            int b = y > 0 ? p[(y - 1) * w + x] : e, hh = y < h - 1 ? p[(y + 1) * w + x] : e;
+            int d = x > 0 ? p[y * w + x - 1] : e, f = x < w - 1 ? p[y * w + x + 1] : e;
+            int e0 = e, e1 = e, e2 = e, e3 = e;
+            if (b != hh && d != f) {
+                if (d == b) e0 = d;
+                if (b == f) e1 = f;
+                if (d == hh) e2 = d;
+                if (hh == f) e3 = f;
+            }
+            int i = (y * 2) * ow + x * 2;
+            o[i] = e0; o[i + 1] = e1; o[i + ow] = e2; o[i + ow + 1] = e3;
+        }
+        return o;
     }
 
     /** 깜짝 이벤트: 눈에 띄게 통통 튀고, 남은 시간이 줄어드는 띠와 '톡!' 표시가 붙는다. */
