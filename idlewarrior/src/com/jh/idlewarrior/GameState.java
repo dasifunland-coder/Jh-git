@@ -197,9 +197,10 @@ public class GameState {
     public int pets() { return Math.min(rebirths, PET.length); }
 
     /** 지금 환생하면 받는 영혼석. 스테이지 30부터 가능하다. */
-    /** 깊이 갈수록 크게 늘어난다 (30에서 5개, 60에서 약 14개, 100에서 약 55개). 영혼 그릇 유물이 더 늘려 준다 */
-    public int rebirthGain() { return stage >= REBIRTH_STAGE ? (int) Math.floor(5 * Math.pow(1.035, stage - REBIRTH_STAGE) * (1 + 0.05 * relic(9))) : 0; }
+    /** 깊이 갈수록 크게 늘어난다 (30에서 5개, 60에서 약 16개, 100에서 약 77개). 영혼 그릇 유물이 더 늘려 준다 */
+    public int rebirthGain() { return stage >= REBIRTH_STAGE ? (int) Math.floor(5 * Math.pow(REB_G, stage - REBIRTH_STAGE) * (1 + 0.05 * relic(9))) : 0; }
 
+    static double REB_G = 1.04;   // 1.035였을 때 150대부터 같은 벽에서 헛환생이 잦았다 (시뮬 12/12)
     /** 지난 최고 기록의 이 비율까지 질주한다 */
     public static double DASH_FRAC = 0.7, DASH_ATK = 3, DASH_TAKEN = 0.1, DASH_LOOT = 10, DASH_LV = 0.8;
 
@@ -829,6 +830,15 @@ public class GameState {
 
     /** 지역 보스(5스테이지마다)는 훨씬 튼튼한 관문이다. */
     static double bossHpMult(int st) { return st % STAGES_PER_ZONE == 0 ? 50 : 6; }
+    /** 벽 허물기: 최고 기록 스테이지의 보스에게 질 때마다 그 보스 체력이 WALL_STEP씩 줄어든다(최대 WALL_MAX). 넘으면 원래대로. 환생해도 이어진다 */
+    static double WALL_STEP = 0.04, WALL_MAX = 0.4;
+    public int wallStage, wallFails;
+    public double wallEase() { return stage == wallStage ? 1 - Math.min(WALL_MAX, WALL_STEP * wallFails) : 1; }
+    void wallFail() {
+        if (stage < bestStage) return;
+        if (wallStage != stage) { wallStage = stage; wallFails = 0; }
+        wallFails++;
+    }
     static double bossSec(int st) { return st % STAGES_PER_ZONE == 0 ? 40 : 30; }
     /** 보스전 남은 시간 비율(0~1). 보스전이 아니면 -1. */
     public double bossLeft() { return boss && hasBoss() ? Math.max(0, (bossUntil - time) / bossLimit) : -1; }
@@ -853,7 +863,7 @@ public class GameState {
         m.boss = boss; m.zoneBoss = zoneBoss();
         m.key = boss ? monsterKey() : ZONE_MON[zone()][rnd.nextInt(ZONE_MON[zone()].length)];
         m.golden = !boss && rnd.nextDouble() < 0.04;   // 가끔 황금 몬스터: 튼튼하지만 골드를 잔뜩 준다
-        m.max = m.hp = monHpAt(stage) * (boss ? bossHpMult(stage) : swarmScale() * (m.golden ? 4 : 1) * huntPow());
+        m.max = m.hp = monHpAt(stage) * (boss ? bossHpMult(stage) * wallEase() : swarmScale() * (m.golden ? 4 : 1) * huntPow());
         m.lane = boss ? 0 : rnd.nextFloat() * 2 - 1;
         int l = 0, r = 0;
         for (Mon o : mons) { if (o.side < 0) l++; else r++; }
@@ -902,6 +912,7 @@ public class GameState {
         mons.add(m);
         if (boss) { bossLimit = bossSec(stage) + relic(6); bossUntil = m.born + bossLimit; }
         if (boss) { sfx |= SFX_BOSS; say(Lines.BOSS_START); fx("fx_warning", WX, 46, 40, 1.1, false, false); }
+        if (boss && wallEase() < 1) pop("거듭된 도전에 보스가 지쳤다! 체력 -" + Math.round((1 - wallEase()) * 100) + "%", 0xFF9FD0FF, WX, true);
     }
 
     /** 같은 쪽에서 이 몬스터보다 전사에 가까운 몬스터 수. 0이면 맨 앞줄이다. */
@@ -976,6 +987,7 @@ public class GameState {
             for (Mon o : new ArrayList<>(mons)) fx("fx_poof", (float) o.x, GROUND - 24, o.boss ? 70 : 40, 0.4, false, false);
             mons.clear(); target = null;
             boss = false; kills = 0; bossFails++;
+            wallFail();
             say(Lines.DEFEATED);
             if (++bossStreak >= 3) {
                 // 같은 보스에게 연달아 지면 잠깐 수련한다: 15% 강해지거나 3분이 지날 때까지 보스를 부르지 않는다
@@ -1491,13 +1503,15 @@ public class GameState {
             int need = killsNeed(stage);
             double perKill = hpM / dps + 0.25;
             double incoming = monAtkAt(stage) * huntPow() * 0.75 * 2 / 1.4 / (potions > 0 ? 1.6 : 1);
-            double bossT = monHpAt(stage) * bossHpMult(stage) / dps;
+            double bossT = monHpAt(stage) * bossHpMult(stage) * wallEase() / dps;
             boolean canPush = hpM / avg <= 6 && incoming * 12 < maxHp() && stage - startStage < 40 && holdAtk <= 0 && bossT < bossSec(stage) * 0.8;
             double stageTime = need * perKill + bossT + 2;
             double ge, ee;
             if (!canPush || rem < stageTime) {
                 // 여기서 막히거나 시간이 모자라면 이 스테이지에서 10분씩 사냥하며 힘을 기른다
                 double span = Math.min(rem, 600);
+                // 보스에 막혀 있었다면 화면을 보던 사람처럼 그동안 몇 번 도전한 것으로 친다(벽 허물기도 똑같이)
+                if (stage >= bestStage && bossT >= bossSec(stage) * 0.8 && span >= 300) { wallFail(); wallFail(); wallFail(); }
                 if (incoming * 6 > maxHp()) perKill *= 3;
                 int k = (int) (span / perKill);
                 rem -= span;
@@ -2819,8 +2833,10 @@ public class GameState {
     double collectAtk() { int n = polyOwned(); return 0.01 * n + (n == Lin.POLY.length ? 0.05 : 0); }
     double collectHp() { int n = dollOwned(); return 0.01 * n + (n == Lin.DOLL.length ? 0.05 : 0); }
 
-    public double polyCost() { return Math.ceil(goldAt(bestStage) * 60 * Math.pow(1.04, Math.min(60, polyDraws)) * lawDiscount()); }
-    public double dollCost() { return Math.ceil(goldAt(bestStage) * 50 * Math.pow(1.04, Math.min(60, dollDraws)) * lawDiscount()); }
+    /** 뽑을 때마다 다음 뽑기 값이 이만큼 곱으로 오른다 (끝없이: 카드가 금방 다 차지 않게) */
+    static double CARD_G = 1.06;
+    public double polyCost() { return Math.ceil(goldAt(bestStage) * 60 * Math.pow(CARD_G, polyDraws) * lawDiscount()); }
+    public double dollCost() { return Math.ceil(goldAt(bestStage) * 50 * Math.pow(CARD_G, dollDraws) * lawDiscount()); }
 
     /** 등급을 뽑아 그 등급의 카드 하나 (min 아래 등급은 나오지 않는다) */
     private int rollCard(int[] rarOf, int min) {
