@@ -34,7 +34,7 @@ public class BattleView extends View {
     private final Path path = new Path();
     private final Paint bmp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private static final LightingColorFilter FLASH = new LightingColorFilter(0xFF808080, 0xFF7F7F7F);
-    private final LruCache<String, Bitmap> sprites = new LruCache<>(140);
+    private final LruCache<String, Bitmap> sprites = new LruCache<>(280);
 
     public GameState state;
 
@@ -198,14 +198,18 @@ public class BattleView extends View {
         for (GameState.Fx f : s.fxs) {
             float k = (float) ((t - f.born) / f.dur);
             if (k < 0 || k >= 1) continue;
-            float sz = f.size * (0.55f + 0.55f * (float) Math.sqrt(k));
+            // 도트 프레임이 있으면 크기·투명도를 바꾸는 대신 프레임을 넘긴다
+            boolean framed = s.pixel && frames("px_" + f.key + "_f") > 0;
+            float sz = framed ? f.size * 1.05f : f.size * (0.55f + 0.55f * (float) Math.sqrt(k));
             float y = f.y - (f.rise ? k * 12 : 0);
             r.set(f.x - sz / 2, y - sz / 2, f.x + sz / 2, y + sz / 2);
             bmp.setColorFilter(null);
-            bmp.setAlpha((int) (255 * Math.min(1, (1 - k) * 2.2f)));
+            bmp.setAlpha(framed ? 255 : (int) (255 * Math.min(1, (1 - k) * 2.2f)));
             c.save();
             if (f.flip) c.scale(-1, 1, f.x, 0);
+            fxK = framed ? k : -1;
             draw(c, f.key);
+            fxK = -1;
             c.restore();
             bmp.setAlpha(255);
         }
@@ -446,10 +450,17 @@ public class BattleView extends View {
         c.restore();
     }
 
+    private float fxK = -1;   // 지금 그리는 이펙트의 진행도 (0~1). 이펙트가 아니면 -1
+
     private void draw(Canvas c, String name) {
         // 도트 모드에서는 이펙트도 도트로 바꿔 그린다
         if (state != null && state.pixel && name.startsWith("fx_")) {
-            Bitmap p = sprite("px_" + name);
+            // 한 번 터지는 이펙트는 진행도에 맞는 프레임을, 계속 타오르는 기운은 시간에 따라 도는 프레임을 쓴다
+            Bitmap p = null;
+            int n = fxK >= 0 ? frames("px_" + name + "_f") : 0;
+            if (n > 0) p = sprite("px_" + name + "_f_" + Math.min(n - 1, (int) (fxK * n)));
+            if (p == null && (n = frames("px_" + name + "_l")) > 0) p = sprite("px_" + name + "_l_" + (int) (state.time * 10) % n);
+            if (p == null) p = sprite("px_" + name);
             if (p != null) {
                 bmp.setFilterBitmap(false);
                 c.drawBitmap(p, null, r, bmp);
