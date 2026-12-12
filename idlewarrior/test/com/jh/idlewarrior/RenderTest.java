@@ -73,6 +73,20 @@ public class RenderTest {
         cell(c, ctx, d, 2, 1);
         save(bmp, "battle.png");
 
+        // 도트 시범: 같은 장면을 도트 켬(위)·끔(아래)으로, 공격 순간과 지역 보스
+        Bitmap dotB = Bitmap.createBitmap(CW * 3, CH * 2, Bitmap.Config.ARGB_8888);
+        Canvas dotC = new Canvas(dotB);
+        dotC.drawColor(0xFFDCE8F2);
+        for (int row = 0; row < 2; row++) {
+            GameState p1 = make(2, false, 4.0); p1.pixel = row == 0;
+            cell(dotC, ctx, p1, 0, row);
+            GameState p2 = make(3, false, 6.0); p2.pixel = row == 0; p2.atkAnim = p2.time - 0.13;
+            cell(dotC, ctx, p2, 1, row);
+            GameState p3 = make(5, true, 2.4); p3.pixel = row == 0;
+            cell(dotC, ctx, p3, 2, row);
+        }
+        save(dotB, "pixel.png");
+
         // 무기 아이콘을 손에 쥔 모습 점검: 등급 4 x 종류 8, 가만히 선 자세와 휘두르는 자세
         Bitmap wb = Bitmap.createBitmap(CW * 8, CH * 8, Bitmap.Config.ARGB_8888);
         Canvas wc = new Canvas(wb);

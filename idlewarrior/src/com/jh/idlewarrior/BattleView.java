@@ -466,7 +466,7 @@ public class BattleView extends View {
             int n = frames("px_m_" + m.key + "_a");
             float pa = (float) ((t - m.atkAt + 0.1) / 0.42);
             b = n > 0 && pa >= 0 && pa < 1 ? sprite("px_m_" + m.key + "_a_" + Math.min(n - 1, (int) (pa * n))) : pb;
-            size = pb.getWidth() * PX * (m.golden ? 1.2f : 1);
+            size = pb.getWidth() * PX * (m.boss ? 1 : m.golden ? 0.95f : 0.8f);   // 전사보다 커 보이지 않게
         }
         float in = (float) Math.min(1, (t - m.born) / 0.45);   // 등장 진행도
         // 때릴 때는 살짝 물러났다가 덮친다
