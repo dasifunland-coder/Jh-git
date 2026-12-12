@@ -54,7 +54,7 @@ public class WallTest {
             if (i % 10 == 0 && !s.mons.isEmpty()) {
                 GameState.Mon m = s.mons.get(0);
                 if (s.time >= m.born) {
-                    float sx = (float) m.x * w.su + w.spX - GameState.WX * w.su - w.camX(), sy = w.spY - 10 * w.su;
+                    float sx = (float) m.x * w.su + w.spX - GameState.WX * w.su - w.camX(), sy = w.spY + (s.monDy(m) - 10) * w.su;
                     if (w.tap(sx, sy) == WallScene.TAP_HIT) hits++;
                 }
             }
@@ -100,7 +100,7 @@ public class WallTest {
                 for (int n = 0; n < 200 && s.tapCombo < 6; n++) {
                     w.step(0.05);
                     if (n % 6 == 0) for (GameState.Mon m : s.mons) if (s.time >= m.born) {
-                        w.tap((float) m.x * w.su + w.spX - GameState.WX * w.su - w.camX(), w.spY - 10 * w.su);
+                        w.tap((float) m.x * w.su + w.spX - GameState.WX * w.su - w.camX(), w.spY + (s.monDy(m) - 10) * w.su);
                         break;
                     }
                 }

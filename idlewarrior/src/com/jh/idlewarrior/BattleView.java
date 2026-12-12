@@ -401,7 +401,13 @@ public class BattleView extends View {
             c.restore();
         }
 
-        for (int i = 2; i >= 0; i--) if (s.allyLv(i) > 0) ally(c, s, i, t);
+        // 동료: 흩어져 싸울 때는 전사 둘레 위·아래로 나뉘어 선다 (뒷줄 높이 17칸을 내려 땅에 붙인다)
+        for (int i = 2; i >= 0; i--) if (s.allyLv(i) > 0) {
+            c.save();
+            c.translate(s.allyDx(i), s.allyDy(i) + 17 * s.spread);
+            ally(c, s, i, t);
+            c.restore();
+        }
 
         // 몬스터: 뒷줄부터 그려서 앞줄이 위에 오게 한다
         order.clear();
@@ -432,7 +438,12 @@ public class BattleView extends View {
 
         // 전사 (치는 몬스터 쪽을 바라본다). 출격 중에는 바탕화면(FieldView)에 나가 있으므로 여기엔 그리지 않는다
         campfire(c, s, t);
-        if (!s.heroAway()) hero(c, s, t);
+        if (!s.heroAway()) {
+            c.save();
+            c.translate(0, s.heroDy);
+            hero(c, s, t);
+            c.restore();
+        }
 
         event(c, s, t);
         nchests(c, s, t);
@@ -555,7 +566,7 @@ public class BattleView extends View {
             float k = (float) ((t - p.born) / (p.big ? 1.2 : 0.8));
             if (k >= 1) { s.pops.remove(i); continue; }
             float x = Math.max(14, Math.min(W - 14, p.x + ((i * 37) % 17 - 8)));
-            float y = (p.big ? 40 : 56) - k * 20;
+            float y = (p.big ? 40 : 56) - k * 20 + p.dy;
             float grow = p.big ? 1 + pulse(t - p.born, 0.2f) * 0.5f : 1;
             outlined(c, p.text, x, y, (p.big ? 11f : 9f) * grow, p.color, (int) (255 * Math.min(1, (1 - k) * 2.5f)));
         }
@@ -966,9 +977,9 @@ public class BattleView extends View {
         float drop = m.entry == 1 ? (1 - in * in) * -90 : 0;
         float rise = m.entry == 2 ? in : 1;
         float size0 = size;
-        if (rise > 0.3f) shadow(c, x + bite, GROUND + 2 + m.lane * 4, size0 * 0.36f, 1 - Math.min(0.7f, (hop * 4 - drop) / 60f));
+        if (rise > 0.3f) shadow(c, x + bite, GROUND + 2 + s.monDy(m), size0 * 0.36f, 1 - Math.min(0.7f, (hop * 4 - drop) / 60f));
         c.save();
-        c.translate(bite + hit * 3 * m.side, drop + m.lane * 4);
+        c.translate(bite + hit * 3 * m.side, drop + s.monDy(m));
         if (m.entry == 2 && in < 1) {
             // 땅에서 솟아오르는 동안 흙먼지
             fill.setColor(0x66806A50);

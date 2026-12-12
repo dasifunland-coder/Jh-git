@@ -86,7 +86,7 @@ public class FieldView extends View {
             float p = (float) Math.max(0, Math.min(1, 1 - (m.born - t) / m.lead));
             float ox = m.fromX * w - offX, oy = m.fromY * h - offY;
             // 전투 창의 그쪽 가장자리, 발 높이
-            float tx = winX + (GameState.WX + m.side * 104) * u, ty = winY + (GameState.GROUND + 3 + m.lane * 4) * u;
+            float tx = winX + (GameState.WX + m.side * 104) * u, ty = winY + (GameState.GROUND + 3 + s.monDy(m)) * u;
             float e = Math.min(1, p / 0.3f);             // 튀어나오는 단계
             float q = ease((p - 0.3f) / 0.7f);            // 달려오는 단계
             float x = ox + (tx - ox) * q, y = oy + (ty - oy) * q;
@@ -333,7 +333,7 @@ public class FieldView extends View {
         int side = hx >= ox ? 1 : -1;
         float mx2 = ox + side * 36 * u;
         if (mx2 < 24 * u || mx2 > getWidth() - 24 * u) { side = -side; mx2 = ox + side * 36 * u; }
-        float tx = winX + (GameState.WX + m.side * 104) * u, ty = winY + (GameState.GROUND + 3 + m.lane * 4) * u;
+        float tx = winX + (GameState.WX + m.side * 104) * u, ty = winY + (GameState.GROUND + 3 + s.monDy(m)) * u;
         boolean dead = m.hp <= 0;
         float fightEnd = (float) GameState.DUEL_HIT[GameState.DUEL_HIT.length - 1] + 0.12f;
         float home = (float) (s.duelHome - s.duelAt);

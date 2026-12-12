@@ -162,6 +162,8 @@ public class GameState {
 
     public static class Pop {
         public String text; public int color; public boolean big; public double born; public float x;
+        /** 흩어져 싸울 때 그 자리 높이 */
+        public float dy;
     }
 
     // ---------- 수치 ----------
@@ -529,7 +531,7 @@ public class GameState {
 
     private void shot(String key, float x0, float y0, float x1, float y1, double dur) {
         Shot h = new Shot();
-        h.key = key; h.x0 = x0; h.y0 = y0; h.x1 = x1; h.y1 = y1; h.dur = dur; h.born = time;
+        h.key = key; h.x0 = x0; h.y0 = y0 + dyAt(x0); h.x1 = x1; h.y1 = y1 + dyAt(x1); h.dur = dur; h.born = time;
         shots.add(h);
         if (shots.size() > 12) shots.remove(0);
     }
@@ -804,6 +806,9 @@ public class GameState {
 
     public void update(double dt) {
         if (!ready) { ready = true; hp = maxHp(); resetBattle(); wT = 0.4; }
+        // 흩어져 싸우기: 전사가 지금 치는 몬스터 쪽(위·아래)으로 발을 옮긴다
+        if (spread > 0) { Mon tg = target; float goal = tg != null && mons.contains(tg) ? monDy(tg) * 0.8f : 0; heroDy += (goal - heroDy) * (float) Math.min(1, dt * 4); }
+        else heroDy = 0;
         // 세게 꽂힌 순간에는 시간이 잠깐 느려진다
         if (hitStop > 0) { hitStop -= dt; dt *= 0.12; }
         time += dt;
@@ -863,7 +868,7 @@ public class GameState {
             m.moving = false;
             if (time - m.born < ENTRY_SEC) continue;
             if (time < m.stunUntil) { if (m.chargeAt >= 0) { m.chargeAt = -9; m.swings++; pop("저지!", 0xFF7CE0FF, (float) m.x, true); } continue; }
-            double want = WX + m.side * ((m.boss ? 50 : 30) + 12 * rank(m));
+            double want = WX + m.side * ((m.boss ? 50 : 30) + 12 * rank(m) + 16 * spread * Math.abs(m.lane));   // 흩어지면 위아래 몬스터는 조금 비켜 선다
             double step = 80 * dt;
             if (Math.abs(m.x - want) > step) { m.x += m.x < want ? step : -step; m.moving = true; continue; }
             m.x = want;
@@ -1140,7 +1145,7 @@ public class GameState {
         if (target == m) target = null;
         // 맞은 반대쪽으로 빙글빙글 날아간다
         Corpse c = new Corpse();
-        c.key = m.key; c.x = (float) m.x; c.y = m.lane * 4; c.side = m.side; c.golden = m.golden; c.born = time;
+        c.key = m.key; c.x = (float) m.x; c.y = monDy(m); c.side = m.side; c.golden = m.golden; c.born = time;
         c.size = m.boss ? 78 : m.golden ? 48 : 40;
         c.vx = m.side * (120 + rnd.nextInt(90)); c.vy = -(150 + rnd.nextInt(90));
         corpses.add(c);
@@ -1242,14 +1247,14 @@ public class GameState {
 
     private void pop(String t, int color, float x, boolean big) {
         Pop p = new Pop();
-        p.text = t; p.color = color; p.x = x; p.big = big; p.born = time;
+        p.text = t; p.color = color; p.x = x; p.big = big; p.born = time; p.dy = dyAt(x);
         pops.add(p);
         if (pops.size() > 22) pops.remove(0);
     }
 
     private void fx(String key, float x, float y, float size, double dur, boolean rise, boolean flip) {
         Fx f = new Fx();
-        f.key = key; f.x = x; f.y = y; f.size = size; f.dur = dur; f.rise = rise; f.flip = flip; f.born = time;
+        f.key = key; f.x = x; f.y = y + dyAt(x); f.size = size; f.dur = dur; f.rise = rise; f.flip = flip; f.born = time;
         fxs.add(f);
         if (fxs.size() > 40) fxs.remove(0);
     }
@@ -2101,12 +2106,12 @@ public class GameState {
      * 좌표는 200x120 장면 기준. 맞힌 몬스터가 있으면 true. 너무 빨리 연타하면 0.25초에 한 번만 먹힌다.
      */
     public boolean tapStrike(float x, float y) {
-        if (dead || !ready || time - tapAt < 0.25 || y < GROUND - 90 || y > GROUND + 30) return false;
+        if (dead || !ready || time - tapAt < 0.25 || y < GROUND - 90 - 60 * spread || y > GROUND + 30 + 60 * spread) return false;
         Mon best = null;
         double bd = 34;
         for (Mon m : mons) {
             if (m.hp <= 0 || time < m.born) continue;
-            double dd = Math.abs(m.x - x);
+            double dd = spread > 0 ? Math.hypot(m.x - x, (GROUND - 14 + monDy(m) - y) * 0.7) : Math.abs(m.x - x);
             if (dd < bd) { bd = dd; best = m; }
         }
         if (best == null) return false;
@@ -2123,5 +2128,30 @@ public class GameState {
         shakeAt = time;
         if (tapCombo % 5 == 0) { pop("톡 콤보 ×" + tapCombo + "!", 0xFFFFE14D, WX, true); flashAt = time; }
         return true;
+    }
+
+    // ---------- 흩어져 싸우기 (배경화면판) ----------
+
+    /** 0이면 한 줄로(떠 있는 창), 1이면 화면을 넓게 써서 위아래로 흩어져 싸운다. 그리는 쪽이 정한다 */
+    public transient float spread;
+    /** 전사가 지금 서 있는 높이 (장면 좌표, 흩어져 싸울 때만) */
+    public transient float heroDy;
+
+    /** 몬스터가 서는 높이: 한 줄일 땐 앞뒤로 4칸, 흩어지면 위아래로 44칸까지 */
+    public float monDy(Mon m) { return m.lane * (4 + 54 * spread); }
+
+    /** 동료가 서는 자리(전사 둘레). 한 줄일 땐 0, 흩어지면 위·아래로 나뉘어 조금씩 서성인다 */
+    public float allyDx(int i) { return spread * ((i == 1 ? -14 : 0) + (float) Math.sin(time * 0.6 + i * 2.1) * 9); }
+    public float allyDy(int i) { return spread * ((i == 0 ? -34 : i == 1 ? 52 : 40) + (float) Math.cos(time * 0.8 + i * 1.7) * 5); }
+
+    /** 이펙트·숫자·화살이 생기는 자리의 높이: 그 자리 몬스터나 동료, 아니면 전사의 높이를 따른다 */
+    private float dyAt(float x) {
+        if (spread <= 0) return 0;
+        Mon best = null;
+        double bd = 14;
+        for (Mon m : mons) { double dd = Math.abs(m.x - x); if (dd < bd) { bd = dd; best = m; } }
+        if (best != null) return monDy(best);
+        for (int i = 0; i < 3; i++) if (Math.abs(x - allyX(i)) < 1.5f) return allyDy(i);
+        return heroDy;
     }
 }
