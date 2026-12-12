@@ -36,7 +36,12 @@ final class MenuActs {
                 s.eventsOn = !s.eventsOn;
                 if (!s.eventsOn) s.ev = null;
                 return s.eventsOn ? "깜짝 이벤트가 가끔 나타나요. 톡 건드리면 보상!" : "깜짝 이벤트를 껐어요";
+            case MenuPanel.POT_BUY: return s.buyPotions(10);
+            case MenuPanel.POT_KEEP: return s.cyclePot(0);
+            case MenuPanel.POT_AT: return s.cyclePot(1);
+            case MenuPanel.BACK_AT: return s.cyclePot(2);
             default:
+                if (id >= MenuPanel.HUNT0 && id < MenuPanel.HUNT0 + GameState.HUNT.length) return s.setHunt(id - MenuPanel.HUNT0);
                 if (id >= MenuPanel.ENH0 && id < MenuPanel.ENH0 + 3) return s.enhance(id - MenuPanel.ENH0);
                 if (id >= MenuPanel.ALLY0 && id < MenuPanel.ALLY0 + 3) return s.allyUp(id - MenuPanel.ALLY0);
                 if (id >= MenuPanel.JOB0 && id < MenuPanel.JOB0 + 4) return s.setJob(id - MenuPanel.JOB0);

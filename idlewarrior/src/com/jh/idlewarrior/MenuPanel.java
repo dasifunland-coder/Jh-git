@@ -21,7 +21,9 @@ public class MenuPanel extends LinearLayout {
     }
 
     public static final int FEED = 0, CHEER = 1, UP_ATK = 2, UP_HP = 3, UP_CRIT = 4, REBIRTH = 5, UP_SPD = 6, ROAM = 7, SOUND = 8, EVT = 9, PIXEL = 34, FIELD = 35, SCOUT = 36, PHONE = 37, NOTI = 38, UP_CDMG = 30, UP_GOLD = 31, UP_REGEN = 32, BUYN = 33, ENH0 = 40, JOB0 = 10, ALLY0 = 20,
-            RELIC_FIND = 59, RELIC0 = 60, TREE0 = 80, TREE_RESET = 95;
+            RELIC_FIND = 59, RELIC0 = 60, TREE0 = 80, TREE_RESET = 95,
+            HUNT0 = 100, POT_BUY = 110, POT_KEEP = 111, POT_AT = 112, BACK_AT = 113;
+    static final int TABS = 6;
 
     private final Host host;
     private final float d;
@@ -29,12 +31,12 @@ public class MenuPanel extends LinearLayout {
     private final TextView feedBtn, cheerBtn, rebirthBtn, rebirthInfo, roamBtn;
     private final TextView[] upBtn = new TextView[7], enhBtn = new TextView[3], item = new TextView[3];
     private final ImageView[] icon = new ImageView[3], skill = new ImageView[GameState.SKILL.length];
-    private final LinearLayout[] page = new LinearLayout[5];
+    private final LinearLayout[] page = new LinearLayout[TABS];
     private final TextView[] relicBtn = new TextView[GameState.RELIC.length], nodeBtn = new TextView[GameState.NODE.length];
     private TextView relicHead, relicFindBtn, treeHead, treeResetBtn;
-    private final TextView[] tab = new TextView[5], jobBtn = new TextView[4], allyBtn = new TextView[3];
+    private final TextView[] tab = new TextView[TABS], huntBtn = new TextView[GameState.HUNT.length], jobBtn = new TextView[4], allyBtn = new TextView[3];
     private static final int[] UP_ID = {UP_ATK, UP_HP, UP_CRIT, UP_SPD, UP_CDMG, UP_GOLD, UP_REGEN};
-    private TextView buyBtn, upInfo;
+    private TextView buyBtn, upInfo, enhHead, fbInfo, huntInfo, potInfo, potBuyBtn, potKeepBtn, potAtBtn, backAtBtn;
     private int lastUp;
     private TextView jobInfo, allyInfo, soundBtn, evtBtn, pixBtn, fieldBtn, scoutBtn, goal, achHead, achList;
     private final TextView[] quest = new TextView[3];
@@ -100,8 +102,8 @@ public class MenuPanel extends LinearLayout {
         // 내용이 많아서 세 쪽으로 나눈다
         LinearLayout tb = row();
         tb.setBackground(new Ui.Frame(Ui.RULE, 0, dp(2)));
-        final String[] tn = {"성장", "전직·파티", "장비·환생", "유물·수련", "목표"};
-        for (int i = 0; i < 5; i++) {
+        final String[] tn = {"성장", "전직·파티", "장비·환생", "사냥", "유물·수련", "목표"};
+        for (int i = 0; i < TABS; i++) {
             final int n = i;
             page[i] = new LinearLayout(c);
             page[i].setOrientation(VERTICAL);
@@ -117,7 +119,7 @@ public class MenuPanel extends LinearLayout {
             tb.addView(tab[i], tl);
         }
         addView(tb, top(2));
-        for (int i = 0; i < 5; i++) addView(page[i], top(6));
+        for (int i = 0; i < TABS; i++) addView(page[i], top(6));
         LinearLayout pg = page[0];
 
         pg.addView(section("돌봄"), top(2));
@@ -214,7 +216,8 @@ public class MenuPanel extends LinearLayout {
         roamBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
         pg.addView(rr, top(10));
 
-        pg.addView(section("장비 (자동으로 바꿔 껴요 · 강화는 칸에 남고 실패해도 안 깎여요)"), top(10));
+        enhHead = section("");
+        pg.addView(enhHead, top(10));
         for (int i = 0; i < 3; i++) {
             item[i] = label(13, Ui.INK, true);
             icon[i] = new ImageView(c);
@@ -272,8 +275,37 @@ public class MenuPanel extends LinearLayout {
         deskInfo = label(11, Ui.MUTED, false);
         page[2].addView(deskInfo, top(4));
 
-        // 유물: 환생으로 모은 영혼석으로 찾고(무작위) 키운다. 영혼석을 써도 영구 보너스(+5%씩)는 줄지 않는다
+        // 사냥: 필드 보스 시간표, 사냥터 고르기, 물약·귀환 세팅
         pg = page[3];
+        pg.addView(section("필드 보스 (2시간마다 정각에 15분 · 화면을 켜 두면 직접 잡아요)"), top(2));
+        fbInfo = infoBox();
+        fbInfo.setMinLines(2);
+        pg.addView(fbInfo, top(4));
+        pg.addView(section("사냥터 (위험할수록 경험치·드랍↑ · 보스는 그대로)"), top(10));
+        LinearLayout rh = row();
+        int[] huntCol = {Ui.BTN_MOSS, Ui.BTN_SKY, Ui.BTN_ARCANE, Ui.BTN_EMBER};
+        for (int i = 0; i < huntBtn.length; i++) {
+            huntBtn[i] = button(rh, HUNT0 + i, huntCol[i]);
+            huntBtn[i].setTextSize(11);
+            huntBtn[i].setPadding(dp(2), dp(7), dp(2), dp(7));
+        }
+        pg.addView(rh, top(4));
+        huntInfo = infoBox();
+        pg.addView(huntInfo, top(4));
+        pg.addView(section("물약 · 귀환 (정해 두면 방치 중에도 그대로 움직여요)"), top(10));
+        LinearLayout rp = row();
+        potBuyBtn = button(rp, POT_BUY, Ui.BTN_GOLD);
+        potKeepBtn = button(rp, POT_KEEP, Ui.BTN);
+        potAtBtn = button(rp, POT_AT, Ui.BTN_MOSS);
+        backAtBtn = button(rp, BACK_AT, Ui.BTN_SKY);
+        for (TextView b : new TextView[]{potBuyBtn, potKeepBtn, potAtBtn, backAtBtn}) { b.setTextSize(11); b.setPadding(dp(2), dp(7), dp(2), dp(7)); }
+        pg.addView(rp, top(4));
+        potInfo = label(11, Ui.INK2, false);
+        potInfo.setMinLines(2);
+        pg.addView(potInfo, top(4));
+
+        // 유물: 환생으로 모은 영혼석으로 찾고(무작위) 키운다. 영혼석을 써도 영구 보너스(+5%씩)는 줄지 않는다
+        pg = page[4];
         relicHead = section("");
         pg.addView(relicHead, top(2));
         LinearLayout rf = row();
@@ -342,7 +374,7 @@ public class MenuPanel extends LinearLayout {
             pg.addView(tr, top(3));
         }
 
-        pg = page[4];
+        pg = page[5];
         pg.addView(section("오늘의 의뢰 (셋 다 끝내면 영혼석 +1 · 자정에 새로 받아요)"), top(2));
         for (int i = 0; i < 3; i++) {
             quest[i] = label(12, Ui.INK, false);
@@ -359,7 +391,7 @@ public class MenuPanel extends LinearLayout {
     }
 
     public void show(int n) {
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < TABS; i++) {
             page[i].setVisibility(i == n ? VISIBLE : GONE);
             // 고른 탭은 양피지 색으로 아래 내용과 이어지고, 나머지는 나무 탭
             tab[i].setBackground(new Ui.Frame(i == n ? Ui.TAB_ON : Ui.TAB_OFF, Ui.PARCH, dp(2)));
@@ -389,21 +421,39 @@ public class MenuPanel extends LinearLayout {
         buyBtn.setText("한 번에\n" + (s.buyN == 0 ? "최대" : "×" + s.buyN));
         upInfo.setText(GameState.UP[lastUp] + ": " + s.upInfo(lastUp));
         for (int i = 0; i < 3; i++) {
-            enhBtn[i].setText(s.itemRarity(i) < 0 ? "강화" : "강화 +" + (s.enh(i) + 1) + "\n" + GameState.fmt(s.enhCost(i)) + "G " + Math.round(s.enhRate(i) * 100) + "%");
+            enhBtn[i].setText(s.itemRarity(i) < 0 ? "강화" : (s.enhRisky(i) ? "⚠ 강화 +" : "강화 +") + (s.enh(i) + 1) + "\n" + GameState.fmt(s.enhCost(i)) + "G " + Math.round(s.enhRate(i) * 100) + "%");
+            enhBtn[i].setTextColor(s.enhRisky(i) ? 0xFF8A1F10 : Ui.INK);
             enhBtn[i].setAlpha(s.itemRarity(i) >= 0 && s.gold >= s.enhCost(i) ? 1f : 0.45f);
             String desc = s.itemDesc(i);
             item[i].setText(s.itemText(i) + (desc.isEmpty() ? "" : "\n" + desc));
             int rar = s.itemRarity(i);
             item[i].setTextColor(rar < 0 ? Ui.MUTED : GameState.RARITY_COLOR[rar]);
             // 장비마다 따로 그린 아이콘이 있으면 그것을, 없으면 등급 공통 아이콘을 쓴다
-            String in = rar < 0 ? null : "it_" + "wac".charAt(i) + rar + "_" + s.itemLv(i) % 8;
-            if (in != null && res(in) == 0) in = "i_" + "wac".charAt(i) + rar;
+            String in = s.itemArt(i);
+            if (in != null && res(in) == 0) in = "i_" + "wac".charAt(i) + GameState.RARITY_ART[rar];
             if (in == null) icon[i].setImageDrawable(null); else if (!in.equals(iconName[i])) icon[i].setImageDrawable(art(in));
             iconName[i] = in;
             icon[i].setAlpha(rar < 0 ? 0f : 1f);
             frame(i, rar);
         }
+        enhHead.setText("장비 · 수호 주문서 " + s.wards + "장" + (s.enhPity > 0 ? " · 다음 위험 강화 +" + 5 * s.enhPity + "%" : "")
+                + " (+" + GameState.SAFE_ENH + "까지 늘 성공 · 그 위는 실패하면 +" + GameState.SAFE_ENH + "로 떨어질 수 있고 주문서가 막아 줘요 · 90분마다 1장)");
         feedBtn.setAlpha(s.gold >= s.feedCost() ? 1f : 0.45f);
+        fbInfo.setText(s.fbInfo());
+        int hn = s.hunt;
+        for (int i = 0; i < huntBtn.length; i++) {
+            boolean open = s.huntOpen(i);
+            huntBtn[i].setText((i == hn ? "✓ " : "") + GameState.HUNT[i] + "\n" + (open ? GameState.HUNT_TAG[i] : "스테이지 " + GameState.HUNT_OPEN[i]));
+            huntBtn[i].setAlpha(!open ? 0.35f : i == hn ? 1f : 0.7f);
+        }
+        huntInfo.setText(s.huntInfo(hn));
+        potBuyBtn.setText("물약 10개\n" + GameState.fmt(s.potCost() * 10) + " G");
+        potBuyBtn.setAlpha(s.gold >= s.potCost() ? 1f : 0.45f);
+        potKeepBtn.setText("자동 구매\n" + (s.potKeep == 0 ? "끔" : s.potKeep + "개"));
+        potAtBtn.setText("물약 사용\n체력 " + s.potAt + "%");
+        backAtBtn.setText("귀환\n" + (s.backAt == 0 ? "끔" : "체력 " + s.backAt + "%"));
+        potInfo.setText("가진 물약 " + s.potions + "개 (한 번에 체력 " + Math.round(GameState.POT_HEAL * 100) + "% · 하나 " + GameState.fmt(s.potCost()) + "G)"
+                + "\n마신 물약 " + s.potUsed + "개 · 귀환 " + s.recalls + "번 · 귀환은 쓰러짐으로 치지 않아요");
         goal.setText("다음 목표 · " + s.nextGoal());
         fieldBtn.setText(s.field ? "전장 켬" : "전장 끔");
         fieldBtn.setAlpha(s.field ? 1f : 0.55f);
@@ -583,6 +633,8 @@ public class MenuPanel extends LinearLayout {
                     holdTask = new Runnable() {
                         @Override public void run() {
                             if (holdTask != this || !isAttachedToWindow()) return;
+                            // +7 위 강화는 실패하면 떨어질 수 있으니 누르고 있어도 이어서 하지 않는다
+                            if (id >= ENH0 && id < ENH0 + 3 && last != null && last.enhRisky(id - ENH0)) { stopHold(); return; }
                             repeating = true;
                             host.act(id);
                             repeating = false;

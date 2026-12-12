@@ -171,7 +171,7 @@ final class WallScene {
 
     /** 무엇이 움직이는 중인지 (아니면 느리게 그려도 된다) */
     boolean lively() {
-        return FieldView.busy(s) || s.travel || !s.mons.isEmpty() || !s.fxs.isEmpty() || !s.corpses.isEmpty() || !s.pops.isEmpty()
+        return FieldView.busy(s) || s.travel || !s.mons.isEmpty() || !s.fxs.isEmpty() || !s.beams.isEmpty() || !s.corpses.isEmpty() || !s.pops.isEmpty()
                 || s.time - s.atkAnim < 1 || s.ev != null || s.dead || s.recapOn() || !rip.isEmpty() || s.tapComboOn();
     }
 

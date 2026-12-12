@@ -68,6 +68,8 @@ android {
             includeAndroidResources = true
             all {
                 systemProperty 'robolectric.dependency.repo.url', 'https://maven-central.storage-download.googleapis.com/maven2'
+                // 필드 보스 시간표가 진짜 시계를 따라 렌더·시뮬이 흔들리지 않게 보스 시간이 아닌 때(매시 36분)로 고정한다
+                systemProperty 'iw.clock', '1796981800000'
             }
         }
     }

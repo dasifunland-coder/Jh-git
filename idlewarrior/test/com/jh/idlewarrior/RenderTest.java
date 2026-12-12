@@ -198,18 +198,19 @@ public class RenderTest {
         pill(fdC, ctx, fs, FW);
         save(fdB, "field.png");
 
-        // 무기 아이콘을 손에 쥔 모습 점검: 등급 4 x 종류 8, 가만히 선 자세와 휘두르는 자세
-        Bitmap wb = Bitmap.createBitmap(CW * 8, CH * 8, Bitmap.Config.ARGB_8888);
+        // 무기 아이콘을 손에 쥔 모습 점검: 등급 5 x 종류 8, 가만히 선 자세와 휘두르는 자세
+        int nr = GameState.RARITY.length;
+        Bitmap wb = Bitmap.createBitmap(CW * 8, CH * nr * 2, Bitmap.Config.ARGB_8888);
         Canvas wc = new Canvas(wb);
         wc.drawColor(0xFFDCE8F2);
-        for (int rr = 0; rr < 4; rr++) for (int i = 0; i < 8; i++) for (int ph = 0; ph < 2; ph++) {
+        for (int rr = 0; rr < nr; rr++) for (int i = 0; i < 8; i++) for (int ph = 0; ph < 2; ph++) {
             GameState g = new GameState();
             g.rnd = new Random(3);
             g.wRar = rr; g.wLv = i; g.level = 30; g.topLevel = 30; g.job = (rr + i) % 4 == 0 ? -1 : (rr + i) % 4;
             g.update(0.05);
             g.mons.clear();
             if (ph == 1) { g.atkAnim = g.time - 0.11; g.swing = 1; }
-            cell(wc, ctx, g, i, rr + ph * 4);
+            cell(wc, ctx, g, i, rr + ph * nr);
         }
         save(wb, "weapons.png");
 
@@ -223,7 +224,8 @@ public class RenderTest {
         java.util.HashMap<String, Object> sv = new java.util.HashMap<>();
         sv.put("relics", "3,2,0,1,0,0,4,2,0,1,0,0,0,0,0,1"); sv.put("tree", "2,1,0,1,0,0,0,0,0,0,0,0");
         s.load(sv);
-        s.gold = 15300; s.wLv = 11; s.wRar = 2; s.aLv = 9; s.aRar = 1; s.cLv = 12; s.cRar = 3;
+        s.gold = 15300; s.wLv = 11; s.wRar = 3; s.aLv = 9; s.aRar = 1; s.cLv = 12; s.cRar = 4;
+        s.enhW = 9; s.enhA = 7; s.enhC = 3; s.wards = 4; s.enhPity = 1; s.potions = 27; s.hunt = 2; s.fbWins = 3; s.fbAway = 5; s.potUsed = 112; s.recalls = 2;
         m.refresh(s, null);
         m.pick(2, -1, -1);
         m.measure(View.MeasureSpec.makeMeasureSpec(680, View.MeasureSpec.EXACTLY),
@@ -234,11 +236,11 @@ public class RenderTest {
         mc.drawColor(0xFFDCE8F2);
         m.draw(mc);
         save(mb, "menu.png");
-        for (int pgN = 1; pgN <= 5; pgN++) {
-            m.show(Math.min(4, pgN));
+        for (int pgN = 1; pgN <= 6; pgN++) {
+            m.show(Math.min(5, pgN));
             m.refresh(s, null);
-            if (pgN == 3) m.pick(-1, 0, -1);
-            if (pgN == 5) { m.show(3); m.pick(-1, -1, 5); }
+            if (pgN == 4) m.pick(-1, 0, -1);
+            if (pgN == 6) { m.show(4); m.pick(-1, -1, 5); }
             m.measure(View.MeasureSpec.makeMeasureSpec(680, View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
             m.layout(0, 0, m.getMeasuredWidth(), m.getMeasuredHeight());

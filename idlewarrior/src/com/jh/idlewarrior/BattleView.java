@@ -401,6 +401,8 @@ public class BattleView extends View {
             c.restore();
         }
 
+        beams(c, s, t);
+
         // 동료: 흩어져 싸울 때는 전사 둘레 위·아래로 나뉘어 선다 (뒷줄 높이 17칸을 내려 땅에 붙인다)
         for (int i = 2; i >= 0; i--) if (s.allyLv(i) > 0) {
             c.save();
@@ -555,6 +557,44 @@ public class BattleView extends View {
         pops(c, s, t);
     }
 
+    /** 희귀 이상이 떨어진 자리에 서는 빛기둥. 등급 색, 전설은 더 굵고 오래 선다. */
+    private void beams(Canvas c, GameState s, double t) {
+        for (GameState.Beam b : s.beams) {
+            float k = (float) ((t - b.born) / GameState.beamSec(b.rar));
+            if (k < 0 || k >= 1) continue;
+            int col = GameState.RARITY_COLOR[b.rar], rgb = col & 0xFFFFFF;
+            float a = Math.min(1, k * 8) * Math.min(1, (1 - k) * 3);
+            float w = (b.rar >= GameState.LEGEND ? 22 : b.rar >= GameState.EPIC ? 16 : 12) * (0.88f + 0.12f * (float) Math.sin(t * 9));
+            float x = b.x, y = GROUND + b.dy, top = y - 150;
+            // 넓고 옅은 빛무리 + 진한 기둥 + 하얀 심
+            fill.setShader(new android.graphics.LinearGradient(0, y, 0, top, ((int) (110 * a) << 24) | rgb, ((int) (20 * a) << 24) | rgb, android.graphics.Shader.TileMode.CLAMP));
+            r.set(x - w, top, x + w, y);
+            c.drawRect(r, fill);
+            fill.setShader(new android.graphics.LinearGradient(0, y, 0, top, ((int) (245 * a) << 24) | rgb, ((int) (60 * a) << 24) | rgb, android.graphics.Shader.TileMode.CLAMP));
+            r.set(x - w * 0.42f, top, x + w * 0.42f, y);
+            c.drawRect(r, fill);
+            fill.setShader(new android.graphics.LinearGradient(0, y, 0, top, ((int) (240 * a) << 24) | 0xFFFFFF, 0xFFFFFF, android.graphics.Shader.TileMode.CLAMP));
+            r.set(x - w * 0.14f, top + 20, x + w * 0.14f, y);
+            c.drawRect(r, fill);
+            fill.setShader(null);
+            // 바닥 빛 고리
+            fill.setColor(((int) (150 * a) << 24) | rgb);
+            r.set(x - w * 1.3f, y - 3, x + w * 1.3f, y + 3);
+            c.drawOval(r, fill);
+            // 위로 오르는 빛 알갱이
+            for (int i = 0; i < 7; i++) {
+                double ph = (t * 0.9 + i / 7.0) % 1;
+                float sx = x + (float) Math.sin(i * 2.3 + t * 3) * w * 0.7f, sy = y - (float) ph * 90;
+                fill.setColor(((int) (230 * a * (1 - ph)) << 24) | (i % 2 == 0 ? 0xFFFFFF : rgb));
+                c.drawCircle(sx, sy, b.rar >= GameState.LEGEND ? 1.6f : 1.1f, fill);
+            }
+            if (b.name != null) {
+                text.setTextAlign(Paint.Align.CENTER);
+                outlined(c, "[" + GameState.RARITY[b.rar] + "] " + b.name + (b.sold ? " · 판매" : ""), Math.max(40, Math.min(160, x)), y - 66 - 6 * Math.min(1, k * 5), 7f, col, (int) (255 * a));
+            }
+        }
+    }
+
     private static String buffText(GameState s, double t) {
         return t < s.buffAtkUntil ? "공격 ×2  " + (int) Math.ceil(s.buffAtkUntil - t) + "초" : t < s.buffGoldUntil ? "골드 ×3  " + (int) Math.ceil(s.buffGoldUntil - t) + "초" : null;
     }
@@ -644,9 +684,70 @@ public class BattleView extends View {
     }
 
     private void warrior(Canvas c, GameState s, double t) {
-        if (s.pixel && pixelChar(c, s, t, s.look(), -1)) return;
-        if (s.pixel && sprite("px_" + s.look() + "_body") != null) { pixelized(c, WX, GROUND - 30, 100 * 0.62f / 64f, -1, s, t); return; }
-        warriorLayers(c, s, t);
+        boolean glow = s.enhW >= 4 && s.wRar >= 0 && !s.dead;
+        if (glow) weaponGlow(c, s, t, true);
+        if (s.pixel && pixelChar(c, s, t, s.look(), -1)) { }
+        else if (s.pixel && sprite("px_" + s.look() + "_body") != null) pixelized(c, WX, GROUND - 30, 100 * 0.62f / 64f, -1, s, t);
+        else warriorLayers(c, s, t);
+        if (glow) weaponGlow(c, s, t, false);
+    }
+
+    /**
+     * 강화 수치가 무기 빛으로 보인다 (+4 하양, +7 하늘, +9 보라, +11 붉은빛, +13 금빛).
+     * back이면 칼 둘레 은은한 빛(몸 뒤), 아니면 빛 알갱이와 휘두를 때 남는 빛줄기(몸 앞). 전사가 오른쪽을 보는 좌표.
+     */
+    private void weaponGlow(Canvas c, GameState s, double t, boolean back) {
+        int e = s.enhW, col = GameState.enhColor(e), rgb = col & 0xFFFFFF;
+        float lv = Math.min(1f, (e - 3) / 10f);
+        float a = (float) ((t - s.atkAnim) / ATK_DUR);
+        boolean slam = s.swing > 0 && s.swing % 3 == 0;
+        float px = WX + 12, py = GROUND - 14;                 // 칼 손잡이
+        float ang = (float) Math.toRadians(-62 + (s.travel ? 40 : swingAngle(a) * (slam ? 1.25f : 1)));
+        float bx = px + (float) Math.cos(ang) * 17, by = py + (float) Math.sin(ang) * 17;   // 칼날 가운데
+        boolean swinging = a >= 0 && a < 1;
+        // 도트 그림은 쉴 때 칼을 몸 뒤쪽 아래로 든다
+        if (s.pixel && !swinging && !s.travel) { bx = WX - 10; by = GROUND - 14; }
+        float pulse = 0.8f + 0.2f * (float) Math.sin(t * (3 + 4 * lv));
+        if (back) {
+            float rad = (10 + 10 * lv) * pulse;
+            int al = Math.min(255, (int) ((120 + 130 * lv) * pulse));
+            fill.setShader(new android.graphics.RadialGradient(bx, by, rad, (al << 24) | rgb, rgb, android.graphics.Shader.TileMode.CLAMP));
+            c.drawCircle(bx, by, rad, fill);
+            fill.setShader(null);
+            return;
+        }
+        // 칼 위에 덧입히는 빛 (몸에 가려지지 않게 앞에서 SCREEN으로 밝힌다)
+        float fr = (6 + 6 * lv) * pulse;
+        fill.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SCREEN));
+        fill.setShader(new android.graphics.RadialGradient(bx, by, fr, (Math.min(255, (int) ((110 + 120 * lv) * pulse)) << 24) | rgb, rgb, android.graphics.Shader.TileMode.CLAMP));
+        c.drawCircle(bx, by, fr, fill);
+        fill.setShader(null);
+        fill.setXfermode(null);
+        // 빛 알갱이: 높을수록 많고 빠르다
+        int n = e >= 13 ? 6 : e >= 11 ? 5 : e >= 9 ? 4 : e >= 7 ? 3 : 2;
+        for (int i = 0; i < n; i++) {
+            double ph = (t * (0.7 + 0.15 * i) + i * 0.37) % 1;
+            float r0 = 4 + 10 * (float) ((i * 0.61) % 1);
+            float sx = bx + (float) Math.cos(ang) * (r0 - 7) + (float) Math.sin(t * 2 + i) * 3;
+            float sy = by + (float) Math.sin(ang) * (r0 - 7) - (float) ph * (e >= 11 ? 14 : 8);
+            if (s.pixel && !swinging && !s.travel) { sx = bx + (float) Math.sin(t * 2 + i * 1.7) * 6; sy = by + 4 - (float) ph * (e >= 11 ? 16 : 10); }
+            fill.setColor(((int) (230 * (1 - ph)) << 24) | rgb);
+            c.drawCircle(sx, sy, 0.9f + 0.6f * lv, fill);
+        }
+        // 휘두르면 그 빛깔의 빛줄기가 남는다
+        if (a >= 0 && a < 1.3f) {
+            float k = Math.min(1, a / 0.55f), fade = 1 - Math.max(0, (a - 0.3f) / 1f);
+            line.setStyle(Paint.Style.STROKE);
+            line.setStrokeCap(Paint.Cap.ROUND);
+            line.setStrokeWidth(1.6f + 2.4f * lv);
+            line.setColor(((int) (200 * fade * (0.5f + 0.5f * lv)) << 24) | rgb);
+            r.set(px - 24, py - 24, px + 24, py + 24);
+            c.drawArc(r, -110, 140 * k, false, line);
+            line.setStrokeWidth(0.8f + lv);
+            line.setColor(((int) (220 * fade) << 24) | 0xFFFFFF);
+            c.drawArc(r, -100, 120 * k, false, line);
+            line.setStrokeCap(Paint.Cap.BUTT);
+        }
     }
 
     /** 창 안의 전사와 등 뒤의 펫, 체력·피버 막대. */
@@ -986,7 +1087,7 @@ public class BattleView extends View {
         // 맞을 때와 때릴 때는 그 자세의 그림으로 바꾼다 (없으면 기본 그림)
         Bitmap b = hitK > 0 ? sprite("m_" + m.key + "_h") : atkK > 0 ? sprite("m_" + m.key + "_a") : null;
         if (b == null) b = sprite("m_" + m.key);
-        float x = (float) m.x, size = m.boss ? 78 : m.golden ? 48 : 40;
+        float x = (float) m.x, size = m.fb ? 100 : m.boss ? 78 : m.golden ? 48 : 40;
         // 도트 그림이 있는 몬스터는 그것으로 바꾸고, 공격은 프레임을 넘겨 가며 보여 준다
         // 보스로 크게 나올 때는 큰 판(px_mb_, 작은 판에서 도트를 쪼개 만든 것)을 써서 도트 칸 크기를 맞춘다 (지역 보스는 기본 그림이 이미 큰 판)
         String pk = s.pixel ? (m.boss && sprite("px_mb_" + m.key) != null ? "px_mb_" : "px_m_") + m.key : null;
@@ -1057,7 +1158,10 @@ public class BattleView extends View {
             c.drawPath(path, line);
         }
         // 무리의 체력 막대는 맞은 몬스터만 잠깐 보여서 화면이 지저분해지지 않게 한다
-        if (in >= 1 && (m.boss || m.golden || t - m.hitAt < 1.2)) bar(c, x, top - (m.boss ? 12 : 5), m.boss ? 50 : 20, (float) (m.hp / m.max), m.golden ? 0xFFFFC21F : 0xFFFF5470);
+        // 필드 보스는 덩치가 커서 막대·이름이 화면 위로 나가지 않게 내려 단다
+        float by = m.fb ? Math.max(top - 12, 34) : top - (m.boss ? 12 : 5);
+        if (in >= 1 && (m.boss || m.golden || t - m.hitAt < 1.2)) bar(c, x, by, m.fb ? 70 : m.boss ? 50 : 20, (float) (m.hp / m.max), m.golden ? 0xFFFFC21F : m.fb ? 0xFFFF7A2E : 0xFFFF5470);
+        if (m.fb && m.title != null && in >= 1) outlined(c, "필드 보스 " + m.title, x, by - 4, 7.5f, 0xFFFFB070, 255);
         c.restore();
     }
 

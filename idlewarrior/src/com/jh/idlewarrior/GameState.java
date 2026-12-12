@@ -11,9 +11,14 @@ public class GameState {
     public static final int EV_LEVEL = 1, EV_STAGE = 2, EV_ITEM = 4, EV_DOWN = 8, EV_HUNGRY = 16, EV_BANK_FULL = 32;
     public static int KILLS_PER_STAGE = 15;
     public static final int OFFLINE_CAP_SEC = 8 * 3600;
-    public static final String[] RARITY = {"일반", "희귀", "영웅", "전설"};
-    public static final int[] RARITY_COLOR = {0xFF8A8399, 0xFF3F8CFF, 0xFFA05BF0, 0xFFFF9A1F};
-    static final double[] RARITY_MULT = {1, 1.6, 2.4, 3.8};
+    public static final String[] RARITY = {"일반", "고급", "희귀", "영웅", "전설"};
+    public static final int[] RARITY_COLOR = {0xFF8A8399, 0xFF4CB860, 0xFF3F8CFF, 0xFFA05BF0, 0xFFFF9A1F};
+    static final double[] RARITY_MULT = {1, 1.3, 1.6, 2.4, 3.8};
+    /** 등급별 그림 번호 (고급은 일반 그림을 다른 번호로 쓴다) */
+    public static final int[] RARITY_ART = {0, 0, 1, 2, 3};
+    public static final int RARE = 2, EPIC = 3, LEGEND = 4;
+    /** 드랍 등급 확률: 일반 몬스터 / 보스 */
+    static final double[] DROP_MOB = {0.50, 0.30, 0.15, 0.045, 0.005}, DROP_BOSS = {0, 0.30, 0.45, 0.20, 0.05};
     public static final String[] SLOT = {"무기", "갑옷", "장신구"};
     public static final int STAGES_PER_ZONE = 5;
     public static final int REBIRTH_STAGE = 30;
@@ -95,6 +100,7 @@ public class GameState {
     // 자리를 비운 동안 쌓인 보상 (메뉴에서 보여주고 비운다)
     public int bankSec, pendKills, pendItems, pendStages;
     public double pendGold, pendExp;
+    public int pendWards;
 
     // 실시간 전투용 (저장하지 않음)
     public transient double hp, time, atkAnim = -9, hurtAnim = -9, comboAt = -9, shakeAt = -9;
@@ -613,28 +619,92 @@ public class GameState {
     public double goldMult() { return (1 + 0.02 * goldUp) * (1 + 0.08 * relic(2)) * (1 + 0.08 * node(9)); }
 
     // ---------- 장비 강화 ----------
-    // 칸(무기·갑옷·장신구)에 붙는 강화라서 더 좋은 장비로 바뀌어도 강화는 남는다. 실패하면 골드만 사라지고 단계는 내려가지 않는다.
+    // 칸(무기·갑옷·장신구)에 붙는 강화라서 더 좋은 장비로 바뀌어도 강화는 남는다.
+    // +7까지는 늘 성공한다. 그 위로는 확률이 떨어지고, 실패하면 수호 주문서가 막아 주거나(한 장 씀)
+    // 주문서가 없으면 절반은 그대로, 절반은 힘이 흩어져 +7로 떨어진다. 실패할 때마다 다음 확률이 5%씩 오른다(성공하면 초기화).
+
+    public static final int SAFE_ENH = 7, WARD_MAX = 30;
+    /** 이만큼 시간이 흐를 때마다(방치 중에도) 수호 주문서가 한 장 쌓인다 */
+    public static final double WARD_SEC = 90 * 60;
+    /** 수호 주문서: 안전선 위 강화가 실패해도 단계를 지켜 준다 */
+    public int wards;
+    /** 안전선 위에서 실패한 횟수 (다음 성공률 +5%씩) */
+    public int enhPity;
+    /** 주문서가 쌓이는 시계 (초) */
+    public double wardSec;
+    private transient long riskyNs;
 
     public int enh(int slot) { return slot == 0 ? enhW : slot == 1 ? enhA : enhC; }
     public double enhCost(int slot) { return 300 * Math.pow(1.3, enh(slot)); }
-    public double enhRate(int slot) { return enh(slot) < 5 ? 1 : Math.max(0.3, 1 - 0.1 * (enh(slot) - 4)); }
-
-    /** 강화를 반영한 장비 보너스. 강화 한 단계마다 장비 효과가 10%씩 커진다. */
-    double gear(int slot) {
-        return (slot == 0 ? itemBonus(wLv, wRar) : slot == 1 ? itemBonus(aLv, aRar) : itemBonus(cLv, cRar)) * (1 + 0.1 * enh(slot));
+    public boolean enhRisky(int slot) { return enh(slot) >= SAFE_ENH; }
+    public double enhRate(int slot) {
+        int e = enh(slot);
+        if (e < SAFE_ENH) return 1;
+        return Math.min(0.95, Math.max(0.2, 0.75 - 0.08 * (e - SAFE_ENH)) + 0.05 * enhPity);
     }
+
+    /** 강화를 반영한 장비 보너스. 한 단계마다 10%씩, +7을 넘긴 단계는 25%씩 커진다. */
+    double gear(int slot) {
+        return (slot == 0 ? itemBonus(wLv, wRar) : slot == 1 ? itemBonus(aLv, aRar) : itemBonus(cLv, cRar)) * enhMult(enh(slot));
+    }
+
+    static double enhMult(int e) { return 1 + 0.1 * e + 0.15 * Math.max(0, e - SAFE_ENH); }
+
+    private void setEnh(int slot, int v) { if (slot == 0) enhW = v; else if (slot == 1) enhA = v; else enhC = v; }
 
     public String enhance(int slot) {
         if (itemRarity(slot) < 0) return SLOT[slot] + "이(가) 없어요. 장비를 주운 뒤에 강화할 수 있어요";
         double c = enhCost(slot);
         if (gold < c) return "골드가 부족해요 (" + fmt(c) + "G 필요)";
+        boolean risky = enhRisky(slot);
+        if (risky) {
+            // 위험 강화는 한 번 누를 때 한 번만: 손을 대고 있는 동안 연달아 시도되지 않게 막는다
+            long now = System.nanoTime();
+            if (now - riskyNs < 350_000_000L) return "위험 강화는 한 번씩 눌러 주세요";
+            riskyNs = now;
+        }
+        double rate = enhRate(slot);
         gold -= c;
         upgrades++;
-        if (rnd.nextDouble() >= enhRate(slot)) return SLOT[slot] + " 강화 실패… (단계는 그대로예요)";
-        if (slot == 0) enhW++; else if (slot == 1) enhA++; else enhC++;
-        if (ready) { fx("fx_glitter", WX, GROUND - 30, 56, 0.5, false, false); sfx |= SFX_GOAL; }
-        return SLOT[slot] + " +" + enh(slot) + " 강화 성공!";
+        if (rnd.nextDouble() < rate) {
+            setEnh(slot, enh(slot) + 1);
+            int e = enh(slot);
+            if (risky) enhPity = 0;
+            if (ready) {
+                fx("fx_glitter", WX, GROUND - 30, 56, 0.5, false, false);
+                sfx |= SFX_GOAL;
+                if (e > SAFE_ENH) { flashAt = time; fx("fx_levelup", WX, GROUND - 34, 80, 0.9, true, false); pop(SLOT[slot] + " +" + e + "!", enhColor(e), WX, true); }
+            }
+            return SLOT[slot] + " +" + e + " 강화 성공!" + (e == SAFE_ENH ? " 여기부터는 실패할 수 있어요" : e > SAFE_ENH ? " (" + SLOT[slot] + " 효과 ×" + String.format(java.util.Locale.US, "%.2f", enhMult(e)) + ")" : "");
+        }
+        enhPity++;
+        if (wards > 0) {
+            wards--;
+            if (ready) fx("fx_shock", WX, GROUND - 30, 50, 0.4, false, false);
+            return "강화 실패… 수호 주문서가 지켜 줬어요 (+" + enh(slot) + " 그대로 · 남은 주문서 " + wards + "장 · 다음 확률 +5%)";
+        }
+        if (rnd.nextBoolean()) return "강화 실패… 다행히 +" + enh(slot) + " 그대로예요 (다음 확률 +5%)";
+        int lost = enh(slot) - SAFE_ENH;
+        setEnh(slot, SAFE_ENH);
+        if (ready) { shakeAt = time; fx("fx_poof", WX + 14, GROUND - 30, 60, 0.5, false, false); pop("강화 파괴! +" + SAFE_ENH, 0xFFFF6B6B, WX, true); }
+        return "강화 실패! 힘이 흩어져 +" + SAFE_ENH + "로 떨어졌어요 (-" + lost + "단계) · 수호 주문서가 있으면 막아 줘요";
     }
+
+    /** 강화 수치별 빛깔: +4 하양, +7 하늘, +9 보라, +11 붉은빛, +13 금빛 */
+    public static int enhColor(int e) {
+        return e >= 13 ? 0xFFFFD34D : e >= 11 ? 0xFFFF5A3C : e >= 9 ? 0xFFB070FF : e >= 7 ? 0xFF5CC8FF : 0xFFE8F4FF;
+    }
+
+    /** 시간이 흐르면(방치 중에도) 수호 주문서가 쌓인다. 늘어난 장수. */
+    int wardTick(double sec) {
+        wardSec += sec;
+        int n = 0;
+        while (wardSec >= WARD_SEC) { wardSec -= WARD_SEC; if (wards < WARD_MAX) { wards++; n++; } }
+        if (wards >= WARD_MAX) wardSec = 0;
+        return n;
+    }
+
+    public void addWards(int n) { wards = Math.min(WARD_MAX, wards + n); }
 
     public double feedCost() { return Math.ceil(goldAt(stage) * 12); }
 
@@ -661,6 +731,8 @@ public class GameState {
         public int side;      // -1 왼쪽, +1 오른쪽
         public int entry;     // 0 화면 밖에서 걸어온다, 1 하늘에서 떨어진다, 2 땅에서 솟는다
         public boolean boss, zoneBoss, golden;
+        public boolean fb;    // 필드 보스
+        public String title;  // 필드 보스 이름
         public String key;
         public float lane;    // 앞뒤 줄 (-1 뒤쪽 ~ +1 앞쪽)
         public double chargeAt = -9;   // 보스가 강타를 모으기 시작한 시각 (모으는 중이 아니면 -9)
@@ -730,7 +802,7 @@ public class GameState {
         m.boss = boss; m.zoneBoss = zoneBoss();
         m.key = boss ? monsterKey() : ZONE_MON[zone()][rnd.nextInt(ZONE_MON[zone()].length)];
         m.golden = !boss && rnd.nextDouble() < 0.04;   // 가끔 황금 몬스터: 튼튼하지만 골드를 잔뜩 준다
-        m.max = m.hp = monHpAt(stage) * (boss ? bossHpMult(stage) : swarmScale() * (m.golden ? 4 : 1));
+        m.max = m.hp = monHpAt(stage) * (boss ? bossHpMult(stage) : swarmScale() * (m.golden ? 4 : 1) * huntPow());
         m.lane = boss ? 0 : rnd.nextFloat() * 2 - 1;
         int l = 0, r = 0;
         for (Mon o : mons) { if (o.side < 0) l++; else r++; }
@@ -814,10 +886,12 @@ public class GameState {
         time += dt;
         playSec += dt;
         decay(dt);
+        if (wardTick(dt) > 0 && ready) pop("수호 주문서 +1 (" + wards + "장)", 0xFF9FD0FF, WX, false);
         if (dashTo > 0 && stage >= dashTo) dashEnd();
         for (int i = fxs.size() - 1; i >= 0; i--) if (time - fxs.get(i).born > fxs.get(i).dur) fxs.remove(i);
         for (int i = corpses.size() - 1; i >= 0; i--) if (time - corpses.get(i).born > 0.8) corpses.remove(i);
         for (int i = shots.size() - 1; i >= 0; i--) if (time - shots.get(i).born > shots.get(i).dur) shots.remove(i);
+        for (int i = beams.size() - 1; i >= 0; i--) if (time - beams.get(i).born > beamSec(beams.get(i).rar)) beams.remove(i);
         if (level > topLevel) {
             int before = tier();
             topLevel = level;
@@ -838,6 +912,8 @@ public class GameState {
         tickDesk(dt);
         tickChests();
         tickRecap();
+        potionTick(dt);
+        fbTick();
         if (boss && hasBoss() && time >= bossUntil) {
             // 제한 시간 안에 못 잡으면 보스가 물러난다. 사냥하며 힘을 길러 다시 도전한다.
             for (Mon o : new ArrayList<>(mons)) fx("fx_poof", (float) o.x, GROUND - 24, o.boss ? 70 : 40, 0.4, false, false);
@@ -855,12 +931,12 @@ public class GameState {
 
         // 몬스터가 화면 곳곳에서 나온다
         spawnT -= dt;
-        if (roam && !boss && !travelWanted && duel == null && time - lastTravel > (fieldLive ? 9 : 40)) travelWanted = true;   // 바탕화면에서는 자주 자리를 옮겨 다닌다
+        if (roam && !boss && fboss == null && !travelWanted && duel == null && time - lastTravel > (fieldLive ? 9 : 40)) travelWanted = true;   // 바탕화면에서는 자주 자리를 옮겨 다닌다
         if (travelWanted && mons.isEmpty() && duel == null) {
             travel = true;   // 서비스가 도착하면 endTravel()을 부른다
             return;
         }
-        boolean room = travelWanted ? false : boss ? !hasBoss() && mons.isEmpty() : mons.size() - onTheWay() < maxAlive() && kills + mons.size() < killsNeed();
+        boolean room = travelWanted || fboss != null ? false : boss ? !hasBoss() && mons.isEmpty() : mons.size() - onTheWay() < maxAlive() && kills + mons.size() < killsNeed();
         if (spawnT <= 0 && room) { spawnOne(); spawnT = boss ? 0.5 : (0.1 + rnd.nextDouble() * 0.3) * (mons.size() < maxAlive() / 2 ? 0.5 : 1); }
 
         // 다가와서 맨 앞줄이 되면 때린다
@@ -887,7 +963,7 @@ public class GameState {
             }
             m.swings++;
             m.tAtk = m.rage ? 0.9 : 1.4;
-            double dmg = monAtkAt(stage) * (m.boss ? 1.8 : 0.75) * (heavy ? 2.5 : 1) * (0.9 + 0.2 * rnd.nextDouble()) * jobTaken() * (1 - 0.02 * relic(14))
+            double dmg = (m.fb ? maxHp() * 0.035 : monAtkAt(stage) * (m.boss ? 1 : huntPow())) * (m.boss ? 1.8 : 0.75) * (heavy ? 2.5 : 1) * (0.9 + 0.2 * rnd.nextDouble()) * jobTaken() * (1 - 0.02 * relic(14))
                     * (time < guardUntil ? 0.4 : 1) * (dashOn() ? DASH_TAKEN : 1);
             if (heavy) { shakeAt = time; flashAt = time; fx("fx_slam", WX, GROUND - 14, 80, 0.4, false, false); sfx |= SFX_SLAM; }
             hp -= dmg;
@@ -897,7 +973,13 @@ public class GameState {
                 hp = 0; dead = true; reviveT = Math.max(1.5, 4 - 0.5 * node(5)); combo = 0; travelWanted = false; travel = false; fever = 0; feverUntil = -1;
                 if (boss) { boss = false; kills = 0; }
                 sfx |= SFX_DOWN;
-                if (++deathStreak >= 3 && stage > 1) {
+                if (fboss != null) {
+                    // 필드 보스에게 쓰러진 건 벌칙 없이 다시 도전한다 (보스 체력은 남는다)
+                } else if (++deathStreak >= 3 && hunt >= 2 && huntOpen(hunt - 1)) {
+                    deathStreak = 0;
+                    hunt--;
+                    pop("너무 위험해! " + HUNT[hunt] + "(으)로 옮겨요", 0xFF7CE0FF, WX, true);
+                } else if (deathStreak >= 3 && stage > 1) {
                     // 같은 곳에서 연달아 쓰러지면 한 스테이지 물러나 힘을 기른다
                     deathStreak = 0;
                     stage--; kills = 0;
@@ -1146,7 +1228,7 @@ public class GameState {
         // 맞은 반대쪽으로 빙글빙글 날아간다
         Corpse c = new Corpse();
         c.key = m.key; c.x = (float) m.x; c.y = monDy(m); c.side = m.side; c.golden = m.golden; c.born = time;
-        c.size = m.boss ? 78 : m.golden ? 48 : 40;
+        c.size = m.fb ? 100 : m.boss ? 78 : m.golden ? 48 : 40;
         c.vx = m.side * (120 + rnd.nextInt(90)); c.vy = -(150 + rnd.nextInt(90));
         corpses.add(c);
         if (corpses.size() > 16) corpses.remove(0);
@@ -1160,17 +1242,18 @@ public class GameState {
         sfx |= SFX_KILL | (m.boss || m.golden ? SFX_COIN : 0);
         if (m.boss) { bossKills++; fx("fx_chest", (float) m.x, GROUND - 26, 70, 1.0, false, false); }
         if (m.golden) fx("fx_gem", (float) m.x, GROUND - 30, 34, 0.8, true, false);
+        if (m.fb) { fbWin(m); return; }
         if (m.minion) { gold += goldAt(stage) * swarmScale(); return; }
         double mm = moodMult() * (feverOn() ? 2 : 1) * (time < buffGoldUntil ? 3 : 1) * (dashOn() ? DASH_LOOT : 1);
         double sw = m.boss ? 1 : swarmScale();
         double dm = m.dun != null ? 1 + 0.05 * (dunLv(m.dun) - 1) : 1;
-        double g = goldAt(stage) * (m.zoneBoss && boss ? 40 : m.boss ? 10 : m.golden ? 12 : 1) * sw * mm * soulMult() * goldMult() * dm * (m.raid ? 3 : 1),
-                e = expAt(stage) * (m.boss ? 8 : 1) * sw * moodMult() * dm * skyExp(m) * (dashOn() ? DASH_LOOT : 1);
+        double g = goldAt(stage) * (m.zoneBoss && boss ? 40 : m.boss ? 10 : m.golden ? 12 : 1) * sw * mm * soulMult() * goldMult() * dm * (m.raid ? 3 : 1) * (m.boss ? 1 : huntGold()),
+                e = expAt(stage) * (m.boss ? 8 : 1) * sw * moodMult() * dm * skyExp(m) * (dashOn() ? DASH_LOOT : 1) * (m.boss ? 1 : huntExp());
         dunKill(m);
         gold += g;
         if (m.boss || m.golden || mons.size() < 6 || rnd.nextInt(3) == 0) pop("+" + fmt(g) + "G", 0xFFFFD34D, (float) m.x, m.golden);
         gainExp(e);
-        if (rnd.nextDouble() < (m.boss ? 0.35 : 0.08) * (1 + 0.05 * relic(10))) drop(m.boss, true);
+        if (rnd.nextDouble() < (m.boss ? 0.35 : 0.08) * (1 + 0.05 * relic(10)) * huntDrop()) drop(m.boss, true, (float) m.x, 0);
         hp = Math.min(maxHp(), hp + maxHp() * (m.boss ? 1 : 0.08 * sw * jobHeal()));
         if (m.boss) {
             if (!boss) return;   // 쓰러졌다 일어난 뒤에 남아 있던 보스
@@ -1184,8 +1267,10 @@ public class GameState {
             pop("STAGE " + stage, 0xFF7CF29C, WX, true);
             say(m.zoneBoss ? Lines.BOSS_WIN : Lines.STAGE_UP);
             if (m.zoneBoss) {
-                // 관문을 뚫으면 크게 터진다: 장비 확정, 골드 듬뿍
-                drop(true, true);
+                // 관문을 뚫으면 크게 터진다: 장비 확정, 골드 듬뿍, 수호 주문서
+                drop(true, true, (float) m.x, 0);
+                addWards(1);
+                pop("수호 주문서 +1", 0xFF9FD0FF, WX, false);
                 pop("지역 돌파! " + ZONE[zone()], 0xFFFFE14D, WX, true);
                 fx("fx_levelup", WX, GROUND - 34, 90, 0.9, true, false);
                 fx("fx_coins", WX, GROUND - 40, 60, 0.9, true, false);
@@ -1222,20 +1307,56 @@ public class GameState {
     }
 
     /** 장비를 하나 떨군다. 지금 것보다 좋으면 바로 입고, 아니면 골드로 판다. 입었으면 true. */
-    private boolean drop(boolean fromBoss, boolean show) {
+    private boolean drop(boolean fromBoss, boolean show) { return drop(fromBoss, show, WX, 0); }
+
+    /** 등급을 뽑는다. luck이 클수록 희귀 이상이 잘 나온다 (사냥터·필드 보스). min 아래 등급은 나오지 않는다. */
+    int rollRarity(boolean fromBoss, double luck, int min) {
+        double[] w = (fromBoss ? DROP_BOSS : DROP_MOB).clone();
+        double sum = 0;
+        for (int i = 0; i < w.length; i++) { if (i < min) w[i] = 0; else if (i >= RARE) w[i] *= luck; sum += w[i]; }
+        double r = rnd.nextDouble() * sum;
+        for (int i = 0; i < w.length; i++) { r -= w[i]; if (r < 0) return i; }
+        return w.length - 1;
+    }
+
+    /** x는 떨어진 자리(200x120 장면 기준). 희귀 이상은 그 자리에 빛기둥이 선다. */
+    private boolean drop(boolean fromBoss, boolean show, float x, int min) {
         int slot = rnd.nextInt(3);
-        double r = rnd.nextDouble();
-        int rar = fromBoss ? (r < 0.45 ? 1 : r < 0.85 ? 2 : r < 0.95 ? 3 : 0) : (r < 0.62 ? 0 : r < 0.90 ? 1 : r < 0.985 ? 2 : 3);
+        int rar = rollRarity(fromBoss, huntLuck(), min);
+        if (rar > offTop) offTop = rar;
         int curLv = slot == 0 ? wLv : slot == 1 ? aLv : cLv, curRar = slot == 0 ? wRar : slot == 1 ? aRar : cRar;
-        if (itemBonus(stage, rar) > itemBonus(curLv, curRar)) {
+        boolean better = itemBonus(stage, rar) > itemBonus(curLv, curRar);
+        if (show && rar >= RARE) beam(x, rar, Items.NAME[slot][rar][stage % 8], !better);
+        if (better) {
             if (slot == 0) { wLv = stage; wRar = rar; } else if (slot == 1) { aLv = stage; aRar = rar; } else { cLv = stage; cRar = rar; }
             events |= EV_ITEM;
             itemsGot++;
+            if (rar >= EPIC) bigFinds++;
             if (show) { pop(RARITY[rar] + " " + SLOT[slot] + "!", RARITY_COLOR[rar], WX, true); say(Lines.NEW_ITEM); }
             return true;
         }
         gold += goldAt(stage) * 3 * RARITY_MULT[rar];
         return false;
+    }
+
+    // ----- 득템 빛기둥 -----
+
+    public static class Beam { public float x, dy; public int rar; public double born; public String name; public boolean sold; }
+    public transient ArrayList<Beam> beams = new ArrayList<>();
+    /** 영웅 이상을 주운 횟수 */
+    public long bigFinds;
+    /** 이번 방치(catchUp) 동안 나온 가장 높은 등급 (알림용) */
+    public transient int offTop = -1;
+
+    public static double beamSec(int rar) { return rar >= LEGEND ? 4.5 : rar >= EPIC ? 3.5 : 2.6; }
+
+    void beam(float x, int rar, String name, boolean sold) {
+        Beam b = new Beam();
+        b.x = Math.max(12, Math.min(188, x)); b.dy = dyAt(b.x); b.rar = rar; b.born = time; b.name = name; b.sold = sold;
+        beams.add(b);
+        if (beams.size() > 4) beams.remove(0);
+        if (rar >= EPIC) { flashAt = time; sfx |= SFX_LEVEL; }
+        if (rar >= LEGEND) { shakeAt = time; hitStop = Math.max(hitStop, 0.25); }
     }
 
     /** 전사가 말풍선으로 한마디 한다. */
@@ -1269,10 +1390,14 @@ public class GameState {
     /** 마지막으로 본 뒤 흐른 시간만큼 방치 보상을 계산해 쌓는다. 실시간 전투 중에는 touch()만 부른다. */
     public void catchUp(long now) {
         long gap = lastSeen == 0 ? 0 : (now - lastSeen) / 1000;
+        long prev = lastSeen;
         lastSeen = now;
+        offTop = -1;
+        fbCatchUp(prev, now);
         if (gap < 10) return;
         double m0 = hungerMult();
         decay(gap);
+        pendWards += wardTick(gap);
         int room = OFFLINE_CAP_SEC - bankSec;
         int sec = (int) Math.min(gap, Math.max(0, room));
         if (sec <= 0) return;
@@ -1287,10 +1412,10 @@ public class GameState {
             double avg = atk() * mult * (1 + critChance() * (critMult() - 1));
             // 베기에 함께 맞는 몬스터와 내려찍기, 동료의 몫을 더한 초당 피해
             double dps = avg / atkInterval() * 1.7 * partyMult();
-            double hpM = monHpAt(stage) * swarmScale(stage);
+            double hpM = monHpAt(stage) * swarmScale(stage) * huntPow();
             int need = killsNeed(stage);
             double perKill = hpM / dps + 0.25;
-            double incoming = monAtkAt(stage) * 0.75 * 2 / 1.4;
+            double incoming = monAtkAt(stage) * huntPow() * 0.75 * 2 / 1.4 / (potions > 0 ? 1.6 : 1);
             double bossT = monHpAt(stage) * bossHpMult(stage) / dps;
             boolean canPush = hpM / avg <= 6 && incoming * 12 < maxHp() && stage - startStage < 40 && holdAtk <= 0 && bossT < bossSec(stage) * 0.8;
             double stageTime = need * perKill + bossT + 2;
@@ -1302,13 +1427,14 @@ public class GameState {
                 int k = (int) (span / perKill);
                 rem -= span;
                 n += k;
-                ge = goldAt(stage) * swarmScale(stage) * k;
-                ee = expAt(stage) * swarmScale(stage) * k;
+                ge = goldAt(stage) * swarmScale(stage) * k * huntGold();
+                ee = expAt(stage) * swarmScale(stage) * k * huntExp();
             } else {
                 rem -= stageTime;
                 n += need + 1; bossN++;
-                ge = goldAt(stage) * (swarmScale(stage) * need + 10);
-                ee = expAt(stage) * (swarmScale(stage) * need + 8);
+                ge = goldAt(stage) * (swarmScale(stage) * need * huntGold() + 10);
+                ee = expAt(stage) * (swarmScale(stage) * need * huntExp() + 8);
+                if (potions > 0) potions = Math.max(0, potions - 2);
                 stage++; stageUps++;
             }
             g += ge * mm * soulMult() * goldMult() * (1 + 0.1 * relic(8)) * terrMult(); e += ee * mm;
@@ -1317,8 +1443,9 @@ public class GameState {
         if (n <= 0) return;
         if (stage > startStage) { kills = 0; boss = false; record(); pendStages += stage - startStage; }
         gold += g; pendGold += g; pendExp += e; pendKills += n; totalKills += n; bossKills += bossN;
-        int rolls = (int) Math.min(40, Math.round(n * 0.08 * 0.6 + bossN * 0.35));
+        int rolls = (int) Math.min(40, Math.round(n * 0.08 * 0.6 * huntDrop() + bossN * 0.35));
         for (int i = 0; i < rolls; i++) if (drop(false, false)) pendItems++;
+        autoBuy(0.1);
     }
 
     // ---------- 깜짝 이벤트 ----------
@@ -1439,7 +1566,9 @@ public class GameState {
 
     public String takePending() {
         String s = "자리 비운 동안 " + pendKills + "마리 처치! +" + fmt(pendGold) + "G"
-                + (pendItems > 0 ? ", 새 장비 " + pendItems + "개" : "") + (pendStages > 0 ? ", 스테이지 +" + pendStages : "");
+                + (pendItems > 0 ? ", 새 장비 " + pendItems + "개" : "") + (pendStages > 0 ? ", 스테이지 +" + pendStages : "")
+                + (pendWards > 0 ? ", 수호 주문서 +" + pendWards : "") + (pendFb > 0 ? ", 필드 보스 원정 " + pendFb + "번" : "");
+        pendWards = 0; pendFb = 0;
         pendKills = 0; pendItems = 0; pendStages = 0; pendGold = 0; pendExp = 0;
         say(Lines.WELCOME_BACK);
         return s;
@@ -1483,7 +1612,14 @@ public class GameState {
     }
 
     /** 손에 든 무기 그림 (장비가 없으면 null). */
-    public String weaponKey() { return wRar < 0 ? null : "it_w" + wRar + "_" + wLv % 8; }
+    public String weaponKey() { return itemArt(0); }
+
+    /** 장비 그림 이름 (없으면 null). 고급은 일반 그림 가운데 다른 번호를 쓴다. */
+    public String itemArt(int slot) {
+        int rar = itemRarity(slot);
+        if (rar < 0) return null;
+        return "it_" + "wac".charAt(slot) + RARITY_ART[rar] + "_" + (itemLv(slot) + (rar == 1 ? 4 : 0)) % 8;
+    }
 
     public int itemLv(int slot) { return slot == 0 ? wLv : slot == 1 ? aLv : cLv; }
 
@@ -2056,6 +2192,242 @@ public class GameState {
         if (r.startAt >= 0 ? time - r.startAt >= RECAP_SEC : time - r.madeAt > 120) recap = null;
     }
 
+    // ---------- 사냥터 · 물약 · 귀환 · 필드 보스 (묵직한 성장 디테일) ----------
+
+    // 사냥터: 위험할수록 잡몹이 단단하고 아프지만 경험치·골드·드랍이 늘고 희귀 이상이 잘 나온다. 보스는 그대로.
+    public static final String[] HUNT = {"고요한 들길", "거친 사냥터", "짙은 마물숲", "핏빛 소굴"};
+    public static final String[] HUNT_TAG = {"안전", "보통", "위험", "극한"};
+    static final double[] HUNT_POW = {0.6, 1, 1.7, 2.8}, HUNT_EXP = {0.5, 1, 1.8, 3.0}, HUNT_GOLD = {0.55, 1, 1.6, 2.6},
+            HUNT_DROP = {0.7, 1, 1.5, 2.2}, HUNT_LUCK = {0.7, 1, 1.6, 2.5};
+    public static final int[] HUNT_OPEN = {1, 1, 15, 40};
+    public int hunt = 1;
+
+    int huntNow() { int h = Math.max(0, Math.min(HUNT.length - 1, hunt)); return huntOpen(h) ? h : 1; }
+    public boolean huntOpen(int i) { return bestStage >= HUNT_OPEN[i]; }
+    double huntPow() { return HUNT_POW[huntNow()]; }
+    double huntExp() { return HUNT_EXP[huntNow()]; }
+    double huntGold() { return HUNT_GOLD[huntNow()]; }
+    double huntDrop() { return HUNT_DROP[huntNow()]; }
+    double huntLuck() { return HUNT_LUCK[huntNow()]; }
+
+    public String huntInfo(int i) {
+        if (!huntOpen(i)) return HUNT[i] + ": 최고 스테이지 " + HUNT_OPEN[i] + "에 열려요";
+        return HUNT[i] + " (" + HUNT_TAG[i] + ") · 몬스터 힘 ×" + HUNT_POW[i] + " · 경험치 ×" + HUNT_EXP[i] + " · 골드 ×" + HUNT_GOLD[i]
+                + " · 드랍 ×" + HUNT_DROP[i] + (HUNT_LUCK[i] > 1 ? " · 희귀 이상 ×" + HUNT_LUCK[i] : "") + "\n(보스는 사냥터와 상관없이 같아요. 위험한 곳에서 세 번 연달아 쓰러지면 한 단계 낮은 곳으로 옮겨요)";
+    }
+
+    public String setHunt(int i) {
+        if (!huntOpen(i)) return HUNT[i] + "은(는) 최고 스테이지 " + HUNT_OPEN[i] + "부터 갈 수 있어요";
+        if (hunt == i) return "이미 " + HUNT[i] + "에서 사냥 중이에요";
+        hunt = i;
+        if (ready && !boss) {
+            for (Mon m : mons) fx("fx_poof", (float) m.x, GROUND - 20, 40, 0.35, false, false);
+            mons.clear(); target = null; spawnT = 0.8;
+        }
+        return HUNT[i] + "(으)로 옮겼어요 · " + HUNT_TAG[i];
+    }
+
+    // 물약: 체력이 정한 % 아래로 내려가면 알아서 마신다. 정한 개수만큼 알아서 사 둔다(골드의 10%까지만).
+    // 귀환: 물약이 떨어진 채 체력이 정한 % 아래면 쓰러지기 전에 마을로 돌아가 물약을 채우고 온다(쓰러짐 벌칙 없음).
+    public static final int[] POT_KEEP = {0, 20, 50, 100}, POT_AT = {30, 50, 70}, BACK_AT = {0, 15, 30};
+    public static final double POT_HEAL = 0.35, POT_CD = 2.5;
+    public int potions, potKeep = 20, potAt = 50, backAt = 15;
+    public long potUsed, recalls;
+    private transient double potT, buyT;
+    public transient double recallAt = -99;
+
+    public double potCost() { return Math.ceil(goldAt(stage) * 1.5); }
+
+    /** 물약을 n개 산다 (돈이 모자라면 살 수 있는 만큼) */
+    public String buyPotions(int n) {
+        double c = potCost();
+        int k = (int) Math.min(n, Math.floor(gold / c));
+        if (k <= 0) return "골드가 부족해요 (물약 하나 " + fmt(c) + "G)";
+        gold -= k * c;
+        potions += k;
+        return "물약 " + k + "개를 샀어요 (가진 물약 " + potions + "개)";
+    }
+
+    /** 가진 돈의 frac까지만 써서 정한 개수를 채운다 */
+    private void autoBuy(double frac) {
+        if (potions >= potKeep) return;
+        double c = potCost();
+        int k = (int) Math.min(potKeep - potions, Math.floor(gold * frac / c));
+        if (k <= 0) return;
+        gold -= k * c;
+        potions += k;
+    }
+
+    public String cyclePot(int what) {
+        if (what == 0) { potKeep = next(POT_KEEP, potKeep); return potKeep == 0 ? "물약을 알아서 사지 않아요" : "물약을 " + potKeep + "개까지 알아서 사 둬요 (골드의 10%까지만)"; }
+        if (what == 1) { potAt = next(POT_AT, potAt); return "체력이 " + potAt + "% 아래면 물약을 마셔요"; }
+        backAt = next(BACK_AT, backAt);
+        return backAt == 0 ? "귀환하지 않아요 (쓰러질 때까지 싸워요)" : "물약이 없고 체력이 " + backAt + "% 아래면 귀환해요";
+    }
+
+    private static int next(int[] opts, int v) {
+        for (int i = 0; i < opts.length; i++) if (opts[i] == v) return opts[(i + 1) % opts.length];
+        return opts[0];
+    }
+
+    private void potionTick(double dt) {
+        potT -= dt; buyT -= dt;
+        if (buyT <= 0) { buyT = 4; autoBuy(0.1); }
+        if (dead || duel != null) return;
+        double k = hp / maxHp() * 100;
+        boolean fighting = !mons.isEmpty();
+        if (potions > 0 && potT <= 0 && k < potAt && fighting) {
+            potions--; potUsed++; potT = POT_CD;
+            double h = maxHp() * POT_HEAL;
+            hp = Math.min(maxHp(), hp + h);
+            pop("+" + fmt(h), 0xFF5CE07A, WX, false);
+            fx("fx_heal", WX, GROUND - 30, 44, 0.5, true, false);
+        } else if (backAt > 0 && k < backAt && fighting && (potions == 0 || potT > 0 && k < backAt / 2.0)) recall();
+    }
+
+    /** 귀환: 싸움을 접고 마을에서 체력과 물약을 채워 돌아온다. 쓰러진 것으로 치지 않는다. */
+    private void recall() {
+        recalls++;
+        recallAt = time;
+        for (Mon m : mons) fx("fx_poof", (float) m.x, GROUND - 20, m.boss ? 70 : 40, 0.35, false, false);
+        if (fboss != null && mons.contains(fboss)) fbHp = fboss.hp;
+        mons.clear(); target = null; fboss = null;
+        if (boss) { boss = false; kills = 0; }
+        hp = maxHp();
+        autoBuy(0.25);
+        spawnT = 2.5;
+        fx("fx_levelup", WX, GROUND - 34, 70, 0.8, true, false);
+        pop("귀환! 정비하고 돌아와요", 0xFF9FD0FF, WX, true);
+    }
+
+    // 필드 보스: 2시간마다 정각에 나와 15분 머문다. 그때 화면이 켜져 있으면 직접 잡아 보상 2.5배,
+    // 못 봤으면 원정대가 대신 잡아 기본 몫을 챙겨 둔다(방치가 손해가 되지 않게).
+    public static final String[] FBOSS = {"잿불 거신", "서리송곳 마룡", "늪의 어미 히드라", "균열의 군주"};
+    static final String[] FBOSS_KEY = {"cyclops", "ancient_dragon", "hydra", "demon_lord"};
+    public static final int FB_EVERY_H = 2, FB_MIN = 15;
+    static final long FB_PERIOD = FB_EVERY_H * 3600000L;
+    public static final double FB_LIVE = 2.5;
+    /** 테스트용 시계 (0이면 진짜 시계) */
+    public static long clockMs = Long.getLong("iw.clock", 0L);
+    public long fbDone = -1, fbNoti = -1, fbWins, fbAway;
+    public int pendFb;
+    public transient Mon fboss;
+    private transient double fbHp = -1, fbRetry;
+    private transient long fbLive = -1;
+
+    public static long wallNow() { return clockMs != 0 ? clockMs : System.currentTimeMillis(); }
+    static long localMs(long now) { return now + java.util.TimeZone.getDefault().getOffset(now); }
+    public static long fbId(long now) { return Math.floorDiv(localMs(now), FB_PERIOD); }
+    public static boolean fbOpen(long now) { return Math.floorMod(localMs(now), FB_PERIOD) < FB_MIN * 60000L; }
+    public static String fbName(long id) { return FBOSS[(int) Math.floorMod(id, (long) FBOSS.length)]; }
+    /** 지금 보스 시간인데 아직 잡지 않았는지 */
+    public boolean fbWaiting() { long now = wallNow(); return fbOpen(now) && fbDone != fbId(now); }
+
+    /** 원정대(못 봤을 때) 한 번의 골드 몫. 직접 잡으면 FB_LIVE배 */
+    double fbGold() { return goldAt(bestStage) * 120 * soulMult() * goldMult(); }
+
+    /** 대략의 초당 피해 (방치 계산과 같은 어림) */
+    double estDps() { return atk() * (1 + critChance() * (critMult() - 1)) / atkInterval() * 1.7 * partyMult(); }
+
+    private transient double fbCheckT;
+
+    private void fbTick() {
+        if (time < fbCheckT) return;
+        fbCheckT = time + 0.5;
+        long now = wallNow(), id = fbId(now);
+        boolean open = fbOpen(now);
+        if (fboss != null && !mons.contains(fboss)) { if (fboss.hp > 0) fbHp = fboss.hp; fboss = null; }
+        if (fbLive >= 0 && (fbLive != id || !open) && fbDone != fbLive) {
+            // 시간이 끝났다: 남아 있던 보스는 떠나고, 싸운 몫은 원정대 몫으로 챙긴다
+            if (fboss != null) { fx("fx_poof", (float) fboss.x, GROUND - 30, 90, 0.5, false, false); mons.remove(fboss); fboss = null; target = null; }
+            fbDone = fbLive;
+            fbAwayReward(false);
+            pop("필드 보스가 떠났다… 원정대 몫만 챙겼어요", 0xFFB0B0C0, WX, true);
+        }
+        if (fbLive != id) { fbLive = -1; fbHp = -1; }
+        if (fboss == null && open && fbDone != id && ready && !dead && !boss && duel == null && !travel && !travelWanted && time >= fbRetry) {
+            fbLive = id;
+            fbRetry = time + 3;
+            spawnFb(id);
+        }
+    }
+
+    private void spawnFb(long id) {
+        for (Mon o : mons) fx("fx_poof", (float) o.x, GROUND - 20, 40, 0.35, false, false);
+        mons.clear(); target = null;
+        Mon m = new Mon();
+        m.boss = true; m.zoneBoss = true; m.fb = true; m.title = fbName(id);
+        m.key = FBOSS_KEY[(int) Math.floorMod(id, (long) FBOSS_KEY.length)];
+        m.max = Math.max(monHpAt(stage) * bossHpMult(stage) * 0.6, estDps() * 45);
+        m.hp = fbHp > 0 ? Math.min(fbHp, m.max) : m.max;
+        m.side = face; m.entry = 0; m.lane = 0;
+        m.x = WX + m.side * 130;
+        m.born = time;
+        if (fieldLive) { m.lead = 1.5; m.born = time + m.lead; m.fromX = 0.5f; m.fromY = 0.05f; }
+        m.tAtk = 1.2;
+        see(m.key);
+        mons.add(m);
+        fboss = m;
+        sfx |= SFX_BOSS;
+        flashAt = time; shakeAt = time;
+        fx("fx_warning", WX, 46, 44, 1.4, false, false);
+        pop("필드 보스 「" + fbName(id) + "」 출현!", 0xFFFF7A4D, WX, true);
+        say(Lines.BOSS_START);
+    }
+
+    private void fbWin(Mon m) {
+        fbDone = fbLive >= 0 ? fbLive : fbId(wallNow());
+        fboss = null; fbHp = -1; fbWins++;
+        double g = fbGold() * FB_LIVE;
+        gold += g;
+        gainExp(expAt(stage) * 60 * moodMult());
+        addWards(2);
+        hp = maxHp();
+        float x = (float) m.x;
+        drop(true, true, x - 18, RARE);
+        drop(true, true, x + 18, RARE);
+        flashAt = time; shakeAt = time; hitStop = Math.max(hitStop, 0.35);
+        fx("fx_levelup", WX, GROUND - 34, 100, 1.0, true, false);
+        fx("fx_coins", x, GROUND - 40, 70, 1.0, true, false);
+        pop("필드 보스 처치! +" + fmt(g) + "G · 수호 주문서 +2", 0xFFFFE14D, WX, true);
+        say(Lines.BOSS_WIN);
+        events |= EV_ITEM;
+        spawnT = 1.2;
+    }
+
+    /** 원정대가 대신 잡은 몫: 골드, 주문서 1장, 희귀 이상 장비 하나 */
+    private void fbAwayReward(boolean away) {
+        gold += fbGold();
+        addWards(1);
+        fbAway++;
+        if (away) { pendGold += fbGold(); pendFb++; pendWards++; }
+        if (drop(true, false, WX, RARE) && away) pendItems++;
+    }
+
+    /** 자리를 비운 사이 끝난 보스 시간(최근 4번까지)은 원정대가 챙긴다 */
+    private void fbCatchUp(long prev, long now) {
+        if (prev <= 0) return;
+        long first = Math.max(fbId(prev), fbId(now) - 3);
+        for (long id = first; id <= fbId(now); id++) {
+            long start = id * FB_PERIOD, end = start + FB_MIN * 60000L;
+            if (end <= localMs(prev) || end > localMs(now) || fbDone >= id) continue;
+            fbDone = id;
+            fbAwayReward(true);
+        }
+    }
+
+    /** 메뉴에 보이는 보스 시간표 한 줄 */
+    public String fbInfo() {
+        long now = wallNow(), id = fbId(now), in = Math.floorMod(localMs(now), FB_PERIOD);
+        String head;
+        if (fbOpen(now) && fbDone != id) head = "지금 출현 중! 「" + fbName(id) + "」 · 남은 " + Math.max(1, (FB_MIN * 60000L - in + 59999) / 60000) + "분 · 직접 잡으면 보상 ×" + FB_LIVE;
+        else {
+            long left = (FB_PERIOD - in) / 60000, hh = Math.floorMod((id + 1) * FB_EVERY_H, 24L);
+            head = "다음 필드 보스 " + hh + ":00 「" + fbName(id + 1) + "」 · " + (left >= 60 ? left / 60 + "시간 " : "") + left % 60 + "분 뒤";
+        }
+        return head + "\n직접 처치 " + fbWins + "번 · 원정대 " + fbAway + "번 (못 봐도 원정대가 기본 몫을 챙겨요)";
+    }
+
     public void save(Sink out) {
         if (dunA != null) dunSave();
         try {
@@ -2071,7 +2443,7 @@ public class GameState {
 
     /** 처음부터 다시: 이 객체를 새로 만든 것과 같게 되돌린다 (설정은 남김).
      *  배경화면 엔진·떠 있는 창·메뉴가 모두 같은 객체를 들고 있으므로, 새 객체로 바꾸지 않고 그 자리에서 지운다. */
-    public static final String[] KEEP_ON_RESET = {"roam", "sound", "eventsOn", "pixel", "notiOn"};
+    public static final String[] KEEP_ON_RESET = {"roam", "sound", "eventsOn", "pixel", "notiOn", "potKeep", "potAt", "backAt"};
 
     public void resetProgress() {
         GameState fresh = new GameState();
@@ -2112,6 +2484,12 @@ public class GameState {
                 else if (t == double.class) f.setDouble(this, Double.parseDouble(s));
                 else if (t == float.class) f.setFloat(this, Float.parseFloat(s));
                 else if (t == String.class) f.set(this, s);
+            }
+            if (in.get("wards") == null) {
+                // 고급 등급이 생기기 전 저장: 일반 위 등급이 한 칸씩 밀린다 (희귀 1→2, 영웅 2→3, 전설 3→4)
+                if (wRar >= 1) wRar++;
+                if (aRar >= 1) aRar++;
+                if (cRar >= 1) cRar++;
             }
             if (soulsTotal < souls) soulsTotal = souls;   // 유물이 생기기 전 저장: 그때까지 모은 영혼석이 곧 전부
             relicA = null; treeA = null; dunA = null;
