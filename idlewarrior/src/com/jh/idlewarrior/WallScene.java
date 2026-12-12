@@ -172,7 +172,7 @@ final class WallScene {
     /** 무엇이 움직이는 중인지 (아니면 느리게 그려도 된다) */
     boolean lively() {
         return FieldView.busy(s) || s.travel || !s.mons.isEmpty() || !s.fxs.isEmpty() || !s.corpses.isEmpty() || !s.pops.isEmpty()
-                || s.time - s.atkAnim < 1 || s.ev != null || s.dead || s.recapOn() || !rip.isEmpty() || s.tapComboOn() || !heartList.isEmpty();
+                || s.time - s.atkAnim < 1 || s.ev != null || s.dead || s.recapOn() || !rip.isEmpty() || s.tapComboOn();
     }
 
     void layout() {
@@ -237,20 +237,6 @@ final class WallScene {
         if (locked) return TAP_NONE;
         float sx = (x + camX() - (spX - GameState.WX * su)) / su, sy = (y - (spY - GameState.GROUND * su)) / su;
         if (s.tap(sx, sy)) { rip.add(new float[]{x + camX(), y, (float) anim, 1}); return TAP_EVENT; }
-        // 별똥별에 소원 빌기
-        if (starHit(x, y)) { s.wish(); starAt = -99; hearts(x, y, 0xFFFFF1A8, 5); return TAP_EVENT; }
-        // 동물 손님 쓰다듬기
-        for (Critter k : critters) if (Math.hypot(x - (k.x - camX()), y - (k.y - 12 * d)) < 30 * d && anim - k.pettedAt > 0.8) {
-            k.pettedAt = anim; k.hop = anim;
-            s.petCritter();
-            hearts(x, y - 10 * d, 0xFFFF7A9C, 3);
-            return TAP_EVENT;
-        }
-        // 전사 쓰다듬기
-        if (!s.heroAway() && Math.abs(sx - GameState.WX) < 16 && sy > GameState.GROUND - 52 + s.heroDy && sy < GameState.GROUND + 6 + s.heroDy && s.petHero()) {
-            hearts(x, y - 20 * d, 0xFFFF7A9C, 4);
-            return TAP_EVENT;
-        }
         boolean hit = s.tapStrike(sx, sy);
         rip.add(new float[]{x + camX(), y, (float) anim, hit ? 1 : 0});
         if (rip.size() > 8) rip.remove(0);
@@ -274,15 +260,10 @@ final class WallScene {
         if (sh > 0) c.translate((float) Math.sin(anim * 90) * sh, (float) Math.cos(anim * 70) * sh * 0.6f);
         back.region = region();
         back.draw(c, cx, anim, lo(), hi(), spots, s.time);
-        if (back.timeOfDay() == WallBack.NIGHT && !back.hasPhoto() && !back.lite) shootingStar(c);
         c.restore();
-        critters(c, cx);
-        if (s.camping) tent(c, cx);
         field.tint = back.tint();
         field.onDraw(c);
         ripples(c, cx);
-        floatHearts(c);
-        if (s.camping) zzz(c, cx);
         pointer(c, cx);
         if (!locked) {
             c.save();
@@ -296,127 +277,6 @@ final class WallScene {
         // 테마 수집: 한 번 보인 테마를 적어 둔다 (서비스가 저장)
         int bit = 1 << back.themeNow();
         if ((themesSeen & bit) == 0) { themesSeen |= bit; dirty = true; }
-    }
-
-    // ---------- 힐링: 동물 손님·하트·별똥별·밤 쉼터 ----------
-
-    /** 들판을 어슬렁거리는 동물 손님. 톡 쓰다듬으면 하트가 퐁퐁 */
-    static final class Critter { float x, y, gx, gy; double pettedAt = -9, hop = -9, restUntil; int key; android.graphics.Bitmap img; boolean right; }
-    final java.util.ArrayList<Critter> critters = new java.util.ArrayList<>();
-    private final java.util.ArrayList<float[]> heartList = new java.util.ArrayList<>();
-    private double starAt = -99, nextStar = 6;
-    private float starX0, starY0, starX1, starY1;
-
-    private void hearts(float x, float y, int col, int n) {
-        for (int i = 0; i < n; i++) heartList.add(new float[]{x + (i - n / 2f) * 9 * d, y, (float) anim + i * 0.06f, col, (rnd.nextFloat() - 0.5f) * 14 * d});
-        while (heartList.size() > 24) heartList.remove(0);
-    }
-
-    private void floatHearts(Canvas c) {
-        p.setTextAlign(Paint.Align.CENTER);
-        p.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        for (int i = heartList.size() - 1; i >= 0; i--) {
-            float[] hh = heartList.get(i);
-            float k = (float) ((anim - hh[2]) / 1.1);
-            if (k >= 1) { heartList.remove(i); continue; }
-            if (k < 0) continue;
-            p.setTextSize((12 + 6 * (float) Math.sin(Math.min(1, k * 3) * Math.PI / 2)) * d);
-            p.setColor(WallBack.alpha((int) hh[3], Math.round(255 * (1 - k))));
-            String sym = (int) hh[3] == 0xFFFFF1A8 ? "☆" : "♥";
-            c.drawText(sym, hh[0] + hh[4] * k, hh[1] - 50 * d * k, p);
-        }
-        p.setTypeface(null);
-    }
-
-    /** 동물 손님 둘: 모은 펫 그림 가운데서 골라 전장 언저리를 천천히 오간다 */
-    private void critters(Canvas c, float cx) {
-        if (critters.isEmpty() && w > 0) {
-            for (int i = 0; i < 2; i++) {
-                Critter k = new Critter();
-                k.key = (i * 7 + 3) % GameState.PET.length;
-                int id = ctx.getResources().getIdentifier((s.pixel ? "px_p_" : "p_") + k.key, "drawable", ctx.getPackageName());
-                if (id == 0) id = ctx.getResources().getIdentifier("p_" + k.key, "drawable", ctx.getPackageName());
-                if (id != 0) k.img = BitmapFactory.decodeResource(ctx.getResources(), id);
-                k.x = k.gx = cx + w * (i == 0 ? 0.18f : 0.82f);
-                k.y = k.gy = hi() + 40 * d + i * 20 * d;
-                critters.add(k);
-            }
-        }
-        Paint bp = new Paint(Paint.FILTER_BITMAP_FLAG);
-        bp.setFilterBitmap(!s.pixel);
-        for (Critter k : critters) {
-            if (k.img == null) continue;
-            // 가끔 새 자리로 아장아장, 아니면 쉰다
-            if (anim > k.restUntil && Math.hypot(k.gx - k.x, k.gy - k.y) < 2) {
-                k.gx = cx + w * (0.08f + rnd.nextFloat() * 0.84f);
-                k.gy = Math.min(h - 70 * d, hi() + (20 + rnd.nextFloat() * 90) * d);
-                k.restUntil = anim + 3 + rnd.nextFloat() * 5;
-            }
-            float dx = k.gx - k.x, dy = k.gy - k.y, dist = (float) Math.hypot(dx, dy);
-            boolean walking = dist > 2 && anim > k.restUntil - 3;
-            if (walking) { float st = Math.min(dist, 0.6f * d); k.x += dx / dist * st; k.y += dy / dist * st; k.right = dx > 0; }
-            float sx = k.x - cx;
-            if (sx < -40 * d || sx > w + 40 * d) continue;
-            float sz = 30 * d, jump = (float) Math.max(0, Math.sin(Math.min(1, (anim - k.hop) / 0.4) * Math.PI)) * 10 * d;
-            float bob = walking ? (float) Math.abs(Math.sin(anim * 9 + k.key)) * 2 * d : 0;
-            p.setColor(0x33000000);
-            c.drawOval(sx - sz * 0.35f, k.y - 3 * d, sx + sz * 0.35f, k.y + 3 * d, p);
-            c.save();
-            if (k.right) c.scale(-1, 1, sx, 0);
-            r.set(sx - sz / 2, k.y - sz - bob - jump, sx + sz / 2, k.y - bob - jump);
-            c.drawBitmap(k.img, null, r, bp);
-            c.restore();
-        }
-    }
-
-    /** 밤하늘에 가끔 별똥별: 지나가는 동안 톡 치면 소원 */
-    private void shootingStar(Canvas c) {
-        if (anim > nextStar && anim - starAt > 1.4) {
-            starAt = anim; nextStar = anim + 25 + rnd.nextFloat() * 30;
-            starX0 = w * (0.2f + rnd.nextFloat() * 0.6f); starY0 = pillY + 60 * d + rnd.nextFloat() * h * 0.08f;
-            starX1 = starX0 - w * 0.35f; starY1 = starY0 + h * 0.12f;
-        }
-        float k = (float) ((anim - starAt) / 1.2);
-        if (k < 0 || k > 1) return;
-        float hx = starX0 + (starX1 - starX0) * k, hy = starY0 + (starY1 - starY0) * k;
-        float tx = starX0 + (starX1 - starX0) * Math.max(0, k - 0.25f), ty = starY0 + (starY1 - starY0) * Math.max(0, k - 0.25f);
-        p.setShader(new android.graphics.LinearGradient(tx, ty, hx, hy, 0x00FFFFFF, 0xEEFFF8D0, android.graphics.Shader.TileMode.CLAMP));
-        p.setStrokeWidth(2.4f * d); p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND);
-        c.drawLine(tx, ty, hx, hy, p);
-        p.setShader(null); p.setStyle(Paint.Style.FILL);
-        p.setColor(0xFFFFFDE8);
-        c.drawCircle(hx, hy, 2.6f * d, p);
-    }
-
-    private boolean starHit(float x, float y) {
-        float k = (float) ((anim - starAt) / 1.2);
-        if (k < 0 || k > 1.15f) return false;
-        float hx = starX0 + (starX1 - starX0) * Math.min(1, k), hy = starY0 + (starY1 - starY0) * Math.min(1, k);
-        return Math.hypot(x - hx, y - hy) < 60 * d;
-    }
-
-    /** 밤 쉼터: 전사 뒤에 작은 천막 */
-    private void tent(Canvas c, float cx) {
-        float x = spX - cx - s.face * 58 * su, y = spY + s.heroDy * su, tw = 34 * su, th = 28 * su;
-        Path tp = new Path();
-        tp.moveTo(x, y - th); tp.lineTo(x - tw / 2, y); tp.lineTo(x + tw / 2, y); tp.close();
-        p.setColor(0xFF8A5A3A); c.drawPath(tp, p);
-        tp.reset(); tp.moveTo(x, y - th); tp.lineTo(x - tw * 0.12f, y); tp.lineTo(x + tw * 0.12f, y); tp.close();
-        p.setColor(0xFF3A2414); c.drawPath(tp, p);
-        p.setColor(0x66FFB74D); c.drawCircle(x, y - th * 0.3f, tw * 0.12f, p);
-    }
-
-    /** 밤 쉼터: 일행이 꾸벅꾸벅 Zzz */
-    private void zzz(Canvas c, float cx) {
-        p.setTextAlign(Paint.Align.CENTER);
-        p.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        for (int i = 0; i < 3; i++) {
-            float k = (float) ((anim * 0.5 + i / 3.0) % 1);
-            p.setTextSize((9 + 7 * k) * d);
-            p.setColor(WallBack.alpha(0xFFE8ECFF, Math.round(220 * (1 - k))));
-            c.drawText("z", spX - cx + (6 + k * 14) * d, spY + (s.heroDy - 62) * su - k * 30 * d, p);
-        }
-        p.setTypeface(null);
     }
 
     // ---------- 처음 하는 사람 안내 (3단계) ----------

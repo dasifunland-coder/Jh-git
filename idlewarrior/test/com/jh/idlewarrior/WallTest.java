@@ -215,41 +215,6 @@ public class WallTest {
         assertTrue(WallBack.seasonTheme(new java.util.GregorianCalendar(2026, java.util.Calendar.JULY, 1)) == -1);
     }
 
-    /** 힐링: 전사 쓰다듬기, 동물 손님, 밤 쉼터(새 몬스터가 안 옴), 다정한 한마디 */
-    @Test
-    public void healing() throws Exception {
-        Context ctx = RuntimeEnvironment.getApplication();
-        GameState s = make(18);
-        WallScene w = new WallScene(ctx, s);
-        w.back.hourOverride = 23.5f;
-        w.size(W, H);
-        for (int n = 0; n < 40; n++) w.step(0.05);
-        // 전사 머리 쪽을 톡: 쓰다듬기
-        float hx = w.spX - w.camX(), hy = w.spY + (s.heroDy - 30) * w.su;
-        float m0 = s.mood = 50;
-        assertTrue(w.tap(hx, hy) == WallScene.TAP_EVENT);
-        assertTrue("쓰다듬으면 사기가 오른다", s.petted == 1 && s.mood > m0 && s.speech != null);
-        // 밤 쉼터: 몬스터가 새로 오지 않는다
-        s.camping = true;
-        s.mons.clear();
-        for (int n = 0; n < 200; n++) w.step(0.05);
-        assertTrue("쉼터에선 새 몬스터가 안 온다", s.mons.isEmpty() && !s.travel);
-        assertTrue(s.resting());
-        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
-        w.anim = 30;
-        w.draw(new Canvas(b));
-        // 동물 손님이 생겼으면 그 자리를 톡
-        assertTrue("동물 손님 둘", w.critters.size() == 2);
-        WallScene.Critter k = w.critters.get(0);
-        double g0 = s.gold;
-        w.anim += 1;
-        assertTrue(w.tap(k.x - w.camX(), k.y - 12 * w.d) == WallScene.TAP_EVENT && s.gold > g0);
-        w.draw(new Canvas(b));
-        save(b, "wall_camp.png");
-        s.greet(8, 9000);
-        assertTrue(s.speech != null);
-    }
-
     /** 사진 흉내: 노을 진 바다 */
     private void fakePhoto(File f) throws Exception {
         Bitmap b = Bitmap.createBitmap(900, 1600, Bitmap.Config.ARGB_8888);

@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
     private float d;
     // 라이브 배경화면판이면 '다른 앱 위에 표시' 대신 배경화면 설정·사진 고르기·메뉴 단추를 보여 준다
     private boolean wall;
-    private TextView photoBtn, plainBtn, bandBtn, lockBtn, widgetBtn, shareBtn, stepsBtn, themeBtn, liteBtn, campBtn;
+    private TextView photoBtn, plainBtn, bandBtn, lockBtn, widgetBtn, shareBtn, stepsBtn, themeBtn, liteBtn;
     private static final int PICK_PHOTO = 7;
 
     @Override
@@ -132,15 +132,6 @@ public class MainActivity extends Activity {
                     WarriorWall.photoGen++;
                     refresh();
                     status.setText(next < 0 ? "페이지마다 다른 지역이 나와요 (철마다 행사 테마도 끼어들어요)" : "배경을 '" + WallBack.REGION[next] + "'으로 고정했어요");
-                }
-            });
-            campBtn = button(root, Ui.BTN_MOSS);
-            campBtn.setTextSize(13);
-            campBtn.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    android.content.SharedPreferences pr = Game.prefs(MainActivity.this);
-                    pr.edit().putBoolean("nightCamp", !pr.getBoolean("nightCamp", true)).apply();
-                    refresh();
                 }
             });
             liteBtn = button(root, Ui.BTN_MOSS);
@@ -376,7 +367,6 @@ public class MainActivity extends Activity {
         stepsBtn.setAlpha(stepsOk ? 0.6f : 1f);
         int seen = pr.getInt("themesSeen", 1), fixed = pr.getInt("wallTheme", -1);
         themeBtn.setText("🎨 배경 테마: " + (fixed < 0 ? "자동 (페이지마다)" : WallBack.REGION_ICON[fixed] + " " + WallBack.REGION[fixed]) + "  ·  수집 " + Integer.bitCount(seen) + "/" + WallBack.REGION.length);
-        campBtn.setText(pr.getBoolean("nightCamp", true) ? "🏕 밤 쉼터: 켬 (0~6시엔 모닥불 곁에서 쉬어요)" : "🏕 밤 쉼터: 끔 (밤에도 싸워요)");
         liteBtn.setText(pr.getBoolean("liteGfx", false) ? "🔋 절전 그래픽: 늘 켬 (누르면 자동)" : "🔋 절전 그래픽: 자동 (절전 모드·발열 때만)");
         notiBtn.setText(notiOk() ? "② 알림: 허용됨 ✓" : "② 알림 허용하기");
         notiBtn.setAlpha(notiOk() ? 0.5f : 1f);

@@ -201,9 +201,6 @@ public class WarriorWall extends WallpaperService {
             java.util.Calendar cal = java.util.Calendar.getInstance();
             int day = cal.get(java.util.Calendar.YEAR) * 1000 + cal.get(java.util.Calendar.DAY_OF_YEAR), hr = cal.get(java.util.Calendar.HOUR_OF_DAY);
             if (hr >= 5 && hr < 11 && pr.getInt("morningDay", 0) != day) { pr.edit().putInt("morningDay", day).apply(); s.morning(); }
-            // 10분 넘게 떠나 있었으면 시각에 맞는 다정한 한마디
-            if (away > 600) s.greet(hr, away);
-            camp();
             readSteps();
             running = true;
             lastFrame = SystemClock.uptimeMillis();
@@ -222,7 +219,7 @@ public class WarriorWall extends WallpaperService {
             WarriorWidget.update(WarriorWall.this);
         }
 
-        private long powerAt, campAt;
+        private long powerAt;
 
         /** 안내 단계·전장 높이·테마 고르기를 앱 설정에서 읽는다 */
         private void loadPrefs() {
@@ -278,14 +275,6 @@ public class WarriorWall extends WallpaperService {
             scene.back.lite = lite;
         }
 
-        /** 늦은 밤(0~6시)이면 밤 쉼터 (앱에서 끌 수 있다) */
-        private void camp() {
-            int hr = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
-            boolean on = Game.prefs(WarriorWall.this).getBoolean("nightCamp", true) && hr < 6;
-            if (on && !s.camping) s.say(GameState.GREET_NIGHT);
-            s.camping = on;
-        }
-
         private void frame() {
             long now = SystemClock.uptimeMillis();
             double dt = Math.min(0.2, (now - lastFrame) / 1000.0);
@@ -294,7 +283,6 @@ public class WarriorWall extends WallpaperService {
             if (active == this) {
                 phone(now);
                 power(now);
-                if (now - campAt > 30000) { campAt = now; camp(); }
                 scene.step(dt);
                 savePrefs();
                 int ev = s.events;
