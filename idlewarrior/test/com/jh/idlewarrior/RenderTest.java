@@ -118,6 +118,24 @@ public class RenderTest {
         }
         save(fcB, "face.png");
 
+        // 전사 시선: 왼쪽을 보고 그려진 직업 그림도 오른쪽 몬스터를 바라봐야 한다 (펫 포함)
+        String[] lk = {"c02", "c12", "c13", "c24", "c31", "c34"};
+        Bitmap hfB = Bitmap.createBitmap(CW * 3, CH * 2, Bitmap.Config.ARGB_8888);
+        Canvas hfC = new Canvas(hfB);
+        hfC.drawColor(0xFFDCE8F2);
+        for (int i = 0; i < 6; i++) {
+            GameState hs = make(3, false, 3.0);
+            hs.pixel = true;
+            hs.job = lk[i].charAt(1) - '0';
+            hs.topLevel = GameState.TIER_LV[lk[i].charAt(2) - '1'];
+            hs.mons.clear(); hs.face = 1; hs.atkAnim = -9;
+            GameState.Mon m = new GameState.Mon();
+            m.key = "wolf_pup"; m.side = 1; m.x = GameState.WX + 45; m.hp = m.max = 10;
+            hs.mons.add(m);
+            cell(hfC, ctx, hs, i % 3, i / 3);
+        }
+        save(hfB, "hero_face.png");
+
         // 작게 접은 아이콘: 싸우는 중(칼바람)·체력 낮음·보스 등장(!)·레벨 업(UP)·졸기(Zzz)·쓰러짐(별)
         String[] mnL = {"싸우는 중", "체력 낮음", "보스 등장", "레벨 업", "쉬는 중", "쓰러짐"};
         Bitmap mnB = Bitmap.createBitmap(180 * 6, 205, Bitmap.Config.ARGB_8888);

@@ -580,6 +580,7 @@ public class BattleView extends View {
         float br = s.dead || s.travel || acting ? 0 : (float) Math.sin(t * 3.2 + (me ? 0 : who * 2)) * 0.02f;
         c.save();
         if (!me) c.scale(s.dead ? 1 : s.allyFace[who], 1, x, 0);
+        if (PX_LOOK_LEFT.contains(look)) c.scale(-1, 1, x, 0);   // 왼쪽을 보고 그려진 캐릭터는 뒤집어 늘 싸우는 쪽을 보게 한다
         if (me && s.dead) c.rotate(-80, x, gy - 11);
         else if (walking) { c.rotate(me ? 11 + step * 2 : 6, x, gy); c.translate(0, -Math.abs(step) * 3f); }   // 몸을 앞으로 숙이고 통통 뛰며 달린다
         else if (s.travel) { c.rotate(me ? 13 + step * 4 : 6, x, gy); c.translate(0, -Math.abs(step) * (me ? 4.5f : 3f)); }
@@ -620,7 +621,11 @@ public class BattleView extends View {
             // 영혼석이 모이면 펫이 자란 모습으로 바뀐다 (그 단계 그림이 없으면 아기 모습)
             String pk = "p_" + (s.pets() - 1);
             if (s.petStage() > 1 && sprite(pk + "_" + s.petStage()) != null) { pk += "_" + s.petStage(); r.inset(-3, -3); r.offset(0, -3); }
+            // 펫도 전사와 같은 쪽(앞)을 본다. 도트 펫은 대부분 왼쪽을 보고 그려져 있어 뒤집는다
+            boolean petFlip = s.pixel && sprite("px_" + pk) != null && !PX_PET_RIGHT.contains(pk.substring(2));
+            if (petFlip) { c.save(); c.scale(-1, 1, r.centerX(), 0); }
             draw(c, pk);
+            if (petFlip) c.restore();
         }
         c.translate(lunge - hurt * 4, 0);
         warrior(c, s, t);
@@ -855,6 +860,13 @@ public class BattleView extends View {
     /** 몬스터 그림은 대부분 왼쪽(또는 정면)을 본다. 오른쪽을 보고 그려진 도트 그림만 여기 적어 두고 반대로 뒤집는다. */
     static final java.util.Set<String> PX_FACES_RIGHT = new java.util.HashSet<>(java.util.Arrays.asList(
             "lizardman", "scorpion", "kobold", "kraken_tentacle", "goblin_archer"));
+
+    /** 도트 캐릭터는 오른쪽 보기가 기준. 왼쪽(또는 왼쪽 정면)을 보고 그려진 것. */
+    static final java.util.Set<String> PX_LOOK_LEFT = new java.util.HashSet<>(java.util.Arrays.asList(
+            "c02", "c12", "c13", "c31", "c34"));
+    /** 도트 펫은 대부분 왼쪽을 본다. 오른쪽을 보고 그려진 것. */
+    static final java.util.Set<String> PX_PET_RIGHT = new java.util.HashSet<>(java.util.Arrays.asList(
+            "6_3", "8", "8_2", "8_3", "10_3", "12_2"));
 
     static boolean facesRight(boolean pixel, String key) {
         return pixel && PX_FACES_RIGHT.contains(key);
