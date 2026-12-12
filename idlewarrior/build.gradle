@@ -24,6 +24,10 @@ android {
         test {
             java.srcDirs = ['test']
         }
+        // 아이콘 연동(접근성 서비스)이 든 APK: gradle assembleScout
+        scout {
+            manifest.srcFile 'scout/AndroidManifest.xml'
+        }
     }
 
     // 테스트용 키. 같은 키로 서명해야 덮어쓰기 설치가 된다.
@@ -37,6 +41,11 @@ android {
     }
     buildTypes {
         debug {
+            signingConfig signingConfigs.shared
+        }
+        // debug와 같지만 아이콘 연동(접근성 서비스)을 넣는다. 설치할 때 Play 프로텍트를 잠시 꺼야 함
+        scout {
+            initWith debug
             signingConfig signingConfigs.shared
         }
     }

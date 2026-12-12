@@ -23,6 +23,16 @@ public class IconScout extends AccessibilityService {
     /** 아이콘 가운데 자리들 (x, y 쌍, 화면 크기에 대한 비율). 못 찾았으면 null. */
     public static volatile float[] pts;
 
+    /** 이 APK에 아이콘 연동이 들어 있는지. 기본 APK에는 없다(Play 프로텍트가 접근성 권한이 든 앱 설치를 막아서 scout 빌드에만 넣음). */
+    public static boolean available(android.content.Context c) {
+        try {
+            c.getPackageManager().getServiceInfo(new android.content.ComponentName(c, IconScout.class), 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
     /** 홈 화면 앱 패키지들. 기본 홈 앱을 아직 안 골랐거나(선택 창이 뜨는 상태) 나중에 바꿔도 맞게, 홈 화면 앱 전부를 홈으로 본다. */
     private final HashSet<String> launchers = new HashSet<>();
     private long lastScan, lastResolve;

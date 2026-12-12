@@ -227,6 +227,7 @@ public class MenuPanel extends LinearLayout {
         fieldBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
         scoutBtn = button(rfd, SCOUT, 0xFFDDEBFF);
         scoutBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
+        if (!IconScout.available(c)) scoutBtn.setVisibility(GONE);
         page[2].addView(rfd, top(6));
 
         pg = page[3];

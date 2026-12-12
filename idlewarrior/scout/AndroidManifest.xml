@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- assembleScout 로 만드는 "아이콘 연동" APK에만 들어가는 접근성 서비스.
+     Play 프로텍트가 파일로 받은 앱의 접근성 권한을 막으므로, 설치할 때 Play 프로텍트의 앱 검사를 잠시 꺼야 한다. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+
+        <service
+            android:name=".IconScout"
+            android:exported="true"
+            android:label="@string/scout_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/icon_scout" />
+        </service>
+    </application>
+</manifest>
