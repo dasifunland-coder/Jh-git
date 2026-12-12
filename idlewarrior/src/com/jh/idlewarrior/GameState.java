@@ -94,6 +94,23 @@ public class GameState {
     public boolean field = true;
     public transient boolean fieldLive;
     public transient float[] fieldPts;
+
+    // 출격: 바탕화면 전장이 보이는 동안, 전사가 가끔 전투 창 밖으로 뛰쳐나가 아이콘에서 나온 몬스터를 그 자리에서 맞받아친다.
+    // 위치와 움직임은 FieldView가 시간으로 그리고, 여기서는 언제 때리고 언제 돌아오는지만 정한다.
+    /** 출격해서 상대하는 몬스터. 쓰러뜨린 뒤에도 돌아올 때까지는 남겨 둔다(쓰러지는 모습을 그리려고). 출격 중이 아니면 null. */
+    public transient Mon duel;
+    /** 출격 시작 시각, 전투 창으로 돌아오는 시각, 바깥에서 마지막으로 휘두른 시각, 상대가 쓰러진 시각 */
+    public transient double duelAt = -99, duelHome = -99, duelAtk = -9, duelDied = -99;
+    public transient int duelHits, duelSwing;
+    public transient String duelDmg;
+    public transient boolean duelCrit;
+    private transient double nextDuel = 6;
+    /** 출격 시간표(초): 뛰쳐나가 맞붙는 데까지, 세 번 휘두르는 때, 상대가 끝까지 버티면 함께 창으로 돌아오는 때 */
+    public static final double DUEL_MEET = 0.95, DUEL_LEAD = 3.3, DUEL_BACK = 0.8;
+    public static final double[] DUEL_HIT = {1.05, 1.5, 2.0};
+
+    /** 전사가 지금 전투 창 밖(바탕화면)에 나가 있는지. 이때는 전투 창에 전사를 그리지 않는다. */
+    public boolean heroAway() { return duel != null && time >= duelAt + 0.12; }
     public transient ArrayList<Fx> fxs = new ArrayList<>();
     public transient ArrayList<Corpse> corpses = new ArrayList<>();
     public transient double feverUntil = -1, flashAt = -9, hitStop;
@@ -554,6 +571,8 @@ public class GameState {
         /** 바탕화면 전장: 튀어나온 자리(화면 비율, 없으면 -1)와 전투 창까지 달려오는 데 걸리는 시간 */
         public float fromX = -1, fromY;
         public double lead;
+        /** 아이콘 자리에서 나왔는지 (가장자리에서 나왔으면 false: 아이콘 들썩임을 그리지 않는다) */
+        public boolean fromIcon;
         public int side;      // -1 왼쪽, +1 오른쪽
         public int entry;     // 0 화면 밖에서 걸어온다, 1 하늘에서 떨어진다, 2 땅에서 솟는다
         public boolean boss, zoneBoss, golden;
@@ -582,6 +601,7 @@ public class GameState {
 
     private void resetBattle() {
         mons.clear();
+        duel = null;
         target = null;
         spawnT = 0.3;
     }
@@ -638,12 +658,25 @@ public class GameState {
             float[] p = fieldPts;
             if (p != null && p.length >= 2 && rnd.nextDouble() < 0.75) {
                 int i = rnd.nextInt(p.length / 2);
-                m.fromX = p[i * 2]; m.fromY = p[i * 2 + 1];
+                m.fromX = p[i * 2]; m.fromY = p[i * 2 + 1]; m.fromIcon = true;
+                // 창이 비어 있으면 가끔 전사가 직접 그 아이콘까지 뛰쳐나가 맞붙는다
+                if (!boss && duel == null && mons.isEmpty() && !dead && !travelWanted && time >= nextDuel) {
+                    duel = m; duelAt = time; duelHits = 0; duelDied = -99; duelDmg = null;
+                    m.lead = DUEL_LEAD; m.born = time + DUEL_LEAD;
+                    duelHome = m.born - 0.05;
+                    nextDuel = time + 7 + rnd.nextDouble() * 8;
+                    fx("fx_poof", WX, GROUND - 16, 44, 0.35, false, false);
+                    pop("출격!", 0xFF7CE0FF, WX, true);
+                }
             } else if (rnd.nextBoolean()) {
                 m.fromX = rnd.nextBoolean() ? 0.02f : 0.98f; m.fromY = 0.1f + rnd.nextFloat() * 0.8f;
             } else {
                 m.fromX = 0.08f + rnd.nextFloat() * 0.84f; m.fromY = rnd.nextBoolean() ? 0.06f : 0.95f;
             }
+        }
+        if (duel != null && m != duel && m.lead > 0) {
+            // 출격 중에 나온 몬스터는 전사가 돌아온 뒤에 도착하도록 그만큼 늦게 튀어나온다
+            m.born += Math.max(0, duelHome + 0.3 - m.born);
         }
         m.tAtk = 0.7 + rnd.nextDouble() * 0.6;
         see(m.key);
@@ -713,7 +746,7 @@ public class GameState {
         // 몬스터가 화면 곳곳에서 나온다
         spawnT -= dt;
         if (roam && !boss && !travelWanted && time - lastTravel > 40) travelWanted = true;
-        if (travelWanted && mons.isEmpty()) {
+        if (travelWanted && mons.isEmpty() && duel == null) {
             travel = true;   // 서비스가 도착하면 endTravel()을 부른다
             return;
         }
@@ -768,6 +801,8 @@ public class GameState {
             }
         }
 
+        if (duel != null) { duelTick(); if (duel != null) return; }   // 전사가 밖에 나가 있는 동안 창 안에서는 칼을 휘두르지 않는다
+
         party(dt);
         Mon t = pickTarget();
         castSkills(dt, t);
@@ -800,6 +835,32 @@ public class GameState {
                 hit(t, dmg, crit, null, crit ? 10 : 6);
             }
         }
+    }
+
+    /** 출격 중: 정해진 때에 세 번 휘두른다. 쓰러뜨리면 곧장, 버티면 상대와 함께 전투 창으로 돌아온다. */
+    private void duelTick() {
+        Mon m = duel;
+        if (!fieldLive) { endDuel(); return; }   // 바탕화면이 가려지면(다른 앱·접기) 곧장 창으로 돌아온다
+        double k = time - duelAt;
+        if (m.hp > 0 && duelHits < DUEL_HIT.length && k >= DUEL_HIT[duelHits]) {
+            boolean crit = rnd.nextDouble() < critChance(), slam = duelHits == DUEL_HIT.length - 1;
+            double dmg = atk() * (0.9 + 0.2 * rnd.nextDouble()) * (crit ? critMult() : 1) * (slam ? 1.6 : 1) * (feverOn() ? 1.3 : 1);
+            duelHits++; duelSwing++; duelAtk = time;
+            duelDmg = fmt(dmg) + (crit ? "!" : ""); duelCrit = crit;
+            if (slam) sfx |= SFX_SLAM;
+            hit(m, dmg, crit, null, 0);
+            if (m.hp <= 0) { duelDied = time; duelHome = time + 0.35 + DUEL_BACK; }
+        }
+        if (time >= duelHome) endDuel();
+    }
+
+    private void endDuel() {
+        Mon m = duel;
+        duel = null;
+        duelHome = time;
+        if (m != null && m.hp > 0 && time < m.born) { m.born = time; m.fromX = -1; }   // 남은 길은 건너뛰고 창 가장자리에서 나타난다
+        fx("fx_poof", WX, GROUND - 16, 40, 0.3, false, false);
+        wT = Math.min(wT, 0.15);
     }
 
     /** 몬스터 한 마리에게 피해를 준다. 밀려나고, 번쩍이고, 숫자가 뜬다. */

@@ -276,7 +276,7 @@ public class WarriorService extends Service implements MenuPanel.Host {
             if (show) field.invalidate();
         }
         s.fieldLive = show;
-        if (!show) { fieldBusy = false; return; }
+        if (!show) { fieldBusy = false; IconScout.quiet = true; return; }
         float[] p = IconScout.on ? IconScout.pts : null;
         s.fieldPts = p != null ? p : gridPts;
         view.getLocationOnScreen(locA);
@@ -288,6 +288,7 @@ public class WarriorService extends Service implements MenuPanel.Host {
         // 달려오는 몬스터가 있는 동안과, 다 도착한 직후 한 번(지우기)만 다시 그린다
         boolean busy = FieldView.busy(s);
         if (busy || fieldBusy) field.invalidate();
+        IconScout.quiet = !busy && !fieldBusy;   // 아이콘 그림을 찍을 때 우리 그림이 같이 찍히지 않게
         fieldBusy = busy;
         if (now - wallReadAt > 30000 || wallReadAt == 0) {
             wallReadAt = now;
@@ -472,7 +473,7 @@ public class WarriorService extends Service implements MenuPanel.Host {
                 break;
             case MenuPanel.FIELD:
                 s.field = !s.field;
-                m = s.field ? "몬스터가 화면 여기저기에서 튀어나와 달려와요" : "바탕화면 전장을 껐어요";
+                m = s.field ? "몬스터가 아이콘에서 튀어나오고, 전사가 가끔 뛰쳐나가 맞붙어요" : "바탕화면 전장을 껐어요";
                 break;
             case MenuPanel.SCOUT:
                 if (IconScout.on) { m = "아이콘 연동이 켜져 있어요. 끄려면 설정 > 접근성에서 꺼 주세요"; break; }

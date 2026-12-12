@@ -22,6 +22,16 @@ public class IconScout extends AccessibilityService {
     public static volatile boolean home = true;
     /** 아이콘 가운데 자리들 (x, y 쌍, 화면 크기에 대한 비율). 못 찾았으면 null. */
     public static volatile float[] pts;
+    /**
+     * 아이콘 그림(안드로이드 11 이상): 홈 화면을 한 번 찍어 아이콘 자리만 동그랗게 오려 둔 것. 몬스터가 나올 때 바탕화면 전장이
+     * 이 그림을 원래 자리에 겹쳐 흔들어서, 아이콘이 들썩이는 것처럼 보이게 한다. 찍은 화면은 오린 뒤 바로 버리고 저장하지 않는다.
+     * iconPts는 그림마다 가운데 자리(pts와 같은 비율 좌표), iconSide는 그림 한 변의 실제 픽셀 수.
+     */
+    public static volatile android.graphics.Bitmap[] icons;
+    public static volatile float[] iconPts;
+    public static volatile float iconSide;
+    /** 바탕화면 전장에 지금 아무것도 안 그려져 있는지(서비스가 알려 준다). 우리 그림이 아이콘 사진에 찍히지 않게, 조용할 때만 찍는다. */
+    public static volatile boolean quiet = true;
 
     /** 이 APK에 아이콘 연동이 들어 있는지. 기본 APK에는 없다(Play 프로텍트가 접근성 권한이 든 앱 설치를 막아서 scout 빌드에만 넣음). */
     public static boolean available(android.content.Context c) {
@@ -35,7 +45,12 @@ public class IconScout extends AccessibilityService {
 
     /** 홈 화면 앱 패키지들. 기본 홈 앱을 아직 안 골랐거나(선택 창이 뜨는 상태) 나중에 바꿔도 맞게, 홈 화면 앱 전부를 홈으로 본다. */
     private final HashSet<String> launchers = new HashSet<>();
-    private long lastScan, lastResolve;
+    private long lastScan, lastResolve, lastShot;
+    private float[] shotWant;
+    private float sideWant;
+    private int shotTries;
+    private final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable shoot = new Runnable() { @Override public void run() { shoot(); } };
 
     @Override
     protected void onServiceConnected() {
@@ -91,6 +106,7 @@ public class IconScout extends AccessibilityService {
         int sw = real.widthPixels, sh = real.heightPixels;
         ArrayList<AccessibilityNodeInfo> todo = new ArrayList<>();
         ArrayList<Float> out = new ArrayList<>();
+        float side = 0;
         todo.add(root);
         Rect b = new Rect();
         for (int n = 0; n < todo.size() && n < 500; n++) {
@@ -105,18 +121,96 @@ public class IconScout extends AccessibilityService {
             if (w < 36 || w > 130 || h < 36 || h > 150 || sw <= 0 || sh <= 0) continue;
             out.add(b.exactCenterX() / sw);
             out.add((b.top + Math.min(b.height(), b.width()) * 0.5f) / sh);
+            side = Math.max(side, Math.min(b.width(), b.height()));
         }
         if (out.size() < 6) return;
         float[] a = new float[Math.min(out.size(), 120)];
         for (int i = 0; i < a.length; i++) a[i] = out.get(i);
         pts = a;
+        // 아이콘 배치가 바뀌었으면(페이지를 넘겼거나 옮겼으면) 넘기는 움직임이 멎은 뒤 아이콘 그림을 새로 오린다
+        if (android.os.Build.VERSION.SDK_INT >= 30 && (iconPts == null || !java.util.Arrays.equals(iconPts, a))) {
+            shotWant = a; sideWant = side; shotTries = 0;
+            h.removeCallbacks(shoot);
+            h.postDelayed(shoot, 900);
+        }
+    }
+
+    /** 홈 화면을 한 번 찍어 아이콘 자리만 오려 둔다. 홈 화면이 아니거나 우리 그림이 떠 있으면 조금 뒤에 다시 해 본다. */
+    private void shoot() {
+        if (android.os.Build.VERSION.SDK_INT < 30 || shotWant == null) return;
+        long now = SystemClock.uptimeMillis();
+        if (!home || !quiet || now - lastShot < 2000) {
+            if (++shotTries < 8) h.postDelayed(shoot, 1500);
+            return;
+        }
+        final float[] want = shotWant;
+        final float side = sideWant;
+        lastShot = now;
+        try {
+            takeScreenshot(android.view.Display.DEFAULT_DISPLAY, getMainExecutor(), new TakeScreenshotCallback() {
+                @Override public void onSuccess(ScreenshotResult r) {
+                    final android.hardware.HardwareBuffer hb = r.getHardwareBuffer();
+                    final android.graphics.ColorSpace cs = r.getColorSpace();
+                    new Thread(new Runnable() { @Override public void run() { cut(hb, cs, want, side); } }, "icon-cut").start();
+                }
+                @Override public void onFailure(int code) { }
+            });
+        } catch (RuntimeException ignored) { }
+    }
+
+    /** 찍은 화면에서 아이콘 자리를 가장자리가 흐려지는 동그라미로 오려 낸다. 찍은 화면 자체는 바로 버린다. */
+    private static void cut(android.hardware.HardwareBuffer hb, android.graphics.ColorSpace cs, float[] want, float side) {
+        android.graphics.Bitmap shot = null;
+        try {
+            android.graphics.Bitmap hw = android.graphics.Bitmap.wrapHardwareBuffer(hb, cs);
+            if (hw == null) return;
+            shot = hw.copy(android.graphics.Bitmap.Config.ARGB_8888, false);
+            hw.recycle();
+            if (shot == null) return;
+            int bw = shot.getWidth(), bh = shot.getHeight();
+            int sz = Math.max(24, Math.min(Math.round(side * 0.92f), Math.min(bw, bh) / 3));
+            android.graphics.Bitmap[] out = new android.graphics.Bitmap[want.length / 2];
+            android.graphics.Paint mask = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            mask.setShader(new android.graphics.RadialGradient(sz / 2f, sz / 2f, sz / 2f,
+                    new int[]{0xFF000000, 0xFF000000, 0x00000000}, new float[]{0, 0.72f, 1}, android.graphics.Shader.TileMode.CLAMP));
+            mask.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN));
+            android.graphics.Rect src = new android.graphics.Rect();
+            android.graphics.Rect dst = new android.graphics.Rect(0, 0, sz, sz);
+            for (int i = 0; i < out.length; i++) {
+                int cx = Math.round(want[i * 2] * bw), cy = Math.round(want[i * 2 + 1] * bh);
+                src.set(cx - sz / 2, cy - sz / 2, cx - sz / 2 + sz, cy - sz / 2 + sz);
+                android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(sz, sz, android.graphics.Bitmap.Config.ARGB_8888);
+                android.graphics.Canvas c = new android.graphics.Canvas(b);
+                c.drawBitmap(shot, src, dst, null);
+                c.drawRect(0, 0, sz, sz, mask);
+                out[i] = b;
+            }
+            iconSide = sz;
+            icons = out;
+            iconPts = want;
+        } catch (RuntimeException ignored) {
+        } finally {
+            if (shot != null) shot.recycle();
+            try { hb.close(); } catch (RuntimeException ignored) { }
+        }
+    }
+
+    /** (x, y) 비율 자리에 있는 아이콘 그림. 없으면 null. */
+    static android.graphics.Bitmap iconAt(float x, float y) {
+        float[] p = iconPts;
+        android.graphics.Bitmap[] b = icons;
+        if (p == null || b == null) return null;
+        for (int i = 0; i < b.length && i * 2 + 1 < p.length; i++)
+            if (Math.abs(p[i * 2] - x) < 0.004f && Math.abs(p[i * 2 + 1] - y) < 0.004f) return b[i];
+        return null;
     }
 
     @Override public void onInterrupt() { }
 
     @Override
     public boolean onUnbind(Intent intent) {
-        on = false; home = true; pts = null;
+        on = false; home = true; pts = null; icons = null; iconPts = null;
+        h.removeCallbacks(shoot);
         return super.onUnbind(intent);
     }
 }

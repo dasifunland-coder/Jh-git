@@ -298,38 +298,11 @@ public class BattleView extends View {
             }
         }
 
-        // 전사 (치는 몬스터 쪽을 바라본다)
-        float atkA = (float) ((t - s.atkAnim) / ATK_DUR);
-        boolean slam = s.swing > 0 && s.swing % 3 == 0;
-        float lunge = s.dead ? 0 : strike(atkA) * (slam ? 13 : 9);
-        float hurt = pulse(t - s.hurtAnim, 0.2f);
-        shadow(c, WX + s.face * lunge, GROUND + 3, 15, s.dead ? 1 : 1 - jump(atkA, slam) / 30f);
-        c.save();
-        c.scale(s.face, 1, WX, 0);
-        if (s.pets() > 0) {
-            // 가장 최근에 합류한 동료 펫이 등 뒤에서 따라다닌다
-            float pb = (float) Math.sin(t * 3.4 + 1) * 1.6f;
-            r.set(WX - 44, GROUND - 22 + pb, WX - 20, GROUND + 2 + pb);
-            bmp.setColorFilter(null);
-            // 영혼석이 모이면 펫이 자란 모습으로 바뀐다 (그 단계 그림이 없으면 아기 모습)
-            String pk = "p_" + (s.pets() - 1);
-            if (s.petStage() > 1 && sprite(pk + "_" + s.petStage()) != null) { pk += "_" + s.petStage(); r.inset(-3, -3); r.offset(0, -3); }
-            draw(c, pk);
-        }
-        c.translate(lunge - hurt * 4, 0);
-        warrior(c, s, t);
-        c.restore();
-        bar(c, WX, GROUND - 60, 36, (float) (s.hp / s.maxHp()), 0xFF4CD080);
-        // 피버 게이지: 때릴수록 차고, 가득 차면 피버가 터진다
-        float fk = s.feverOn() ? (float) ((s.feverUntil - t) / 8) : s.fever / (float) GameState.FEVER_HITS;
-        fill.setColor(0xCC2B2540);
-        r.set(WX - 18, GROUND - 54, WX + 18, GROUND - 51.5f);
-        c.drawRoundRect(r, 1.5f, 1.5f, fill);
-        fill.setColor(s.feverOn() ? 0xFFFF8A1F : 0xFFFFD34D);
-        r.set(WX - 18, GROUND - 54, WX - 18 + 36 * Math.max(0, Math.min(1, fk)), GROUND - 51.5f);
-        c.drawRoundRect(r, 1.5f, 1.5f, fill);
+        // 전사 (치는 몬스터 쪽을 바라본다). 출격 중에는 바탕화면(FieldView)에 나가 있으므로 여기엔 그리지 않는다
+        if (!s.heroAway()) hero(c, s, t);
 
         event(c, s, t);
+
 
         // 동료가 쏜 화살과 마법
         for (GameState.Shot h : s.shots) {
@@ -520,6 +493,89 @@ public class BattleView extends View {
         if (s.pixel && sprite("px_" + s.look() + "_body") != null) { pixelized(c, WX, GROUND - 30, 100 * 0.62f / 64f, -1, s, t); return; }
         warriorLayers(c, s, t);
     }
+
+    /** 창 안의 전사와 등 뒤의 펫, 체력·피버 막대. */
+    private void hero(Canvas c, GameState s, double t) {
+        float atkA = (float) ((t - s.atkAnim) / ATK_DUR);
+        boolean slam = s.swing > 0 && s.swing % 3 == 0;
+        float lunge = s.dead ? 0 : strike(atkA) * (slam ? 13 : 9);
+        float hurt = pulse(t - s.hurtAnim, 0.2f);
+        shadow(c, WX + s.face * lunge, GROUND + 3, 15, s.dead ? 1 : 1 - jump(atkA, slam) / 30f);
+        c.save();
+        c.scale(s.face, 1, WX, 0);
+        if (s.pets() > 0) {
+            // 가장 최근에 합류한 동료 펫이 등 뒤에서 따라다닌다
+            float pb = (float) Math.sin(t * 3.4 + 1) * 1.6f;
+            r.set(WX - 44, GROUND - 22 + pb, WX - 20, GROUND + 2 + pb);
+            bmp.setColorFilter(null);
+            // 영혼석이 모이면 펫이 자란 모습으로 바뀐다 (그 단계 그림이 없으면 아기 모습)
+            String pk = "p_" + (s.pets() - 1);
+            if (s.petStage() > 1 && sprite(pk + "_" + s.petStage()) != null) { pk += "_" + s.petStage(); r.inset(-3, -3); r.offset(0, -3); }
+            draw(c, pk);
+        }
+        c.translate(lunge - hurt * 4, 0);
+        warrior(c, s, t);
+        c.restore();
+        bar(c, WX, GROUND - 60, 36, (float) (s.hp / s.maxHp()), 0xFF4CD080);
+        // 피버 게이지: 때릴수록 차고, 가득 차면 피버가 터진다
+        float fk = s.feverOn() ? (float) ((s.feverUntil - t) / 8) : s.fever / (float) GameState.FEVER_HITS;
+        fill.setColor(0xCC2B2540);
+        r.set(WX - 18, GROUND - 54, WX + 18, GROUND - 51.5f);
+        c.drawRoundRect(r, 1.5f, 1.5f, fill);
+        fill.setColor(s.feverOn() ? 0xFFFF8A1F : 0xFFFFD34D);
+        r.set(WX - 18, GROUND - 54, WX - 18 + 36 * Math.max(0, Math.min(1, fk)), GROUND - 51.5f);
+        c.drawRoundRect(r, 1.5f, 1.5f, fill);
+    }
+
+    /**
+     * 바탕화면 전장(출격)에서 전사를 그린다. (x, y)는 발 위치, u는 전투 화면 1단위의 픽셀 수.
+     * face는 바라보는 쪽(+1 오른쪽), atkAt·swing은 바깥에서 휘두른 때와 몇 번째인지, run이면 달리는 자세.
+     */
+    void heroAt(Canvas c, GameState s, float x, float y, float u, int face, double atkAt, int swing, boolean run, float lean) {
+        double oa = s.atkAnim, oh = s.hurtAnim;
+        int osw = s.swing;
+        boolean otr = s.travel;
+        s.atkAnim = atkAt; s.swing = swing; s.travel = run; s.hurtAnim = -9;
+        try {
+            double t = s.time;
+            float atkA = (float) ((t - atkAt) / ATK_DUR);
+            boolean slam = swing > 0 && swing % 3 == 0;
+            float lunge = strike(atkA) * (slam ? 13 : 9);
+            c.save();
+            c.translate(x - WX * u, y - GROUND * u);
+            c.scale(u, u);
+            shadow(c, WX + face * lunge, GROUND + 3, 15, 1 - jump(atkA, slam) / 30f);
+            c.scale(face, 1, WX, 0);
+            if (lean != 0) c.rotate(lean, WX, GROUND);
+            c.translate(lunge, 0);
+            bmp.setAlpha(255);
+            bmp.setColorFilter(null);
+            warrior(c, s, t);
+            c.restore();
+        } finally {
+            s.atkAnim = oa; s.swing = osw; s.travel = otr; s.hurtAnim = oh;
+        }
+    }
+
+    /** 이펙트 그림 하나를 (cx, cy)에 그린다. k는 진행도(0~1). 바탕화면 전장에서 쓴다. */
+    void fxAt(Canvas c, GameState s, String key, float cx, float cy, float size, float k, boolean flip) {
+        if (k < 0 || k >= 1) return;
+        boolean framed = s.pixel && frames("px_" + key + "_f") > 0;
+        float sz = framed ? size * 1.05f : size * (0.55f + 0.55f * (float) Math.sqrt(k));
+        r.set(cx - sz / 2, cy - sz / 2, cx + sz / 2, cy + sz / 2);
+        bmp.setColorFilter(null);
+        bmp.setAlpha(framed ? 255 : (int) (255 * Math.min(1, (1 - k) * 2.2f)));
+        c.save();
+        if (flip) c.scale(-1, 1, cx, 0);
+        fxK = framed ? k : -1;
+        draw(c, key);
+        fxK = -1;
+        c.restore();
+        bmp.setAlpha(255);
+    }
+
+    /** 바탕화면 전장에서 쓰는 테두리 글자 (피해 숫자 등). */
+    void label(Canvas c, String str, float x, float y, float size, int color, int alpha) { outlined(c, str, x, y, size, color, alpha); }
 
     private Bitmap buf;
     private Canvas bc;
