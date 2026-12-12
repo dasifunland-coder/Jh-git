@@ -53,7 +53,10 @@ public class RenderTest {
         Bitmap bmp = Bitmap.createBitmap(CW * 3, CH * 2, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
         c.drawColor(0xFFDCE8F2);
-        cell(c, ctx, make(1, false, 3.2), 0, 0);
+        GameState ez = make(1, false, 3.2);
+        ez.ev = new GameState.Ev(); ez.ev.kind = GameState.EV_CHEST; ez.ev.x = 160; ez.ev.y = GameState.GROUND - 14; ez.ev.born = ez.time - 2; ez.ev.until = ez.time + 28;
+        ez.buffAtkUntil = ez.time + 31;
+        cell(c, ctx, ez, 0, 0);
         GameState pt = make(13, false, 6.05);
         pt.rebirths = 4; pt.souls = 12;
         cell(c, ctx, pt, 1, 0);
@@ -63,7 +66,9 @@ public class RenderTest {
         GameState d = make(4, true, 1.65);
         d.hunger = 0; d.hp = 0; d.dead = true; d.say(Lines.DEFEATED);
         cell(c, ctx, d, 0, 1);
-        cell(c, ctx, make(15, true, 2.6), 1, 1);
+        GameState bz = make(15, true, 2.6);
+        bz.ev = new GameState.Ev(); bz.ev.kind = GameState.EV_GOBLIN; bz.ev.x = 40; bz.ev.y = GameState.GROUND - 14; bz.ev.born = bz.time - 5; bz.ev.until = bz.time + 15; bz.ev.taps = 2;
+        cell(c, ctx, bz, 1, 1);
         d = make(120, false, 21.3);
         cell(c, ctx, d, 2, 1);
         save(bmp, "battle.png");

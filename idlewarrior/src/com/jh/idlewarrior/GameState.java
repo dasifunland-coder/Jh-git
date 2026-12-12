@@ -98,7 +98,21 @@ public class GameState {
     public static final int SFX_HIT = 1, SFX_CRIT = 2, SFX_KILL = 4, SFX_COIN = 8, SFX_LEVEL = 16, SFX_SKILL = 32, SFX_BOSS = 64,
             SFX_FEVER = 128, SFX_DOWN = 256, SFX_SLAM = 512, SFX_GOAL = 1024, SFX_SHOT = 2048;
     public transient int sfx;
+    // 깜짝 이벤트: 화면에 잠깐 나타나고, 톡 건드리면 보상을 준다
+    public static class Ev {
+        public int kind;      // 0 보물 상자, 1 황금 고블린, 2 행운의 보석
+        public float x, y;
+        public double born, until, hitAt = -9;
+        public int taps, dir = 1;
+    }
+    public static final int EV_CHEST = 0, EV_GOBLIN = 1, EV_GEM = 2, GOBLIN_TAPS = 5;
+    public transient Ev ev;
+    transient double evT = 40;
+    public boolean eventsOn = true;
+    public int evCaught;
+    public transient double buffAtkUntil = -1, buffGoldUntil = -1, bossUntil = -1, bossLimit = 30;
     public transient int deathStreak;
+    public int bossFails;
     public transient double holdUntil, goalT, guardUntil = -1, jobSkillT = 8;
     public transient boolean travelWanted, travel;
     public transient double lastTravel;
@@ -434,7 +448,7 @@ public class GameState {
 
     public double atk() {
         return (10 + 3 * (level - 1) + 4 * atkUp) * milestone(atkUp) * levelMult() * (1 + gear(0)) * (1 + 0.5 * gear(2)) * hungerMult()
-                * soulMult() * (1 + petBonus()) * jobAtk() * (time < berserkUntil ? 1.8 : 1);
+                * soulMult() * (1 + petBonus()) * jobAtk() * (time < berserkUntil ? 1.8 : 1) * (time < buffAtkUntil ? 2 : 1);
     }
 
     public double maxHp() {
@@ -573,6 +587,12 @@ public class GameState {
         spawnT = 0.2;
     }
 
+    /** 지역 보스(5스테이지마다)는 훨씬 튼튼한 관문이다. */
+    static double bossHpMult(int st) { return st % STAGES_PER_ZONE == 0 ? 50 : 6; }
+    static double bossSec(int st) { return st % STAGES_PER_ZONE == 0 ? 40 : 30; }
+    /** 보스전 남은 시간 비율(0~1). 보스전이 아니면 -1. */
+    public double bossLeft() { return boss && hasBoss() ? Math.max(0, (bossUntil - time) / bossLimit) : -1; }
+
     private boolean hasBoss() { for (Mon m : mons) if (m.boss) return true; return false; }
 
     private int maxAlive() { return boss ? 1 : Math.min(14, 3 + stage / 5); }
@@ -590,7 +610,7 @@ public class GameState {
         m.boss = boss; m.zoneBoss = zoneBoss();
         m.key = boss ? monsterKey() : ZONE_MON[zone()][rnd.nextInt(ZONE_MON[zone()].length)];
         m.golden = !boss && rnd.nextDouble() < 0.04;   // 가끔 황금 몬스터: 튼튼하지만 골드를 잔뜩 준다
-        m.max = m.hp = monHpAt(stage) * (boss ? 6 : swarmScale() * (m.golden ? 4 : 1));
+        m.max = m.hp = monHpAt(stage) * (boss ? bossHpMult(stage) : swarmScale() * (m.golden ? 4 : 1));
         m.lane = boss ? 0 : rnd.nextFloat() * 2 - 1;
         int l = 0, r = 0;
         for (Mon o : mons) { if (o.side < 0) l++; else r++; }
@@ -601,6 +621,7 @@ public class GameState {
         m.tAtk = 0.7 + rnd.nextDouble() * 0.6;
         see(m.key);
         mons.add(m);
+        if (boss) { bossLimit = bossSec(stage); bossUntil = time + bossLimit; }
         if (boss) { sfx |= SFX_BOSS; say(Lines.BOSS_START); fx("fx_warning", WX, 46, 40, 1.1, false, false); }
     }
 
@@ -650,6 +671,17 @@ public class GameState {
         }
         if (time - comboAt > 2.5) combo = 0;
         if (regenUp > 0) hp = Math.min(maxHp(), hp + maxHp() * 0.0005 * regenUp * dt);
+
+        tickEvent(dt);
+        if (boss && hasBoss() && time >= bossUntil) {
+            // 제한 시간 안에 못 잡으면 보스가 물러난다. 사냥하며 힘을 길러 다시 도전한다.
+            for (Mon o : new ArrayList<>(mons)) fx("fx_poof", (float) o.x, GROUND - 24, o.boss ? 70 : 40, 0.4, false, false);
+            mons.clear(); target = null;
+            boss = false; kills = 0; bossFails++;
+            pop("시간 초과! 더 강해져서 재도전", 0xFFFF9C6B, WX, true);
+            say(Lines.DEFEATED);
+            spawnT = 0.8;
+        }
 
         // 몬스터가 화면 곳곳에서 나온다
         spawnT -= dt;
@@ -928,9 +960,9 @@ public class GameState {
         if (m.boss) { bossKills++; fx("fx_chest", (float) m.x, GROUND - 26, 70, 1.0, false, false); }
         if (m.golden) fx("fx_gem", (float) m.x, GROUND - 30, 34, 0.8, true, false);
         if (m.minion) { gold += goldAt(stage) * swarmScale(); return; }
-        double mm = moodMult() * (feverOn() ? 2 : 1);
+        double mm = moodMult() * (feverOn() ? 2 : 1) * (time < buffGoldUntil ? 3 : 1);
         double sw = m.boss ? 1 : swarmScale();
-        double g = goldAt(stage) * (m.boss ? 10 : m.golden ? 12 : 1) * sw * mm * soulMult() * goldMult(), e = expAt(stage) * (m.boss ? 8 : 1) * sw * moodMult();
+        double g = goldAt(stage) * (m.zoneBoss && boss ? 40 : m.boss ? 10 : m.golden ? 12 : 1) * sw * mm * soulMult() * goldMult(), e = expAt(stage) * (m.boss ? 8 : 1) * sw * moodMult();
         gold += g;
         if (m.boss || m.golden || mons.size() < 6 || rnd.nextInt(3) == 0) pop("+" + fmt(g) + "G", 0xFFFFD34D, (float) m.x, m.golden);
         gainExp(e);
@@ -947,6 +979,13 @@ public class GameState {
             events |= EV_STAGE;
             pop("STAGE " + stage, 0xFF7CF29C, WX, true);
             say(m.zoneBoss ? Lines.BOSS_WIN : Lines.STAGE_UP);
+            if (m.zoneBoss) {
+                // 관문을 뚫으면 크게 터진다: 장비 확정, 골드 듬뿍
+                drop(true, true);
+                pop("지역 돌파! " + ZONE[zone()], 0xFFFFE14D, WX, true);
+                fx("fx_levelup", WX, GROUND - 34, 90, 0.9, true, false);
+                fx("fx_coins", WX, GROUND - 40, 60, 0.9, true, false);
+            }
             spawnT = 0.6;
             if (roam) travelWanted = true;
         } else if (boss) {
@@ -1050,8 +1089,9 @@ public class GameState {
             int need = killsNeed(stage);
             double perKill = hpM / dps + 0.25;
             double incoming = monAtkAt(stage) * 0.75 * 2 / 1.4;
-            boolean canPush = hpM / avg <= 6 && incoming * 12 < maxHp() && stage - startStage < 40 && holdAtk <= 0;
-            double stageTime = need * perKill + monHpAt(stage) * 6 / dps + 2;
+            double bossT = monHpAt(stage) * bossHpMult(stage) / dps;
+            boolean canPush = hpM / avg <= 6 && incoming * 12 < maxHp() && stage - startStage < 40 && holdAtk <= 0 && bossT < bossSec(stage) * 0.8;
+            double stageTime = need * perKill + bossT + 2;
             double ge, ee;
             if (!canPush || rem < stageTime) {
                 // 여기서 막히거나 시간이 모자라면 이 스테이지에서 10분씩 사냥하며 힘을 기른다
@@ -1077,6 +1117,115 @@ public class GameState {
         gold += g; pendGold += g; pendExp += e; pendKills += n; totalKills += n; bossKills += bossN;
         int rolls = (int) Math.min(40, Math.round(n * 0.08 * 0.6 + bossN * 0.35));
         for (int i = 0; i < rolls; i++) if (drop(false, false)) pendItems++;
+    }
+
+    // ---------- 깜짝 이벤트 ----------
+
+    private void tickEvent(double dt) {
+        if (ev != null) {
+            if (ev.kind == EV_GOBLIN) {
+                // 잡힐수록 더 빨리 도망 다닌다
+                ev.x += ev.dir * (38 + 9 * ev.taps) * dt;
+                if (ev.x > 184) ev.dir = -1; else if (ev.x < 16) ev.dir = 1;
+            }
+            if (time >= ev.until) {
+                if (ev.kind == EV_GOBLIN) pop("고블린이 달아났다…", 0xFFB0B0C0, ev.x, false);
+                ev = null; evT = 75 + rnd.nextInt(90);
+            }
+            return;
+        }
+        if (!eventsOn || travel || travelWanted || boss) return;
+        evT -= dt;
+        if (evT > 0) return;
+        ev = new Ev();
+        double r = rnd.nextDouble();
+        ev.kind = r < 0.45 ? EV_CHEST : r < 0.75 ? EV_GOBLIN : EV_GEM;
+        ev.born = time;
+        ev.dir = rnd.nextBoolean() ? 1 : -1;
+        // 전사와 겹치지 않게 양옆에 나타난다
+        ev.x = ev.kind == EV_GOBLIN ? (ev.dir > 0 ? 18 : 182) : WX + (rnd.nextBoolean() ? 1 : -1) * (38 + rnd.nextInt(40));
+        ev.y = ev.kind == EV_GEM ? 50 : GROUND - 14;
+        ev.until = time + (ev.kind == EV_GOBLIN ? 20 : 30);
+        sfx |= SFX_COIN;
+        pop(ev.kind == EV_CHEST ? "보물 상자다! 톡!" : ev.kind == EV_GOBLIN ? "황금 고블린! 잡아라!" : "행운의 보석! 톡!", 0xFFFFE14D, ev.x, true);
+    }
+
+    /** 화면을 톡 건드렸을 때. 이벤트를 맞혔으면 true (메뉴를 열지 않는다). 좌표는 200x120 기준. */
+    public boolean tap(float x, float y) {
+        Ev e = ev;
+        if (e == null || Math.abs(x - e.x) > 24 || Math.abs(y - e.y) > 26) return false;
+        e.hitAt = time;
+        // 지금 스테이지 하나를 깨면 버는 만큼을 기준으로 준다
+        double base = goldAt(stage) * (killsNeed() * swarmScale() + 10) * soulMult() * goldMult();
+        if (e.kind == EV_CHEST) {
+            double g = base * 4;
+            gold += g; ev = null;
+            pop("+" + fmt(g) + "G", 0xFFFFD34D, e.x, true);
+            fx("fx_coins", e.x, e.y - 10, 60, 0.8, true, false);
+            fx("fx_glitter", e.x, e.y, 60, 0.6, false, false);
+            if (rnd.nextDouble() < 0.4) drop(true, true);
+        } else if (e.kind == EV_GOBLIN) {
+            e.taps++;
+            if (e.taps < GOBLIN_TAPS) {
+                double g = base * 0.6;
+                gold += g; e.dir = -e.dir;
+                pop("+" + fmt(g) + "G  " + e.taps + "/" + GOBLIN_TAPS, 0xFFFFD34D, e.x, false);
+                fx("fx_coins", e.x, e.y - 10, 40, 0.6, true, false);
+                sfx |= SFX_COIN | SFX_HIT;
+                return true;
+            }
+            double g = base * 6;
+            gold += g; ev = null;
+            pop("고블린을 잡았다! +" + fmt(g) + "G", 0xFFFFE14D, e.x, true);
+            fx("fx_boom", e.x, e.y - 8, 70, 0.5, false, false);
+            fx("fx_coins", e.x, e.y - 14, 64, 0.9, true, false);
+            drop(true, true);
+            shakeAt = time;
+        } else {
+            ev = null;
+            int k = rnd.nextInt(3);
+            if (k == 0) { buffAtkUntil = time + 45; pop("힘의 보석! 45초간 공격 ×2", 0xFFFF8A6B, e.x, true); }
+            else if (k == 1) { buffGoldUntil = time + 60; pop("황금의 보석! 60초간 골드 ×3", 0xFFFFD34D, e.x, true); }
+            else { fever = 0; feverUntil = time + 12; sfx |= SFX_FEVER; fx("fx_feverburst", WX, GROUND - 36, 110, 0.8, false, false); pop("열광의 보석! FEVER!!", 0xFFFFE14D, e.x, true); }
+            fx("fx_glitter", e.x, e.y, 70, 0.7, false, false);
+        }
+        evCaught++;
+        evT = 75 + rnd.nextInt(90);
+        flashAt = time;
+        sfx |= SFX_COIN | SFX_LEVEL;
+        return true;
+    }
+
+    // ---------- 다음 목표 ----------
+
+    private double goalRem;
+    private String goalText;
+
+    private void cand(double rem, String text) { if (goalText == null || rem < goalRem) { goalRem = rem; goalText = text; } }
+
+    /** 가장 가까운 다음 보상 한 줄. 항상 '조금만 더'가 보이게 한다. */
+    public String nextGoal() {
+        goalText = null;
+        if (canJob() && job < 0) return "지금 전직할 수 있어요! (전직·파티 탭)";
+        for (int i = 0; i < 3; i++) {
+            if (allyLv(i) > 0) continue;
+            if (bestStage < ALLY_STAGE[i]) cand((ALLY_STAGE[i] - bestStage) / 10.0, "스테이지 " + ALLY_STAGE[i] + "까지 " + (ALLY_STAGE[i] - bestStage) + " 남음 → " + ALLY[i] + " 영입 해금");
+            else if (i > 0 && allyLv(i - 1) < 5) cand((5 - allyLv(i - 1)) / 8.0, ALLY[i - 1] + " Lv.5까지 " + (5 - allyLv(i - 1)) + " 남음 → " + ALLY[i] + " 영입 해금");
+            else if (gold >= allyHire(i)) return "지금 " + ALLY[i] + "을(를) 영입할 수 있어요! (전직·파티 탭)";
+            else cand(0.3 * (1 - gold / allyHire(i)), fmt(allyHire(i) - gold) + " G 더 모으면 → " + ALLY[i] + " 영입");
+            break;
+        }
+        if (!canJob()) cand((JOB_LV - topLevel) / 10.0, "레벨 " + JOB_LV + "까지 " + (JOB_LV - topLevel) + " 남음 → 전직");
+        else for (int i = 1; i < TIER_LV.length; i++) if (topLevel < TIER_LV[i]) { cand((TIER_LV[i] - topLevel) / 10.0, "레벨 " + TIER_LV[i] + "까지 " + (TIER_LV[i] - topLevel) + " 남음 → " + JOB_TIER[i + 1] + " 승급"); break; }
+        for (int i = 0; i < SKILL_LV.length; i++) if (level < SKILL_LV[i]) { cand((SKILL_LV[i] - level) / 10.0, "레벨 " + SKILL_LV[i] + "까지 " + (SKILL_LV[i] - level) + " 남음 → 기술 「" + SKILL[i] + "」"); break; }
+        if (bestStage < REBIRTH_STAGE) cand((REBIRTH_STAGE - bestStage) / 12.0, "스테이지 " + REBIRTH_STAGE + "까지 " + (REBIRTH_STAGE - bestStage) + " 남음 → 환생 해금");
+        for (int k = 0; k < 2; k++) {
+            int n = MILESTONE - upLv(k) % MILESTONE;
+            cand(0.15 + n / 20.0, UP[k] + " 훈련 " + n + "번 더 → " + UP[k] + " ×1.25");
+        }
+        int gate = ((stage - 1) / STAGES_PER_ZONE + 1) * STAGES_PER_ZONE;
+        cand(0.25 + (gate - stage) / 6.0, (gate == stage ? "이번 지역 보스를 잡으면" : "지역 보스까지 " + (gate - stage) + " 스테이지") + " → 장비 확정 + 새 지역");
+        return goalText;
     }
 
     public void touch(long now) {

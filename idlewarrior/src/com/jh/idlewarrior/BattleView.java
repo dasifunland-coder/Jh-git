@@ -175,6 +175,8 @@ public class BattleView extends View {
         r.set(WX - 18, GROUND - 54, WX - 18 + 36 * Math.max(0, Math.min(1, fk)), GROUND - 51.5f);
         c.drawRoundRect(r, 1.5f, 1.5f, fill);
 
+        event(c, s, t);
+
         // 동료가 쏜 화살과 마법
         for (GameState.Shot h : s.shots) {
             float k = (float) ((t - h.born) / h.dur);
@@ -253,6 +255,24 @@ public class BattleView extends View {
         }
         text.setColor(talking ? INK : Color.WHITE);
         c.drawText(label, cx, 14.4f, text);
+        // 보스전 제한 시간: 줄어들수록 붉어진다
+        float bl = (float) s.bossLeft();
+        if (bl >= 0 && !s.dead) {
+            fill.setColor(0xCC2B2540);
+            float by = talking ? 26 : 20;   // 말풍선 꼬리와 겹치지 않게
+            r.set(60, by, 140, by + 4);
+            c.drawRoundRect(r, 2, 2, fill);
+            fill.setColor(bl < 0.3f ? 0xFFFF5470 : 0xFFFFD34D);
+            r.set(61, by + 1, 61 + 78 * bl, by + 3);
+            c.drawRoundRect(r, 1, 1, fill);
+        }
+        // 보석으로 얻은 강화 효과
+        String bf = t < s.buffAtkUntil ? "공격 ×2  " + (int) Math.ceil(s.buffAtkUntil - t) + "초" : t < s.buffGoldUntil ? "골드 ×3  " + (int) Math.ceil(s.buffGoldUntil - t) + "초" : null;
+        if (bf != null) {
+            text.setTextAlign(Paint.Align.LEFT);
+            outlined(c, bf, 4, 116, 7.5f, t < s.buffAtkUntil ? 0xFFFF8A6B : 0xFFFFD34D, 255);
+            text.setTextAlign(Paint.Align.CENTER);
+        }
 
         // 숫자 팝업
         for (int i = s.pops.size() - 1; i >= 0; i--) {
@@ -466,6 +486,37 @@ public class BattleView extends View {
             if (b != null) sprites.put(key, b);
         }
         return b;
+    }
+
+    /** 깜짝 이벤트: 눈에 띄게 통통 튀고, 남은 시간이 줄어드는 띠와 '톡!' 표시가 붙는다. */
+    private void event(Canvas c, GameState s, double t) {
+        GameState.Ev e = s.ev;
+        if (e == null) return;
+        float age = (float) (t - e.born), in = Math.min(1, age / 0.3f);
+        float hit = pulse(t - e.hitAt, 0.2f);
+        float x = e.x, y = e.y, size;
+        String key;
+        if (e.kind == GameState.EV_CHEST) { key = "fx_chest"; size = 40; y += -Math.abs((float) Math.sin(t * 5)) * 4 - (1 - in) * 70; }
+        else if (e.kind == GameState.EV_GOBLIN) { key = "m_kobold"; size = 36; y += -Math.abs((float) Math.sin(t * 13)) * 6; }
+        else { key = "fx_gem"; size = 30; y += (float) Math.sin(t * 3) * 4; }
+        // 뒤에서 빛이 퍼진다
+        float glow = size * (0.75f + 0.12f * (float) Math.sin(t * 6));
+        fill.setShader(new RadialGradient(x, y, glow, new int[]{0x99FFF2A8, 0x33FFE14D, 0}, new float[]{0f, 0.6f, 1f}, Shader.TileMode.CLAMP));
+        c.drawCircle(x, y, glow, fill);
+        fill.setShader(null);
+        if (e.kind != GameState.EV_GEM) shadow(c, x, GROUND + 3, size * 0.36f, 1 - (e.y - y) / 40f);
+        c.save();
+        float sq = 1 + hit * 0.3f;
+        // 그림은 왼쪽을 보고 있으므로 오른쪽으로 달릴 때 뒤집는다
+        c.scale((e.kind == GameState.EV_GOBLIN && e.dir > 0 ? -1 : 1) * sq * in, in / sq, x, y + size / 2);
+        r.set(x - size / 2, y - size / 2, x + size / 2, y + size / 2);
+        bmp.setColorFilter(e.kind == GameState.EV_GOBLIN ? (hit > 0.3f ? FLASH : GOLD) : null);
+        draw(c, key);
+        bmp.setColorFilter(null);
+        c.restore();
+        float left = (float) ((e.until - t) / (e.until - e.born));
+        bar(c, x, y - size / 2 - 7, 22, left, left < 0.3f ? 0xFFFF5470 : 0xFFFFD34D);
+        outlined(c, e.kind == GameState.EV_GOBLIN ? "톡! " + e.taps + "/" + GameState.GOBLIN_TAPS : "톡!", x, y - size / 2 - 10, 8.5f + 1.5f * (float) Math.abs(Math.sin(t * 6)), 0xFFFFFFFF, 255);
     }
 
     // ---------- 부품 ----------

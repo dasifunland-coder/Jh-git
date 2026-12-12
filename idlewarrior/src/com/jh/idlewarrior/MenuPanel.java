@@ -20,7 +20,7 @@ public class MenuPanel extends LinearLayout {
         void close();
     }
 
-    public static final int FEED = 0, CHEER = 1, UP_ATK = 2, UP_HP = 3, UP_CRIT = 4, REBIRTH = 5, UP_SPD = 6, ROAM = 7, SOUND = 8, UP_CDMG = 30, UP_GOLD = 31, UP_REGEN = 32, BUYN = 33, ENH0 = 40, JOB0 = 10, ALLY0 = 20;
+    public static final int FEED = 0, CHEER = 1, UP_ATK = 2, UP_HP = 3, UP_CRIT = 4, REBIRTH = 5, UP_SPD = 6, ROAM = 7, SOUND = 8, EVT = 9, UP_CDMG = 30, UP_GOLD = 31, UP_REGEN = 32, BUYN = 33, ENH0 = 40, JOB0 = 10, ALLY0 = 20;
 
     private final Host host;
     private final float d;
@@ -33,7 +33,7 @@ public class MenuPanel extends LinearLayout {
     private static final int[] UP_ID = {UP_ATK, UP_HP, UP_CRIT, UP_SPD, UP_CDMG, UP_GOLD, UP_REGEN};
     private TextView buyBtn, upInfo;
     private int lastUp;
-    private TextView jobInfo, allyInfo, soundBtn, achHead, achList;
+    private TextView jobInfo, allyInfo, soundBtn, evtBtn, goal, achHead, achList;
     private final TextView[] quest = new TextView[3];
     private final TextView[] skillLabel = new TextView[GameState.SKILL.length];
 
@@ -74,6 +74,15 @@ public class MenuPanel extends LinearLayout {
         addView(stats, top(2));
         care = label(13, 0xFF4A4460, false);
         addView(care, top(2));
+        // 다음 목표: 바로 다음 보상이 무엇이고 얼마나 남았는지 항상 보여 준다
+        goal = label(12, 0xFF7A4A00, true);
+        goal.setPadding(dp(10), dp(6), dp(10), dp(6));
+        GradientDrawable gb = new GradientDrawable();
+        gb.setColor(0xFFFFF0C2);
+        gb.setCornerRadius(dp(10));
+        gb.setStroke(dp(1), 0xFFF0CF7A);
+        goal.setBackground(gb);
+        addView(goal, top(6));
 
         msg = label(13, 0xFF3F6BD9, true);
         msg.setGravity(Gravity.CENTER);
@@ -204,10 +213,12 @@ public class MenuPanel extends LinearLayout {
         }
         LinearLayout rsnd = row();
         TextView sl = label(12, 0xFF8A8399, true);
-        sl.setText("타격·처치 효과음");
-        rsnd.addView(sl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 2.2f));
+        sl.setText("효과음 · 이벤트");
+        rsnd.addView(sl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.2f));
         soundBtn = button(rsnd, SOUND, 0xFFDFF3E4);
         soundBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
+        evtBtn = button(rsnd, EVT, 0xFFFFF0C2);
+        evtBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
         page[2].addView(rsnd, top(6));
 
         pg = page[3];
@@ -273,6 +284,9 @@ public class MenuPanel extends LinearLayout {
             frame(i, rar);
         }
         feedBtn.setAlpha(s.gold >= s.feedCost() ? 1f : 0.45f);
+        goal.setText("다음 목표 · " + s.nextGoal());
+        evtBtn.setText(s.eventsOn ? "깜짝 이벤트 켬" : "깜짝 이벤트 끔");
+        evtBtn.setAlpha(s.eventsOn ? 1f : 0.55f);
         soundBtn.setText(s.sound ? "효과음 켬" : "효과음 끔");
         soundBtn.setAlpha(s.sound ? 1f : 0.55f);
         for (int i = 0; i < 3; i++) {

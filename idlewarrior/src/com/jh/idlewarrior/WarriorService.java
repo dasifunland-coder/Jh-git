@@ -309,7 +309,10 @@ public class WarriorService extends Service implements MenuPanel.Host {
                     dragging = false;
                     Game.prefs(this).edit().putFloat("px", px).putFloat("py", py).apply();
                 } else if (e.getActionMasked() == MotionEvent.ACTION_UP) {
-                    toggleMenu();
+                    // 깜짝 이벤트를 맞혔으면 보상을 주고, 아니면 메뉴를 연다
+                    float u = Math.min(view.getWidth() / BattleView.W, view.getHeight() / BattleView.H);
+                    if (u > 0 && s.tap(e.getX() / u, e.getY() / u)) Game.vibrate(this, 30);
+                    else toggleMenu();
                 }
                 return true;
         }
@@ -358,6 +361,11 @@ public class WarriorService extends Service implements MenuPanel.Host {
             case MenuPanel.BUYN:
                 s.buyN = s.buyN == 1 ? 10 : s.buyN == 10 ? 100 : s.buyN == 100 ? 0 : 1;
                 m = "훈련을 한 번에 " + (s.buyN == 0 ? "살 수 있는 만큼" : s.buyN + "단계씩") + " 올려요";
+                break;
+            case MenuPanel.EVT:
+                s.eventsOn = !s.eventsOn;
+                if (!s.eventsOn) s.ev = null;
+                m = s.eventsOn ? "깜짝 이벤트가 가끔 나타나요. 톡 건드리면 보상!" : "깜짝 이벤트를 껐어요";
                 break;
             case MenuPanel.SOUND:
                 s.sound = !s.sound;
