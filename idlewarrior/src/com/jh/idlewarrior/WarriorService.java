@@ -376,9 +376,10 @@ public class WarriorService extends Service implements MenuPanel.Host {
                 if (Math.hypot(goX - px, goY - py) > sw * 0.3f) break;
             }
             roaming = true;
+            runT = 0;
         }
         float dx = goX - px, dy = goY - py;
-        float dist = (float) Math.hypot(dx, dy), step = 150 * getResources().getDisplayMetrics().density * dt;
+        float dist = (float) Math.hypot(dx, dy), step = runSpeed(dt, 300);
         if (Math.abs(dx) > 2) s.face = dx > 0 ? 1 : -1;
         if (dist <= step) {
             px = goX; py = goY;
@@ -390,6 +391,15 @@ public class WarriorService extends Service implements MenuPanel.Host {
         }
         clamp();
         apply();
+    }
+
+    private float runT;
+
+    /** 이동은 달리기: 0.3초 만에 최고 속도(초당 top dp)까지 붙는다. */
+    private float runSpeed(float dt, float top) {
+        runT += dt;
+        float k = Math.min(1, 0.35f + runT / 0.3f * 0.65f);
+        return top * k * getResources().getDisplayMetrics().density * dt;
     }
 
     /** 바탕화면 전장: 전사가 다른 아이콘 밑으로 걸어간다. 도착하면 그 자리에서 다시 싸운다. */
@@ -414,9 +424,10 @@ public class WarriorService extends Service implements MenuPanel.Host {
             }
             goX = bestX; goY = bestY;
             roaming = true;
+            runT = 0;
         }
         float dx = goX - spX, dy = goY - spY;
-        float dist = (float) Math.hypot(dx, dy), step = 80 * getResources().getDisplayMetrics().density * dt;
+        float dist = (float) Math.hypot(dx, dy), step = runSpeed(dt, 230);
         if (Math.abs(dx) > 2) s.face = dx > 0 ? 1 : -1;
         if (dist <= step) {
             spX = goX; spY = goY;

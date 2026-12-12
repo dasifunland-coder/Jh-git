@@ -354,7 +354,7 @@ public class BattleView extends View {
             bmp.setFilterBitmap(!pixel);
             c.save();
             c.rotate(k.side * age * 900, cx, cy);
-            c.scale(k.side < 0 ? -1 : 1, 1, cx, cy);
+            c.scale(k.side < 0 != facesRight(pixel, k.key) ? -1 : 1, 1, cx, cy);
             r.set(cx - k.size / 2, cy - k.size / 2, cx + k.size / 2, cy + k.size / 2);
             bmp.setColorFilter(k.golden ? GOLD : null);
             bmp.setAlpha((int) (255 * Math.min(1, (0.8f - age) * 4)));
@@ -379,11 +379,18 @@ public class BattleView extends View {
         for (GameState.Mon m : order) monster(c, s, m, t);
 
         if (s.travel && !s.dead) {
-            // 걸어가는 뒤로 흙먼지가 인다
+            // 달려가는 뒤로 흙먼지가 일고, 바람 줄이 스친다
+            for (int i = 0; i < 5; i++) {
+                float k = (float) ((t * 4.5 + i / 5.0) % 1);
+                fill.setColor(Color.argb((int) (130 * (1 - k)), 190, 170, 140));
+                c.drawCircle(WX - s.face * (12 + k * 34), GROUND - 1 - k * 8, 2.5f + k * 5, fill);
+            }
+            line.setStrokeWidth(1.4f);
             for (int i = 0; i < 3; i++) {
-                float k = (float) ((t * 2.2 + i / 3.0) % 1);
-                fill.setColor(Color.argb((int) (120 * (1 - k)), 190, 170, 140));
-                c.drawCircle(WX - s.face * (14 + k * 22), GROUND - 1 - k * 6, 2.5f + k * 4, fill);
+                float k = (float) ((t * 3.3 + i / 3.0) % 1);
+                line.setColor(Color.argb((int) (150 * (1 - k)), 255, 255, 255));
+                float ly = GROUND - 14 - i * 11, lx = WX - s.face * (16 + k * 30);
+                c.drawLine(lx, ly, lx - s.face * (10 + 8 * (1 - k)), ly, line);
             }
         }
 
@@ -561,17 +568,17 @@ public class BattleView extends View {
         Bitmap b = acting && n > 1 ? sprite("px_" + look + "_atk_" + atkFrame(a, n)) : null;
         boolean framed = b != null, walking = false;
         if (b == null && s.dead) b = sprite("px_" + look + (me ? "_dead" : "_sad"));
-        else if (b == null && s.travel && nw > 1) { b = sprite("px_" + look + "_walk_" + (1 + (int) (t * 10 + (me ? 0 : who * 2)) % (nw - 1))); walking = b != null; }
+        else if (b == null && s.travel && nw > 1) { b = sprite("px_" + look + "_walk_" + (1 + (int) (t * 19 + (me ? 0 : who * 2)) % (nw - 1))); walking = b != null; }   // 이동은 달리기: 걷기 그림을 두 배 빠르게 넘긴다
         else if (b == null && me && (s.hunger <= 0 || s.mood <= 0)) b = sprite("px_" + look + "_sad");
         if (b == null) b = idle;
         float hurtK = me && !s.dead ? pulse(t - s.hurtAnim, 0.2f) : 0;
-        float step = (float) Math.sin(t * 11 + (me ? 0 : who));
+        float step = (float) Math.sin(t * (s.travel ? 19 : 11) + (me ? 0 : who));
         float br = s.dead || s.travel || acting ? 0 : (float) Math.sin(t * 3.2 + (me ? 0 : who * 2)) * 0.02f;
         c.save();
         if (!me) c.scale(s.dead ? 1 : s.allyFace[who], 1, x, 0);
         if (me && s.dead) c.rotate(-80, x, gy - 11);
-        else if (walking) c.translate(0, -Math.abs(step) * 1.2f);
-        else if (s.travel) { c.rotate(me ? 6 + step * 3 : 0, x, gy); c.translate(0, -Math.abs(step) * (me ? 3.5f : 2.5f)); }
+        else if (walking) { c.rotate(me ? 11 + step * 2 : 6, x, gy); c.translate(0, -Math.abs(step) * 3f); }   // 몸을 앞으로 숙이고 통통 뛰며 달린다
+        else if (s.travel) { c.rotate(me ? 13 + step * 4 : 6, x, gy); c.translate(0, -Math.abs(step) * (me ? 4.5f : 3f)); }
         else if (!framed) c.rotate(strike(a) * (me ? 9 : -6) - hurtK * 9, x, gy);   // 동작 그림이 없으면 몸을 기울여 대신한다
         else c.rotate(-hurtK * 9, x, gy);
         c.scale(1 - br, 1 + br, x, gy + 2);
@@ -704,13 +711,13 @@ public class BattleView extends View {
         float a = s.dead ? 9 : (float) ((t - s.atkAnim) / ATK_DUR);
         boolean slam = s.swing > 0 && s.swing % 3 == 0;
         float hurtK = s.dead ? 0 : pulse(t - s.hurtAnim, 0.2f);
-        float step = (float) Math.sin(t * 11);
-        float bob = s.dead ? 0 : s.travel ? -Math.abs(step) * 3.5f : -jump(a, slam);
+        float step = (float) Math.sin(t * (s.travel ? 19 : 11));
+        float bob = s.dead ? 0 : s.travel ? -Math.abs(step) * 4.5f : -jump(a, slam);
         // 숨쉬기: 발은 땅에 붙인 채 몸만 살짝 늘었다 줄었다 한다
         float br = s.dead || s.travel ? 0 : (float) Math.sin(t * 3.2) * 0.018f;
         c.save();
         if (s.dead) c.rotate(-80, WX, GROUND - 11);
-        else if (s.travel) c.rotate(6 + step * 3, WX, GROUND);
+        else if (s.travel) c.rotate(13 + step * 4, WX, GROUND);   // 달리기: 앞으로 숙인다
         else c.rotate(strike(a) * (slam ? 13 : 8) - hurtK * 9, WX, GROUND);
         c.translate(0, bob);
         c.scale(1 - br, 1 + br, WX, GROUND);
@@ -841,6 +848,14 @@ public class BattleView extends View {
 
     // ---------- 몬스터 ----------
 
+    /** 몬스터 그림은 대부분 왼쪽(또는 정면)을 본다. 오른쪽을 보고 그려진 도트 그림만 여기 적어 두고 반대로 뒤집는다. */
+    static final java.util.Set<String> PX_FACES_RIGHT = new java.util.HashSet<>(java.util.Arrays.asList(
+            "lizardman", "scorpion", "kobold", "kraken_tentacle", "goblin_archer"));
+
+    static boolean facesRight(boolean pixel, String key) {
+        return pixel && PX_FACES_RIGHT.contains(key);
+    }
+
     private final android.graphics.PorterDuffColorFilter[] tintF = new android.graphics.PorterDuffColorFilter[1];
     private int tintC;
 
@@ -851,7 +866,7 @@ public class BattleView extends View {
         if (b == null) b = sprite("m_" + m.key);
         if (b == null) return;
         c.save();
-        if (flip) c.scale(-1, 1, at.centerX(), 0);
+        if (flip != facesRight(pixel, m.key)) c.scale(-1, 1, at.centerX(), 0);
         bmp.setFilterBitmap(!pixel);
         bmp.setAlpha(255);
         bmp.setColorFilter(m.golden ? GOLD : null);
@@ -915,7 +930,7 @@ public class BattleView extends View {
         // 그림은 왼쪽을 보고 있으므로 왼쪽에서 오는 몬스터는 뒤집는다
         // 맞으면 뒤로 젖혀지고, 걸을 때는 앞으로 기운다
         c.rotate(m.side * hit * (m.boss ? 5 : 13) - m.side * hop * 3, x, GROUND + 3);
-        c.scale(m.side < 0 ? -sq : sq, rise / sq, x, GROUND + 3);
+        c.scale(m.side < 0 != facesRight(pixel, m.key) ? -sq : sq, rise / sq, x, GROUND + 3);
         r.set(x - size / 2, GROUND + 3 - size + bob, x + size / 2, GROUND + 3 + bob);
         // 강타를 모으는 보스는 붉게 깜빡이고, 분노한 보스는 붉은 기가 돈다
         boolean charging = m.chargeAt >= 0 && Math.sin((t - m.chargeAt) * 30) > 0;

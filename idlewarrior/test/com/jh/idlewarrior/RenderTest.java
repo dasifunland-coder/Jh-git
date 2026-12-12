@@ -98,6 +98,26 @@ public class RenderTest {
         }
         save(wkB, "walk.png");
 
+        // 시선: 오른쪽을 보고 그려진 도트 몬스터도 양쪽에서 전사를 바라봐야 한다 (위 도트, 아래 기본 그림)
+        String[] fk = {"lizardman", "scorpion", "kobold", "kraken_tentacle", "goblin_archer", "wolf_pup"};
+        Bitmap fcB = Bitmap.createBitmap(CW * 3, CH * 4, Bitmap.Config.ARGB_8888);
+        Canvas fcC = new Canvas(fcB);
+        fcC.drawColor(0xFFDCE8F2);
+        for (int i = 0; i < 6; i++) {
+            for (int row = 0; row < 2; row++) {
+                GameState fs = make(3, false, 3.0);
+                fs.pixel = row == 0;
+                fs.mons.clear();
+                for (int sd = -1; sd <= 1; sd += 2) {
+                    GameState.Mon m = new GameState.Mon();
+                    m.key = fk[i]; m.side = sd; m.x = GameState.WX + sd * 40; m.hp = m.max = 10; m.born = 0; m.hitAt = m.atkAt = -9;
+                    fs.mons.add(m);
+                }
+                cell(fcC, ctx, fs, i % 3, (i / 3) * 2 + row);
+            }
+        }
+        save(fcB, "face.png");
+
         // 작게 접은 아이콘: 싸우는 중(칼바람)·체력 낮음·보스 등장(!)·레벨 업(UP)·졸기(Zzz)·쓰러짐(별)
         String[] mnL = {"싸우는 중", "체력 낮음", "보스 등장", "레벨 업", "쉬는 중", "쓰러짐"};
         Bitmap mnB = Bitmap.createBitmap(180 * 6, 205, Bitmap.Config.ARGB_8888);
