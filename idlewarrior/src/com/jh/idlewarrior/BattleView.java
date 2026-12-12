@@ -34,7 +34,7 @@ public class BattleView extends View {
     private final Path path = new Path();
     private final Paint bmp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private static final LightingColorFilter FLASH = new LightingColorFilter(0xFF808080, 0xFF7F7F7F);
-    private final LruCache<String, Bitmap> sprites = new LruCache<>(90);
+    private final LruCache<String, Bitmap> sprites = new LruCache<>(140);
 
     public GameState state;
 
@@ -447,6 +447,16 @@ public class BattleView extends View {
     }
 
     private void draw(Canvas c, String name) {
+        // 도트 모드에서는 이펙트도 도트로 바꿔 그린다
+        if (state != null && state.pixel && name.startsWith("fx_")) {
+            Bitmap p = sprite("px_" + name);
+            if (p != null) {
+                bmp.setFilterBitmap(false);
+                c.drawBitmap(p, null, r, bmp);
+                bmp.setFilterBitmap(true);
+                return;
+            }
+        }
         Bitmap b = sprite(name);
         if (b != null) c.drawBitmap(b, null, r, bmp);
     }
