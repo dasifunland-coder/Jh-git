@@ -40,6 +40,11 @@ public class WarriorService extends Service implements MenuPanel.Host {
     private final int[] locA = new int[2], locB = new int[2];
     private long wallReadAt;
     private boolean fieldBusy;
+    // 바탕화면 전장: 전투 장면은 바탕화면(전장 창)에서 벌어지고, 전투 창은 작은 상태 막대(pill)가 된다.
+    // spX·spY는 전사의 발 위치(화면 좌표), su는 장면 1단위의 픽셀 수, qx·qy·pw·ph는 상태 막대의 자리와 크기
+    private boolean desk;
+    private float spX, spY, su, qx, qy;
+    private int pw, ph, deskFrame;
     // 작게 접기: 꾹 누르면 작은 아이콘으로 줄어들고, 아이콘을 누르면 다시 펼쳐진다
     private boolean mini, longFired;
     private int fullW, fullH, miniSize;
@@ -98,6 +103,10 @@ public class WarriorService extends Service implements MenuPanel.Host {
         vh = Math.round(BattleView.H * 1.05f * d);
         fullW = vw; fullH = vh; miniSize = Math.round(60 * d);
         readScreen();
+        su = Math.min(fullW / BattleView.W, fullH / BattleView.H);
+        pw = Math.round(BattleView.PILL_W * 1.15f * d); ph = Math.round(BattleView.PILL_H * 1.15f * d);
+        qx = Game.prefs(this).getFloat("qx", (sw - pw) / 2f);
+        qy = Game.prefs(this).getFloat("qy", sh * 0.06f);
 
         view = new BattleView(this);
         view.state = s;
@@ -174,7 +183,8 @@ public class WarriorService extends Service implements MenuPanel.Host {
         if (field != null) try { wm.removeView(field); } catch (RuntimeException ignored) { }
         s.fieldLive = false;
         if (pool != null) { pool.release(); pool = null; }
-        Game.prefs(this).edit().putFloat("px", px).putFloat("py", py).apply();
+        if (desk) { px = spX - fullW * GameState.WX / BattleView.W; py = spY - fullH * GameState.GROUND / BattleView.H; }
+        Game.prefs(this).edit().putFloat("px", px).putFloat("py", py).putFloat("qx", qx).putFloat("qy", qy).apply();
         super.onDestroy();
     }
 
@@ -183,6 +193,7 @@ public class WarriorService extends Service implements MenuPanel.Host {
         super.onConfigurationChanged(c);
         readScreen();
         clamp();
+        clampSpot();
         apply();
     }
 
@@ -194,13 +205,48 @@ public class WarriorService extends Service implements MenuPanel.Host {
     }
 
     private void clamp() {
+        if (desk) {
+            qx = Math.max(0, Math.min(sw - pw, qx));
+            qy = Math.max(0, Math.min(sh - ph, qy));
+            return;
+        }
         px = Math.max(-vw * 0.2f, Math.min(sw - vw * 0.8f, px));
         py = Math.max(vh * 0.3f, Math.min(sh - vh * 1.4f, py));
     }
 
+    /** 바탕화면 전장에서 전투 장면이 화면 밖으로 나가지 않게 전사의 발 위치를 묶는다. */
+    private void clampSpot() {
+        spX = Math.max(70 * su, Math.min(sw - 70 * su, spX));
+        spY = Math.max(110 * su, Math.min(sh - 34 * su, spY));
+    }
+
+    /** 바탕화면 전장으로 바꾸거나(창은 상태 막대가 된다) 창 안 전투로 되돌린다. 전사는 있던 자리에서 그대로 이어 싸운다. */
+    private void setDesk(boolean on) {
+        if (desk == on) return;
+        float kx = GameState.WX / BattleView.W, ky = GameState.GROUND / BattleView.H;
+        if (on) {
+            spX = px + fullW * kx; spY = py + fullH * ky;
+            clampSpot();
+            desk = true;
+            view.pill = true;
+            lp.width = pw; lp.height = ph;
+            roaming = false;
+        } else {
+            desk = false;
+            view.pill = false;
+            vw = fullW; vh = fullH;
+            px = spX - fullW * kx; py = spY - fullH * ky;
+            lp.width = vw; lp.height = vh;
+            roaming = false;
+        }
+        clamp();
+        apply();
+        view.invalidate();
+    }
+
     private void apply() {
-        lp.x = (int) px;
-        lp.y = (int) py;
+        lp.x = (int) (desk ? qx : px);
+        lp.y = (int) (desk ? qy : py);
         try { wm.updateViewLayout(view, lp); } catch (RuntimeException ignored) { }
     }
 
@@ -208,6 +254,7 @@ public class WarriorService extends Service implements MenuPanel.Host {
     private void setMini(boolean on) {
         if (mini == on) return;
         if (on) close();
+        if (on && desk) setDesk(false);
         float cx = px + vw / 2f, cy = py + vh / 2f;
         mini = on;
         view.mini = on;
@@ -275,20 +322,25 @@ public class WarriorService extends Service implements MenuPanel.Host {
             field.setVisibility(show ? View.VISIBLE : View.GONE);
             if (show) field.invalidate();
         }
+        // 바탕화면이 보이는 동안에는 전투가 바탕화면에서 벌어지고, 다른 앱을 쓰거나 접으면 창 안으로 돌아온다
+        if (show != desk) setDesk(show);
         s.fieldLive = show;
-        if (!show) { fieldBusy = false; IconScout.quiet = true; return; }
+        if (!show) { fieldBusy = false; IconScout.quiet = true; IconScout.busyRect = null; return; }
         float[] p = IconScout.on ? IconScout.pts : null;
         s.fieldPts = p != null ? p : gridPts;
-        view.getLocationOnScreen(locA);
         field.getLocationOnScreen(locB);
-        field.winX = locA[0] - locB[0];
-        field.winY = locA[1] - locB[1];
-        field.unit = Math.min(view.getWidth() / BattleView.W, view.getHeight() / BattleView.H);
+        field.scene = true;
+        field.unit = su;
+        field.winX = spX - locB[0] - GameState.WX * su;
+        field.winY = spY - locB[1] - GameState.GROUND * su;
         field.scrW = sw; field.scrH = sh; field.offX = locB[0]; field.offY = locB[1];
-        // 달려오는 몬스터가 있는 동안과, 다 도착한 직후 한 번(지우기)만 다시 그린다
+        // 싸우거나 걷는 동안은 매 프레임, 조용히 서 있을 때는 네 프레임에 한 번만 다시 그린다 (배터리)
         boolean busy = FieldView.busy(s);
-        if (busy || fieldBusy) field.invalidate();
-        IconScout.quiet = !busy && !fieldBusy;   // 아이콘 그림을 찍을 때 우리 그림이 같이 찍히지 않게
+        boolean lively = busy || fieldBusy || s.travel || !s.mons.isEmpty() || !s.fxs.isEmpty() || !s.corpses.isEmpty() || !s.pops.isEmpty()
+                || s.time - s.atkAnim < 1 || s.ev != null || s.dead;
+        if (lively || (++deskFrame & 3) == 0) field.invalidate();
+        IconScout.quiet = !busy;   // 아이콘 그림을 찍을 때 달려오는 몬스터가 같이 찍히지 않게
+        IconScout.busyRect = new float[]{(spX - 110 * su) / sw, (spY - 120 * su) / sh, (spX + 110 * su) / sw, (spY + 24 * su) / sh};
         fieldBusy = busy;
         if (now - wallReadAt > 30000 || wallReadAt == 0) {
             wallReadAt = now;
@@ -313,7 +365,9 @@ public class WarriorService extends Service implements MenuPanel.Host {
             if (miniTravel > 1.2f) { miniTravel = 0; roaming = false; s.endTravel(); }
             return;
         }
-        if (dragging || menuShown) return;   // 손으로 잡고 있거나 메뉴를 보는 동안에는 기다린다
+        if (menuShown) return;   // 메뉴를 보는 동안에는 기다린다
+        if (desk) { roamDesk(dt); return; }
+        if (dragging) return;   // 손으로 잡고 있는 동안에는 기다린다
         if (!roaming) {
             // 너무 가까운 곳은 피해서 화면 안의 새 자리를 고른다
             for (int i = 0; i < 8; i++) {
@@ -336,6 +390,41 @@ public class WarriorService extends Service implements MenuPanel.Host {
         }
         clamp();
         apply();
+    }
+
+    /** 바탕화면 전장: 전사가 다른 아이콘 밑으로 걸어간다. 도착하면 그 자리에서 다시 싸운다. */
+    private void roamDesk(float dt) {
+        if (!roaming) {
+            float[] p = s.fieldPts;
+            float bestX = spX, bestY = spY;
+            float d = getResources().getDisplayMetrics().density;
+            for (int i = 0; i < 10; i++) {
+                float gx, gy;
+                if (p != null && p.length >= 2) {
+                    int k = rnd.nextInt(p.length / 2);
+                    gx = p[k * 2] * sw; gy = p[k * 2 + 1] * sh + 64 * d;   // 아이콘 바로 밑에 선다
+                } else {
+                    gx = rnd.nextFloat() * sw; gy = rnd.nextFloat() * sh;
+                }
+                gx = Math.max(70 * su, Math.min(sw - 70 * su, gx));
+                gy = Math.max(110 * su, Math.min(sh - 34 * su, gy));
+                bestX = gx; bestY = gy;
+                double dist = Math.hypot(gx - spX, gy - spY);
+                if (dist > sw * 0.2f && dist < sw * 0.75f) break;
+            }
+            goX = bestX; goY = bestY;
+            roaming = true;
+        }
+        float dx = goX - spX, dy = goY - spY;
+        float dist = (float) Math.hypot(dx, dy), step = 80 * getResources().getDisplayMetrics().density * dt;
+        if (Math.abs(dx) > 2) s.face = dx > 0 ? 1 : -1;
+        if (dist <= step) {
+            spX = goX; spY = goY;
+            roaming = false;
+            s.endTravel();
+        } else {
+            spX += dx / dist * step; spY += dy / dist * step;
+        }
     }
 
     // ---------- 효과음 ----------
@@ -395,14 +484,14 @@ public class WarriorService extends Service implements MenuPanel.Host {
                 h.removeCallbacks(longPress);
                 if (!menuShown) h.postDelayed(longPress, 480);
                 downX = e.getRawX(); downY = e.getRawY();
-                startX = px; startY = py;
+                startX = desk ? qx : px; startY = desk ? qy : py;
                 return true;
             case MotionEvent.ACTION_MOVE:
                 float mx = e.getRawX() - downX, my = e.getRawY() - downY;
                 if (longFired) return true;
                 if (!dragging && Math.hypot(mx, my) > ViewConfiguration.get(this).getScaledTouchSlop()) { dragging = true; h.removeCallbacks(longPress); }
                 if (dragging) {
-                    px = startX + mx; py = startY + my;
+                    if (desk) { qx = startX + mx; qy = startY + my; } else { px = startX + mx; py = startY + my; }
                     clamp();
                     apply();
                 }
@@ -413,11 +502,18 @@ public class WarriorService extends Service implements MenuPanel.Host {
                 if (longFired) { longFired = false; dragging = false; return true; }
                 if (dragging) {
                     dragging = false;
-                    Game.prefs(this).edit().putFloat("px", px).putFloat("py", py).apply();
+                    Game.prefs(this).edit().putFloat("px", px).putFloat("py", py).putFloat("qx", qx).putFloat("qy", qy).apply();
                 } else if (e.getActionMasked() == MotionEvent.ACTION_UP && mini) {
                     Game.vibrate(this, 20);
                     setMini(false);
                 } else if (e.getActionMasked() == MotionEvent.ACTION_UP) {
+                    // 상태 막대의 '톡!' 단추: 바탕화면에 뜬 깜짝 이벤트를 받는다
+                    if (desk) {
+                        GameState.Ev ev = s.ev;
+                        if (ev != null && view.pillEventHit(e.getX()) && s.tap(ev.x, ev.y)) Game.vibrate(this, 30);
+                        else toggleMenu();
+                        return true;
+                    }
                     // 깜짝 이벤트를 맞혔으면 보상을 주고, 아니면 메뉴를 연다
                     float u = Math.min(view.getWidth() / BattleView.W, view.getHeight() / BattleView.H);
                     if (u > 0 && s.tap(e.getX() / u, e.getY() / u)) Game.vibrate(this, 30);
@@ -435,7 +531,8 @@ public class WarriorService extends Service implements MenuPanel.Host {
         menu.refresh(s, s.hasPending() ? s.takePending() : null);
         lastMenuRefresh = SystemClock.uptimeMillis() + 4000;
         // 전투 장면이 가려지지 않도록 카드를 반대편에 둔다
-        mlp.gravity = Gravity.CENTER_HORIZONTAL | (py + vh / 2f > sh / 2f ? Gravity.TOP : Gravity.BOTTOM);
+        float cy = desk ? qy + ph / 2f : py + vh / 2f;
+        mlp.gravity = Gravity.CENTER_HORIZONTAL | (cy > sh / 2f ? Gravity.TOP : Gravity.BOTTOM);
         mlp.y = Math.round(sh * 0.08f);
         try {
             wm.addView(menu, mlp);

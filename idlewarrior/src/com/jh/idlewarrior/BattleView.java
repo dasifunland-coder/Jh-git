@@ -50,6 +50,16 @@ public class BattleView extends View {
     @Override
     protected void onDraw(Canvas c) {
         if (state == null) return;
+        if (pill) {
+            float pu = Math.min(getWidth() / PILL_W, getHeight() / PILL_H);
+            c.save();
+            c.scale(pu, pu);
+            pill(c, state);
+            c.restore();
+            // 배터리: 상태 막대는 느긋하게 다시 그린다 (보스·이벤트 때만 조금 자주)
+            postInvalidateDelayed(state.boss || state.ev != null ? 120 : 250);
+            return;
+        }
         if (mini) {
             float mu = Math.min(getWidth(), getHeight()) / 40f;
             c.save();
@@ -63,9 +73,74 @@ public class BattleView extends View {
         float u = Math.min(getWidth() / W, getHeight() / H);
         c.save();
         c.scale(u, u);
-        draw(c, state);
+        draw(c, state, false);
         c.restore();
         postInvalidateDelayed(33);
+    }
+
+    /** 상태 막대: 전투가 바탕화면에서 벌어지는 동안 창은 이 작은 막대가 된다 (누르면 메뉴, 끌면 옮기기, 꾹 누르면 접기). */
+    public boolean pill;
+    public static final float PILL_W = 132, PILL_H = 30;
+
+    private void pill(Canvas c, GameState s) {
+        double t = s.time;
+        text.setTypeface(s.pixel ? Game.pixelFont(getContext(), true) : Typeface.DEFAULT_BOLD);
+        r.set(1, 1, PILL_W - 1, PILL_H - 1);
+        fill.setColor(s.boss ? 0xEE4A2430 : s.feverOn() ? 0xEE5A3A1E : 0xEE283044);
+        c.drawRoundRect(r, 9, 9, fill);
+        stroke(0x50FFFFFF, 1.2f);
+        c.drawRoundRect(r, 9, 9, line);
+        // 윗줄: 지역·스테이지·진행 (말하는 중이면 말)
+        boolean talking = s.speech != null && t - s.speechAt < 3.2;
+        String label = s.dead ? "쓰러짐… 곧 일어나요" : GameState.ZONE[s.zone()] + " " + s.stage
+                + (s.boss ? "  BOSS" : s.travel ? "  이동 중" : s.heroAway() ? "  출격!" : s.feverOn() ? "  FEVER" : "  " + s.kills + "/" + s.killsNeed());
+        String bf = buffText(s, t);
+        boolean ev = s.ev != null;
+        float right = ev ? PILL_W - 30 : PILL_W - 6;
+        text.setTextAlign(Paint.Align.LEFT);
+        text.setTextSize(8.5f);
+        String shown = label;
+        while (shown.length() > 4 && text.measureText(shown) > right - 8) shown = shown.substring(0, shown.length() - 1);
+        text.setColor(Color.WHITE);
+        c.drawText(shown, 8, 12.5f, text);
+        text.setTextAlign(Paint.Align.CENTER);
+        // 체력 막대
+        float hp = (float) Math.max(0, Math.min(1, s.hp / s.maxHp()));
+        fill.setColor(0xCC10141E);
+        r.set(8, 16, right, 20.5f);
+        c.drawRoundRect(r, 2, 2, fill);
+        fill.setColor(s.dead ? 0xFFE05050 : hp > 0.5f ? 0xFF4CD080 : hp > 0.25f ? 0xFFF2C440 : 0xFFFF5A4A);
+        r.set(8, 16, 8 + (right - 8) * hp, 20.5f);
+        c.drawRoundRect(r, 2, 2, fill);
+        // 아랫줄: 보스 제한 시간 또는 피버 게이지
+        float bl = (float) s.bossLeft();
+        float fk = bl >= 0 ? bl : s.feverOn() ? (float) ((s.feverUntil - t) / 8) : s.fever / (float) GameState.FEVER_HITS;
+        fill.setColor(0xCC10141E);
+        r.set(8, 22.5f, right, 25);
+        c.drawRoundRect(r, 1.2f, 1.2f, fill);
+        fill.setColor(bl >= 0 ? (bl < 0.3f ? 0xFFFF5470 : 0xFFFFD34D) : s.feverOn() ? 0xFFFF8A1F : 0xFFFFD34D);
+        r.set(8, 22.5f, 8 + (right - 8) * Math.max(0, Math.min(1, fk)), 25);
+        c.drawRoundRect(r, 1.2f, 1.2f, fill);
+        if (bf != null && !talking) {
+            text.setTextAlign(Paint.Align.RIGHT);
+            outlined(c, bf, right, 12.5f, 6.5f, t < s.buffAtkUntil ? 0xFFFF8A6B : 0xFFFFD34D, 255);
+            text.setTextAlign(Paint.Align.CENTER);
+        }
+        // 깜짝 이벤트: 오른쪽 '톡!' 단추 (누르면 받는다)
+        if (ev) {
+            float g = 1 + 0.12f * (float) Math.abs(Math.sin(t * 6));
+            fill.setColor(0xFFFFC21F);
+            c.drawCircle(PILL_W - 15, PILL_H / 2, 10 * g, fill);
+            stroke(INK, 1.2f);
+            c.drawCircle(PILL_W - 15, PILL_H / 2, 10 * g, line);
+            outlined(c, "톡!", PILL_W - 15, PILL_H / 2 + 3.5f, 8.5f * g, 0xFFFFFFFF, 255);
+        }
+    }
+
+    /** 상태 막대를 눌렀을 때 '톡!' 단추를 맞혔는지 (막대 좌표 기준 픽셀 x). */
+    public boolean pillEventHit(float x) {
+        float pu = Math.min(getWidth() / PILL_W, getHeight() / PILL_H);
+        return state != null && state.ev != null && pu > 0 && x / pu > PILL_W - 30;
     }
 
     /** 작게 접은 모습: 동그란 아이콘 안에서 전사가 계속 싸우고(움직이고), 테두리 고리가 체력을 보여 준다. */
@@ -206,7 +281,19 @@ public class BattleView extends View {
         c.restore();
     }
 
-    private void draw(Canvas c, GameState s) {
+    /**
+     * 바탕화면 전장에 전투 장면을 그린다. (x0, y0)는 장면 왼쪽 위(200x120 좌표의 0,0)가 놓일 자리, u는 1단위의 픽셀 수.
+     * 창 안에서와 같은 장면이지만 날씨·보스 어둠 같은 네모난 배경과 스테이지 표시는 빼고(상태 막대가 대신 보여 준다) 말풍선과 숫자만 띄운다.
+     */
+    void scene(Canvas c, GameState s, float x0, float y0, float u) {
+        c.save();
+        c.translate(x0, y0);
+        c.scale(u, u);
+        draw(c, s, true);
+        c.restore();
+    }
+
+    private void draw(Canvas c, GameState s, boolean field) {
         double t = s.time;
         text.setTypeface(s.pixel ? Game.pixelFont(getContext(), true) : Typeface.DEFAULT_BOLD);
         // 치명타나 기술이 꽂히면 화면이 잠깐 흔들린다
@@ -215,8 +302,10 @@ public class BattleView extends View {
         if (sh > 0) c.translate((float) Math.sin(t * 90) * 2.6f * sh, (float) Math.cos(t * 70) * 1.6f * sh);
 
         // 바닥
-        weather(c, s, t);
-        bossDim(c, s, t);
+        if (!field) {
+            weather(c, s, t);
+            bossDim(c, s, t);
+        }
         if (!s.travel) {
             fill.setColor(0x24000000);
             r.set(6, GROUND - 7, 194, GROUND + 9);
@@ -342,7 +431,7 @@ public class BattleView extends View {
         float fl = (float) ((t - s.flashAt) / 0.18);
         if (fl >= 0 && fl < 1) {
             fill.setColor(Color.argb((int) (110 * (1 - fl)), 255, 255, 255));
-            c.drawRect(0, 0, W, H, fill);
+            if (field) c.drawCircle(WX, GROUND - 30, 70, fill); else c.drawRect(0, 0, W, H, fill);   // 바탕화면에서는 네모 대신 둥글게
         }
 
         // 방금 쓴 기술 아이콘
@@ -366,6 +455,7 @@ public class BattleView extends View {
 
         // 스테이지 표시 (전사가 말하는 동안에는 같은 자리에 말풍선)
         boolean talking = s.speech != null && t - s.speechAt < 3.2;
+        if (field && !talking) { pops(c, s, t); return; }
         String label = talking ? s.speech
                 : GameState.ZONE[s.zone()] + " " + s.stage + (s.boss ? "  BOSS" : s.travel ? "  이동 중…" : s.holdAtk > 0 ? "  수련 중 " + s.kills + "/" + s.killsNeed() : s.feverOn() ? "  FEVER x2" : "  " + s.kills + "/" + s.killsNeed());
         text.setTextSize(talking ? 9f : 9.5f);
@@ -397,15 +487,23 @@ public class BattleView extends View {
             r.set(61, by + 1, 61 + 78 * bl, by + 3);
             c.drawRoundRect(r, 1, 1, fill);
         }
+        if (field) { pops(c, s, t); return; }
         // 보석으로 얻은 강화 효과
-        String bf = t < s.buffAtkUntil ? "공격 ×2  " + (int) Math.ceil(s.buffAtkUntil - t) + "초" : t < s.buffGoldUntil ? "골드 ×3  " + (int) Math.ceil(s.buffGoldUntil - t) + "초" : null;
+        String bf = buffText(s, t);
         if (bf != null) {
             text.setTextAlign(Paint.Align.LEFT);
             outlined(c, bf, 4, 116, 7.5f, t < s.buffAtkUntil ? 0xFFFF8A6B : 0xFFFFD34D, 255);
             text.setTextAlign(Paint.Align.CENTER);
         }
+        pops(c, s, t);
+    }
 
-        // 숫자 팝업
+    private static String buffText(GameState s, double t) {
+        return t < s.buffAtkUntil ? "공격 ×2  " + (int) Math.ceil(s.buffAtkUntil - t) + "초" : t < s.buffGoldUntil ? "골드 ×3  " + (int) Math.ceil(s.buffGoldUntil - t) + "초" : null;
+    }
+
+    /** 숫자 팝업 */
+    private void pops(Canvas c, GameState s, double t) {
         for (int i = s.pops.size() - 1; i >= 0; i--) {
             GameState.Pop p = s.pops.get(i);
             float k = (float) ((t - p.born) / (p.big ? 1.2 : 0.8));

@@ -25,6 +25,8 @@ public class FieldView extends View {
     /** 배경화면의 대표 색. 몬스터가 이 색 그림자로 빠져나온 뒤 제 색을 찾는다. */
     public int tint = 0xFF5A6C8C;
     public boolean darkWall;
+    /** 전투 장면 자체를 이 창(바탕화면)에 그릴지. 켜져 있으면 winX·winY는 장면이 놓인 자리이고 전투 창은 작은 상태 막대가 된다. */
+    public boolean scene;
 
     /** 아이콘이 들썩이는 시간(초) */
     static final float SHAKE_SEC = 0.95f;
@@ -70,6 +72,8 @@ public class FieldView extends View {
             if (ts >= 0 && ts < SHAKE_SEC) iconShake(c, m, m.fromX * w - offX, m.fromY * h - offY, ts, u, m.boss);
         }
         GameState.Mon d = s.duel;
+        // 바탕화면 전장: 전사·동료·몬스터가 싸우는 장면을 지금 자리에 그린다 (아이콘 들썩임보다 위, 달려오는 몬스터보다 아래)
+        if (scene) battle.scene(c, s, winX, winY, u);
         if (d != null && !s.mons.contains(d) && d.fromX >= 0) {   // 쓰러뜨려 목록에서 빠진 상대도 들썩임은 마저 그린다
             float ts = (float) (t - s.duelAt);
             if (ts < SHAKE_SEC) iconShake(c, d, d.fromX * w - offX, d.fromY * h - offY, ts, u, false);

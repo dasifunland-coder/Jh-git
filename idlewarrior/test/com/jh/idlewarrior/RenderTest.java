@@ -151,13 +151,13 @@ public class RenderTest {
         fb.measure(View.MeasureSpec.makeMeasureSpec(bw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(bh, View.MeasureSpec.EXACTLY));
         fb.layout(0, 0, bw, bh);
         FieldView fv = new FieldView(ctx);
-        fv.state = fs; fv.battle = fb; fv.winX = bx; fv.winY = by; fv.unit = bw / BattleView.W; fv.tint = 0xFF5868C8; fv.darkWall = true;
+        fv.state = fs; fv.battle = fb; fv.winX = bx; fv.winY = by; fv.unit = bw / BattleView.W; fv.tint = 0xFF5868C8; fv.darkWall = true; fv.scene = true;
         fv.measure(View.MeasureSpec.makeMeasureSpec(FW, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(FH, View.MeasureSpec.EXACTLY));
         fv.layout(0, 0, FW, FH);
         fdC.saveLayerAlpha(0, 0, FW, FH, 204);
         fv.draw(fdC);
         fdC.restore();
-        fdC.save(); fdC.translate(bx, by); fb.draw(fdC); fdC.restore();
+        pill(fdC, ctx, fs, FW);
         save(fdB, "field.png");
 
         // 무기 아이콘을 손에 쥔 모습 점검: 등급 4 x 종류 8, 가만히 선 자세와 휘두르는 자세
@@ -291,20 +291,30 @@ public class RenderTest {
                 bv.measure(View.MeasureSpec.makeMeasureSpec(bw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(bh, View.MeasureSpec.EXACTLY));
                 bv.layout(0, 0, bw, bh);
                 FieldView fv = new FieldView(ctx);
-                fv.state = fs; fv.battle = bv; fv.winX = bx; fv.winY = by; fv.unit = bw / BattleView.W; fv.tint = 0xFF5868C8; fv.darkWall = true;
+                fv.state = fs; fv.battle = bv; fv.winX = bx; fv.winY = by; fv.unit = bw / BattleView.W; fv.tint = 0xFF5868C8; fv.darkWall = true; fv.scene = true;
                 fv.measure(View.MeasureSpec.makeMeasureSpec(FW, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(FH, View.MeasureSpec.EXACTLY));
                 fv.layout(0, 0, FW, FH);
                 if (!FieldView.busy(fs)) throw new AssertionError("출격 중에는 다시 그려야 한다");
                 fc.saveLayerAlpha(0, 0, FW, FH, 204);
                 fv.draw(fc);
                 fc.restore();
-                fc.save(); fc.translate(bx, by); bv.draw(fc); fc.restore();
+                pill(fc, ctx, fs, FW);
                 oc.drawBitmap(fb, null, new android.graphics.RectF(i * PW, row * (PH + 20), (i + 1) * PW, row * (PH + 20) + PH), null);
                 oc.drawText(cap[i] + (row == 0 ? " (연동)" : " (기본)"), i * PW + PW / 2f, row * (PH + 20) + PH + 16, lb);
             }
         }
         IconScout.icons = null; IconScout.iconPts = null;
         save(out, "field_duel.png");
+    }
+
+    /** 바탕화면 전장일 때 위쪽에 뜨는 상태 막대 */
+    private void pill(Canvas c, Context ctx, GameState s, int fw) {
+        BattleView pv = new BattleView(ctx);
+        pv.state = s; pv.pill = true;
+        int pw = Math.round(BattleView.PILL_W * 1.6f), ph = Math.round(BattleView.PILL_H * 1.6f);
+        pv.measure(View.MeasureSpec.makeMeasureSpec(pw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(ph, View.MeasureSpec.EXACTLY));
+        pv.layout(0, 0, pw, ph);
+        c.save(); c.translate((fw - pw) / 2f, 40); pv.draw(c); c.restore();
     }
 
     private void save(Bitmap b, String name) throws Exception {

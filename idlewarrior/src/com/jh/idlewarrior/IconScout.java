@@ -32,6 +32,10 @@ public class IconScout extends AccessibilityService {
     public static volatile float iconSide;
     /** 바탕화면 전장에 지금 아무것도 안 그려져 있는지(서비스가 알려 준다). 우리 그림이 아이콘 사진에 찍히지 않게, 조용할 때만 찍는다. */
     public static volatile boolean quiet = true;
+    /** 바탕화면 전장에서 전투 장면이 차지한 자리 (왼쪽, 위, 오른쪽, 아래; 화면 비율). 여기 걸친 아이콘은 우리 그림이 찍혔을 수 있어 오리지 않는다. */
+    public static volatile float[] busyRect;
+    /** 전투 장면에 가려 못 오린 아이콘이 있는지. 있으면 30초쯤 뒤에 다시 찍어 본다. */
+    private static volatile boolean missing;
 
     /** 이 APK에 아이콘 연동이 들어 있는지. 기본 APK에는 없다(Play 프로텍트가 접근성 권한이 든 앱 설치를 막아서 scout 빌드에만 넣음). */
     public static boolean available(android.content.Context c) {
@@ -128,7 +132,7 @@ public class IconScout extends AccessibilityService {
         for (int i = 0; i < a.length; i++) a[i] = out.get(i);
         pts = a;
         // 아이콘 배치가 바뀌었으면(페이지를 넘겼거나 옮겼으면) 넘기는 움직임이 멎은 뒤 아이콘 그림을 새로 오린다
-        if (android.os.Build.VERSION.SDK_INT >= 30 && (iconPts == null || !java.util.Arrays.equals(iconPts, a))) {
+        if (android.os.Build.VERSION.SDK_INT >= 30 && (iconPts == null || !java.util.Arrays.equals(iconPts, a) || (missing && SystemClock.uptimeMillis() - lastShot > 30000))) {
             shotWant = a; sideWant = side; shotTries = 0;
             h.removeCallbacks(shoot);
             h.postDelayed(shoot, 900);
@@ -140,7 +144,7 @@ public class IconScout extends AccessibilityService {
         if (android.os.Build.VERSION.SDK_INT < 30 || shotWant == null) return;
         long now = SystemClock.uptimeMillis();
         if (!home || !quiet || now - lastShot < 2000) {
-            if (++shotTries < 8) h.postDelayed(shoot, 1500);
+            if (++shotTries < 20) h.postDelayed(shoot, 1500);
             return;
         }
         final float[] want = shotWant;
@@ -151,7 +155,8 @@ public class IconScout extends AccessibilityService {
                 @Override public void onSuccess(ScreenshotResult r) {
                     final android.hardware.HardwareBuffer hb = r.getHardwareBuffer();
                     final android.graphics.ColorSpace cs = r.getColorSpace();
-                    new Thread(new Runnable() { @Override public void run() { cut(hb, cs, want, side); } }, "icon-cut").start();
+                    final float[] busy = busyRect;
+                    new Thread(new Runnable() { @Override public void run() { cut(hb, cs, want, side, busy); } }, "icon-cut").start();
                 }
                 @Override public void onFailure(int code) { }
             });
@@ -159,7 +164,7 @@ public class IconScout extends AccessibilityService {
     }
 
     /** 찍은 화면에서 아이콘 자리를 가장자리가 흐려지는 동그라미로 오려 낸다. 찍은 화면 자체는 바로 버린다. */
-    private static void cut(android.hardware.HardwareBuffer hb, android.graphics.ColorSpace cs, float[] want, float side) {
+    private static void cut(android.hardware.HardwareBuffer hb, android.graphics.ColorSpace cs, float[] want, float side, float[] busy) {
         android.graphics.Bitmap shot = null;
         try {
             android.graphics.Bitmap hw = android.graphics.Bitmap.wrapHardwareBuffer(hb, cs);
@@ -178,6 +183,7 @@ public class IconScout extends AccessibilityService {
             android.graphics.Rect dst = new android.graphics.Rect(0, 0, sz, sz);
             for (int i = 0; i < out.length; i++) {
                 int cx = Math.round(want[i * 2] * bw), cy = Math.round(want[i * 2 + 1] * bh);
+                if (busy != null && cx + sz / 2f > busy[0] * bw && cx - sz / 2f < busy[2] * bw && cy + sz / 2f > busy[1] * bh && cy - sz / 2f < busy[3] * bh) continue;
                 src.set(cx - sz / 2, cy - sz / 2, cx - sz / 2 + sz, cy - sz / 2 + sz);
                 android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(sz, sz, android.graphics.Bitmap.Config.ARGB_8888);
                 android.graphics.Canvas c = new android.graphics.Canvas(b);
@@ -185,6 +191,9 @@ public class IconScout extends AccessibilityService {
                 c.drawRect(0, 0, sz, sz, mask);
                 out[i] = b;
             }
+            boolean miss = false;
+            for (android.graphics.Bitmap o : out) if (o == null) miss = true;
+            missing = miss;
             iconSide = sz;
             icons = out;
             iconPts = want;
