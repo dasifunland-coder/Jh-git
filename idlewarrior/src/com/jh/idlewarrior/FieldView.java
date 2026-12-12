@@ -105,83 +105,75 @@ public class FieldView extends View {
     }
 
     /**
-     * 아이콘 던전과 영토: 레벨이 오른 던전에는 레벨 배지를, 깃발을 꽂은 아이콘에는 테마 색 깃발을 그린다.
-     * 습격당한 영토는 아이콘에 금이 가고 깃발이 기울며, 되찾기까지 남은 처치 수가 뜬다.
+     * 아이콘 던전과 영토 표시. 늘 붙여 두면 페이지를 넘겼을 때 빈 자리에 남아 지저분하므로,
+     * 그 아이콘에서 몬스터가 튀어나오는 동안과 깃발을 꽂거나 뺏긴 직후에만 잠깐 보여 준다.
+     * 아이콘 자리를 확실히 알 때(아이콘 연동이 켜져 있고, 홈 화면이 움직이지 않을 때)만 그린다. 어림 자리(기본판)에는 그리지 않는다.
      */
     private void dungeons(Canvas c, GameState s, float w, float h, float u) {
-        float[] p = s.fieldPts;
-        String[] ids = s.fieldIds;
-        if (p == null || ids == null) return;
+        if (!IconScout.sure() || s.fieldIds == null || s.fieldPts != IconScout.pts) return;
         double t = s.time;
-        int n = Math.min(ids.length, p.length / 2);
-        for (int i = 0; i < n; i++) {
-            GameState.Dun d = s.dunIf(ids[i]);
-            if (d == null) continue;
-            int lv = GameState.dunLv(d);
-            if (d.st == 0 && lv < 2) continue;
-            float ox = p[i * 2] * w - offX, oy = p[i * 2 + 1] * h - offY;
-            float side = IconScout.icons != null ? IconScout.iconSide : 52 * u;
-            int col = GameState.THEME_COLOR[d.theme];
-            if (d.st == 2) cracks(c, ox, oy, side, u, d.id.hashCode());
-            if (d.st != 0) {
-                // 깃대는 아이콘 오른쪽 위에 꽂힌다. 막 꽂았으면 쑥 솟아오른다
-                float grow = clamp01((float) (t - d.flagAt) / 0.5f);
-                if (d.flagAt < 0) grow = 1;
-                float bx = ox + side * 0.38f, by = oy - side * 0.18f, len = 24 * u * ease(grow);
-                c.save();
-                if (d.st == 2) c.rotate(32, bx, by);
-                ring.setStrokeWidth(2 * u);
-                ring.setColor(0xFF5D4037);
-                ring.setAlpha(255);
-                c.drawLine(bx, by, bx, by - len, ring);
-                if (len > 8 * u) {
-                    float wave = (float) Math.sin(t * 4 + i) * 2 * u;
-                    path.rewind();
-                    path.moveTo(bx, by - len);
-                    path.quadTo(bx + 7 * u, by - len - 2 * u + wave, bx + 15 * u, by - len + 3 * u + wave);
-                    path.quadTo(bx + 8 * u, by - len + 6 * u - wave * 0.5f, bx, by - len + 10 * u);
-                    path.close();
-                    fill.setColor(d.st == 2 ? 0xFF8A8399 : col);
-                    fill.setAlpha(255);
-                    c.drawPath(path, fill);
-                    ring.setStrokeWidth(1 * u);
-                    ring.setColor(0xFF2B2540);
-                    c.drawPath(path, ring);
-                }
-                c.restore();
-                if (d.st == 2) {
-                    c.save();
-                    c.translate(ox, oy - side * 0.62f);
-                    c.scale(u, u);
-                    battle.label(c, "되찾기 " + d.retake + "/" + GameState.RETAKE_KILLS, 0, 0, 7.5f, 0xFFFF8A65, 255);
-                    c.restore();
-                }
-            }
-            if (lv >= 2) {
-                // 던전 레벨 배지: 아이콘 왼쪽 위
-                float bx = ox - side * 0.42f, by = oy - side * 0.42f;
-                fill.setColor(0xFF2B2540);
-                fill.setAlpha(220);
-                r.set(bx - 11 * u, by - 6 * u, bx + 11 * u, by + 5 * u);
-                c.drawRoundRect(r, 5 * u, 5 * u, fill);
-                ring.setStrokeWidth(1.2f * u);
-                ring.setColor(col);
-                ring.setAlpha(255);
-                c.drawRoundRect(r, 5 * u, 5 * u, ring);
-                c.save();
-                c.translate(bx, by + 3 * u);
-                c.scale(u, u);
-                battle.label(c, "Lv" + lv, 0, 0, 7, col, 255);
-                c.restore();
-            }
+        for (int i = -1; i < s.mons.size(); i++) {
+            GameState.Mon m = i < 0 ? s.duel : s.mons.get(i);
+            if (m == null || m.dun == null || !m.fromIcon || m.fromX < 0 || (i >= 0 && m == s.duel)) continue;
+            float k = (float) (t - (m.born - m.lead));
+            float show = Math.min(clamp01(k / 0.2f), clamp01((float) (m.born + 1.2 - t) / 0.4f));
+            if (show > 0) mark(c, s, m.dun, m.fromX * w - offX, m.fromY * h - offY, u, show, t);
+        }
+        // 깃발을 꽂았거나 되찾은 직후 (2.5초)
+        for (GameState.Dun d : s.dunsRecent(t - 2.5)) {
+            if (d.fx < 0) continue;
+            float show = clamp01((float) (d.flagAt + 2.5 - t) / 0.4f);
+            mark(c, s, d, d.fx * w - offX, d.fy * h - offY, u, show, t);
         }
     }
 
+    /** 아이콘 위에 던전 이름표(테마·레벨)와 깃발(또는 금)을 잠깐 띄운다. show: 0~1 */
+    private void mark(Canvas c, GameState s, GameState.Dun d, float ox, float oy, float u, float show, double t) {
+        float side = IconScout.icons != null ? IconScout.iconSide : 52 * u;
+        int col = GameState.THEME_COLOR[d.theme];
+        int al = (int) (255 * show);
+        if (d.st == 2) cracks(c, ox, oy, side, u, d.id.hashCode(), al);
+        // 이름표: 아이콘 바로 위 가운데
+        String name = GameState.THEME_DUN[d.theme] + " Lv." + GameState.dunLv(d) + (d.st == 2 ? " 되찾기 " + d.retake + "/" + GameState.RETAKE_KILLS : "");
+        float ty = oy - side * 0.5f - 8 * u - (1 - show) * 6 * u;
+        c.save();
+        c.translate(ox, ty);
+        c.scale(u, u);
+        battle.label(c, name, 0, 0, 7.5f, d.st == 2 ? 0xFFFF8A65 : col, al);
+        c.restore();
+        if (d.st == 0) return;
+        // 깃발: 아이콘 오른쪽 위에 꽂힌다. 막 꽂았으면 쑥 솟는다
+        float grow = d.flagAt >= 0 ? clamp01((float) (t - d.flagAt) / 0.5f) : 1;
+        float bx = ox + side * 0.4f, by = oy - side * 0.2f, len = 20 * u * ease(grow);
+        c.save();
+        if (d.st == 2) c.rotate(32, bx, by);
+        ring.setStrokeWidth(2 * u);
+        ring.setColor(0xFF5D4037);
+        ring.setAlpha(al);
+        c.drawLine(bx, by, bx, by - len, ring);
+        if (len > 8 * u) {
+            float wave = (float) Math.sin(t * 4) * 2 * u;
+            path.rewind();
+            path.moveTo(bx, by - len);
+            path.quadTo(bx + 6 * u, by - len - 2 * u + wave, bx + 13 * u, by - len + 3 * u + wave);
+            path.quadTo(bx + 7 * u, by - len + 5 * u - wave * 0.5f, bx, by - len + 9 * u);
+            path.close();
+            fill.setColor(d.st == 2 ? 0xFF8A8399 : col);
+            fill.setAlpha(al);
+            c.drawPath(path, fill);
+            ring.setStrokeWidth(1 * u);
+            ring.setColor(0xFF2B2540);
+            ring.setAlpha(al);
+            c.drawPath(path, ring);
+        }
+        c.restore();
+    }
+
     /** 습격당한 아이콘 위의 금 */
-    private void cracks(Canvas c, float ox, float oy, float side, float u, int seed) {
+    private void cracks(Canvas c, float ox, float oy, float side, float u, int seed, int al) {
         ring.setStrokeWidth(1.5f * u);
         ring.setColor(darkWall ? 0xFFFFFFFF : 0xFF1A1E2A);
-        ring.setAlpha(210);
+        ring.setAlpha(al * 210 / 255);
         for (int j = 0; j < 3; j++) {
             float sd = seed * 0.001f + j * 2.1f;
             float x = ox + (float) Math.sin(sd) * side * 0.15f, y = oy - side * 0.3f;

@@ -375,7 +375,17 @@ public class RenderTest {
                 if (k % 3 == 0) d.st = 1;
                 if (k == 6) { d.st = 2; d.retake = 2; }
             }
-            if (i == 1) fs.setPhone(15, false, 13);
+            if (i == 0) {
+                // 아이콘 연동으로 자리를 확실히 알 때: 몬스터가 나오는 아이콘과 막 깃발을 꽂은 아이콘에만 잠깐 표시
+                IconScout.on = true; IconScout.home = true; IconScout.pts = grid;
+                GameState.Mon em = new GameState.Mon();
+                em.key = GameState.THEME_MON[6]; em.fromX = grid[12]; em.fromY = grid[13]; em.fromIcon = true; em.lead = 1; em.born = fs.time + 0.5; em.side = 1;
+                em.dun = fs.dunIf(ids[6]); em.max = em.hp = 10;
+                fs.mons.add(em);
+                GameState.Dun fd = fs.dunIf(ids[9]);
+                fd.st = 1; fd.flagAt = fs.time - 0.8; fd.fx = grid[18]; fd.fy = grid[19];
+            }
+            if (i == 1) { IconScout.on = false; IconScout.pts = null; fs.setPhone(15, false, 13); }
             if (i == 2) {
                 fs.setPhone(60, true, 13);
                 fs.mons.clear();
@@ -416,6 +426,7 @@ public class RenderTest {
             oc.drawBitmap(fb, null, new android.graphics.RectF(i * PW, 0, (i + 1) * PW, PH), null);
             oc.drawText(cap[i], i * PW + PW / 2f, PH + 20, lb);
         }
+        IconScout.on = false; IconScout.pts = null;
         save(out, "desk_features.png");
         // 창 안 전투일 때의 요약과 모닥불
         GameState ws = make(20, false, 2.0);

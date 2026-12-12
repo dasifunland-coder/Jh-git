@@ -1604,6 +1604,8 @@ public class GameState {
         public String id;
         public int theme, kills, opens, cp, st, retake;
         public transient double raidLeft = RAID_SEC, flagAt = -9;
+        /** 마지막으로 몬스터가 나온 아이콘 자리 (화면 비율, 모르면 -1) */
+        public transient float fx = -1, fy;
     }
 
     /** 저장: id,테마,처치,앱 연 횟수,깃발 진행,상태,되찾기;... */
@@ -1685,6 +1687,13 @@ public class GameState {
         if (dunLv(d) > before && ready) pop(THEME_DUN[d.theme] + " Lv." + dunLv(d) + "!", THEME_COLOR[d.theme], WX, false);
     }
 
+    /** 이 시각 뒤에 깃발을 꽂았거나 되찾은 던전들 (잠깐 보여 줄 것) */
+    public ArrayList<Dun> dunsRecent(double since) {
+        ArrayList<Dun> out = new ArrayList<>();
+        for (Dun d : dunMap().values()) if (d.flagAt >= since && d.flagAt <= time) out.add(d);
+        return out;
+    }
+
     public int territory() { int n = 0; for (Dun d : dunMap().values()) if (d.st == 1) n++; return n; }
     public int dungeonCount() { return dunMap().size(); }
     public Dun topDun() { Dun b = null; for (Dun d : dunMap().values()) if (b == null || dunLv(d) > dunLv(b)) b = d; return b; }
@@ -1715,6 +1724,7 @@ public class GameState {
         int[] hint = fieldHint;
         Dun d = dun(ids[i], hint != null && i < hint.length ? hint[i] : -1);
         m.dun = d;
+        d.fx = m.fromX; d.fy = m.fromY;
         int lv = dunLv(d);
         if (!m.boss && !m.golden && rnd.nextDouble() < 0.6) {
             m.key = THEME_MON[d.theme]; m.themed = true; m.night = false;
@@ -1748,7 +1758,7 @@ public class GameState {
         if (ids != null) for (String id : ids) { Dun d = dunIf(id); if (d != null && d.st == 1 && !c.contains(d)) c.add(d); }
         if (c.isEmpty()) return;
         Dun d = c.get(rnd.nextInt(c.size()));
-        d.st = 2; d.retake = 0; d.raidLeft = RAID_SEC;
+        d.st = 2; d.retake = 0; d.raidLeft = RAID_SEC; d.flagAt = time;
         dunDirty = true;
         pop(why, 0xFFFF9C6B, WX, true);
         sfx |= SFX_BOSS;

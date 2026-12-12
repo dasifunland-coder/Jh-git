@@ -37,6 +37,14 @@ public class IconScout extends AccessibilityService {
         return out;
     }
 
+    /** 홈 화면이 움직이는 중(페이지 넘김·스크롤)이면 이 시각(uptime)까지 아이콘 자리를 믿지 않는다 */
+    private static volatile long unsureUntil;
+
+    /** 아이콘 자리를 지금 믿어도 되는지: 연동이 켜져 있고, 홈 화면이며, 홈 화면이 막 움직이지 않았고, 자리를 읽어 둔 적이 있다. */
+    public static boolean sure() {
+        return on && home && pts != null && SystemClock.uptimeMillis() >= unsureUntil;
+    }
+
     public static int themeHint(String pkg) { Integer t = themes.get(pkg); return t == null ? -1 : t; }
 
     /**
@@ -166,10 +174,18 @@ public class IconScout extends AccessibilityService {
             lastPkg = pkg;
         }
         if (!launchers.contains(pkg)) return;
+        // 페이지를 넘기거나 아이콘을 옮기는 중: 새 자리를 다시 읽을 때까지 아이콘 위 표시를 숨긴다
+        if (e.getEventType() == AccessibilityEvent.TYPE_VIEW_SCROLLED || e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            unsureUntil = now + 1500;
+            h.removeCallbacks(rescan);
+            h.postDelayed(rescan, 700);
+        }
         if (now - lastScan < 1200) return;
         lastScan = now;
         scan();
     }
+
+    private final Runnable rescan = new Runnable() { @Override public void run() { lastScan = SystemClock.uptimeMillis(); scan(); } };
 
     private void scan() {
         AccessibilityNodeInfo root;
@@ -214,14 +230,16 @@ public class IconScout extends AccessibilityService {
             idl.add(id);
             side = Math.max(side, Math.min(b.width(), b.height()));
         }
-        if (out.size() < 6) return;
+        if (out.size() < 6) { pts = null; return; }   // 아이콘이 거의 없는 페이지: 자리를 모른다
         float[] a = new float[Math.min(out.size(), 120)];
         for (int i = 0; i < a.length; i++) a[i] = out.get(i);
         String[] ia = new String[a.length / 2];
         int[] ha = new int[ia.length];
         for (int i = 0; i < ia.length; i++) { ia[i] = idl.get(i); ha[i] = themeHint(ia[i]); }
+        boolean moved = pts == null || !java.util.Arrays.equals(pts, a);
         ids = ia; hints = ha;
         pts = a;
+        if (moved) unsureUntil = Math.max(unsureUntil, SystemClock.uptimeMillis() + 300);
         // 아이콘 배치가 바뀌었으면(페이지를 넘겼거나 옮겼으면) 넘기는 움직임이 멎은 뒤 아이콘 그림을 새로 오린다
         if (android.os.Build.VERSION.SDK_INT >= 30 && (iconPts == null || !java.util.Arrays.equals(iconPts, a) || (missing && SystemClock.uptimeMillis() - lastShot > 30000))) {
             shotWant = a; sideWant = side; shotTries = 0;
