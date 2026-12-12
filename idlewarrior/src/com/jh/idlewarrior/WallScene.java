@@ -261,6 +261,7 @@ final class WallScene {
         back.region = region();
         back.draw(c, cx, anim, lo(), hi(), spots, s.time);
         c.restore();
+        if (s.dark) battle.darkTone(c, w, h);   // 어두운 중세 색감 (사진 배경에도)
         field.tint = back.tint();
         field.onDraw(c);
         ripples(c, cx);
@@ -272,6 +273,8 @@ final class WallScene {
             c.restore();
             regionBanner(c);
             comboBadge(c);
+            // 채팅창: 전장 아래 왼쪽
+            if (s.chatOn) battle.chatBox(c, s, w * 0.05f, Math.min(h - 110 * d, spY + 64 * su), w * 0.9f, 11.5f * d, 4);
             coach(c);
         }
         // 테마 수집: 한 번 보인 테마를 적어 둔다 (서비스가 저장)

@@ -24,7 +24,9 @@ public class MenuPanel extends LinearLayout {
             RELIC_FIND = 59, RELIC0 = 60, TREE0 = 80, TREE_RESET = 95,
             HUNT0 = 100, POT_BUY = 110, POT_KEEP = 111, POT_AT = 112, BACK_AT = 113,
             NET_B0 = 120, NET_NICK = 123, NET_A = 124, NET_B = 125, NET_C = 126,
-            POLY0 = 160, POLY_DRAW = 170, DOLL0 = 180, DOLL_DRAW = 190, SIEGE = 191, WAY = 192, RES_BUY = 193, INS0 = 194;
+            POLY0 = 160, POLY_DRAW = 170, DOLL0 = 180, DOLL_DRAW = 190, SIEGE = 191, WAY = 192, RES_BUY = 193, INS0 = 194,
+            HASTE = 200, BRAVE = 201, AUTO_HASTE = 202, AUTO_BRAVE = 203, SCROLL = 204, HARD = 205, CHAT = 206, DARK = 207;
+    private TextView hasteBtn, braveBtn, autoHasteBtn, autoBraveBtn, buffInfo, scrollBtn, hardBtn, chatBtn, darkBtn;
     static final int TABS = 8, NET_TAB = 6, LIN_TAB = 7;
     private final TextView[] polyBtn = new TextView[Lin.POLY.length], dollBtn = new TextView[Lin.DOLL.length], insBtn = new TextView[3];
     private TextView polyHead, dollHead, polyDrawBtn, dollDrawBtn, clanInfo, siegeInfo, siegeBtn, logList, alignInfo, wayBtn, resInfo, resBtn, setInfo;
@@ -67,7 +69,7 @@ public class MenuPanel extends LinearLayout {
 
         LinearLayout head = row();
         // 머리띠: 어두운 나무 띠 위에 금빛 제목
-        head.setBackground(new Ui.Frame(Ui.BANNER, Ui.WOOD_DK, dp(2)));
+        head.setBackground(new Ui.Frame(Ui.BANNER, Ui.wdk(), dp(2)));
         head.setPadding(dp(10), dp(6), dp(6), dp(8));
         title = label(16, Ui.GOLD_LT, true);
         title.setShadowLayer(0.01f, dp(1), dp(1), Ui.OUTLINE);
@@ -240,6 +242,12 @@ public class MenuPanel extends LinearLayout {
             holdRepeat(enhBtn[i], ENH0 + i);
             pg.addView(ir, top(3));
         }
+        // 주문서 고르기와 하드코어(증발) 강화
+        LinearLayout rsc = row();
+        scrollBtn = button(rsc, SCROLL, Ui.BTN_GOLD);
+        hardBtn = button(rsc, HARD, Ui.BTN_ROSE);
+        for (TextView b : new TextView[]{scrollBtn, hardBtn}) { b.setTextSize(11); b.setPadding(dp(2), dp(6), dp(2), dp(6)); }
+        pg.addView(rsc, top(4));
         // 세트·각인: 희귀 이상 같은 등급 2·3개면 세트 효과, 희귀 이상에는 무작위 각인
         pg.addView(section("세트 · 각인 (희귀 이상 장비에 무작위 옵션이 붙고, 골드로 다시 새길 수 있어요)"), top(10));
         setInfo = infoBox();
@@ -270,6 +278,15 @@ public class MenuPanel extends LinearLayout {
         pixBtn = button(rpx, PIXEL, Ui.BTN_ARCANE);
         pixBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
         page[2].addView(rpx, top(6));
+        LinearLayout rdk = row();
+        TextView dkl = label(12, Ui.MUTED, true);
+        dkl.setText("어두운 중세 색감 · 채팅창");
+        rdk.addView(dkl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.2f));
+        darkBtn = button(rdk, DARK, Ui.BTN_STEEL);
+        darkBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
+        chatBtn = button(rdk, CHAT, Ui.BTN);
+        chatBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
+        page[2].addView(rdk, top(6));
         LinearLayout rfd = row();
         TextView fl = label(12, Ui.MUTED, true);
         fl.setText("바탕화면 전장");
@@ -324,6 +341,17 @@ public class MenuPanel extends LinearLayout {
         potInfo = label(11, Ui.INK2, false);
         potInfo.setMinLines(2);
         pg.addView(potInfo, top(4));
+        pg.addView(section("버프 (5분 · 자동을 켜 두면 골드가 넉넉할 때 알아서 써요)"), top(10));
+        LinearLayout rbf = row();
+        hasteBtn = button(rbf, HASTE, Ui.BTN_MOSS);
+        autoHasteBtn = button(rbf, AUTO_HASTE, Ui.BTN);
+        braveBtn = button(rbf, BRAVE, Ui.BTN_EMBER);
+        autoBraveBtn = button(rbf, AUTO_BRAVE, Ui.BTN);
+        for (TextView b : new TextView[]{hasteBtn, autoHasteBtn, braveBtn, autoBraveBtn}) { b.setTextSize(11); b.setPadding(dp(2), dp(7), dp(2), dp(7)); }
+        pg.addView(rbf, top(4));
+        buffInfo = label(11, Ui.INK2, false);
+        buffInfo.setMinLines(2);
+        pg.addView(buffInfo, top(4));
         pg.addView(section("성향 (사냥할수록 기울어요 · 이름표 빛깔이 바뀌어요)"), top(10));
         LinearLayout ral = row();
         alignInfo = infoBox();
@@ -483,6 +511,7 @@ public class MenuPanel extends LinearLayout {
         last = s;
         Ui.pixel = s.pixel;
         if (pixel != s.pixel) { pixel = s.pixel; redraw(this); }
+        if (Ui.iron != s.dark) { Ui.iron = s.dark; redraw(this); }
         title.setText("Lv." + s.level + " " + s.jobTitle() + " · " + GameState.ZONE[s.zone()] + " " + s.stage);
         gold.setText(GameState.fmt(s.gold) + " G     경험치 " + (int) (100 * s.exp / s.expNeed()) + "%");
         stats.setText("공격력 " + GameState.fmt(s.atk()) + "  ·  체력 " + GameState.fmt(s.maxHp())
@@ -532,7 +561,7 @@ public class MenuPanel extends LinearLayout {
         potKeepBtn.setText("자동 구매\n" + (s.potKeep == 0 ? "끔" : s.potKeep + "개"));
         potAtBtn.setText("물약 사용\n체력 " + s.potAt + "%");
         backAtBtn.setText("귀환\n" + (s.backAt == 0 ? "끔" : "체력 " + s.backAt + "%"));
-        potInfo.setText("가진 물약 " + s.potions + "개 (한 번에 체력 " + Math.round(GameState.POT_HEAL * 100) + "% · 하나 " + GameState.fmt(s.potCost()) + "G)"
+        potInfo.setText("가진 " + GameState.POT_NAME[s.potTier()] + " " + s.potions + "개 (한 번에 체력 " + Math.round(s.potHeal() * 100) + "% · 하나 " + GameState.fmt(s.potCost()) + "G)"
                 + "\n마신 물약 " + s.potUsed + "개 · 귀환 " + s.recalls + "번 · 귀환은 쓰러짐으로 치지 않아요");
         refreshLin(s);
         goal.setText("다음 목표 · " + s.nextGoal());
@@ -678,6 +707,22 @@ public class MenuPanel extends LinearLayout {
     void pick(int skillI, int relicI, int nodeI) { selSkill = skillI; selRelic = relicI; selNode = nodeI; info(); }
 
     private void refreshLin(GameState s) {
+        hasteBtn.setText("가속 물약\n" + GameState.fmt(s.hasteCost()) + " G");
+        hasteBtn.setAlpha(s.gold >= s.hasteCost() ? 1f : 0.45f);
+        braveBtn.setText("용기의 주문\n" + GameState.fmt(s.braveCost()) + " G");
+        braveBtn.setAlpha(s.gold >= s.braveCost() ? 1f : 0.45f);
+        autoHasteBtn.setText("자동 가속\n" + (s.autoHaste ? "켬" : "끔"));
+        autoHasteBtn.setAlpha(s.autoHaste ? 1f : 0.6f);
+        autoBraveBtn.setText("자동 용기\n" + (s.autoBrave ? "켬" : "끔"));
+        autoBraveBtn.setAlpha(s.autoBrave ? 1f : 0.6f);
+        buffInfo.setText(s.buffInfo());
+        scrollBtn.setText("주문서: " + GameState.SCROLL[s.scrollMode] + "\n축복 " + s.blessScrolls + " · 저주 " + s.curseScrolls + "장");
+        hardBtn.setText(s.hardEnh ? "하드코어 강화 켬\n실패하면 증발 · 확률 +10%" : "하드코어 강화 끔\n켜면 증발 위험 · 확률 +10%");
+        hardBtn.setAlpha(s.hardEnh ? 1f : 0.6f);
+        darkBtn.setText(s.dark ? "중세 색감 켬" : "중세 색감 끔");
+        darkBtn.setAlpha(s.dark ? 1f : 0.6f);
+        chatBtn.setText(s.chatOn ? "채팅창 켬" : "채팅창 끔");
+        chatBtn.setAlpha(s.chatOn ? 1f : 0.6f);
         for (int i = 0; i < 3; i++) {
             boolean ok = s.itemRarity(i) >= GameState.RARE;
             insBtn[i].setText(GameState.SLOT[i] + " 각인\n" + (ok ? GameState.fmt(s.insCost(i)) + " G" : "희귀부터"));

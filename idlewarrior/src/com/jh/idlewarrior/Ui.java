@@ -18,6 +18,13 @@ public final class Ui {
 
     /** 지금 도트 모드인지. 메뉴·메인 화면이 새로 그릴 때 맞춰 준다. */
     public static boolean pixel = true;
+    /** 어두운 중세 모드: 나무 테두리 대신 무쇠·돌 테두리, 금 징 대신 은 징 */
+    public static boolean iron = true;
+    static int wdk() { return iron ? 0xFF1E2024 : WOOD_DK; }
+    static int wmd() { return iron ? 0xFF41454C : WOOD; }
+    static int wlt() { return iron ? 0xFF6E747D : WOOD_LT; }
+    static int sdk() { return iron ? 0xFF5A5F68 : GOLD_DK; }
+    static int slt() { return iron ? 0xFFE2E6EC : GOLD_LT; }
 
     // ---------- 색 체계 ----------
     // 나무 (창 테두리·꺼진 탭·머리띠)
@@ -112,12 +119,12 @@ public final class Ui {
         private void stud(Canvas c, float x, float y) {
             float u = unit;
             if (px) {
-                box(c, x - u, y - u, x + u, y + u, 0, GOLD_DK);
-                box(c, x - u, y - u, x, y, 0, GOLD_LT);
+                box(c, x - u, y - u, x + u, y + u, 0, sdk());
+                box(c, x - u, y - u, x, y, 0, slt());
             } else {
-                p.setColor(GOLD_DK);
+                p.setColor(sdk());
                 c.drawCircle(x, y, u * 1.3f, p);
-                p.setColor(GOLD_LT);
+                p.setColor(slt());
                 c.drawCircle(x - u * 0.35f, y - u * 0.35f, u * 0.6f, p);
             }
         }
@@ -129,18 +136,18 @@ public final class Ui {
             switch (kind) {
                 case PANEL: {
                     box(c, l, t, r, bt, 2, OUTLINE);
-                    box(c, l + u, t + u, r - u, bt - u, 2, WOOD);
+                    box(c, l + u, t + u, r - u, bt - u, 2, wmd());
                     // 나무 결: 위는 밝게, 아래는 어둡게, 띠 안쪽에 결 줄
-                    hline(c, l + 3 * u, r - 3 * u, t + u, WOOD_LT);
-                    hline(c, l + 3 * u, r - 3 * u, bt - 2 * u, WOOD_DK);
+                    hline(c, l + 3 * u, r - 3 * u, t + u, wlt());
+                    hline(c, l + 3 * u, r - 3 * u, bt - 2 * u, wdk());
                     for (int k = 0; k * 23 * u < r - l - 12 * u; k++) {
                         float gx = l + 8 * u + k * 23 * u;
-                        hline(c, gx, Math.min(r - 6 * u, gx + (6 + (k * 7) % 9) * u), t + 3 * u, WOOD_DK);
-                        hline(c, gx + 9 * u, Math.min(r - 6 * u, gx + (15 + (k * 5) % 7) * u), bt - 4 * u, WOOD_DK);
+                        hline(c, gx, Math.min(r - 6 * u, gx + (6 + (k * 7) % 9) * u), t + 3 * u, wdk());
+                        hline(c, gx + 9 * u, Math.min(r - 6 * u, gx + (15 + (k * 5) % 7) * u), bt - 4 * u, wdk());
                     }
                     box(c, l + 4 * u, t + 4 * u, r - 4 * u, bt - 4 * u, 1, OUTLINE);
                     box(c, l + 5 * u, t + 5 * u, r - 5 * u, bt - 5 * u, 1, color);
-                    hline(c, l + 6 * u, r - 6 * u, t + 5 * u, mix(color, WOOD_DK, 0.22f));
+                    hline(c, l + 6 * u, r - 6 * u, t + 5 * u, mix(color, wdk(), 0.22f));
                     // 양피지 얼룩: 드문드문 조금 어두운 점
                     if (px) {
                         int spot = mix(color, PARCH_EDGE, 0.28f);
@@ -190,15 +197,15 @@ public final class Ui {
                 }
                 case TAB_OFF: {
                     box(c, l, t + 2 * u, r, bt, 1, OUTLINE);
-                    box(c, l + u, t + 3 * u, r - u, bt - u, 0, WOOD);
-                    hline(c, l + u, r - u, t + 3 * u, WOOD_LT);
-                    hline(c, l + u, r - u, bt - 2 * u, WOOD_DK);
+                    box(c, l + u, t + 3 * u, r - u, bt - u, 0, wmd());
+                    hline(c, l + u, r - u, t + 3 * u, wlt());
+                    hline(c, l + u, r - u, bt - 2 * u, wdk());
                     break;
                 }
                 case BANNER: {
                     box(c, l, t, r, bt, 1, OUTLINE);
-                    box(c, l + u, t + u, r - u, bt - u, 0, WOOD_DK);
-                    hline(c, l + u, r - u, t + u, WOOD);
+                    box(c, l + u, t + u, r - u, bt - u, 0, wdk());
+                    hline(c, l + u, r - u, t + u, wmd());
                     hline(c, l + 2 * u, r - 2 * u, bt - 2 * u, GOLD_DK);
                     break;
                 }
@@ -232,7 +239,7 @@ public final class Ui {
                 case PLAQUE: {
                     // 어두운 바탕에 얹는 양피지 판 (메인 화면 도감 줄)
                     box(c, l, t, r, bt, 1, OUTLINE);
-                    box(c, l + u, t + u, r - u, bt - u, 0, edge != 0 ? edge : WOOD_LT);
+                    box(c, l + u, t + u, r - u, bt - u, 0, edge != 0 ? edge : wlt());
                     box(c, l + 2 * u, t + 2 * u, r - 2 * u, bt - 2 * u, 0, color);
                     hline(c, l + 2 * u, r - 2 * u, t + 2 * u, mix(color, 0xFFFFFFFF, 0.45f));
                     break;

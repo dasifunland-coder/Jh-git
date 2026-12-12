@@ -218,7 +218,7 @@ public class MainActivity extends Activity {
 
         dexHead = text("", 17, Ui.GOLD_LT, true);
         dexHead.setShadowLayer(0.01f, dp(1), dp(1), Ui.OUTLINE);
-        dexHead.setBackground(new Ui.Frame(Ui.BANNER, Ui.WOOD_DK, dp(2)));
+        dexHead.setBackground(new Ui.Frame(Ui.BANNER, Ui.wdk(), dp(2)));
         dexHead.setGravity(Gravity.CENTER);
         dexHead.setPadding(dp(8), dp(8), dp(8), dp(10));
         root.addView(dexHead, lp(-1, 28));

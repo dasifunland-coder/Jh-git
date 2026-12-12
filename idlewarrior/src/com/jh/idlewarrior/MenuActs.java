@@ -41,6 +41,14 @@ final class MenuActs {
             case MenuPanel.POT_AT: return s.cyclePot(1);
             case MenuPanel.BACK_AT: return s.cyclePot(2);
             case MenuPanel.POLY_DRAW: return s.drawPoly();
+            case MenuPanel.HASTE: return s.useHaste();
+            case MenuPanel.BRAVE: return s.useBrave();
+            case MenuPanel.AUTO_HASTE: s.autoHaste = !s.autoHaste; return s.autoHaste ? "가속 물약을 알아서 써요 (골드가 비용의 5배 이상일 때)" : "가속 물약 자동 사용을 껐어요";
+            case MenuPanel.AUTO_BRAVE: s.autoBrave = !s.autoBrave; return s.autoBrave ? "용기의 주문을 알아서 써요 (골드가 비용의 5배 이상일 때)" : "용기의 주문 자동 사용을 껐어요";
+            case MenuPanel.SCROLL: return s.cycleScroll();
+            case MenuPanel.HARD: return s.toggleHard();
+            case MenuPanel.CHAT: s.chatOn = !s.chatOn; return s.chatOn ? "채팅창을 켰어요" : "채팅창을 껐어요";
+            case MenuPanel.DARK: s.dark = !s.dark; return s.dark ? "어두운 중세 색감을 켰어요" : "원래 밝은 색감으로 돌아왔어요";
             case MenuPanel.DOLL_DRAW: return s.drawDoll();
             case MenuPanel.SIEGE: return s.startSiege();
             case MenuPanel.WAY: return s.toggleWay();

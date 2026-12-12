@@ -278,6 +278,77 @@ public class LineageTest {
         }
     }
 
+    @Test
+    public void scrollsAndHardcore() {
+        GameState s = make(30);
+        s.gold = 1e15; s.wRar = 3; s.wLv = 30;
+        s.blessScrolls = 3; s.scrollMode = 1;
+        s.enhance(0);
+        assertTrue(s.enhW >= 1 && s.enhW <= 3);
+        assertEquals(2, s.blessScrolls);
+        assertTrue(s.chats.get(s.chats.size() - 1).text.contains("축복"));
+        // 저주: +2 또는 -1
+        s.scrollMode = 2; s.curseScrolls = 1;
+        int e0 = s.enhW;
+        try { Thread.sleep(400); } catch (InterruptedException ignored) { }
+        s.enhance(0);
+        assertTrue(s.enhW == e0 + 2 || s.enhW == e0 - 1);
+        assertEquals(0, s.curseScrolls);
+        // 하드코어: 안전선 위 실패를 막을 주문서가 없으면 증발
+        s.scrollMode = 0; s.hardEnh = true; s.wards = 0; s.enhW = 15;
+        int tries = 0;
+        while (s.wRar >= 0 && tries++ < 200) { try { Thread.sleep(360); } catch (InterruptedException ignored) { } s.enhW = Math.max(s.enhW, 15); s.enhance(0); }
+        assertEquals(-1, s.wRar);
+        assertEquals(0, s.enhW);
+        assertEquals(1, s.evaporated);
+        assertTrue(s.journal.contains("증발"));
+    }
+
+    @Test
+    public void potionTiersBuffsAndChat() {
+        GameState s = make(30);
+        assertEquals(0, s.potTier());
+        s.bestStage = 120;
+        assertEquals(2, s.potTier());
+        double i0 = s.atkInterval(), a0 = s.atk();
+        s.gold = 1e15;
+        s.useHaste(); s.useBrave();
+        assertTrue(s.atkInterval() < i0);
+        assertTrue(s.atk() > a0);
+        // 월드·혈맹 채팅이 흐른다
+        for (int k = 0; k < 20 * 130; k++) s.update(0.05);
+        boolean world = false, clan = false;
+        for (GameState.Chat c : s.chats) { world |= c.text.startsWith("[월드]"); clan |= c.text.startsWith("[혈맹]"); }
+        assertTrue(world || clan);
+        assertTrue(s.chats.size() <= GameState.CHAT_MAX);
+    }
+
+    /** 어두운 색감·채팅창·바닥 드랍·피 튐·몬스터 이름·귀환 마을 */
+    @Test
+    public void renderMood() throws Exception {
+        Context ctx = RuntimeEnvironment.getApplication();
+        Bitmap b = Bitmap.createBitmap(CW * 3, CH * 2, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        c.drawColor(0xFF6E7F62);
+        for (int k = 0; k < 6; k++) {
+            GameState g = make(12 + k * 9);
+            g.dark = k != 5;
+            g.backAt = 0;
+            for (int i = 0; i < 60; i++) g.update(0.05);
+            g.chat("[월드] 검은달님이 +10 용린 대검 강화에 성공했습니다!", GameState.CH_WORLD);
+            g.chat("은빛 장검이(가) 한순간 보랏빛으로 빛납니다. (+9)", GameState.enhColor(9));
+            g.chat("[혈맹] 붉은매: 물약 넉넉히 챙기세요!", GameState.CH_CLAN);
+            GameState.Loot l = new GameState.Loot();
+            l.art = "i_w2"; l.x = 140; l.rar = 3; l.born = g.time - 0.5;
+            g.loots.add(l);
+            for (GameState.Mon m : g.mons) m.hitAt = g.time - 0.12;
+            if (k == 2 || k == 3) g.recallAt = g.time - (k == 2 ? 0.8 : 1.6);
+            if (k == 4) { g.hasteUntil = g.time + 100; g.braveUntil = g.time + 100; }
+            cell(c, ctx, g, k % 3, k / 3);
+        }
+        save(b, "mood.png");
+    }
+
     private void cell(Canvas c, Context ctx, GameState s, int col, int row) {
         BattleView v = new BattleView(ctx);
         v.state = s;

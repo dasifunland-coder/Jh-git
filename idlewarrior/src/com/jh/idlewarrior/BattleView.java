@@ -50,6 +50,7 @@ public class BattleView extends View {
     @Override
     protected void onDraw(Canvas c) {
         if (state == null) return;
+        Ui.iron = state.dark;
         if (pill) {
             float pu = Math.min(getWidth() / PILL_W, getHeight() / PILL_H);
             c.save();
@@ -121,11 +122,11 @@ public class BattleView extends View {
         // 깜짝 이벤트: 오른쪽 '톡!' 단추 (누르면 받는다)
         if (ev) {
             float g = 1 + 0.12f * (float) Math.abs(Math.sin(t * 6));
-            fill.setColor(Ui.GOLD_DK);
+            fill.setColor(Ui.sdk());
             c.drawCircle(PILL_W - 15, PILL_H / 2, 10.5f * g, fill);
             fill.setColor(0xFFFFC21F);
             c.drawCircle(PILL_W - 15, PILL_H / 2, 9 * g, fill);
-            fill.setColor(Ui.GOLD_LT);
+            fill.setColor(Ui.slt());
             c.drawCircle(PILL_W - 17.5f, PILL_H / 2 - 3, 2.5f * g, fill);
             stroke(Ui.OUTLINE, 1.2f);
             c.drawCircle(PILL_W - 15, PILL_H / 2, 10.5f * g, line);
@@ -138,21 +139,21 @@ public class BattleView extends View {
         fill.setColor(Ui.OUTLINE);
         if (px) { c.drawRect(l + 1, t, rr - 1, b, fill); c.drawRect(l, t + 1, rr, b - 1, fill); }
         else { r.set(l, t, rr, b); c.drawRoundRect(r, 7, 7, fill); }
-        fill.setColor(Ui.WOOD);
+        fill.setColor(Ui.wmd());
         if (px) c.drawRect(l + 1, t + 1, rr - 1, b - 1, fill); else { r.set(l + 1, t + 1, rr - 1, b - 1); c.drawRoundRect(r, 6, 6, fill); }
-        fill.setColor(Ui.WOOD_LT);
+        fill.setColor(Ui.wlt());
         c.drawRect(l + 3, t + 1, rr - 3, t + 2, fill);
-        fill.setColor(Ui.WOOD_DK);
+        fill.setColor(Ui.wdk());
         c.drawRect(l + 3, b - 2, rr - 3, b - 1, fill);
         for (int k = 0; k < 4; k++) {
             float x = k % 2 == 0 ? l + 1.5f : rr - 2.5f, y = k < 2 ? t + 1.5f : b - 2.5f;
-            fill.setColor(Ui.GOLD_DK); c.drawRect(x, y, x + 1, y + 1, fill);
+            fill.setColor(Ui.sdk()); c.drawRect(x, y, x + 1, y + 1, fill);
         }
     }
 
     /** 게이지: 어두운 홈에 금빛 테두리, 칸 나눔(seg>0)과 윗빛 한 줄 */
     private void gauge(Canvas c, float l, float t, float rr, float b, float k, int col, int seg, boolean px) {
-        fill.setColor(Ui.GOLD_DK);
+        fill.setColor(Ui.sdk());
         if (px) c.drawRect(l - 0.8f, t - 0.8f, rr + 0.8f, b + 0.8f, fill); else { r.set(l - 0.8f, t - 0.8f, rr + 0.8f, b + 0.8f); c.drawRoundRect(r, 2, 2, fill); }
         fill.setColor(0xFF120C08);
         c.drawRect(l, t, rr, b, fill);
@@ -341,7 +342,9 @@ public class BattleView extends View {
         if (!field) {
             weather(c, s, t);
             bossDim(c, s, t);
+            if (s.dark) darkTone(c, W, H);
         }
+        village(c, s, t, field);
         if (!s.travel) {
             fill.setColor(0x24000000);
             r.set(6, GROUND - 7, 194, GROUND + 9);
@@ -402,6 +405,7 @@ public class BattleView extends View {
         }
 
         beams(c, s, t);
+        loots(c, s, t);
 
         // 동료: 흩어져 싸울 때는 전사 둘레 위·아래로 나뉘어 선다 (뒷줄 높이 17칸을 내려 땅에 붙인다)
         for (int i = 2; i >= 0; i--) if (s.allyLv(i) > 0) {
@@ -452,6 +456,7 @@ public class BattleView extends View {
 
         event(c, s, t);
         nchests(c, s, t);
+        if (!field && s.chatOn) chatBox(c, s, 3, H - 2.5f, 86, 4.6f, 3);
 
 
         // 동료가 쏜 화살과 마법
@@ -1304,7 +1309,13 @@ public class BattleView extends View {
         // 무리의 체력 막대는 맞은 몬스터만 잠깐 보여서 화면이 지저분해지지 않게 한다
         // 필드 보스는 덩치가 커서 막대·이름이 화면 위로 나가지 않게 내려 단다
         float by = m.fb ? Math.max(top - 12, 34) : top - (m.boss ? 12 : 5);
-        if (in >= 1 && (m.boss || m.golden || t - m.hitAt < 1.2)) bar(c, x, by, m.fb ? 70 : m.boss ? 50 : 20, (float) (m.hp / m.max), m.golden ? 0xFFFFC21F : m.fb ? 0xFFFF7A2E : 0xFFFF5470);
+        if (in >= 1 && (m.boss || m.golden || t - m.hitAt < 1.2)) {
+            bar(c, x, by, m.fb ? 70 : m.boss ? 50 : 20, (float) (m.hp / m.max), m.golden ? 0xFFFFC21F : m.fb ? 0xFFFF7A2E : 0xFFFF5470);
+            // 몬스터 이름 (필드 보스·공성은 따로 단다)
+            String nm = m.fb || (m != s.target && !m.boss) ? null : Lin.monName(m.key);   // 무리 전부에 달면 어지러우니 노리는 몹과 보스만
+            if (nm != null) outlined(c, nm, x, by - 3, m.boss ? 6f : 4.6f, m.boss ? 0xFFFFC870 : 0xFFF2EEE6, 225);
+        }
+        if (s.dark) blood(c, m, t, x, top, size);
         if (m.fb && m.title != null && in >= 1) outlined(c, (m.siege ? "공성 " : "필드 보스 ") + m.title, x, by - 4, 7.5f, 0xFFFFB070, 255);
         c.restore();
     }
@@ -1773,4 +1784,172 @@ public class BattleView extends View {
     private static int lighten(int c, float k) { return mix(c, Color.WHITE, k); }
 
     private static int darken(int c, float k) { return mix(c, 0xFF1E1836, k); }
+
+    // ---------- 더 리니지스럽게: 어두운 색감, 피 튐, 바닥 드랍, 채팅창, 귀환 마을 ----------
+
+    private static final android.graphics.PorterDuffXfermode MULTIPLY = new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.MULTIPLY);
+
+    /** 어두운 중세 색감: 바탕을 흙빛으로 가라앉히고(곱하기) 가장자리를 어둡게 (캐릭터는 그 위에 그려 또렷하게 남는다) */
+    void darkTone(Canvas c, float w, float h) {
+        fill.setShader(null);
+        fill.setXfermode(MULTIPLY);
+        fill.setColor(0xFFB7A68C);
+        c.drawRect(0, 0, w, h, fill);
+        fill.setXfermode(null);
+        float rad = (float) Math.hypot(w, h) * 0.62f;
+        fill.setShader(new RadialGradient(w / 2, h * 0.55f, rad, new int[]{0x00000000, 0x00000000, 0x8A0E0805},
+                new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, w, h, fill);
+        fill.setShader(null);
+    }
+
+    /** 맞은 몬스터에서 핏방울이 튄다 (몬스터마다 다른 자리, 시간이 지나면 바닥에 떨어져 사라진다) */
+    private void blood(Canvas c, GameState.Mon m, double t, float x, float top, float size) {
+        float age = (float) (t - m.hitAt);
+        if (age < 0 || age > 0.45f) return;
+        int n = m.boss ? 7 : 4;
+        float cy = top + size * 0.45f;
+        for (int i = 0; i < n; i++) {
+            int seed = (int) (m.hitAt * 37) & 1023;
+            float a = rnd(i, seed) * 1.3f;                 // 위쪽으로 0~75도
+            float sp = 70 + rnd(i, seed + 77) * 70;
+            float px = x + m.side * (float) Math.cos(a) * sp * age;   // 전사 반대쪽으로 튄다
+            float py = cy - (float) Math.sin(a) * sp * age + 180 * age * age;
+            int al = (int) (220 * (1 - age / 0.45f));
+            fill.setColor((al << 24) | 0x8E0E12);
+            c.drawCircle(px + m.side * 6, py, 0.7f + rnd(i, 5) * 0.7f, fill);
+        }
+    }
+
+    /** 바닥에 떨어진 장비: 통통 튀어 놓였다가 전사에게 빨려 들어온다 */
+    private void loots(Canvas c, GameState s, double t) {
+        for (GameState.Loot l : s.loots) {
+            float age = (float) (t - l.born);
+            if (age < 0) continue;
+            float x, y, sz = 12;
+            if (age < GameState.LOOT_LIE) {
+                float k = Math.min(age, 0.4f);
+                x = l.x + l.vx * k;
+                float bounce = (float) Math.abs(Math.sin(age * 9)) * Math.max(0, 1 - age / 0.6f) * 14;
+                y = GROUND - 4 + l.dy - bounce;
+            } else {
+                float k = ease((float) ((age - GameState.LOOT_LIE) / GameState.LOOT_FLY));
+                float x0 = l.x + l.vx * 0.4f, y0 = GROUND - 4 + l.dy;
+                x = x0 + (WX - x0) * k;
+                y = y0 + (GROUND - 26 + s.heroDy - y0) * k - (float) Math.sin(k * Math.PI) * 14;
+                sz *= 1 - 0.6f * k;
+            }
+            if (l.rar >= GameState.RARE) {
+                int col = GameState.RARITY_COLOR[l.rar];
+                fill.setShader(new RadialGradient(x, y, sz, new int[]{(150 << 24) | (col & 0xFFFFFF), col & 0xFFFFFF}, null, Shader.TileMode.CLAMP));
+                c.drawCircle(x, y, sz, fill);
+                fill.setShader(null);
+            }
+            fill.setColor(0x40000000);
+            r.set(x - sz * 0.4f, GROUND - 1 + l.dy, x + sz * 0.4f, GROUND + 1.5f + l.dy);
+            if (age < GameState.LOOT_LIE) c.drawOval(r, fill);
+            r.set(x - sz / 2, y - sz / 2, x + sz / 2, y + sz / 2);
+            bmp.setColorFilter(null);
+            bmp.setAlpha(255);
+            draw(c, l.art);
+        }
+    }
+
+    /**
+     * 채팅창: 반투명 검은 상자에 최근 시스템 메시지를 아래에서 위로. (left, bottom)은 상자 왼쪽 아래, 단위는 그리는 캔버스 그대로.
+     * 오래된 줄(14초)은 흐려진다.
+     */
+    void chatBox(Canvas c, GameState s, float left, float bottom, float width, float size, int lines) {
+        int n = Math.min(lines, s.chats.size());
+        if (n == 0) return;
+        double t = s.time;
+        double newest = s.chats.get(s.chats.size() - 1).born;
+        float fadeAll = (float) Math.max(0, Math.min(1, 1 - (t - newest - 20) / 4));
+        if (fadeAll <= 0) return;
+        float lh = size * 1.32f, pad = size * 0.45f;
+        r.set(left, bottom - n * lh - pad * 2, left + width, bottom);
+        fill.setColor(((int) (120 * fadeAll) << 24));
+        c.drawRoundRect(r, size * 0.4f, size * 0.4f, fill);
+        text.setTextAlign(Paint.Align.LEFT);
+        text.setTextSize(size);
+        for (int i = 0; i < n; i++) {
+            GameState.Chat ch = s.chats.get(s.chats.size() - n + i);
+            float age = (float) (t - ch.born);
+            float al = Math.max(0.35f, Math.min(1, 1 - (age - 14) / 6)) * fadeAll;
+            String str = ch.text;
+            int fit = text.breakText(str, true, width - pad * 2, null);
+            if (fit < str.length()) str = str.substring(0, Math.max(0, fit - 1)) + "…";
+            float y = bottom - pad - (n - 1 - i) * lh - size * 0.22f;
+            text.setStyle(Paint.Style.FILL);
+            text.setColor(0xFF000000);
+            text.setAlpha((int) (200 * al));
+            c.drawText(str, left + pad + size * 0.08f, y + size * 0.08f, text);
+            text.setColor(ch.color);
+            text.setAlpha((int) (255 * al));
+            c.drawText(str, left + pad, y, text);
+        }
+        text.setAlpha(255);
+        text.setTextAlign(Paint.Align.CENTER);
+    }
+
+    /** 귀환: 잠깐 마을(지붕 집·우물·등불·잡화상)이 보이고 전사가 정비한다 */
+    private void village(Canvas c, GameState s, double t, boolean field) {
+        float age = (float) (t - s.recallAt);
+        if (age < 0 || age > 2.6f) return;
+        float a = Math.min(1, Math.min(age / 0.3f, (2.6f - age) / 0.4f));
+        int al = (int) (255 * a);
+        if (!field) {
+            fill.setShader(new android.graphics.LinearGradient(0, 0, 0, GROUND, Color.argb(al, 58, 44, 70), Color.argb(al, 150, 96, 70), Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, W, GROUND + 4, fill);
+            fill.setShader(null);
+        }
+        // 길
+        fill.setColor(Color.argb(al, 96, 80, 62));
+        c.drawRect(0, GROUND - 4, W, GROUND + 10, fill);
+        for (int i = 0; i < 9; i++) { fill.setColor(Color.argb(al, 120, 102, 80)); c.drawRect(i * 23 + 4, GROUND + 1, i * 23 + 15, GROUND + 4, fill); }
+        // 집 셋
+        float[] hx = {18, 52, 150};
+        float[] hw = {28, 24, 34};
+        for (int i = 0; i < 3; i++) {
+            float x0 = hx[i], w = hw[i], h = 22 + i * 3, base = GROUND - 4;
+            fill.setColor(Color.argb(al, 120, 98, 74));
+            c.drawRect(x0, base - h, x0 + w, base, fill);
+            fill.setColor(Color.argb(al, 86, 66, 48));
+            for (int k = 1; k < 4; k++) c.drawRect(x0, base - h * k / 4f, x0 + w, base - h * k / 4f + 0.8f, fill);
+            path.reset();
+            path.moveTo(x0 - 4, base - h);
+            path.lineTo(x0 + w / 2, base - h - 14);
+            path.lineTo(x0 + w + 4, base - h);
+            path.close();
+            fill.setColor(Color.argb(al, 120, 40, 36));
+            c.drawPath(path, fill);
+            fill.setColor(Color.argb(al, 255, 214, 120));
+            c.drawRect(x0 + w * 0.2f, base - h * 0.7f, x0 + w * 0.2f + 5, base - h * 0.7f + 5, fill);
+            fill.setColor(Color.argb(al, 60, 40, 28));
+            c.drawRect(x0 + w * 0.6f, base - 11, x0 + w * 0.6f + 6, base, fill);
+        }
+        // 등불
+        fill.setColor(Color.argb(al, 40, 34, 30));
+        c.drawRect(126, GROUND - 34, 127.5f, GROUND - 4, fill);
+        fill.setShader(new RadialGradient(127, GROUND - 35, 12, Color.argb((int) (al * 0.6f), 255, 200, 110), 0x00FFC86E, Shader.TileMode.CLAMP));
+        c.drawCircle(127, GROUND - 35, 12, fill);
+        fill.setShader(null);
+        fill.setColor(Color.argb(al, 255, 224, 150));
+        c.drawCircle(127, GROUND - 35, 2, fill);
+        // 잡화상 상인 (두건 쓴 사람)과 간판
+        float mx = 116;
+        fill.setColor(Color.argb(al, 70, 60, 110));
+        path.reset();
+        path.moveTo(mx - 6, GROUND - 3); path.lineTo(mx, GROUND - 20); path.lineTo(mx + 6, GROUND - 3); path.close();
+        c.drawPath(path, fill);
+        fill.setColor(Color.argb(al, 236, 196, 160));
+        c.drawCircle(mx, GROUND - 21, 3.2f, fill);
+        fill.setColor(Color.argb(al, 70, 60, 110));
+        c.drawArc(mx - 3.8f, GROUND - 25.5f, mx + 3.8f, GROUND - 18, 180, 180, true, fill);
+        fill.setColor(Color.argb(al, 92, 64, 40));
+        r.set(mx - 13, GROUND - 46, mx + 13, GROUND - 36);
+        c.drawRect(r, fill);
+        outlined(c, "잡화상", mx, GROUND - 38.5f, 6f, 0xFFFFE6A8, al);
+        if (age > 0.4f && age < 2.2f) outlined(c, "물약을 채우는 중…", WX, GROUND - 70, 6f, 0xFF9FD0FF, al);
+    }
 }
