@@ -68,7 +68,7 @@ public class WarriorWall extends WallpaperService {
         private WallScene scene;
         private GameState s;
         private boolean visible, running;
-        private long lastFrame, lastSave, phoneAt;
+        private long lastFrame, lastSave, phoneAt, lockAt, widgetAt;
         private int seenGen;
         private final Runnable loop = new Runnable() {
             @Override public void run() {
@@ -183,7 +183,7 @@ public class WarriorWall extends WallpaperService {
             Game.catchUp(WarriorWall.this);
             s.recapMake(System.currentTimeMillis());
             if (!s.ready) s.update(0);
-            phoneAt = 0;
+            phoneAt = 0; lockAt = 0;
             scene.setBand(Game.prefs(WarriorWall.this).getInt("wallBand", 1));
             running = true;
             lastFrame = SystemClock.uptimeMillis();
@@ -199,6 +199,7 @@ public class WarriorWall extends WallpaperService {
             s.recapMark(System.currentTimeMillis());
             s.lastSeen = System.currentTimeMillis();
             Game.save(WarriorWall.this);
+            WarriorWidget.update(WarriorWall.this);
         }
 
         private void frame() {
@@ -234,11 +235,15 @@ public class WarriorWall extends WallpaperService {
                     s.setPhone(lv, ch, java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY));
                 } catch (RuntimeException ignored) { }
             }
-            GameState.Recap r = s.recap;
-            if (r != null && r.startAt < 0) {
+            // 잠금화면에 보이는 중인지 (잠금화면 배경으로도 쓸 때). 잠금화면에선 상태 막대를 숨기고, 요약은 곧바로 보여 준다
+            if (now - lockAt > 500) {
+                lockAt = now;
                 android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE);
-                if (km == null || !km.isKeyguardLocked()) r.startAt = s.time + 0.4;
+                scene.locked = km != null && km.isKeyguardLocked();
             }
+            GameState.Recap r = s.recap;
+            if (r != null && r.startAt < 0) r.startAt = s.time + 0.4;
+            if (now - widgetAt > 60000) { widgetAt = now; WarriorWidget.update(WarriorWall.this); }
         }
 
         private void draw() {

@@ -44,11 +44,19 @@ final class WallScene {
     private float tapGoX, tapGoY;
     /** 몬스터가 튀어나오는 균열 자리 (전장 비율) */
     float[] spots;
-    private Bitmap photo;
     private boolean photoTried;
+    final WallBack back;
+    /** 흐르는 시간(초): 구름·새·물결 */
+    double anim;
+    /** 홈 화면 페이지 수 */
+    int pages = 1;
+    /** 잠금화면에 보이는 중 (상태 막대·지역 이름을 숨기고 톡을 받지 않는다) */
+    boolean locked;
+    private final java.util.ArrayList<float[]> rip = new java.util.ArrayList<>();
+    private int lastRegion = -99;
+    private double regionAt = -9;
     private final Random rnd = new Random();
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG), q = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path far = new Path(), near = new Path();
     private final RectF r = new RectF();
     private float pillX, pillY, pillU;
     /** 전장 높이: 0 위쪽, 1 가운데(기본, 장면이 화면 한가운데에 오게), 2 아래쪽. 앱에서 고른다 */
@@ -81,6 +89,7 @@ final class WallScene {
         field.battle = battle;
         field.scene = true;
         field.darkWall = true;
+        back = new WallBack(d);
     }
 
     /** 화면 크기가 정해지거나 바뀌었을 때 */
@@ -97,14 +106,15 @@ final class WallScene {
         world();
         if (first) { spX = worldW / 2; spY = (lo() + hi()) / 2; }
         clampSpot();
-        photo = null; photoTried = false;
+        photoTried = false;
     }
 
     /** 홈 화면 페이지 위치. step이 0이거나 1이면 페이지가 하나뿐이다. */
     void offsets(float x, float step) {
         xOff = Math.max(0, Math.min(1, x));
         boolean pg = step > 0 && step < 1;
-        if (pg != paged) { paged = pg; world(); clampSpot(); }
+        int n = pg ? Math.round(1 / step) + 1 : 1;
+        if (pg != paged || n != pages) { paged = pg; pages = n; world(); clampSpot(); }
     }
 
     private void world() {
@@ -119,13 +129,13 @@ final class WallScene {
             spots[i * 2] = (i + 0.3f + sr.nextFloat() * 0.4f) / n;
             spots[i * 2 + 1] = BAND_LO[band] + 0.01f + sr.nextFloat() * (BAND_HI[band] - BAND_LO[band]);
         }
-        buildHills();
+        if (w > 0) back.size(w, h, worldW, hz(), pillY + BattleView.PILL_H * pillU);
     }
 
     float camX() { return xOff * (worldW - w); }
 
     /** 사진을 바꿨으면 다시 읽는다 */
-    void photoChanged() { photo = null; photoTried = false; }
+    void photoChanged() { photoTried = false; }
 
     // ---------- 매 프레임 ----------
 
@@ -134,6 +144,7 @@ final class WallScene {
         s.fieldLive = true;
         s.fieldPts = spots;
         s.fieldIds = null;
+        anim += dt;
         s.update(dt);
         s.touch(System.currentTimeMillis());
         roam((float) dt);
@@ -143,7 +154,7 @@ final class WallScene {
     /** 무엇이 움직이는 중인지 (아니면 느리게 그려도 된다) */
     boolean lively() {
         return FieldView.busy(s) || s.travel || !s.mons.isEmpty() || !s.fxs.isEmpty() || !s.corpses.isEmpty() || !s.pops.isEmpty()
-                || s.time - s.atkAnim < 1 || s.ev != null || s.dead || s.recapOn();
+                || s.time - s.atkAnim < 1 || s.ev != null || s.dead || s.recapOn() || !rip.isEmpty() || s.tapComboOn();
     }
 
     void layout() {
@@ -200,14 +211,18 @@ final class WallScene {
      * 몬스터 가까이면 칼바람 베기, 싸우는 몬스터가 없으면 전사가 그쪽으로 달려간다.
      */
     int tap(float x, float y) {
-        if (x >= pillX && x <= pillX + BattleView.PILL_W * pillU && y >= pillY - 8 * d && y <= pillY + BattleView.PILL_H * pillU + 8 * d) {
+        if (!locked && x >= pillX && x <= pillX + BattleView.PILL_W * pillU && y >= pillY - 8 * d && y <= pillY + BattleView.PILL_H * pillU + 8 * d) {
             GameState.Ev ev = s.ev;
             if (ev != null && x > pillX + (BattleView.PILL_W - 34) * pillU && s.tap(ev.x, ev.y)) return TAP_EVENT;
             return TAP_MENU;
         }
+        if (locked) return TAP_NONE;
         float sx = (x + camX() - (spX - GameState.WX * su)) / su, sy = (y - (spY - GameState.GROUND * su)) / su;
-        if (s.tap(sx, sy)) return TAP_EVENT;
-        if (s.tapStrike(sx, sy)) return TAP_HIT;
+        if (s.tap(sx, sy)) { rip.add(new float[]{x + camX(), y, (float) anim, 1}); return TAP_EVENT; }
+        boolean hit = s.tapStrike(sx, sy);
+        rip.add(new float[]{x + camX(), y, (float) anim, hit ? 1 : 0});
+        if (rip.size() > 8) rip.remove(0);
+        if (hit) return TAP_HIT;
         if (s.mons.isEmpty() && s.duel == null && !s.dead && !s.travel && y > lo() - 40 * d && y < hi() + 60 * d) {
             tapGoX = x + camX(); tapGoY = y; tapGoal = true;
             s.travelWanted = true;
@@ -221,19 +236,33 @@ final class WallScene {
     void draw(Canvas c) {
         float cx = camX();
         if (!photoTried) loadPhoto();
-        if (photo != null) drawPhoto(c, cx);
-        else drawMeadow(c, cx);
-        rifts(c, cx);
-        field.onDraw(c);
-        pointer(c, cx);
+        // 톡 베기·강타 때 배경까지 살짝 흔들린다
+        float sh = (float) Math.max(0, 1 - (s.time - s.shakeAt) / 0.18) * 3 * d;
         c.save();
-        c.translate(pillX, pillY);
-        pill.draw(c);
+        if (sh > 0) c.translate((float) Math.sin(anim * 90) * sh, (float) Math.cos(anim * 70) * sh * 0.6f);
+        back.region = region();
+        back.draw(c, cx, anim, lo(), hi(), spots, s.time);
         c.restore();
+        field.tint = back.tint();
+        field.onDraw(c);
+        ripples(c, cx);
+        pointer(c, cx);
+        if (!locked) {
+            c.save();
+            c.translate(pillX, pillY);
+            pill.draw(c);
+            c.restore();
+            regionBanner(c);
+            comboBadge(c);
+        }
     }
+
+    /** 지금 보는 페이지의 지역 (페이지 사이면 소수점) */
+    float region() { return paged && !back.hasPhoto() ? xOff * (pages - 1) : 0; }
 
     private void loadPhoto() {
         photoTried = true;
+        back.setPhoto(null);
         File f = new File(ctx.getFilesDir(), PHOTO);
         if (!f.exists() || w == 0) return;
         BitmapFactory.Options o = new BitmapFactory.Options();
@@ -252,101 +281,58 @@ final class WallScene {
         int bw = Math.round(b.getWidth() * k), bh = Math.round(b.getHeight() * k);
         Bitmap sc = Bitmap.createScaledBitmap(b, bw, bh, true);
         if (sc != b) b.recycle();
-        photo = sc;
+        back.setPhoto(sc);
     }
 
-    private void drawPhoto(Canvas c, float cx) {
-        float extra = photo.getWidth() - w, ox = worldW > w ? -extra * (cx / (worldW - w)) : -extra / 2;
-        c.drawBitmap(photo, ox, (h - photo.getHeight()) / 2f, null);
-        // 아래쪽을 살짝 어둡게 해 전투가 잘 보이게
-        // 전장 언저리를 살짝 어둡게 해 전투가 잘 보이게
-        float a = lo() - 0.12f * h, b = hi() + 0.05f * h;
-        p.setShader(new LinearGradient(0, a, 0, b, new int[]{0x00000000, 0x44000000, 0x00000000}, null, Shader.TileMode.CLAMP));
-        c.drawRect(0, a, w, b, p);
-        p.setShader(null);
-    }
-
-    /** 기본 들판: 시각(폰 날씨)에 따라 하늘색이 바뀌고, 먼 산·언덕은 페이지를 넘길 때 더 느리게 밀린다. */
-    private void drawMeadow(Canvas c, float cx) {
-        int sky = s.sky();
-        int[] top = {0xFF5E9AD6, 0xFF3B3F78, 0xFF0E1533, 0xFF6C77B5}, mid = {0xFFA9D3F0, 0xFFE08A6A, 0xFF27325A, 0xFFF2B48C};
-        int k = s.phoneSky ? Math.max(0, Math.min(3, sky)) : 0;
-        float hz = hz();
-        p.setShader(new LinearGradient(0, 0, 0, hz, top[k], mid[k], Shader.TileMode.CLAMP));
-        c.drawRect(0, 0, w, hz + 2, p);
-        p.setShader(null);
-        // 해나 달
-        float sx = w * 0.74f - cx * 0.05f, sy = Math.max(pillY + 60 * d, hz * 0.55f);
-        p.setShader(new RadialGradient(sx, sy, 60 * d, k == 2 ? 0x55E8EEFF : 0x66FFF3C0, 0x00FFFFFF, Shader.TileMode.CLAMP));
-        c.drawCircle(sx, sy, 60 * d, p);
-        p.setShader(null);
-        p.setColor(k == 2 ? 0xFFE8ECF8 : 0xFFFFF4C8);
-        c.drawCircle(sx, sy, 16 * d, p);
-        if (k == 2) {
-            p.setColor(0xCCFFFFFF);
-            Random st = new Random(5);
-            for (int i = 0; i < 40; i++) c.drawCircle((st.nextFloat() * w * 1.2f - cx * 0.08f) % (w * 1.2f), st.nextFloat() * hz * 0.9f, (0.6f + st.nextFloat()) * d, p);
+    /** 톡 친 자리에 퍼지는 물결 (맞혔으면 금빛으로 크게) */
+    private void ripples(Canvas c, float cx) {
+        p.setStyle(Paint.Style.STROKE);
+        for (int i = rip.size() - 1; i >= 0; i--) {
+            float[] r0 = rip.get(i);
+            float k = (float) ((anim - r0[2]) / 0.4);
+            if (k >= 1) { rip.remove(i); continue; }
+            boolean hit = r0[3] > 0;
+            float rad = (hit ? 10 + 34 * k : 6 + 22 * k) * d;
+            p.setStrokeWidth((hit ? 3.2f : 2f) * d * (1 - k));
+            p.setColor(WallBack.alpha(hit ? 0xFFFFE070 : 0xFFFFFFFF, Math.round(220 * (1 - k))));
+            c.drawCircle(r0[0] - cx, r0[1], rad, p);
         }
-        int dim = k == 2 ? 0 : k == 1 ? 1 : 2;
-        int[] farC = {0xFF1E2747, 0xFF5A4466, 0xFF6F86A8}, nearC = {0xFF1B3324, 0xFF3F4A35, 0xFF5C8C4A}, grassT = {0xFF203A24, 0xFF4D5A36, 0xFF79AE52},
-                grassB = {0xFF0F1D12, 0xFF2D3420, 0xFF3F6E2E};
-        c.save(); c.translate(-cx * 0.3f, 0); p.setColor(farC[dim]); c.drawPath(far, p); c.restore();
-        c.save(); c.translate(-cx * 0.6f, 0); p.setColor(nearC[dim]); c.drawPath(near, p); c.restore();
-        p.setShader(new LinearGradient(0, hz + 30 * d, 0, h, grassT[dim], grassB[dim], Shader.TileMode.CLAMP));
-        c.drawRect(0, hz + 28 * d, w, h, p);
-        p.setShader(null);
-        // 풀포기·돌멩이 (전장과 같이 움직인다)
-        Random gr = new Random(9);
-        int n = (int) (worldW / (26 * d));
-        for (int i = 0; i < n; i++) {
-            float gx = gr.nextFloat() * worldW - cx, gy = hz + 40 * d + gr.nextFloat() * (h - hz - 40 * d);
-            boolean stone = gr.nextInt(6) == 0;
-            if (gx < -20 || gx > w + 20) continue;
-            float sz = (3 + gr.nextFloat() * 4) * d * (0.6f + (gy - hz) / (h - hz));
-            if (stone) { p.setColor(dim == 2 ? 0xFF8A8F86 : 0xFF4A4E4A); c.drawOval(gx - sz, gy - sz * 0.6f, gx + sz, gy, p); }
-            else {
-                p.setColor(dim == 2 ? 0xFF94C964 : 0xFF3E5A34);
-                p.setStrokeWidth(1.4f * d); p.setStyle(Paint.Style.STROKE);
-                c.drawLine(gx, gy, gx - sz * 0.5f, gy - sz * 1.4f, p);
-                c.drawLine(gx, gy, gx + sz * 0.1f, gy - sz * 1.8f, p);
-                c.drawLine(gx, gy, gx + sz * 0.6f, gy - sz * 1.2f, p);
-                p.setStyle(Paint.Style.FILL);
-            }
-        }
+        p.setStyle(Paint.Style.FILL);
     }
 
-    private void buildHills() {
-        if (w == 0) return;
-        float hz = hz();
-        far.reset(); near.reset();
-        float fw = w + (worldW - w) * 0.3f + 40, nw = w + (worldW - w) * 0.6f + 40;
-        Random hr = new Random(3);
-        far.moveTo(-20, hz + 40 * d);
-        for (float x = -20; x <= fw; x += 46 * d) far.lineTo(x, hz - (30 + hr.nextFloat() * 70) * d);
-        far.lineTo(fw, hz + 40 * d); far.close();
-        near.moveTo(-20, hz + 40 * d);
-        for (float x = -20; x <= nw; x += 18 * d) near.lineTo(x, hz + (4 + (float) Math.sin(x / (90 * d)) * 14 + hr.nextFloat() * 4) * d);
-        near.lineTo(nw, hz + 40 * d); near.close();
+    /** 페이지를 넘겨 다른 지역에 들어서면 지역 이름을 잠깐 띄운다 */
+    private void regionBanner(Canvas c) {
+        int ri = Math.round(region());
+        if (ri != lastRegion) { if (lastRegion != -99) regionAt = anim; lastRegion = ri; }
+        float k = (float) ((anim - regionAt) / 1.8);
+        if (k < 0 || k >= 1) return;
+        float al = k < 0.15f ? k / 0.15f : k > 0.7f ? (1 - k) / 0.3f : 1;
+        String name = WallBack.REGION_ICON[Math.floorMod(ri, WallBack.REGION.length)] + " " + WallBack.REGION[Math.floorMod(ri, WallBack.REGION.length)] + " 지대";
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setTextSize(17 * d);
+        p.setTypeface(s.pixel ? Game.pixelFont(ctx, true) : android.graphics.Typeface.DEFAULT_BOLD);
+        float y = pillY + BattleView.PILL_H * pillU + 34 * d;
+        p.setColor(WallBack.alpha(0xFF1A120B, Math.round(160 * al)));
+        c.drawText(name, w / 2f + 1.5f * d, y + 1.5f * d, p);
+        p.setColor(WallBack.alpha(Ui.GOLD_LT, Math.round(255 * al)));
+        c.drawText(name, w / 2f, y, p);
+        p.setTypeface(null);
     }
 
-    /** 몬스터가 튀어나오는 균열: 보랏빛이 새는 땅의 갈라진 틈 */
-    private void rifts(Canvas c, float cx) {
-        double t = s.time;
-        for (int i = 0; i < spots.length / 2; i++) {
-            float x = spots[i * 2] * worldW - cx, y = spots[i * 2 + 1] * h;
-            if (x < -60 * d || x > w + 60 * d) continue;
-            float rw = 20 * d, rh = 7 * d;
-            float glow = 0.6f + 0.25f * (float) Math.sin(t * 2 + i);
-            q.setShader(new RadialGradient(x, y, rw * 1.8f, ((int) (glow * 120) << 24) | 0x9B59FF, 0x009B59FF, Shader.TileMode.CLAMP));
-            c.drawCircle(x, y, rw * 1.8f, q);
-            q.setShader(null);
-            p.setColor(0xFF1A0F24);
-            r.set(x - rw, y - rh, x + rw, y + rh);
-            c.drawOval(r, p);
-            p.setColor(0xFF6E3FD0);
-            r.set(x - rw * 0.6f, y - rh * 0.45f, x + rw * 0.6f, y + rh * 0.45f);
-            c.drawOval(r, p);
-        }
+    /** 톡 콤보가 이어지는 동안 전사 머리 위에 콤보 수 */
+    private void comboBadge(Canvas c) {
+        if (!s.tapComboOn()) return;
+        float x = spX - camX(), y = spY - (GameState.GROUND + 16) * su;
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setTypeface(s.pixel ? Game.pixelFont(ctx, true) : android.graphics.Typeface.DEFAULT_BOLD);
+        float big = 1 + 0.25f * (float) Math.max(0, 1 - (s.time - s.shakeAt) / 0.15);
+        p.setTextSize(15 * d * big * (s.tapCombo >= 10 ? 1.3f : 1));
+        String txt = "톡 ×" + s.tapCombo;
+        p.setColor(0xCC1A120B);
+        c.drawText(txt, x + 1.5f * d, y + 1.5f * d, p);
+        p.setColor(s.tapCombo >= 10 ? 0xFFFF8A3D : 0xFFFFE14D);
+        c.drawText(txt, x, y, p);
+        p.setTypeface(null);
     }
 
     /** 전사가 다른 페이지에 있으면 화면 가장자리에 그쪽을 가리키는 표시를 띄운다. */

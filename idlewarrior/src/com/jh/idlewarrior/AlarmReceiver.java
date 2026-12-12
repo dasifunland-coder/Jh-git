@@ -12,6 +12,7 @@ public class AlarmReceiver extends BroadcastReceiver {
         // 화면에서 실시간으로 싸우는 중이면 서비스가 직접 진행한다
         if (!WarriorService.fighting) Game.catchUp(c);
         Game.schedule(c);
+        WarriorWidget.update(c);
         if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())
                 && Game.prefs(c).getBoolean("enabled", false)
                 && Settings.canDrawOverlays(c)) {

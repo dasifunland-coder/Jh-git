@@ -2090,8 +2090,11 @@ public class GameState {
     // ---------- 배경화면판: 톡 쳐서 베기 ----------
 
     private transient double tapAt = -9;
-    /** 톡 베기로 낸 횟수 (보여 주기·테스트용) */
-    public transient int tapHits;
+    /** 톡 베기로 낸 횟수, 지금 콤보, 이번에 가장 긴 콤보 */
+    public transient int tapHits, tapCombo, tapBest;
+    private transient double tapComboAt = -9;
+    /** 지금 톡 콤보가 이어지는 중인지 */
+    public boolean tapComboOn() { return tapCombo >= 2 && time - tapComboAt < 1.2; }
 
     /**
      * 배경화면판에서 화면을 톡 쳤을 때: 그 자리 가까이 있는 몬스터에게 칼바람이 날아간다 (공격력의 60%, 치명타 가능).
@@ -2109,9 +2112,16 @@ public class GameState {
         if (best == null) return false;
         tapAt = time;
         tapHits++;
+        // 1.2초 안에 이어 치면 콤보: 한 번마다 +10%씩, 최대 ×2. 3콤보부터는 숫자가 크게 뜬다
+        tapCombo = time - tapComboAt < 1.2 ? tapCombo + 1 : 1;
+        tapComboAt = time;
+        if (tapCombo > tapBest) tapBest = tapCombo;
         boolean crit = rnd.nextDouble() < critChance();
-        fx("fx_slash", (float) best.x, GROUND - 20, 40, 0.3, false, false);
-        hit(best, atk() * 0.6 * (crit ? critMult() : 1), crit, null, 6);
+        double mult = 0.6 * (1 + 0.1 * Math.min(10, tapCombo - 1));
+        fx(tapCombo >= 5 ? "fx_slashx" : "fx_slash", (float) best.x, GROUND - 20, tapCombo >= 5 ? 56 : 40, 0.3, false, rnd.nextBoolean());
+        hit(best, atk() * mult * (crit ? critMult() : 1), crit, tapCombo >= 3 ? "톡" + tapCombo : null, 6);
+        shakeAt = time;
+        if (tapCombo % 5 == 0) { pop("톡 콤보 ×" + tapCombo + "!", 0xFFFFE14D, WX, true); flashAt = time; }
         return true;
     }
 }

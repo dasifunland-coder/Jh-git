@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
     private float d;
     // 라이브 배경화면판이면 '다른 앱 위에 표시' 대신 배경화면 설정·사진 고르기·메뉴 단추를 보여 준다
     private boolean wall;
-    private TextView photoBtn, plainBtn, bandBtn;
+    private TextView photoBtn, plainBtn, bandBtn, lockBtn, widgetBtn;
     private static final int PICK_PHOTO = 7;
 
     @Override
@@ -101,6 +101,29 @@ public class MainActivity extends Activity {
                     try {
                         startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), PICK_PHOTO);
                     } catch (RuntimeException e) { status.setText("사진을 고를 앱을 찾지 못했어요"); }
+                }
+            });
+            lockBtn = button(root, Ui.BTN_SKY);
+            lockBtn.setTextSize(14);
+            lockBtn.setText("잠금화면에도 쓰기");
+            lockBtn.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    WarriorWall.pick(MainActivity.this);
+                    status.setText("적용할 때 '홈 화면 및 잠금화면'을 고르면 폰을 켜자마자 전사가 보여요. 그 선택지가 없으면 이 폰은 잠금화면에 움직이는 배경화면을 못 써요");
+                }
+            });
+            widgetBtn = button(root, Ui.BTN_SKY);
+            widgetBtn.setTextSize(14);
+            widgetBtn.setText("홈 화면에 현황 위젯 놓기");
+            widgetBtn.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    android.appwidget.AppWidgetManager am = getSystemService(android.appwidget.AppWidgetManager.class);
+                    boolean ok = false;
+                    try {
+                        ok = am != null && am.isRequestPinAppWidgetSupported()
+                                && am.requestPinAppWidget(new android.content.ComponentName(MainActivity.this, WarriorWidget.class), null, null);
+                    } catch (RuntimeException ignored) { }
+                    status.setText(ok ? "홈 화면에 놓을지 묻는 창에서 '추가'를 눌러 주세요" : "홈 화면을 길게 누르고 위젯 > 떠돌이 전사에서 놓아 주세요");
                 }
             });
             bandBtn = button(root, Ui.BTN_SKY);

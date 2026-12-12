@@ -97,6 +97,7 @@ public class WallMenuActivity extends Activity implements MenuPanel.Host {
         Ui.pixel = s.pixel;
         Game.save(this);
         Game.clearIfFine(this);
+        WarriorWidget.update(this);
         menu.refresh(s, m);
         quietUntil = SystemClock.uptimeMillis() + 4000;
     }

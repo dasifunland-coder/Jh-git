@@ -48,6 +48,19 @@
 
         <!-- 아이콘 연동(접근성 서비스)은 scout/AndroidManifest.xml 에 따로 있다. 파일로 받아 설치할 때 Play 프로텍트가 접근성 권한이 든 앱을 막기 때문 -->
 
+        <!-- 홈 화면 위젯: 스테이지·골드·환생 보상, 누르면 메뉴 -->
+        <receiver
+            android:name=".WarriorWidget"
+            android:exported="true"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/warrior_widget" />
+        </receiver>
+
         <receiver
             android:name=".AlarmReceiver"
             android:exported="true">

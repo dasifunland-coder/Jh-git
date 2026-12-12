@@ -72,8 +72,12 @@ public class WallTest {
     @Test
     public void render() throws Exception {
         Context ctx = RuntimeEnvironment.getApplication();
-        String[] cap = {"기본 들판 (낮)", "페이지 넘김: 왼쪽 끝", "페이지 넘김: 오른쪽 끝", "밤 · 전장 위쪽", "내 사진 배경"};
-        Bitmap out = Bitmap.createBitmap(W / 2 * cap.length, H / 2 + 30, Bitmap.Config.ARGB_8888);
+        String[] cap = {"초원 (1쪽, 낮)", "숲 (2쪽)", "사막 (3쪽)", "설원 (4쪽, 눈)", "화산 (5쪽, 불티)",
+                "초원 저녁·새 떼", "숲 밤·반딧불", "숲→사막 넘기는 중", "톡 콤보 ×6", "내 사진 + 색 맞춤"};
+        float[] xo = {0, 0.25f, 0.5f, 0.75f, 1, 0, 0.25f, 0.375f, 0.5f, 0.5f};
+        float[] hr = {13, 13, 13, 13, 13, 18.5f, 23, 10, 13, 13};
+        int cols = 5, PW = W / 2, PH = H / 2;
+        Bitmap out = Bitmap.createBitmap(PW * cols, (PH + 30) * 2, Bitmap.Config.ARGB_8888);
         Canvas oc = new Canvas(out);
         oc.drawColor(0xFF101018);
         Paint lb = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -83,25 +87,66 @@ public class WallTest {
         for (int i = 0; i < cap.length; i++) {
             GameState s = make(22);
             s.pixel = i % 2 == 0;
-            if (i == 3) { s.phoneSky = true; s.setPhone(80, false, 23); }
-            if (i == 4) fakePhoto(photo);
+            if (i == 9) fakePhoto(photo);
             WallScene w = new WallScene(ctx, s);
+            w.back.hourOverride = hr[i];
             w.size(W, H);
-            if (i == 3) w.setBand(0);
-            w.offsets(i == 1 ? 0 : i == 2 ? 1 : 0.5f, i == 1 || i == 2 ? 0.25f : 0);
+            w.offsets(xo[i], 0.25f);   // 페이지 5장
             for (int n = 0; n < 60; n++) w.step(0.05);
-            if (i == 2) { w.spX = w.worldW * 0.15f; w.layout(); }   // 전사가 다른 페이지에 있다 → 가장자리 표시
+            w.anim = 4.0 + i * 1.3;   // 새 떼가 하늘에 보이는 때
+            if (i == 8) {   // 톡을 여섯 번 이어 친다
+                for (int n = 0; n < 200 && s.tapCombo < 6; n++) {
+                    w.step(0.05);
+                    if (n % 6 == 0) for (GameState.Mon m : s.mons) if (s.time >= m.born) {
+                        w.tap((float) m.x * w.su + w.spX - GameState.WX * w.su - w.camX(), w.spY - 10 * w.su);
+                        break;
+                    }
+                }
+                w.step(0.03);
+            }
             Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
             w.draw(new Canvas(b));
-            oc.drawBitmap(b, null, new android.graphics.RectF(i * W / 2f, 0, (i + 1) * W / 2f, H / 2f), null);
-            oc.drawText(cap[i], i * W / 2f + W / 4f, H / 2f + 20, lb);
+            float ox = (i % cols) * PW, oy = (i / cols) * (PH + 30);
+            oc.drawBitmap(b, null, new android.graphics.RectF(ox, oy, ox + PW, oy + PH), null);
+            oc.drawText(cap[i], ox + PW / 2f, oy + PH + 20, lb);
             if (i == 0) {
                 Bitmap th = Bitmap.createScaledBitmap(b, 256, 540, true);
                 save(Bitmap.createBitmap(th, 0, 142, 256, 256), "wall_thumb.png");
             }
+            if (i == 8) assertTrue("톡 콤보가 쌓여야 한다: " + s.tapCombo, s.tapCombo >= 6);
+            if (i == 9) assertTrue("사진 색을 읽어야 한다", w.back.photoGround != 0 && w.back.photoAccent != 0);
         }
         photo.delete();
         save(out, "wall.png");
+    }
+
+    /** 잠금화면: 상태 막대를 숨기고 톡을 받지 않는다. 그림은 wall_lock.png, 위젯은 widget.png */
+    @Test
+    public void lockAndWidget() throws Exception {
+        Context ctx = RuntimeEnvironment.getApplication();
+        GameState s = make(22);
+        WallScene w = new WallScene(ctx, s);
+        w.back.hourOverride = 7.5f;
+        w.size(W, H);
+        w.locked = true;
+        for (int n = 0; n < 60; n++) w.step(0.05);
+        assertTrue("잠금화면에선 톡을 받지 않는다", w.tap(W / 2f, Math.max(H * 0.045f, 30) + 10) == WallScene.TAP_NONE);
+        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        w.draw(new Canvas(b));
+        save(b, "wall_lock.png");
+
+        Game.state(ctx).stage = 61; Game.state(ctx).level = 130; Game.state(ctx).gold = 1.23e7;
+        android.widget.FrameLayout host = new android.widget.FrameLayout(ctx);
+        android.view.View v = WarriorWidget.views(ctx).apply(ctx, host);
+        int ww = Math.round(320 * ctx.getResources().getDisplayMetrics().density), wh = Math.round(76 * ctx.getResources().getDisplayMetrics().density);
+        v.measure(android.view.View.MeasureSpec.makeMeasureSpec(ww, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(wh, android.view.View.MeasureSpec.EXACTLY));
+        v.layout(0, 0, ww, wh);
+        Bitmap wb = Bitmap.createBitmap(ww + 20, wh + 20, Bitmap.Config.ARGB_8888);
+        Canvas wc = new Canvas(wb);
+        wc.drawColor(0xFF3C5A3A);
+        wc.translate(10, 10);
+        v.draw(wc);
+        save(wb, "widget.png");
     }
 
     /** 사진 흉내: 노을 진 바다 */
