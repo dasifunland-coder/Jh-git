@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- 함께하기(랭킹·혈맹 공성) 서버와 주고받기 -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <queries>
         <intent>
@@ -47,6 +49,15 @@
         </service>
 
         <!-- 아이콘 연동(접근성 서비스)은 scout/AndroidManifest.xml 에 따로 있다. 파일로 받아 설치할 때 Play 프로텍트가 접근성 권한이 든 앱을 막기 때문 -->
+
+        <!-- 이름·혈맹 이름·가입 코드 한 줄 받기 -->
+        <activity
+            android:name=".TextAsk"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:windowSoftInputMode="stateVisible" />
 
         <!-- 홈 화면 위젯: 스테이지·골드·환생 보상, 누르면 메뉴 -->
         <receiver

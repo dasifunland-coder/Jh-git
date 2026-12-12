@@ -2443,7 +2443,9 @@ public class GameState {
 
     /** 처음부터 다시: 이 객체를 새로 만든 것과 같게 되돌린다 (설정은 남김).
      *  배경화면 엔진·떠 있는 창·메뉴가 모두 같은 객체를 들고 있으므로, 새 객체로 바꾸지 않고 그 자리에서 지운다. */
-    public static final String[] KEEP_ON_RESET = {"roam", "sound", "eventsOn", "pixel", "notiOn", "potKeep", "potAt", "backAt"};
+    public static final String[] KEEP_ON_RESET = {"roam", "sound", "eventsOn", "pixel", "notiOn", "potKeep", "potAt", "backAt",
+            // 함께하기: 이름·혈맹과 이번 주 공성 기록은 서버에도 있으므로 처음부터 다시 해도 이어 간다
+            "nick", "clan", "clanName", "netWeek", "netPts", "netSent", "netTier", "netPct"};
 
     public void resetProgress() {
         GameState fresh = new GameState();
@@ -2496,6 +2498,28 @@ public class GameState {
         } catch (IllegalAccessException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    // ---------- 함께하기: 랭킹·혈맹 공성 (계산은 Net, 서버는 Online) ----------
+
+    /** 랭킹에 보일 이름, 가입한 혈맹 코드와 이름 (없으면 빈 글자) */
+    public String nick = "", clan = "", clanName = "";
+    /** 공성 주 번호, 이번 주 내 공성 피해, 그중 서버에 올린 몫, 받은 단계 보상 수, 마지막으로 본 공성 진행률 */
+    public long netWeek = -1, netPts, netSent;
+    public int netTier;
+    public double netPct;
+    /** 공성 피해를 마지막으로 센 때의 처치 수 (-1이면 아직 안 셈) */
+    public long netKillBase = -1, netBossBase;
+
+    /** 공성 단계 보상 t(0~3): {골드, 수호 주문서, 장비 수}. 25%는 골드, 50%부터 주문서, 100%는 희귀 이상 장비까지 */
+    double[] siegeReward(int t) {
+        double g = fbGold() * (1 + 0.5 * t);
+        int w = t, items = 0;
+        gold += g;
+        if (w > 0) addWards(w);
+        if (t >= 3 && drop(true, false, WX, RARE)) items++;
+        sfx |= SFX_COIN;
+        return new double[]{g, w, items};
     }
 
     // ---------- 배경화면판: 톡 쳐서 베기 ----------
