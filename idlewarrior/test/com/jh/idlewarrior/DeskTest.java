@@ -12,7 +12,7 @@ public class DeskTest {
     public void roamsAndFights() {
         GameState s = new GameState();
         s.rnd = new Random(11);
-        s.stage = 12; s.level = 24; s.topLevel = 24; s.atkUp = 20; s.hpUp = 30;
+        s.stage = 12; s.level = 24; s.topLevel = 24;
         s.fieldLive = true;
         float[] grid = new float[40];
         for (int i = 0; i < 20; i++) { grid[i * 2] = (i % 4 + 0.5f) / 4f; grid[i * 2 + 1] = 0.14f + (i / 4) * 0.155f; }

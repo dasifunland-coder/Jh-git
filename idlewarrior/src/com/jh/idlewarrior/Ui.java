@@ -39,7 +39,7 @@ public final class Ui {
     // 단추 바탕: 쓰임새별로 색을 하나씩 정해 둔다
     public static final int BTN = 0xFFE8D2A2,      // 기본 (양피지빛)
             BTN_GOLD = 0xFFF1C462,                   // 돈을 쓰는 핵심 동작
-            BTN_STEEL = 0xFFC9D0D6,                  // 훈련
+            BTN_STEEL = 0xFFC9D0D6,                  // 강철 단추
             BTN_MOSS = 0xFFBFD198,                   // 켜고 끄기
             BTN_ARCANE = 0xFFCDBDE6,                 // 전직·도트
             BTN_EMBER = 0xFFEFAE7A,                  // 환생·뽑기

@@ -26,7 +26,7 @@ public class RenderTest {
     private GameState make(int stage, boolean boss, double seconds) {
         GameState s = new GameState();
         s.rnd = new Random(7);
-        s.stage = stage; s.boss = boss; s.kills = 4; s.level = stage * 2; s.atkUp = stage * 2; s.hpUp = stage * 3;
+        s.stage = stage; s.boss = boss; s.kills = 4; s.level = stage * 2;
         s.topLevel = s.level; s.bestStage = stage;
         if (stage >= 13) s.job = stage % 4;
         for (double t = 0; t < seconds; t += 0.05) s.update(0.05);

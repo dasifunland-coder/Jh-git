@@ -17,21 +17,13 @@ import java.util.Random;
  * - 지역: 홈 화면 페이지마다 초원·숲·사막·설원·화산이 차례로 나오고, 페이지 사이에서는 두 지역이 섞여 바뀐다.
  * - 살아 있는 배경: 실제 시각에 따라 하늘색이 바뀌고 해·달이 하늘을 가로지른다. 구름이 흐르고, 낮엔 새 떼, 밤엔 반딧불,
  *   설원엔 눈, 화산엔 불티가 날린다.
- * - 내 사진: 사진을 깔면 사진의 색을 읽어 전장 바닥 그림자·균열 빛·몬스터 그림자 색을 사진에 맞춘다.
  */
 final class WallBack {
-    /** 배경 테마. 0~4는 기본 지역, 5~7은 계절·행사 테마(그 철에만 페이지에 끼어들고, 한 번 보면 수집돼 고정 테마로 고를 수 있다) */
-    static final String[] REGION = {"초원", "숲", "사막", "설원", "화산", "벚꽃길", "할로윈 밤", "성탄 마을"};
-    static final String[] REGION_ICON = {"🌿", "🌲", "🌵", "❄", "🌋", "🌸", "🎃", "🎄"};
-    static final int BASE_N = 5, SAKURA = 5, HALLOWEEN = 6, XMAS = 7;
+    /** 배경 지역 (다이어트 v35에서 계절·행사 테마는 뺌) */
+    static final String[] REGION = {"초원", "숲", "사막", "설원", "화산"};
+    static final String[] REGION_ICON = {"🌿", "🌲", "🌵", "❄", "🌋"};
 
-    /** 지금 철의 행사 테마 (없으면 -1): 3~4월 벚꽃, 10월 할로윈, 12월 성탄 */
-    static int seasonTheme(java.util.Calendar c) {
-        int m = c.get(java.util.Calendar.MONTH) + 1;
-        return m == 3 || m == 4 ? SAKURA : m == 10 ? HALLOWEEN : m == 12 ? XMAS : -1;
-    }
-
-    /** 페이지마다 나오는 테마 순서 (WallScene이 정한다: 기본 다섯 + 철 테마, 또는 고정 테마 하나) */
+    /** 페이지마다 나오는 테마 순서 (WallScene이 정한다: 기본 다섯, 또는 고정 테마 하나) */
     int[] order = {0, 1, 2, 3, 4};
     /** 가벼운 그림(절전 모드·발열): 구름·새·날씨 알갱이를 줄인다 */
     boolean lite;
@@ -42,9 +34,6 @@ final class WallBack {
             {0xFF6FA6D8, 0xFFF2D9A6, 0xFFC99A6A, 0xFFD8B074, 0xFFE2C27E, 0xFFB8894E},
             {0xFF8FB0D8, 0xFFDCE8F4, 0xFF9AAEC8, 0xFFCFDDEA, 0xFFEEF3F8, 0xFFB9C8D8},
             {0xFF5A3A48, 0xFFC2604A, 0xFF4A2E36, 0xFF3A2A2A, 0xFF4A3530, 0xFF231817},
-            {0xFF7FB4E8, 0xFFF6D6E4, 0xFF9C8FB8, 0xFF8FBF6A, 0xFF9CCB6E, 0xFF5E8E44},
-            {0xFF2A1840, 0xFFB0507A, 0xFF2E2038, 0xFF2A2430, 0xFF3E3A30, 0xFF1A1612},
-            {0xFF4C6A9C, 0xFFC8D8EE, 0xFF7E90B0, 0xFFD6E2EE, 0xFFF2F6FA, 0xFFC0CEDC},
     };
     /** 시각: 0 낮, 1 저녁, 2 밤, 3 새벽 */
     static final int DAY = 0, DUSK = 1, NIGHT = 2, DAWN = 3;
@@ -65,11 +54,6 @@ final class WallBack {
     private final Path far = new Path(), near = new Path(), tmp = new Path();
     private final RectF r = new RectF();
 
-    // 사진 배경
-    private Bitmap photo;
-    /** 사진에서 읽은 색: 위(하늘)·아래(땅) 평균, 가장 진한 색. 사진이 없으면 0 */
-    int photoSky, photoGround, photoAccent;
-
     WallBack(float density) { d = density; }
 
     void size(int width, int height, float wW, float horizon, float pillB) {
@@ -77,42 +61,8 @@ final class WallBack {
         buildHills();
     }
 
-    boolean hasPhoto() { return photo != null; }
-
-    /** 사진을 깐다(null이면 뺀다). 사진 색을 읽어 둔다. */
-    void setPhoto(Bitmap b) {
-        photo = b;
-        photoSky = photoGround = photoAccent = 0;
-        if (b == null) return;
-        Bitmap sm = Bitmap.createScaledBitmap(b, 24, 24, true);
-        long[] top = new long[4], bot = new long[4];
-        float best = -1;
-        float[] hsv = new float[3];
-        for (int y = 0; y < 24; y++) for (int x = 0; x < 24; x++) {
-            int c = sm.getPixel(x, y);
-            long[] acc = y < 8 ? top : y >= 14 ? bot : null;
-            if (acc != null) { acc[0] += Color.red(c); acc[1] += Color.green(c); acc[2] += Color.blue(c); acc[3]++; }
-            Color.colorToHSV(c, hsv);
-            float score = hsv[1] * hsv[2];
-            if (score > best) { best = score; photoAccent = c | 0xFF000000; }
-        }
-        if (sm != b) sm.recycle();
-        photoSky = avg(top);
-        photoGround = avg(bot);
-        // 너무 칙칙한 사진이면 균열 빛은 기본 보라로
-        Color.colorToHSV(photoAccent, hsv);
-        if (hsv[1] < 0.25f || hsv[2] < 0.3f) photoAccent = 0xFF9B59FF;
-        else { hsv[1] = Math.max(hsv[1], 0.6f); hsv[2] = Math.max(hsv[2], 0.85f); photoAccent = Color.HSVToColor(hsv); }
-    }
-
-    private static int avg(long[] a) {
-        if (a[3] == 0) return 0xFF808080;
-        return Color.rgb((int) (a[0] / a[3]), (int) (a[1] / a[3]), (int) (a[2] / a[3]));
-    }
-
     /** 몬스터가 빠져나오는 그림자 색 */
     int tint() {
-        if (photo != null) return photoGround;
         int[] a = COL[ri(0)], b = COL[ri(1)];
         return mix(a[5], b[5], frac());
     }
@@ -150,18 +100,15 @@ final class WallBack {
     void draw(Canvas c, float cx, double anim, float lo, float hi, float[] spots, double gameT) {
         animNow = anim;
         int tod = timeOfDay();
-        if (photo != null) drawPhoto(c, cx, lo, hi);
-        else {
-            int a = ri(0), b = ri(1);
-            float f = frac();
-            sky(c, tod, a, b, f);
-            sunMoon(c, cx, tod);
-            if (!lite) clouds(c, cx, anim, tod, a, b, f);
-            if (tod != NIGHT && !lite) birds(c, anim, tod, a, b, f);
-            land(c, cx, tod, a, b, f);
-            decorBoth(c, cx, tod, a, b, f);
-            weather(c, cx, anim, tod, a, b, f, lo, hi);
-        }
+        int a = ri(0), b = ri(1);
+        float f = frac();
+        sky(c, tod, a, b, f);
+        sunMoon(c, cx, tod);
+        if (!lite) clouds(c, cx, anim, tod, a, b, f);
+        if (tod != NIGHT && !lite) birds(c, anim, tod, a, b, f);
+        land(c, cx, tod, a, b, f);
+        decorBoth(c, cx, tod, a, b, f);
+        weather(c, cx, anim, tod, a, b, f, lo, hi);
         rifts(c, cx, spots, gameT);
     }
 
@@ -264,9 +211,9 @@ final class WallBack {
         float dk = LAND_DARK[tod];
         int A = Math.round(al * 255);
         // 언덕 위 나무(숲·설원) 또는 선인장(사막)은 언덕과 같이 밀린다
-        if (reg == 1 || reg == 3 || reg == 7) {
+        if (reg == 1 || reg == 3) {
             Random tr = new Random(31 + reg);
-            int col = reg == 1 ? 0xFF1E4228 : reg == 7 ? 0xFF2E5A44 : 0xFF5E7C74;
+            int col = reg == 1 ? 0xFF1E4228 : 0xFF5E7C74;
             col = mix(col, LAND_TINT[Math.max(1, tod)], dk);
             float nw = w + (worldW - w) * 0.6f;
             for (float x = 0; x < nw; x += (22 + tr.nextFloat() * 30) * d) {
@@ -274,33 +221,6 @@ final class WallBack {
                 if (sx < -30 * d || sx > w + 30 * d) { tr.nextFloat(); continue; }
                 float s = (0.7f + tr.nextFloat() * 0.6f) * d, base = hz + (10 + (float) Math.sin(x / (90 * d)) * 14) * d;
                 pine(c, sx, base, s, alpha(col, A), reg != 1 ? alpha(0xFFF4F8FF, A) : 0);
-                if (reg == 7) {   // 성탄: 나무마다 꼬마전구가 반짝인다
-                    int[] lc = {0xFFFF5A5A, 0xFFFFE04A, 0xFF5AD8FF, 0xFF8CFF6A};
-                    for (int k = 0; k < 5; k++) {
-                        boolean on = ((int) (animNow * 2.5 + k + x)) % 2 == 0 || lite;
-                        p.setColor(alpha(lc[(k + (int) x) % 4], on ? A : A / 3));
-                        c.drawCircle(sx + (k % 2 == 0 ? -1 : 1) * (4 + k * 1.6f) * s, base - (16 + k * 6) * s, 1.6f * s, p);
-                    }
-                }
-            }
-        }
-        if (reg == 5 || reg == 6) {   // 벚나무(둥근 분홍 잎) / 앙상한 나무
-            Random tr = new Random(41 + reg);
-            float nw = w + (worldW - w) * 0.6f;
-            for (float x = 0; x < nw; x += (40 + tr.nextFloat() * 50) * d) {
-                float sx = x - cx * 0.6f, s = (0.8f + tr.nextFloat() * 0.5f) * d, base = hz + (12 + (float) Math.sin(x / (90 * d)) * 14) * d;
-                if (sx < -40 * d || sx > w + 40 * d) continue;
-                p.setColor(alpha(mix(reg == 5 ? 0xFF6A4A3A : 0xFF1A1218, LAND_TINT[Math.max(1, tod)], dk), A));
-                p.setStrokeWidth(3 * s); p.setStyle(Paint.Style.STROKE);
-                c.drawLine(sx, base, sx, base - 26 * s, p);
-                if (reg == 6) { c.drawLine(sx, base - 18 * s, sx - 9 * s, base - 30 * s, p); c.drawLine(sx, base - 22 * s, sx + 8 * s, base - 34 * s, p); }
-                p.setStyle(Paint.Style.FILL);
-                if (reg == 5) {
-                    p.setColor(alpha(mix(0xFFF6B8CC, LAND_TINT[Math.max(1, tod)], dk), A));
-                    c.drawCircle(sx - 7 * s, base - 30 * s, 10 * s, p);
-                    c.drawCircle(sx + 7 * s, base - 31 * s, 11 * s, p);
-                    c.drawCircle(sx, base - 40 * s, 11 * s, p);
-                }
             }
         }
         Random gr = new Random(9 + reg);
@@ -321,13 +241,7 @@ final class WallBack {
                     c.drawLine(gx, gy - sz * 0.4f, gx + sz * 1.6f, gy + sz * 0.3f, p);
                     p.setStyle(Paint.Style.FILL);
                 } else if (kind < 4) { p.setColor(alpha(0xFF1A1414, A)); c.drawOval(gx - sz, gy - sz * 0.6f, gx + sz, gy, p); }
-            } else if (reg == 6) {   // 할로윈: 호박등
-                if (kind == 0) {
-                    p.setColor(alpha(0xFFFF8A1E, A)); c.drawOval(gx - sz * 1.3f, gy - sz * 1.8f, gx + sz * 1.3f, gy, p);
-                    p.setColor(alpha(0xFFFFE070, A)); c.drawCircle(gx - sz * 0.45f, gy - sz, sz * 0.22f, p); c.drawCircle(gx + sz * 0.45f, gy - sz, sz * 0.22f, p);
-                    p.setColor(alpha(0xFF3A5A20, A)); c.drawRect(gx - sz * 0.15f, gy - sz * 2.2f, gx + sz * 0.15f, gy - sz * 1.7f, p);
-                } else if (kind == 1) { p.setColor(alpha(0xFF2A2026, A)); c.drawOval(gx - sz, gy - sz * 0.6f, gx + sz, gy, p); }
-            } else if (reg == 3 || reg == 7) {   // 설원·성탄: 눈 더미
+            } else if (reg == 3) {   // 설원: 눈 더미
                 if (kind < 2) { p.setColor(alpha(mix(0xFFFFFFFF, LAND_TINT[Math.max(1, tod)], dk * 0.7f), A)); c.drawOval(gx - sz * 1.4f, gy - sz * 0.7f, gx + sz * 1.4f, gy, p); }
             } else {   // 초원·숲: 풀포기·돌
                 if (kind == 0) { p.setColor(alpha(mix(0xFF8A8F86, LAND_TINT[Math.max(1, tod)], dk), A)); c.drawOval(gx - sz, gy - sz * 0.6f, gx + sz, gy, p); }
@@ -371,31 +285,7 @@ final class WallBack {
         if (lite) return;
         float[] wt = new float[REGION.length];
         wt[a] += 1 - f; wt[b] += f;
-        float fire = (tod == NIGHT ? 1 : tod == DUSK ? 0.6f : 0) * (wt[0] + wt[1] + wt[5]);
-        // 할로윈: 보랏빛 도깨비불이 늘 떠다닌다
-        if (wt[6] > 0.05f) {
-            Random hr = new Random(88);
-            for (int i = 0; i < 12; i++) {
-                float ph = hr.nextFloat() * 6.28f, bx = hr.nextFloat() * w, by = lo - 60 * d + hr.nextFloat() * (hi - lo + 160 * d);
-                float x = bx + (float) Math.sin(anim * 0.5 + ph) * 26 * d, y = by + (float) Math.sin(anim * 1.1 + ph) * 14 * d;
-                float al = (0.55f + 0.45f * (float) Math.sin(anim * 2 + ph)) * wt[6];
-                g.setShader(new RadialGradient(x, y, 9 * d, alpha(0xFFB070FF, Math.round(210 * al)), 0x00B070FF, Shader.TileMode.CLAMP));
-                c.drawCircle(x, y, 9 * d, g);
-                g.setShader(null);
-            }
-        }
-        // 벚꽃: 꽃잎이 흩날린다
-        if (wt[5] > 0.05f) {
-            Random pr = new Random(99);
-            p.setColor(alpha(0xFFFFC6D8, Math.round(230 * wt[5])));
-            for (int i = 0; i < 30; i++) {
-                float sp = (14 + pr.nextFloat() * 18) * d, x0 = pr.nextFloat() * w, y0 = pr.nextFloat() * h;
-                float y = (float) ((y0 + anim * sp) % h), x = (float) ((x0 + anim * sp * 0.6 + Math.sin(anim + i) * 12 * d) % w);
-                c.save(); c.rotate((float) (anim * 60 + i * 40) % 360, x, y);
-                c.drawOval(x - 3 * d, y - 1.6f * d, x + 3 * d, y + 1.6f * d, p);
-                c.restore();
-            }
-        }
+        float fire = (tod == NIGHT ? 1 : tod == DUSK ? 0.6f : 0) * (wt[0] + wt[1]);
         if (fire > 0.05f) {
             Random fr = new Random(77);
             for (int i = 0; i < 18; i++) {
@@ -409,7 +299,7 @@ final class WallBack {
                 g.setShader(null);
             }
         }
-        float snow = wt[3] + wt[7];
+        float snow = wt[3];
         if (snow > 0.05f) {
             Random sr = new Random(55);
             p.setColor(alpha(0xFFFFFFFF, Math.round(220 * Math.min(1, snow))));
@@ -431,21 +321,10 @@ final class WallBack {
         }
     }
 
-    private void drawPhoto(Canvas c, float cx, float lo, float hi) {
-        float extra = photo.getWidth() - w, ox = worldW > w ? -extra * (cx / (worldW - w)) : -extra / 2;
-        c.drawBitmap(photo, ox, (h - photo.getHeight()) / 2f, null);
-        // 사진 땅색으로 전장 바닥에 그림자 띠를 깔아 전투가 사진 위에 놓인 느낌을 준다
-        int gcol = mix(photoGround, 0xFF000000, 0.55f) & 0x00FFFFFF;
-        float a = lo - 0.13f * h, b = hi + 0.06f * h;
-        p.setShader(new LinearGradient(0, a, 0, b, new int[]{gcol, 0x77000000 | gcol, 0x99000000 | gcol, gcol}, new float[]{0, 0.55f, 0.85f, 1}, Shader.TileMode.CLAMP));
-        c.drawRect(0, a, w, b, p);
-        p.setShader(null);
-    }
-
-    /** 몬스터가 튀어나오는 균열: 빛이 새는 땅의 갈라진 틈 (사진이면 사진의 가장 진한 색으로) */
+    /** 몬스터가 튀어나오는 균열: 빛이 새는 땅의 갈라진 틈 */
     private void rifts(Canvas c, float cx, float[] spots, double t) {
         if (spots == null) return;
-        int glowC = photo != null ? photoAccent : 0xFF9B59FF;
+        int glowC = 0xFF9B59FF;
         int inner = mix(glowC, 0xFF000000, 0.3f);
         for (int i = 0; i < spots.length / 2; i++) {
             float x = spots[i * 2] * worldW - cx, y = spots[i * 2 + 1] * h;

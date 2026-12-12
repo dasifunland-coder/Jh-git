@@ -35,7 +35,7 @@ public class GrowthTest {
     private GameState make(int stage) {
         GameState s = new GameState();
         s.rnd = new Random(5);
-        s.stage = stage; s.level = stage * 2; s.atkUp = stage * 2; s.hpUp = stage * 3;
+        s.stage = stage; s.level = stage * 2;
         s.topLevel = s.level; s.bestStage = stage;
         s.wRar = 2; s.wLv = stage; s.aRar = 1; s.aLv = stage; s.cRar = 0; s.cLv = stage;
         s.update(0.05);

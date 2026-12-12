@@ -28,7 +28,7 @@ public class WallTest {
     private GameState make(int stage) {
         GameState s = new GameState();
         s.rnd = new Random(5);
-        s.stage = stage; s.level = stage * 2; s.topLevel = s.level; s.bestStage = stage; s.atkUp = stage * 2; s.hpUp = stage * 3;
+        s.stage = stage; s.level = stage * 2; s.topLevel = s.level; s.bestStage = stage;
         if (stage >= 13) s.job = stage % 4;
         s.update(0);
         return s;
@@ -73,21 +73,18 @@ public class WallTest {
     public void render() throws Exception {
         Context ctx = RuntimeEnvironment.getApplication();
         String[] cap = {"초원 (1쪽, 낮)", "숲 (2쪽)", "사막 (3쪽)", "설원 (4쪽, 눈)", "화산 (5쪽, 불티)",
-                "초원 저녁·새 떼", "숲 밤·반딧불", "숲→사막 넘기는 중", "톡 콤보 ×6", "내 사진 + 색 맞춤"};
-        float[] xo = {0, 0.25f, 0.5f, 0.75f, 1, 0, 0.25f, 0.375f, 0.5f, 0.5f};
-        float[] hr = {13, 13, 13, 13, 13, 18.5f, 23, 10, 13, 13};
+                "초원 저녁·새 떼", "숲 밤·반딧불", "숲→사막 넘기는 중", "톡 콤보 ×6", "화산 밤"};
+        float[] xo = {0, 0.25f, 0.5f, 0.75f, 1, 0, 0.25f, 0.375f, 0.5f, 1};
+        float[] hr = {13, 13, 13, 13, 13, 18.5f, 23, 10, 13, 22};
         int cols = 5, PW = W / 2, PH = H / 2;
         Bitmap out = Bitmap.createBitmap(PW * cols, (PH + 30) * 2, Bitmap.Config.ARGB_8888);
         Canvas oc = new Canvas(out);
         oc.drawColor(0xFF101018);
         Paint lb = new Paint(Paint.ANTI_ALIAS_FLAG);
         lb.setColor(0xFFFFFFFF); lb.setTextSize(15); lb.setTextAlign(Paint.Align.CENTER);
-        File photo = new File(ctx.getFilesDir(), WallScene.PHOTO);
-        photo.delete();
         for (int i = 0; i < cap.length; i++) {
             GameState s = make(22);
             s.pixel = i % 2 == 0;
-            if (i == 9) fakePhoto(photo);
             WallScene w = new WallScene(ctx, s);
             w.back.hourOverride = hr[i];
             w.size(W, H);
@@ -115,9 +112,7 @@ public class WallTest {
                 save(Bitmap.createBitmap(th, 0, 142, 256, 256), "wall_thumb.png");
             }
             if (i == 8) assertTrue("톡 콤보가 쌓여야 한다: " + s.tapCombo, s.tapCombo >= 6);
-            if (i == 9) assertTrue("사진 색을 읽어야 한다", w.back.photoGround != 0 && w.back.photoAccent != 0);
         }
-        photo.delete();
         save(out, "wall.png");
     }
 
@@ -168,11 +163,11 @@ public class WallTest {
         save(wb, "widget.png");
     }
 
-    /** 계절 테마·안내·성장 기운·자랑 카드 그림과 폰 생활 보상 */
+    /** 안내·성장 기운·절전 그래픽·자랑 카드 그림 */
     @Test
     public void extras() throws Exception {
         Context ctx = RuntimeEnvironment.getApplication();
-        String[] cap = {"🌸 벚꽃길 (3~4월)", "🎃 할로윈 밤 (10월)", "🎄 성탄 마을 (12월)", "처음: 톡 안내 · 환생 6회 금빛 기운", "절전 그래픽"};
+        String[] cap = {"처음: 톡 안내 · 환생 6회 금빛 기운", "절전 그래픽"};
         int PW = W / 2, PH = H / 2;
         Bitmap out = Bitmap.createBitmap(PW * cap.length, PH + 30, Bitmap.Config.ARGB_8888);
         Canvas oc = new Canvas(out);
@@ -182,12 +177,12 @@ public class WallTest {
         for (int i = 0; i < cap.length; i++) {
             GameState s = make(22);
             s.pixel = true;
-            if (i == 3) { s.rebirths = 6; s.job = 1; }
+            if (i == 0) { s.rebirths = 6; s.job = 1; }
             WallScene w = new WallScene(ctx, s);
-            w.back.hourOverride = i == 1 ? 21 : i == 2 ? 18 : 12;
-            w.back.order = new int[]{i < 3 ? 5 + i : 0};
-            w.back.lite = i == 4;
-            w.tut = i == 3 ? 0 : 3;
+            w.back.hourOverride = 12;
+            w.back.order = new int[]{0};
+            w.back.lite = i == 1;
+            w.tut = i == 0 ? 0 : 3;
             w.size(W, H);
             for (int n = 0; n < 60; n++) w.step(0.05);
             w.anim = 5 + i;
@@ -195,27 +190,10 @@ public class WallTest {
             w.draw(new Canvas(b));
             oc.drawBitmap(b, null, new android.graphics.RectF(i * PW, 0, (i + 1) * PW, PH), null);
             oc.drawText(cap[i], i * PW + PW / 2f, PH + 20, lb);
-            assertTrue("본 테마는 수집된다", i >= 3 || (w.themesSeen & (1 << (5 + i))) != 0);
         }
         save(out, "wall_extras.png");
         save(ShareCard.make(ctx, make(41)), "share_card.png");
 
-        assertTrue(WallBack.seasonTheme(new java.util.GregorianCalendar(2026, java.util.Calendar.DECEMBER, 12)) == WallBack.XMAS);
-        assertTrue(WallBack.seasonTheme(new java.util.GregorianCalendar(2026, java.util.Calendar.JULY, 1)) == -1);
-    }
-
-    /** 사진 흉내: 노을 진 바다 */
-    private void fakePhoto(File f) throws Exception {
-        Bitmap b = Bitmap.createBitmap(900, 1600, Bitmap.Config.ARGB_8888);
-        Canvas c = new Canvas(b);
-        Paint p = new Paint();
-        p.setShader(new android.graphics.LinearGradient(0, 0, 0, 900, 0xFF2B3A73, 0xFFF0A070, android.graphics.Shader.TileMode.CLAMP));
-        c.drawRect(0, 0, 900, 900, p);
-        p.setShader(new android.graphics.LinearGradient(0, 900, 0, 1600, 0xFF1D5A80, 0xFF0B2740, android.graphics.Shader.TileMode.CLAMP));
-        c.drawRect(0, 900, 900, 1600, p);
-        p.setShader(null); p.setColor(0xFFFFE0A0);
-        c.drawCircle(600, 820, 70, p);
-        try (FileOutputStream o = new FileOutputStream(f)) { b.compress(Bitmap.CompressFormat.JPEG, 90, o); }
     }
 
     private void save(Bitmap b, String name) throws Exception {

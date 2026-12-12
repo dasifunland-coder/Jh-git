@@ -20,9 +20,9 @@ import java.util.Random;
 public class ResetTest {
     private static void progress(GameState s) {
         s.rnd = new Random(7);
-        s.stage = 120; s.bestStage = 130; s.level = 240; s.topLevel = 240; s.gold = 1e9; s.atkUp = 50;
+        s.stage = 120; s.bestStage = 130; s.level = 240; s.topLevel = 240; s.gold = 1e9;
         s.souls = 40; s.soulsTotal = 90; s.rebirths = 3; s.elix = "3,2,1";
-        s.pixel = false; s.sound = true; s.roam = false;
+        s.haptic = false; s.sound = true; s.roam = false;
         s.update(0.5);
     }
 
@@ -42,7 +42,7 @@ public class ResetTest {
             if (java.util.Arrays.asList(GameState.KEEP_ON_RESET).contains(k)) continue;
             assertEquals(k, fresh.get(k), got.get(k));
         }
-        assertFalse(s.pixel); assertTrue(s.sound); assertFalse(s.roam);
+        assertFalse(s.haptic); assertTrue(s.sound); assertFalse(s.roam);
         assertFalse(s.ready);
         s.update(0.05);
         assertEquals(1, s.stage); assertEquals(1, s.level);
@@ -66,6 +66,6 @@ public class ResetTest {
         assertEquals("0", Game.prefs(c).getString("soulsTotal", "?"));
         assertEquals(2, Game.prefs(c).getInt("wallBand", 1));
         assertEquals(33f, Game.prefs(c).getFloat("px", -1), 0.01);
-        assertEquals("false", Game.prefs(c).getString("pixel", "?"));
+        assertEquals("false", Game.prefs(c).getString("haptic", "?"));
     }
 }

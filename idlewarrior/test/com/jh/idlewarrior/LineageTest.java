@@ -33,7 +33,7 @@ public class LineageTest {
     private GameState make(int stage) {
         GameState s = new GameState();
         s.rnd = new Random(11);
-        s.stage = stage; s.level = stage * 2; s.atkUp = stage * 2; s.hpUp = stage * 3;
+        s.stage = stage; s.level = stage * 2;
         s.topLevel = s.level; s.bestStage = stage;
         s.update(0.05);
         return s;

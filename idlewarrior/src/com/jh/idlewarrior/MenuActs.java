@@ -12,19 +12,6 @@ final class MenuActs {
 
     static String common(GameState s, int id) {
         switch (id) {
-            case MenuPanel.UP_ATK: return s.upgrade(0);
-            case MenuPanel.UP_HP: return s.upgrade(1);
-            case MenuPanel.UP_CRIT: return s.upgrade(2);
-            case MenuPanel.UP_SPD: return s.upgrade(3);
-            case MenuPanel.UP_CDMG: return s.upgrade(4);
-            case MenuPanel.UP_GOLD: return s.upgrade(5);
-            case MenuPanel.UP_REGEN: return s.upgrade(6);
-            case MenuPanel.BUYN:
-                s.buyN = s.buyN == 1 ? 10 : s.buyN == 10 ? 100 : s.buyN == 100 ? 0 : 1;
-                return "훈련을 한 번에 " + (s.buyN == 0 ? "살 수 있는 만큼" : s.buyN + "단계씩") + " 올려요";
-            case MenuPanel.PIXEL:
-                s.pixel = !s.pixel;
-                return s.pixel ? "도트 그래픽을 켰어요" : "원래 그림으로 돌아왔어요";
             case MenuPanel.POT_BUY: return s.buyPotions(10);
             case MenuPanel.POT_KEEP: return s.cyclePot(0);
             case MenuPanel.POT_AT: return s.cyclePot(1);

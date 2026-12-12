@@ -7,7 +7,7 @@ import org.junit.Test;
 import java.util.HashMap;
 import java.util.Random;
 
-/** 기능 다이어트(v34): 옛 저장 환산, 엘릭서, 출석, 숨긴 탭·업적 */
+/** 기능 다이어트(v34·v35): 옛 저장 환산, 엘릭서, 출석, 숨긴 탭, 훈련 → 레벨 능력치 */
 public class DietTest {
     @Test
     public void oldSaveConverts() {
@@ -27,7 +27,7 @@ public class DietTest {
         assertEquals("펫 셋은 인형 카드 셋으로", 3, dolls);
         double ally = 150 * 5 + 150 * (1.16 + Math.pow(1.16, 2) + Math.pow(1.16, 3) + Math.pow(1.16, 4)) + 600 * 5;
         assertEquals(1000 + ally, s.gold, 1e-6);
-        assertEquals(1, s.diet);
+        assertEquals(GameState.DIET, s.diet);
         // 다시 저장하고 읽어도 또 바꾸지 않는다
         final HashMap<String, Object> out = new HashMap<>();
         s.save(new GameState.Sink() { @Override public void put(String k, String v) { out.put(k, v); } });
@@ -36,6 +36,26 @@ public class DietTest {
         t.load(out);
         assertEquals(15, t.souls);
         assertEquals(1000 + ally, t.gold, 1e-6);
+    }
+
+    /** v34 저장(diet=1): 훈련에 쓴 골드만 돌려주고 v34 환산은 다시 하지 않는다. 도트는 늘 켬 */
+    @Test
+    public void trainingRefund() {
+        HashMap<String, Object> in = new HashMap<>();
+        in.put("level", "40"); in.put("diet", "1"); in.put("gold", "0"); in.put("souls", "7"); in.put("rebirths", "2");
+        in.put("atkUp", "3"); in.put("critUp", "1"); in.put("pixel", "false");
+        GameState s = new GameState();
+        s.load(in);
+        assertEquals(10 * (1 + 1.13 + 1.13 * 1.13) + 60, s.gold, 1e-6);
+        assertEquals(7, s.souls);
+        assertEquals(0, s.dollOwned());
+        assertEquals(GameState.DIET, s.diet);
+        assertTrue(s.pixel);
+        // 레벨이 곧 힘: 레벨이 오르면 공격·체력·치명타가 오른다
+        GameState a = new GameState(), b = new GameState();
+        b.level = 60;
+        assertTrue(b.atk() > a.atk() * 10 && b.maxHp() > a.maxHp() * 10 && b.critChance() > a.critChance());
+        assertTrue(b.levelInfo().contains("레벨"));
     }
 
     @Test
@@ -101,7 +121,7 @@ public class DietTest {
         assertEquals(-1, s.tabNext());
         for (long d = 0; d < 60; d++) {
             s.qDay = d;
-            for (int q : s.quests()) assertFalse(GameState.achGone(Goals.Q_TYPE[q]));
+            for (int q : s.quests()) assertFalse(GameState.questGone(Goals.Q_TYPE[q]));
         }
     }
 }

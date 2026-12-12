@@ -19,7 +19,7 @@ import android.widget.TextView;
 public class MainActivity extends Activity {
     /** 바탕: 밤의 선술집 같은 어두운 나무색 */
     private static final int BG = 0xFF2A1C13;
-    private TextView status, overlayBtn, notiBtn, toggleBtn, pixelBtn;
+    private TextView status, overlayBtn, notiBtn, toggleBtn;
     private LinearLayout root;
     private Boolean pixel;   // 지금 화면에 적용된 그림 방식 (처음엔 아직 없음)
     private BattleView preview;
@@ -29,12 +29,12 @@ public class MainActivity extends Activity {
     private float d;
     // 라이브 배경화면판이면 '다른 앱 위에 표시' 대신 배경화면 설정·사진 고르기·메뉴 단추를 보여 준다
     private boolean wall;
-    private TextView photoBtn, plainBtn, bandBtn, lockBtn, widgetBtn, shareBtn, themeBtn, liteBtn;
-    private static final int PICK_PHOTO = 7;
+    private TextView bandBtn, lockBtn, widgetBtn, shareBtn, themeBtn, liteBtn;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        new java.io.File(getFilesDir(), "wall_photo.jpg").delete();   // 사진 배경은 다이어트 v35에서 뺌: 앱 안에 복사해 둔 사진을 지운다
         d = getResources().getDisplayMetrics().density;
         wall = WarriorWall.available(this);
         Game.channels(this);
@@ -94,15 +94,6 @@ public class MainActivity extends Activity {
             }
         });
         if (wall) {
-            photoBtn = button(root, Ui.BTN_MOSS);
-            photoBtn.setTextSize(14);
-            photoBtn.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    try {
-                        startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), PICK_PHOTO);
-                    } catch (RuntimeException e) { status.setText("사진을 고를 앱을 찾지 못했어요"); }
-                }
-            });
             shareBtn = button(root, Ui.BTN_GOLD);
             shareBtn.setText("📸 자랑하기 (내 전투 카드 공유)");
             shareBtn.setOnClickListener(new View.OnClickListener() {
@@ -115,14 +106,13 @@ public class MainActivity extends Activity {
             themeBtn.setTextSize(14);
             themeBtn.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
-                    // 자동(페이지마다) → 모은 테마를 하나씩 고정 → 다시 자동
+                    // 자동(페이지마다) → 지역을 하나씩 고정 → 다시 자동
                     android.content.SharedPreferences pr = Game.prefs(MainActivity.this);
-                    int seen = pr.getInt("themesSeen", 1), cur = pr.getInt("wallTheme", -1), next = -1;
-                    for (int i = cur + 1; i < WallBack.REGION.length; i++) if ((seen & (1 << i)) != 0) { next = i; break; }
+                    int cur = pr.getInt("wallTheme", -1), next = cur + 1 < WallBack.REGION.length ? cur + 1 : -1;
                     pr.edit().putInt("wallTheme", next).apply();
                     WarriorWall.photoGen++;
                     refresh();
-                    status.setText(next < 0 ? "페이지마다 다른 지역이 나와요 (철마다 행사 테마도 끼어들어요)" : "배경을 '" + WallBack.REGION[next] + "'으로 고정했어요");
+                    status.setText(next < 0 ? "페이지마다 다른 지역이 나와요" : "배경을 '" + WallBack.REGION[next] + "'으로 고정했어요");
                 }
             });
             liteBtn = button(root, Ui.BTN_MOSS);
@@ -168,33 +158,12 @@ public class MainActivity extends Activity {
                     status.setText("전장을 화면 " + WallScene.BAND_NAME[b] + "으로 옮겼어요. 아이콘이 적은 쪽을 고르세요");
                 }
             });
-            plainBtn = button(root, Ui.BTN_MOSS);
-            plainBtn.setTextSize(13);
-            plainBtn.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    new java.io.File(getFilesDir(), WallScene.PHOTO).delete();
-                    WarriorWall.photoGen++;
-                    refresh();
-                    status.setText("기본 들판 배경으로 돌아왔어요");
-                }
-            });
         }
 
-        pixelBtn = button(root, Ui.BTN_ARCANE);
-        pixelBtn.setTextSize(14);
-        pixelBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                GameState s = Game.state(MainActivity.this);
-                s.pixel = !s.pixel;
-                Game.save(MainActivity.this);
-                preview.invalidate();
-                refresh();
-            }
-        });
 
         TextView tip = text(wall ? "게임이 움직이는 배경화면이 돼요. 권한은 필요 없어요.\n"
                 + "전사는 배경화면 위에서 알아서 몬스터와 싸워요. 빈 곳을 톡 치면 가까운 몬스터를 베고, 싸움이 없을 땐 그쪽으로 달려가요. 위쪽 상태 막대를 누르면 메뉴가 열려요.\n"
-                + "홈 화면 페이지를 넘기면 전장도 옆으로 이어져요. 다른 앱을 쓰는 동안엔 멈추고, 돌아오면 그동안의 보상이 쌓여 있어요(최대 8시간)." : "전사는 화면 위에서 알아서 몬스터와 싸워요. 전사를 누르면 먹이기·훈련·장비 메뉴가 나오고, 끌어서 옮길 수도 있어요.\n"
+                + "홈 화면 페이지를 넘기면 전장도 옆으로 이어져요. 다른 앱을 쓰는 동안엔 멈추고, 돌아오면 그동안의 보상이 쌓여 있어요(최대 8시간)." : "전사는 화면 위에서 알아서 몬스터와 싸워요. 전사를 누르면 성장·장비·사냥 메뉴가 나오고, 끌어서 옮길 수도 있어요.\n"
                 + "몬스터 무리를 잡으면 보스가 나오고, 보스를 이기면 다음 스테이지로 가요. 화면을 꺼 둬도 최대 8시간치 보상이 쌓이고 스테이지도 올라가요.", 13, Ui.INK2, false);
         tip.setGravity(Gravity.CENTER);
         tip.setBackground(new Ui.Frame(Ui.PLAQUE, Ui.PARCH, dp(2)));
@@ -265,7 +234,6 @@ public class MainActivity extends Activity {
         notiBtn.setAlpha(notiOk() ? 0.5f : 1f);
         toggleBtn.setText(WarriorService.running ? "전사 숨기기" : "전사 화면에 불러내기");
         toggleBtn.setAlpha(overlay ? 1f : 0.5f);
-        pixelBtn.setText(s.pixel ? "도트 그래픽: 켜짐 (누르면 원래 그림)" : "도트 그래픽: 꺼짐 (누르면 도트로)");
         Ui.pixel = s.pixel;
         if (pixel == null || pixel != s.pixel) { pixel = s.pixel; redraw(root); }
         if (resetAskedAt == 0 || android.os.SystemClock.uptimeMillis() - resetAskedAt > 5000) resetBtn.setText("처음부터 다시 하기 (테스트용 초기화)");
@@ -274,7 +242,7 @@ public class MainActivity extends Activity {
 
     /** 만난 몬스터는 그림과 설명을, 아직 못 만난 몬스터는 그림자만 보여준다. */
     private void fillDex(GameState s) {
-        dexHead.setText("몬스터 도감 " + s.seenCount() + "/" + Goals.DEX_KEY.length + "   ·   업적 " + s.achDone() + "/" + s.achTotal());
+        dexHead.setText("몬스터 도감 " + s.seenCount() + "/" + Goals.DEX_KEY.length);
         dex.removeAllViews();
         for (int i = 0; i < Goals.DEX_KEY.length; i++) {
             int id = getResources().getIdentifier("m_" + Goals.DEX_KEY[i], "drawable", getPackageName());
@@ -309,7 +277,7 @@ public class MainActivity extends Activity {
         long now = android.os.SystemClock.uptimeMillis();
         if (now - resetAskedAt > 5000) {
             resetAskedAt = now;
-            resetBtn.setText("정말 처음부터 다시 할까요? 레벨·영혼석·엘릭서·업적·도감이 모두 지워져요(설정·사진 배경은 남아요).\n한 번 더 누르면 초기화합니다");
+            resetBtn.setText("정말 처음부터 다시 할까요? 레벨·영혼석·엘릭서·도감이 모두 지워져요(설정·사진 배경은 남아요).\n한 번 더 누르면 초기화합니다");
             return;
         }
         resetAskedAt = 0;
@@ -353,58 +321,17 @@ public class MainActivity extends Activity {
         overlayBtn.setAlpha(set ? 0.6f : 1f);
         if (!set && !s.hasPending()) status.setText("처음이세요? 위 미리보기처럼 전사가 내 배경화면에서 싸워요.\n아래 금색 단추 하나만 누르면 시작돼요!");
         android.content.SharedPreferences pr = Game.prefs(this);
-        int seen = pr.getInt("themesSeen", 1), fixed = pr.getInt("wallTheme", -1);
-        themeBtn.setText("🎨 배경 테마: " + (fixed < 0 ? "자동 (페이지마다)" : WallBack.REGION_ICON[fixed] + " " + WallBack.REGION[fixed]) + "  ·  수집 " + Integer.bitCount(seen) + "/" + WallBack.REGION.length);
+        int fixed = pr.getInt("wallTheme", -1);
+        if (fixed >= WallBack.REGION.length) fixed = -1;   // 옛 계절 테마
+        themeBtn.setText("🎨 배경 테마: " + (fixed < 0 ? "자동 (페이지마다)" : WallBack.REGION_ICON[fixed] + " " + WallBack.REGION[fixed]));
         liteBtn.setText(pr.getBoolean("liteGfx", false) ? "🔋 절전 그래픽: 늘 켬 (누르면 자동)" : "🔋 절전 그래픽: 자동 (절전 모드·발열 때만)");
         notiBtn.setText(notiOk() ? "② 알림: 허용됨 ✓" : "② 알림 허용하기");
         notiBtn.setAlpha(notiOk() ? 0.5f : 1f);
-        toggleBtn.setText("메뉴 열기 (훈련·장비·사냥)");
-        boolean has = new java.io.File(getFilesDir(), WallScene.PHOTO).exists();
-        photoBtn.setText(has ? "배경 사진 바꾸기" : "배경 사진 고르기 (지금은 기본 들판)");
-        plainBtn.setVisibility(has ? View.VISIBLE : View.GONE);
-        plainBtn.setText("사진 빼고 기본 들판으로");
+        toggleBtn.setText("메뉴 열기 (성장·장비·사냥)");
         bandBtn.setText("전장 높이: 화면 " + WallScene.BAND_NAME[Game.prefs(this).getInt("wallBand", 1)] + " (누르면 바꾸기)");
-        pixelBtn.setText(s.pixel ? "도트 그래픽: 켜짐 (누르면 원래 그림)" : "도트 그래픽: 꺼짐 (누르면 도트로)");
         Ui.pixel = s.pixel;
         if (pixel == null || pixel != s.pixel) { pixel = s.pixel; redraw(root); }
         if (resetAskedAt == 0 || android.os.SystemClock.uptimeMillis() - resetAskedAt > 5000) resetBtn.setText("처음부터 다시 하기 (테스트용 초기화)");
-    }
-
-    @Override
-    protected void onActivityResult(int code, int result, Intent data) {
-        super.onActivityResult(code, result, data);
-        if (code != PICK_PHOTO || result != RESULT_OK || data == null || data.getData() == null) return;
-        // 고른 사진을 앱 안에 줄여서 복사해 둔다 (원본 접근 권한이 사라져도 계속 쓰게)
-        try (java.io.InputStream in = getContentResolver().openInputStream(data.getData())) {
-            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
-            byte[] buf = readAll(in);
-            o.inJustDecodeBounds = true;
-            android.graphics.BitmapFactory.decodeByteArray(buf, 0, buf.length, o);
-            int sample = 1;
-            while (Math.max(o.outWidth, o.outHeight) / (sample * 2) >= 2400) sample *= 2;
-            o = new android.graphics.BitmapFactory.Options();
-            o.inSampleSize = sample;
-            android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeByteArray(buf, 0, buf.length, o);
-            if (b == null) throw new java.io.IOException("not an image");
-            try (java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(getFilesDir(), WallScene.PHOTO))) {
-                b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, out);
-            }
-            b.recycle();
-            WarriorWall.photoGen++;
-            refresh();
-            status.setText("배경 사진을 바꿨어요!");
-        } catch (Exception e) {
-            refresh();
-            status.setText("사진을 읽지 못했어요");
-        }
-    }
-
-    private static byte[] readAll(java.io.InputStream in) throws java.io.IOException {
-        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
-        byte[] b = new byte[16384];
-        int n;
-        while ((n = in.read(b)) > 0) bo.write(b, 0, n);
-        return bo.toByteArray();
     }
 
     private void font(TextView t) {

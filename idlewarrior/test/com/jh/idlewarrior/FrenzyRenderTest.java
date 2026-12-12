@@ -30,7 +30,7 @@ public class FrenzyRenderTest {
     private GameState make(int stage, int hunt) {
         GameState s = new GameState();
         s.rnd = new Random(9);
-        s.stage = stage; s.level = stage * 2; s.topLevel = s.level; s.bestStage = stage; s.atkUp = stage * 2; s.hpUp = stage * 3;
+        s.stage = stage; s.level = stage * 2; s.topLevel = s.level; s.bestStage = stage;
         s.job = 1; s.hunt = hunt;
         s.frenzyForce = 1;
         s.update(0);

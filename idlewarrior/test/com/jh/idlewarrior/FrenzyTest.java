@@ -14,7 +14,7 @@ public class FrenzyTest {
         GameState s = new GameState();
         s.rnd = new Random(seed);
         s.stage = stage; s.bestStage = stage; s.level = stage * 2; s.topLevel = s.level;
-        s.atkUp = stage * 2; s.hpUp = stage * 3; s.job = 1;
+        s.job = 1;
         return s;
     }
 

@@ -216,18 +216,15 @@ public class WarriorWall extends WallpaperService {
             android.content.SharedPreferences pr = Game.prefs(WarriorWall.this);
             scene.setBand(pr.getInt("wallBand", 1));
             scene.tut = pr.getInt("wallTut", 0);
-            scene.themesSeen = pr.getInt("themesSeen", 1);
             int fixed = pr.getInt("wallTheme", -1);
-            int season = WallBack.seasonTheme(java.util.Calendar.getInstance());
             if (fixed >= 0 && fixed < WallBack.REGION.length) scene.back.order = new int[]{fixed};
-            else if (season >= 0) scene.back.order = new int[]{season, 0, 1, 2, 3, 4};
             else scene.back.order = new int[]{0, 1, 2, 3, 4};
         }
 
         private void savePrefs() {
             if (!scene.dirty) return;
             scene.dirty = false;
-            Game.prefs(WarriorWall.this).edit().putInt("wallTut", scene.tut).putInt("themesSeen", scene.themesSeen).apply();
+            Game.prefs(WarriorWall.this).edit().putInt("wallTut", scene.tut).apply();
         }
 
         /** 절전 모드·발열이면 가볍게: 프레임을 줄이고 구름·날씨 알갱이를 뺀다. 앱에서 늘 가볍게로 고를 수도 있다 */
@@ -248,7 +245,7 @@ public class WarriorWall extends WallpaperService {
             long now = SystemClock.uptimeMillis();
             double dt = Math.min(0.2, (now - lastFrame) / 1000.0);
             lastFrame = now;
-            if (seenGen != photoGen) { seenGen = photoGen; scene.photoChanged(); loadPrefs(); }
+            if (seenGen != photoGen) { seenGen = photoGen; loadPrefs(); }
             if (active == this) {
                 phone(now);
                 power(now);

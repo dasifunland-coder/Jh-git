@@ -64,23 +64,22 @@ public class GameState {
 
     // 저장되는 값
     public long lastSeen;
-    public int level = 1, stage = 1, kills, atkUp, hpUp, critUp, spdUp;
+    public int level = 1, stage = 1, kills;
     public int wLv, wRar = -1, aLv, aRar = -1, cLv, cRar = -1;
     public long totalKills;
     public double gold, exp;
     public boolean boss;
     // 전직과 파티 (환생해도 남는다)
     public int job = -1, topLevel = 1;
-    // 추가 훈련과 장비 강화 (환생하면 초기화)
-    public int critDmgUp, goldUp, regenUp, enhW, enhA, enhC;
-    public int buyN = 1;          // 한 번에 살 훈련 횟수. 0이면 살 수 있는 만큼
+    // 장비 강화 (환생하면 초기화)
+    public int enhW, enhA, enhC;
     public boolean roam = true;
     public boolean sound;         // 효과음 (다른 앱 위에 떠 있으므로 기본은 꺼짐)
     public boolean haptic = true; // 진동 (강화·득템·보스 처치 손맛, 누를 때 톡)
-    // 업적·의뢰·도감용 기록
+    // 의뢰·도감용 기록
     public long bossKills, upgrades, itemsGot, stageUps;
     public double playSec;
-    public String achN = "", qBase = "", seen = "";
+    public String qBase = "", seen = "";
     public long qDay;
     public int qDone;
     public double holdAtk;        // 연달아 쓰러져 물러난 스테이지에서, 이만큼 강해질 때까지 보스에 도전하지 않는다   // 싸우는 사이사이 화면 안을 돌아다닌다
@@ -117,7 +116,7 @@ public class GameState {
             SFX_ENH_OK = 1 << 12, SFX_ENH_BIG = 1 << 13, SFX_ENH_FAIL = 1 << 14, SFX_ENH_BREAK = 1 << 15, SFX_WARD = 1 << 16,
             SFX_RARE = 1 << 17, SFX_EPIC = 1 << 18, SFX_LEGEND = 1 << 19, SFX_BOSS_WIN = 1 << 20;
     public transient int sfx;
-    public boolean pixel = true;   // 도트 그래픽 (끄면 원래 그림)
+    public boolean pixel = true;   // 도트 그래픽. 다이어트 v35부터 늘 켬(끄는 단추 없음, 옛 저장도 load에서 켬). 도트 그림이 없는 것만 원래 그림으로 그린다
     public transient double buffAtkUntil = -1, buffGoldUntil = -1, bossUntil = -1, bossLimit = 30;
     public transient int deathStreak, bossStreak;
     public int bossFails;
@@ -229,7 +228,7 @@ public class GameState {
         int prevBest = bestStage;
         addSouls(gain);
         rebirths++;
-        level = 1; stage = startStage(); kills = 0; atkUp = 0; hpUp = 0; critUp = 0; spdUp = 0; critDmgUp = 0; goldUp = 0; regenUp = 0; enhW = enhA = enhC = 0; holdAtk = 0;
+        level = 1; stage = startStage(); kills = 0; enhW = enhA = enhC = 0; holdAtk = 0;
         wLv = aLv = cLv = 0; wRar = aRar = cRar = -1; insW = insA = insC = 0;
         gold = 0; exp = 0; boss = false; dead = false;
         hp = maxHp();
@@ -244,9 +243,9 @@ public class GameState {
         return "환생 완료! 영혼석 +" + gain + "." + doll + (dashOn() ? " 스테이지 " + dashTo + "까지 질주!" : "");
     }
 
-    // ---------- 업적 · 의뢰 · 도감 ----------
+    // ---------- 의뢰 · 도감 ----------
 
-    /** 업적과 의뢰가 세는 값. 순서는 Goals.TYPE_KO 와 같다. */
+    /** 의뢰가 세는 값. 순서는 Goals.TYPE_KO 와 같다. */
     public long stat(int type) {
         switch (type) {
             case 0: return totalKills;
@@ -274,21 +273,8 @@ public class GameState {
         return b.toString();
     }
 
-    /** 기능 다이어트(v34)로 없앤 업적·의뢰 종류 (응원·펫·먹이) */
-    public static boolean achGone(int type) { return type == 6 || type == 9 || type == 10; }
-
-    /** 종류별로 이미 달성한 업적 수. */
-    public int achCount(int type) { return (int) csv(achN, Goals.ACH_GOAL.length)[type]; }
-
-    public int achTotal() { int n = 0; for (int t = 0; t < Goals.ACH_GOAL.length; t++) if (!achGone(t)) n += Goals.ACH_GOAL[t].length; return n; }
-    public int achDone() { long[] a = csv(achN, Goals.ACH_GOAL.length); int n = 0; for (int t = 0; t < a.length; t++) if (!achGone(t)) n += a[t]; return n; }
-
-    /** 다음 업적 한 줄: "이름 (진행/목표)". 다 깼으면 null. */
-    public String achNext(int type) {
-        int n = achCount(type);
-        if (n >= Goals.ACH_GOAL[type].length) return null;
-        return Goals.ACH_NAME[type][n] + "  " + Goals.TYPE_KO[type] + " " + fmt(stat(type)) + "/" + fmt(Goals.ACH_GOAL[type][n]);
-    }
+    /** 다이어트로 없앤 의뢰 종류 (훈련·응원·펫·먹이) */
+    public static boolean questGone(int type) { return type == 4 || type == 6 || type == 9 || type == 10; }
 
     /** 오늘의 의뢰 세 개의 번호 (날짜가 같으면 늘 같다). */
     public int[] quests() {
@@ -297,7 +283,7 @@ public class GameState {
         for (int i = 0; i < 3; i++) {
             for (int tries = 0; tries < 50; tries++) {
                 q[i] = r.nextInt(Goals.Q_TYPE.length);
-                boolean dup = achGone(Goals.Q_TYPE[q[i]]);
+                boolean dup = questGone(Goals.Q_TYPE[q[i]]);
                 for (int j = 0; j < i; j++) if (Goals.Q_TYPE[q[j]] == Goals.Q_TYPE[q[i]]) dup = true;
                 if (!dup) break;
             }
@@ -318,7 +304,7 @@ public class GameState {
                 + questProgress(slot) + "/" + Goals.Q_GOAL[q];
     }
 
-    /** 날짜가 바뀌면 의뢰를 새로 받고, 달성한 업적·의뢰의 보상을 준다. 1초에 한 번쯤 부른다. */
+    /** 날짜가 바뀌면 의뢰를 새로 받고, 끝낸 의뢰의 보상을 준다. 1초에 한 번쯤 부른다. */
     private void goals(long now) {
         long day = (now + 9 * 3600000L) / 86400000L;   // 한국 시간 자정 기준
         if (day != qDay) {
@@ -336,23 +322,7 @@ public class GameState {
             pop("의뢰 완료! +" + fmt(g) + "G", 0xFF7CE0FF, WX, true);
             if (qDone == 7) { addSouls(1); pop("오늘의 의뢰 완수! 영혼석 +1", 0xFFFFE14D, WX, true); }
         }
-        long[] n = csv(achN, Goals.ACH_GOAL.length);
-        boolean changed = false;
-        for (int t = 0; t < n.length; t++) {
-            // 한 번에 하나씩만 터뜨려서 오래 한 사람도 팝업이 줄줄이 쏟아지지 않게 한다
-            if (!achGone(t) && n[t] < Goals.ACH_GOAL[t].length && stat(t) >= Goals.ACH_GOAL[t][(int) n[t]]) {
-                String name = Goals.ACH_NAME[t][(int) n[t]];
-                n[t]++; changed = true;
-                double g = goldAt(bestStage) * 40 * soulMult();
-                gold += g;
-                if (ready && !changed2) { sfx |= SFX_GOAL; pop("업적: " + name, 0xFFFFE14D, WX, true); fx("fx_glitter", WX, GROUND - 40, 60, 0.7, false, false); }
-                changed2 = true;
-            }
-        }
-        changed2 = false;
-        if (changed) achN = csv(n);
     }
-    private transient boolean changed2;
 
     private void see(String key) { if (("," + seen + ",").indexOf("," + key + ",") < 0) seen = seen.isEmpty() ? key : seen + "," + key; }
     public boolean hasSeen(String key) { return ("," + seen + ",").indexOf("," + key + ",") >= 0; }
@@ -422,8 +392,23 @@ public class GameState {
     /** 기본 보정: 예전 배부름(공격 +20%)·사기(보상 +20%)를 늘 켜진 기본값으로 녹였다 (v34 기능 다이어트, 진행 속도는 그대로) */
     static double BASE_POW = 1.2, BASE_LOOT = 1.2;
 
-    /** 레벨이 오를수록 능력치가 3%씩 곱으로 붙는다. */
-    double levelMult() { return Math.pow(1.03, level - 1); }
+    // ---------- 레벨 능력치 (다이어트 v35: 골드 훈련을 없애고 레벨로 옮김) ----------
+    // 리니지처럼 힘은 레벨과 장비 강화에서 나온다. 예전 훈련(공격·체력 2단계/레벨 + 25단계마다 ×1.25)과 비슷한 곡선.
+    static double LV_ATK = 8, LV_HP = 60, LV_G = 1.045;
+
+    /** 레벨이 오를수록 능력치가 곱으로 붙는다. */
+    double levelMult() { return Math.pow(LV_G, level - 1); }
+    /** 레벨이 주는 치명타 확률(%) · 공격속도 단계(3%씩) · 치명 피해(2%씩) */
+    int lvCrit() { return Math.min(45, level / 2); }
+    int lvSpd() { return Math.min(SPD_MAX, level / 2); }
+    int lvCdmg() { return Math.min(150, level * 5 / 4); }
+
+    /** 성장 탭에 보일 한 줄 */
+    public String levelInfo() {
+        return "레벨이 오를 때마다 공격 +" + (int) LV_ATK + " · 체력 +" + (int) LV_HP + ", 모든 능력치 ×" + LV_G + "\n지금: 치명타 " + Math.round(critChance() * 100)
+                + "% · 공격속도 +" + 3 * lvSpd() + "% · 치명 피해 " + Math.round(critMult() * 100) + "%" + (enhA > 0 ? " · 갑옷 강화로 1초마다 체력 " + String.format(java.util.Locale.US, "%.2f", 0.1 * enhA) + "% 회복" : "")
+                + (lvCrit() < 45 || lvSpd() < SPD_MAX ? "\n(치명타·공격속도는 레벨 " + 2 * Math.max(45, SPD_MAX) + "까지 올라요)" : "");
+    }
 
     public double atk() {
         double a = rawAtk();
@@ -432,63 +417,26 @@ public class GameState {
     }
 
     double rawAtk() {
-        return (10 + 3 * (level - 1) + 4 * atkUp) * milestone(atkUp) * levelMult() * (1 + gear(0)) * (1 + 0.5 * gear(2)) * BASE_POW
+        return (10 + LV_ATK * (level - 1)) * levelMult() * (1 + gear(0)) * (1 + 0.5 * gear(2)) * BASE_POW
                 * soulMult() * permAtk() * jobAtk() * linAtk() * buffAtk() * (time < berserkUntil ? 1.8 : 1) * (time < buffAtkUntil ? 2 : 1);
     }
 
     public double maxHp() {
-        return (120 + 20 * (level - 1) + 30 * hpUp) * milestone(hpUp) * levelMult() * (1 + gear(1)) * (1 + 0.5 * gear(2)) * soulMult() * jobHp() * permHp() * linHp();
+        return (120 + LV_HP * (level - 1)) * levelMult() * (1 + gear(1)) * (1 + 0.5 * gear(2)) * soulMult() * jobHp() * permHp() * linHp();
     }
 
-    public double critChance() { return 0.05 + 0.01 * critUp + (job == 3 ? 0.02 * tier() : 0) + 0.005 * elix(2) + linCrit(); }
+    public double critChance() { return 0.05 + 0.01 * lvCrit() + (job == 3 ? 0.02 * tier() : 0) + 0.005 * elix(2) + linCrit(); }
 
     public static final int SPD_MAX = 30;
 
-    /** 한 번 휘두르는 데 걸리는 시간(초). 공격속도 훈련 한 번에 3%씩 빨라진다. */
-    public double atkInterval() { return 0.5 / (1 + 0.03 * spdUp) / jobSpeed() / (1 + 0.01 * Math.min(25, elix(2))) / linSpd() / buffSpd(); }
+    /** 한 번 휘두르는 데 걸리는 시간(초). 레벨 2마다 3%씩 빨라진다(레벨 60까지). */
+    public double atkInterval() { return 0.5 / (1 + 0.03 * lvSpd()) / jobSpeed() / (1 + 0.01 * Math.min(25, elix(2))) / linSpd() / buffSpd(); }
 
     /** 1초에 휘두르는 횟수. */
     public double atkSpeed() { return 1 / atkInterval(); }
 
-    // ---------- 훈련 ----------
-    // 방치형 게임에서 흔히 쓰는 짜임새를 따른다: 값은 조금씩, 비용은 곱으로 오르고,
-    // 25단계마다 큰 보너스(마일스톤)가 붙으며, 한 번에 1·10·100·최대치를 살 수 있다.
-
-    public static final String[] UP = {"공격", "체력", "치명타", "속도", "치명 피해", "골드", "회복"};
-    static final int[] UP_MAX = {0, 0, 45, SPD_MAX, 150, 0, 60};          // 0이면 끝이 없다
-    static final double[] UP_BASE = {10, 10, 60, 80, 100, 50, 40}, UP_GROW = {1.13, 1.13, 1.3, 1.25, 1.12, 1.15, 1.15};
-    public static final int MILESTONE = 25;
-
-    /** 공격·체력 훈련은 25단계마다 그 능력치가 1.25배가 된다. */
-    public static double milestone(int lv) { return Math.pow(1.25, lv / MILESTONE); }
-
-    public int upLv(int k) {
-        switch (k) { case 0: return atkUp; case 1: return hpUp; case 2: return critUp; case 3: return spdUp; case 4: return critDmgUp; case 5: return goldUp; default: return regenUp; }
-    }
-
-    private void setUp(int k, int v) {
-        switch (k) { case 0: atkUp = v; break; case 1: hpUp = v; break; case 2: critUp = v; break; case 3: spdUp = v; break; case 4: critDmgUp = v; break; case 5: goldUp = v; break; default: regenUp = v; }
-    }
-
-    public boolean upMaxed(int k) { return UP_MAX[k] > 0 && upLv(k) >= UP_MAX[k]; }
-
-    public double upCost(int kind) { return UP_BASE[kind] * Math.pow(UP_GROW[kind], upLv(kind)); }
-
-    /** 지금 효과를 한 줄로. */
-    public String upInfo(int k) {
-        switch (k) {
-            case 0: return "공격력 +" + 4 * atkUp + (atkUp >= MILESTONE ? " ×" + String.format(java.util.Locale.US, "%.2f", milestone(atkUp)) : "") + " · " + (atkUp / MILESTONE + 1) * MILESTONE + "단계에 ×1.25";
-            case 1: return "체력 +" + 30 * hpUp + (hpUp >= MILESTONE ? " ×" + String.format(java.util.Locale.US, "%.2f", milestone(hpUp)) : "") + " · " + (hpUp / MILESTONE + 1) * MILESTONE + "단계에 ×1.25";
-            case 2: return "치명타 확률 " + Math.round(critChance() * 100) + "%";
-            case 3: return "공격속도 +" + 3 * spdUp + "%";
-            case 4: return "치명타 피해 " + Math.round(critMult() * 100) + "%";
-            case 5: return "골드 획득 +" + 2 * goldUp + "%";
-            default: return "1초마다 체력 " + String.format(java.util.Locale.US, "%.2f", 0.05 * regenUp) + "% 회복";
-        }
-    }
-
-    public double critMult() { return 2 + 0.02 * critDmgUp + 0.1 * elix(2); }
-    public double goldMult() { return (1 + 0.02 * goldUp) * (1 + 0.08 * elix(4)) * linGold(); }
+    public double critMult() { return 2 + 0.02 * lvCdmg() + 0.1 * elix(2); }
+    public double goldMult() { return (1 + 0.08 * elix(4)) * linGold(); }
 
     // ---------- 장비 강화 ----------
     // 칸(무기·갑옷·장신구)에 붙는 강화라서 더 좋은 장비로 바뀌어도 강화는 남는다.
@@ -521,7 +469,9 @@ public class GameState {
         return (slot == 0 ? itemBonus(wLv, wRar) : slot == 1 ? itemBonus(aLv, aRar) : itemBonus(cLv, cRar)) * enhMult(enh(slot));
     }
 
-    static double enhMult(int e) { return 1 + 0.1 * e + 0.15 * Math.max(0, e - SAFE_ENH); }
+    /** 강화 한 단계의 힘. 다이어트 v35에서 훈련 몫 일부를 강화로 옮겨 ENH_K배 */
+    static double ENH_K = 1.3;
+    static double enhMult(int e) { return 1 + ENH_K * (0.1 * e + 0.15 * Math.max(0, e - SAFE_ENH)); }
 
     private void setEnh(int slot, int v) { if (slot == 0) enhW = v; else if (slot == 1) enhA = v; else enhC = v; }
 
@@ -814,7 +764,7 @@ public class GameState {
             return;
         }
         if (time - comboAt > 2.5) combo = 0;
-        if (regenUp > 0) hp = Math.min(maxHp(), hp + maxHp() * 0.0005 * regenUp * dt);
+        if (enhA > 0) hp = Math.min(maxHp(), hp + maxHp() * 0.001 * enhA * dt);
 
         checkTabs();
         potionTick(dt);
@@ -1383,10 +1333,6 @@ public class GameState {
         else for (int i = 1; i < TIER_LV.length; i++) if (topLevel < TIER_LV[i]) { cand((TIER_LV[i] - topLevel) / 10.0, "레벨 " + TIER_LV[i] + "까지 " + (TIER_LV[i] - topLevel) + " 남음 → " + JOB_TIER[i + 1] + " 승급"); break; }
         for (int i = 0; i < SKILL_LV.length; i++) if (level < SKILL_LV[i]) { cand((SKILL_LV[i] - level) / 10.0, "레벨 " + SKILL_LV[i] + "까지 " + (SKILL_LV[i] - level) + " 남음 → 기술 「" + SKILL[i] + "」"); break; }
         if (bestStage < REBIRTH_STAGE) cand((REBIRTH_STAGE - bestStage) / 12.0, "스테이지 " + REBIRTH_STAGE + "까지 " + (REBIRTH_STAGE - bestStage) + " 남음 → 환생 해금");
-        for (int k = 0; k < 2; k++) {
-            int n = MILESTONE - upLv(k) % MILESTONE;
-            cand(0.15 + n / 20.0, UP[k] + " 훈련 " + n + "번 더 → " + UP[k] + " ×1.25");
-        }
         int gate = ((stage - 1) / STAGES_PER_ZONE + 1) * STAGES_PER_ZONE;
         cand(0.25 + (gate - stage) / 6.0, (gate == stage ? "이번 지역 보스를 잡으면" : "지역 보스까지 " + (gate - stage) + " 스테이지") + " → 장비 확정 + 새 지역");
         return goalText;
@@ -1413,22 +1359,6 @@ public class GameState {
     }
 
     // ---------- 행동 ----------
-
-    public String upgrade(int kind) {
-        if (upMaxed(kind)) return UP[kind] + " 훈련은 최대예요!";
-        if (gold < upCost(kind)) return "골드가 부족해요 (" + fmt(upCost(kind)) + "G 필요)";
-        int want = buyN == 0 ? 1000 : buyN, done = 0, before = upLv(kind);
-        while (done < want && !upMaxed(kind) && gold >= upCost(kind)) {
-            gold -= upCost(kind);
-            setUp(kind, upLv(kind) + 1);
-            done++;
-        }
-        upgrades += done;
-        if (kind == 1) hp = Math.min(maxHp(), hp + 30 * done);
-        boolean mile = kind <= 1 && upLv(kind) / MILESTONE > before / MILESTONE;
-        if (mile && ready) { flashAt = time; sfx |= SFX_LEVEL; pop(UP[kind] + " " + upLv(kind) / MILESTONE * MILESTONE + "단계! ×1.25", 0xFFFFE14D, WX, true); }
-        return UP[kind] + " 훈련 +" + done + (mile ? " · 마일스톤 달성, ×1.25!" : "") + " · " + upInfo(kind);
-    }
 
     /** 손에 든 무기 그림 (장비가 없으면 null). */
     public String weaponKey() { return itemArt(0); }
@@ -1473,7 +1403,7 @@ public class GameState {
     public static boolean tabGone(int i) { return i == 1 || i == 4 || i == 5; }
     /** 탭이 열릴 때 한 줄 안내 */
     public static final String[] TAB_HELP = {
-            "골드가 모이면 훈련을 눌러 키워요. 레벨 " + JOB_LV + "에 직업을 골라요",
+            "레벨이 오르면 저절로 세져요. 기술을 배우고, 레벨 " + JOB_LV + "에 직업을 골라요",
             "",
             "주운 장비를 강화해요. 스테이지 " + REBIRTH_STAGE + "부터는 환생하고 영혼석으로 엘릭서를 마셔요",
             "사냥터와 물약·귀환을 정해요. 2시간마다 필드 보스, 오늘의 의뢰와 사냥 일지도 여기에",
@@ -1547,7 +1477,7 @@ public class GameState {
         if (tabsOpen == TABS_ALL) return null;
         for (int i : TAB_ORDER) if (tabIsNew(i)) return "새 메뉴 「" + TAB[i] + "」이(가) 열렸어요! 눌러 보세요 ✦";
         int nx = tabNext();
-        if (tabsOpen == 1) return "전사는 알아서 싸워요. 골드가 모이면 훈련으로 키워 주세요\n다음 메뉴 「" + TAB[nx] + "」은(는) " + tabWhen(nx) + "에 열려요";
+        if (tabsOpen == 1) return "전사는 알아서 싸우고 레벨이 오르면 세져요. 골드는 장비 강화에 써요\n다음 메뉴 「" + TAB[nx] + "」은(는) " + tabWhen(nx) + "에 열려요";
         return nx < 0 ? null : "다음 메뉴 「" + TAB[nx] + "」은(는) " + tabWhen(nx) + "에 열려요";
     }
 
@@ -1936,7 +1866,7 @@ public class GameState {
 
     /** 처음부터 다시: 이 객체를 새로 만든 것과 같게 되돌린다 (설정은 남김).
      *  배경화면 엔진·떠 있는 창·메뉴가 모두 같은 객체를 들고 있으므로, 새 객체로 바꾸지 않고 그 자리에서 지운다. */
-    public static final String[] KEEP_ON_RESET = {"roam", "sound", "haptic", "pixel", "potKeep", "potAt", "backAt",
+    public static final String[] KEEP_ON_RESET = {"roam", "sound", "haptic", "potKeep", "potAt", "backAt",
             "chatOn", "scrollMode", "hardEnh", "autoHaste", "autoBrave", "dark", "mkAsk",
             // 함께하기: 이름·혈맹과 이번 주 공성 기록은 서버에도 있으므로 처음부터 다시 해도 이어 간다
             "nick", "clan", "clanName", "netWeek", "netPts", "netSent", "netTier", "netPct"};
@@ -1992,7 +1922,9 @@ public class GameState {
             if (soulsTotal < souls) soulsTotal = souls;   // 유물이 생기기 전 저장: 그때까지 모은 영혼석이 곧 전부
             elixA = null; polyA = null; dollA = null;
             // 기능 다이어트(v34) 전 저장: 유물에 쓴 영혼석은 돌려주고, 펫은 그 수만큼 인형 카드로, 동료 파티에 쓴 골드는 돌려준다
-            if (in.get("diet") == null && in.get("level") != null) {
+            Object dv = in.get("diet");
+            int dietWas = dv == null ? 0 : Integer.parseInt(dv.toString());
+            if (dietWas < 1 && in.get("level") != null) {
                 Object rl = in.get("relics");
                 souls += relicRefund(rl == null ? "" : rl.toString());
                 for (int k = Math.min(rebirths, 16); k > 0; k--) gainDoll(0, false);
@@ -2004,6 +1936,10 @@ public class GameState {
                     for (int l = 1; l < lv; l++) gold += allyCost[i] * Math.pow(1.16, l);
                 }
             }
+            // 2차 다이어트(v35) 전 저장: 골드 훈련은 레벨 능력치로 옮겼으니 훈련에 쓴 골드를 돌려준다
+            if (dietWas < 2 && in.get("level") != null) gold += trainRefund(in);
+            diet = DIET;
+            pixel = true;
         } catch (IllegalAccessException e) {
             throw new RuntimeException(e);
         }
@@ -2094,7 +2030,21 @@ public class GameState {
     /** 마지막으로 출석한 날(한국 시간 자정 기준 날 번호)과 이어서 출석한 날 수 */
     public long attendDay;
     /** 1이면 기능 다이어트 뒤 저장 (옛 저장을 한 번만 바꾸려고) */
-    public int diet = 1;
+    public int diet = DIET;
+    static final int DIET = 2;
+
+    /** 옛 훈련 7종에 쓴 골드 합 (값 = 기본 × 증가율^단계) */
+    static double trainRefund(java.util.Map<String, ?> in) {
+        String[] key = {"atkUp", "hpUp", "critUp", "spdUp", "critDmgUp", "goldUp", "regenUp"};
+        double[] base = {10, 10, 60, 80, 100, 50, 40}, grow = {1.13, 1.13, 1.3, 1.25, 1.12, 1.15, 1.15};
+        double g = 0;
+        for (int k = 0; k < key.length; k++) {
+            Object v = in.get(key[k]);
+            int n = v == null ? 0 : (int) Double.parseDouble(v.toString());
+            if (n > 0) g += base[k] * (Math.pow(grow[k], n) - 1) / (grow[k] - 1);
+        }
+        return g;
+    }
     public int attendN;
 
     /** 하루 첫 접속이면 출석 보상: 수호 주문서 1장과 물약 20개, 7일째마다 부활 주문서 1장과 10분 골드 ×2. 받았으면 문구, 아니면 null */

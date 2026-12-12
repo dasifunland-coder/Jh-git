@@ -13,14 +13,14 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** 전사를 눌렀을 때 뜨는 카드. 상태, 돌봄, 훈련, 장비를 보여준다. */
+/** 전사를 눌렀을 때 뜨는 카드. 상태, 성장, 장비, 사냥 등을 보여준다. */
 public class MenuPanel extends LinearLayout {
     public interface Host {
         void act(int id);
         void close();
     }
 
-    public static final int UP_ATK = 2, UP_HP = 3, UP_CRIT = 4, REBIRTH = 5, UP_SPD = 6, ROAM = 7, SOUND = 8, HAPTIC = 39, PIXEL = 34, FIELD = 35, UP_CDMG = 30, UP_GOLD = 31, UP_REGEN = 32, BUYN = 33, ENH0 = 40, JOB0 = 10,
+    public static final int REBIRTH = 5, ROAM = 7, SOUND = 8, HAPTIC = 39, FIELD = 35, ENH0 = 40, JOB0 = 10,
             ELIX0 = 60,
             HUNT0 = 100, POT_BUY = 110, POT_KEEP = 111, POT_AT = 112, BACK_AT = 113,
             NET_B0 = 120, NET_NICK = 123, NET_A = 124, NET_B = 125, NET_C = 126,
@@ -36,17 +36,15 @@ public class MenuPanel extends LinearLayout {
     private final float d;
     private final TextView title, gold, stats, care, msg;
     private final TextView rebirthBtn, rebirthInfo, roamBtn;
-    private final TextView[] upBtn = new TextView[7], enhBtn = new TextView[3], item = new TextView[3];
+    private final TextView[] enhBtn = new TextView[3], item = new TextView[3];
     private final ImageView[] icon = new ImageView[3], skill = new ImageView[GameState.SKILL.length];
     private final LinearLayout[] page = new LinearLayout[TABS];
     private final TextView[] elixBtn = new TextView[GameState.ELIX.length];
     private TextView elixInfo, dexInfo;
     private int lastElix;
     private final TextView[] tab = new TextView[TABS], huntBtn = new TextView[GameState.HUNT.length], jobBtn = new TextView[4];
-    private static final int[] UP_ID = {UP_ATK, UP_HP, UP_CRIT, UP_SPD, UP_CDMG, UP_GOLD, UP_REGEN};
-    private TextView buyBtn, upInfo, enhHead, fbInfo, huntInfo, potInfo, potBuyBtn, potKeepBtn, potAtBtn, backAtBtn;
-    private int lastUp;
-    private TextView jobInfo, soundBtn, hapticBtn, pixBtn, fieldBtn, goal, achHead, achList;
+    private TextView lvInfo, enhHead, fbInfo, huntInfo, potInfo, potBuyBtn, potKeepBtn, potAtBtn, backAtBtn;
+    private TextView jobInfo, soundBtn, hapticBtn, fieldBtn, goal;
     private final TextView[] quest = new TextView[3];
     private final TextView[] skillLabel = new TextView[GameState.SKILL.length];
     // 설명 창: 기술 그림을 누르면 무엇인지 보여 준다
@@ -138,20 +136,10 @@ public class MenuPanel extends LinearLayout {
         for (int i = 0; i < TABS; i++) addView(page[i], top(6));
         LinearLayout pg = page[0];
 
-        pg.addView(section("훈련 (누르고 있으면 계속 · 공격과 체력은 25단계마다 ×1.25)"), top(2));
-        LinearLayout r2 = row(), r2b = row();
-        String[] upIcon = {"i_atk", "i_hp", "i_crit", "i_spd", "fx_crit", "i_gold", "fx_heal"};
-        for (int i = 0; i < 7; i++) {
-            upBtn[i] = button(i < 4 ? r2 : r2b, UP_ID[i], Ui.BTN_STEEL);
-            iconTop(upBtn[i], upIcon[i]);
-            holdRepeat(upBtn[i], UP_ID[i]);
-        }
-        buyBtn = button(r2b, BUYN, Ui.BTN);
-        pg.addView(r2, top(4));
-        pg.addView(r2b, top(6));
-        upInfo = label(11, Ui.INK2, false);
-        upInfo.setMinLines(2);
-        pg.addView(upInfo, top(4));
+        pg.addView(section("레벨 능력치 (훈련 없이 레벨이 곧 힘이에요)"), top(2));
+        lvInfo = label(11, Ui.INK2, false);
+        lvInfo.setMinLines(2);
+        pg.addView(lvInfo, top(4));
 
         pg.addView(section("기술 (레벨이 오르면 배우고, 알아서 써요)"), top(10));
         LinearLayout rs = row();
@@ -269,13 +257,6 @@ public class MenuPanel extends LinearLayout {
         hapticBtn = button(rsnd, HAPTIC, Ui.BTN_MOSS);
         hapticBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
         page[2].addView(rsnd, top(6));
-        LinearLayout rpx = row();
-        TextView pl = label(12, Ui.MUTED, true);
-        pl.setText("도트 그래픽 (전투 화면·메뉴·글자)");
-        rpx.addView(pl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 2.2f));
-        pixBtn = button(rpx, PIXEL, Ui.BTN_ARCANE);
-        pixBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
-        page[2].addView(rpx, top(6));
         LinearLayout rdk = row();
         TextView dkl = label(12, Ui.MUTED, true);
         dkl.setText("어두운 중세 색감 · 채팅창");
@@ -359,11 +340,6 @@ public class MenuPanel extends LinearLayout {
             quest[i].setPadding(dp(10), dp(8), dp(10), dp(8));
             pg.addView(quest[i], top(4));
         }
-        achHead = section("");
-        pg.addView(achHead, top(10));
-        achList = label(11, Ui.INK2, false);
-        achList.setLineSpacing(dp(2), 1f);
-        pg.addView(achList, top(2));
         buildNet(c);
         buildMarket(c);
 
@@ -463,12 +439,7 @@ public class MenuPanel extends LinearLayout {
         if (m == null && helpTab >= 0) m = "「" + GameState.TAB[helpTab] + "」 " + GameState.TAB_HELP[helpTab];
         if (m == null) m = s.tabTip();
         msg.setText(m != null ? m : "열심히 싸우는 중이에요 ⚔️");
-        for (int i = 0; i < 7; i++) {
-            upBtn[i].setText(s.upMaxed(i) ? GameState.UP[i] + "\n최대" : GameState.UP[i] + " " + s.upLv(i) + "\n" + GameState.fmt(s.upCost(i)) + " G");
-            upBtn[i].setAlpha(!s.upMaxed(i) && s.gold >= s.upCost(i) ? 1f : 0.45f);
-        }
-        buyBtn.setText("한 번에\n" + (s.buyN == 0 ? "최대" : "×" + s.buyN));
-        upInfo.setText(GameState.UP[lastUp] + ": " + s.upInfo(lastUp));
+        lvInfo.setText(s.levelInfo());
         for (int i = 0; i < 3; i++) {
             enhBtn[i].setText(s.itemRarity(i) < 0 ? "강화" : (s.enhRisky(i) ? "⚠ 강화 +" : "강화 +") + (s.enh(i) + 1) + "\n" + GameState.fmt(s.enhCost(i)) + "G " + Math.round(s.enhRate(i) * 100) + "%");
             enhBtn[i].setTextColor(s.enhRisky(i) ? 0xFF8A1F10 : Ui.INK);
@@ -508,8 +479,6 @@ public class MenuPanel extends LinearLayout {
         refreshMarket(s);
         fieldBtn.setText(s.field ? "전장 켬" : "전장 끔");
         fieldBtn.setAlpha(s.field ? 1f : 0.55f);
-        pixBtn.setText(s.pixel ? "도트 켬" : "도트 끔");
-        pixBtn.setAlpha(s.pixel ? 1f : 0.55f);
         soundBtn.setText(s.sound ? "효과음 켬" : "효과음 끔");
         soundBtn.setAlpha(s.sound ? 1f : 0.55f);
         hapticBtn.setText(s.haptic ? "진동 켬" : "진동 끔");
@@ -518,15 +487,8 @@ public class MenuPanel extends LinearLayout {
             quest[i].setText(s.questText(i));
             quest[i].setAlpha(s.questDone(i) ? 0.5f : 1f);
         }
-        achHead.setText("업적 " + s.achDone() + "/" + s.achTotal() + " (달성하면 골드)");
         dexInfo.setText("도감 · 몬스터 " + s.seenCount() + "/" + Goals.DEX_KEY.length + " (앱을 열면 볼 수 있어요)\n변신 " + s.polyOwned() + "/" + Lin.POLY.length
                 + " (종류마다 공격 +1%) · 인형 " + s.dollOwned() + "/" + Lin.DOLL.length + " (종류마다 체력 +1%) · 다 모으면 +5% 더");
-        StringBuilder ab = new StringBuilder();
-        for (int i = 0; i < Goals.ACH_GOAL.length; i++) {
-            String a = s.achNext(i);
-            if (a != null && !GameState.achGone(i)) ab.append(ab.length() > 0 ? "\n" : "").append("· ").append(a);
-        }
-        achList.setText(ab.length() > 0 ? ab : "모든 업적을 달성했어요!");
         roamBtn.setText(s.roam ? "돌아다니기 켬" : "돌아다니기 끔");
         roamBtn.setAlpha(s.roam ? 1f : 0.55f);
         for (int i = 0; i < skill.length; i++) {
@@ -681,7 +643,6 @@ public class MenuPanel extends LinearLayout {
                 if (a == MotionEvent.ACTION_DOWN && id < 0) return true;
                 if (a == MotionEvent.ACTION_DOWN) {
                     stopHold();
-                    for (int k = 0; k < UP_ID.length; k++) if (UP_ID[k] == id) lastUp = k;
                     if (id >= ELIX0 && id < ELIX0 + GameState.ELIX.length) lastElix = id - ELIX0;
                     host.act(id);
                     holdTask = new Runnable() {

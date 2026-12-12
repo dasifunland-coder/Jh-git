@@ -543,7 +543,7 @@ public class WarriorService extends Service implements MenuPanel.Host {
                 m = MenuActs.common(s, id);
                 if (m == MenuActs.NONE) return;
         }
-        // 강화 결과·득템은 그 자리에서 소리·진동을 낸다. 아니면 누름 진동 (누르고 있어서 반복되는 훈련은 처음 한 번만)
+        // 강화 결과·득템은 그 자리에서 소리·진동을 낸다. 아니면 누름 진동 (누르고 있어서 반복되는 엘릭서·강화는 처음 한 번만)
         if (!Sfx.flush(this, s, false) && !menu.repeating()) Game.vibrate(this, 20);
         Game.save(this);
         Game.clearIfFine(this);

@@ -19,8 +19,6 @@ public class BalanceSimTest {
         GameState.ATK_G = Double.parseDouble(env.getOrDefault("ATK_G", "" + GameState.ATK_G));
         GameState.HP_B = Double.parseDouble(env.getOrDefault("HP_B", "" + GameState.HP_B));
         GameState.ATK_B = Double.parseDouble(env.getOrDefault("ATK_B", "" + GameState.ATK_B));
-        if (env.containsKey("UPB")) { GameState.UP_BASE[0] = GameState.UP_BASE[1] = Double.parseDouble(env.get("UPB")); }
-        if (env.containsKey("UPG")) { GameState.UP_GROW[0] = GameState.UP_GROW[1] = Double.parseDouble(env.get("UPG")); }
         GameState.SOUL_PCT = Double.parseDouble(env.getOrDefault("SOUL_PCT", "" + GameState.SOUL_PCT));
         GameState.DASH_LV = Double.parseDouble(env.getOrDefault("DASH_LV", "" + GameState.DASH_LV));
         GameState.DASH_FRAC = Double.parseDouble(env.getOrDefault("DASH_FRAC", "" + GameState.DASH_FRAC));
@@ -30,6 +28,10 @@ public class BalanceSimTest {
         GameState.REB_G = Double.parseDouble(env.getOrDefault("REB_G", "" + GameState.REB_G));
         GameState.CARD_G = Double.parseDouble(env.getOrDefault("CARD_G", "" + GameState.CARD_G));
         GameState.WALL_STEP = Double.parseDouble(env.getOrDefault("WALL_STEP", "" + GameState.WALL_STEP));
+        GameState.LV_G = Double.parseDouble(env.getOrDefault("LV_G", "" + GameState.LV_G));
+        GameState.LV_ATK = Double.parseDouble(env.getOrDefault("LV_ATK", "" + GameState.LV_ATK));
+        GameState.LV_HP = Double.parseDouble(env.getOrDefault("LV_HP", "" + GameState.LV_HP));
+        GameState.ENH_K = Double.parseDouble(env.getOrDefault("ENH_K", "" + GameState.ENH_K));
         GameState.WALL_MAX = Double.parseDouble(env.getOrDefault("WALL_MAX", "" + GameState.WALL_MAX));
         if (env.containsKey("KPS")) GameState.KILLS_PER_STAGE = Integer.parseInt(env.get("KPS"));
         boolean lin = !"0".equals(env.get("LIN"));   // 리니지식 요소(변신·인형·사냥터·필드 보스·공성·각인)도 쓰는 사람
@@ -61,12 +63,6 @@ public class BalanceSimTest {
             if (t >= next) {
                 next = t + 30;
                 if (s.canJob() && s.job < 0) s.setJob(1);
-                for (int n = 0; n < 60; n++) {
-                    int best = -1; double bc = 1e300;
-                    for (int k : new int[]{0, 1, 3, 2, 4}) if (!s.upMaxed(k) && s.upCost(k) < bc) { bc = s.upCost(k); best = k; }
-                    if (best < 0 || s.gold < bc) break;
-                    s.upgrade(best);
-                }
                 for (int k = 0; k < 3; k++) if (s.itemRarity(k) >= 0 && s.enhCost(k) < s.gold * 0.3
                         && (!s.enhRisky(k) || !"0".equals(env.get("RISKY")) && (!lin || s.wards > 0 || s.enhCost(k) < s.gold * 0.05))) { riskyNs.setLong(s, 0); s.enhance(k); }
                 if (lin) linPlay(s, t, t - lastDeath > 300);
@@ -87,8 +83,8 @@ public class BalanceSimTest {
             if (s.bestStage > lastBest) {
                 lastBest = s.bestStage; bestAt = t;
                 for (int i = 0; i < mark.length; i++) if (markT[i] == 0 && lastBest >= mark[i]) markT[i] = t;
-                if (lastBest % 5 == 1 || lastBest <= 6) sb.append(String.format("t=%6.1fmin best=%3d lv=%3d deaths=%d bossFails=%d rebirths=%d souls=%d%n",
-                        t / 60, lastBest, s.level, deaths, s.bossFails, s.rebirths, s.souls));
+                if (lastBest % 5 == 1 || lastBest <= 6) sb.append(String.format("t=%6.1fmin best=%3d lv=%3d deaths=%d bossFails=%d rebirths=%d souls=%d enh=%d/%d/%d gold=%s%n",
+                        t / 60, lastBest, s.level, deaths, s.bossFails, s.rebirths, s.souls, s.enh(0), s.enh(1), s.enh(2), GameState.fmt(s.gold)));
             }
         }
         sb.append(String.format("END stage=%d best=%d lv=%d deaths=%d bossFails=%d rebirths=%d souls=%d%n", s.stage, s.bestStage, s.level, deaths, s.bossFails, s.rebirths, s.souls));

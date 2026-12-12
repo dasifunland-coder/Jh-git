@@ -2,7 +2,6 @@ package com.jh.idlewarrior;
 
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
@@ -12,7 +11,6 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.view.View;
 
-import java.io.File;
 import java.util.Random;
 
 /**
@@ -22,7 +20,6 @@ import java.util.Random;
  * 그림 그리기와 터치 판정만 하고, 매 프레임 호출·저장·화면 켜짐 처리는 WarriorWall이 한다. (테스트에서 그대로 그릴 수 있게 분리)
  */
 final class WallScene {
-    static final String PHOTO = "wall_photo.jpg";
     /** 톡 결과 */
     static final int TAP_NONE = 0, TAP_HIT = 1, TAP_MENU = 3, TAP_MOVE = 4;
 
@@ -44,7 +41,6 @@ final class WallScene {
     private float tapGoX, tapGoY;
     /** 몬스터가 튀어나오는 균열 자리 (전장 비율) */
     float[] spots;
-    private boolean photoTried;
     final WallBack back;
     /** 흐르는 시간(초): 구름·새·물결 */
     double anim;
@@ -118,7 +114,6 @@ final class WallScene {
         world();
         if (first) { spX = worldW / 2; spY = (lo() + hi()) / 2; }
         clampSpot();
-        photoTried = false;
     }
 
     /** 홈 화면 페이지 위치. step이 0이거나 1이면 페이지가 하나뿐이다. */
@@ -149,8 +144,6 @@ final class WallScene {
 
     float camX() { return xOff * (worldW - w); }
 
-    /** 사진을 바꿨으면 다시 읽는다 */
-    void photoChanged() { photoTried = false; }
 
     // ---------- 매 프레임 ----------
 
@@ -249,7 +242,6 @@ final class WallScene {
 
     void draw(Canvas c) {
         float cx = camX();
-        if (!photoTried) loadPhoto();
         // 톡 베기·강타 때 배경까지 살짝 흔들린다
         float sh = (float) Math.max(0, 1 - (s.time - s.shakeAt) / 0.18) * 3 * d;
         c.save();
@@ -274,15 +266,12 @@ final class WallScene {
             if (s.chatOn) battle.chatBox(c, s, w * 0.05f, Math.min(h - 110 * d, spY + 64 * su), w * 0.9f, 11.5f * d, 4);
             coach(c);
         }
-        // 테마 수집: 한 번 보인 테마를 적어 둔다 (서비스가 저장)
-        int bit = 1 << back.themeNow();
-        if ((themesSeen & bit) == 0) { themesSeen |= bit; dirty = true; }
     }
 
     // ---------- 처음 하는 사람 안내 (3단계) ----------
 
-    /** 안내 단계: 0 톡 베기, 1 메뉴 열기, 2 환생·페이지 넘기기 소개, 3 끝. themesSeen은 본 테마(비트). dirty면 서비스가 저장한다 */
-    int tut = 3, themesSeen = 1;
+    /** 안내 단계: 0 톡 베기, 1 메뉴 열기, 2 환생·페이지 넘기기 소개, 3 끝. dirty면 서비스가 저장한다 */
+    int tut = 3;
     boolean dirty;
     private double tutAt = -1;
 
@@ -293,7 +282,7 @@ final class WallScene {
         if (tut >= 3) return;
         if (tut == 0 && s.tapHits >= 3) { tut = 1; dirty = true; }
         if (tut == 2) { if (tutAt < 0) tutAt = anim; if (anim - tutAt > 9) { tut = 3; dirty = true; return; } }
-        String[] msg = {"👆 몬스터를 톡! 쳐서 베어 보세요  (" + Math.min(3, s.tapHits) + "/3)", "👆 맨 위 나무 막대를 누르면 훈련·장비 메뉴가 열려요",
+        String[] msg = {"👆 몬스터를 톡! 쳐서 베어 보세요  (" + Math.min(3, s.tapHits) + "/3)", "👆 맨 위 나무 막대를 누르면 성장·장비 메뉴가 열려요",
                 "👉 홈 화면을 옆으로 넘기면 다른 지역이 나와요. 스테이지 30부터는 환생으로 영구히 강해져요!"};
         String m = msg[tut];
         p.setTypeface(s.pixel ? Game.pixelFont(ctx, true) : android.graphics.Typeface.DEFAULT_BOLD);
@@ -322,31 +311,7 @@ final class WallScene {
     }
 
     /** 지금 보는 페이지의 지역 (페이지 사이면 소수점) */
-    float region() { return back.hasPhoto() ? 0 : paged ? xOff * (pages - 1) : regionNow; }
-
-    private void loadPhoto() {
-        photoTried = true;
-        back.setPhoto(null);
-        File f = new File(ctx.getFilesDir(), PHOTO);
-        if (!f.exists() || w == 0) return;
-        BitmapFactory.Options o = new BitmapFactory.Options();
-        o.inJustDecodeBounds = true;
-        BitmapFactory.decodeFile(f.getPath(), o);
-        if (o.outWidth <= 0) return;
-        int sample = 1;
-        while (o.outHeight / (sample * 2) >= h && o.outWidth / (sample * 2) >= w) sample *= 2;
-        o = new BitmapFactory.Options();
-        o.inSampleSize = sample;
-        Bitmap b = BitmapFactory.decodeFile(f.getPath(), o);
-        if (b == null) return;
-        // 화면 높이에 맞추고, 페이지를 넘길 때 조금 밀리도록 화면보다 넓게 자른다
-        float wantW = paged ? w * 1.25f : w;
-        float k = Math.max(h / (float) b.getHeight(), wantW / b.getWidth());
-        int bw = Math.round(b.getWidth() * k), bh = Math.round(b.getHeight() * k);
-        Bitmap sc = Bitmap.createScaledBitmap(b, bw, bh, true);
-        if (sc != b) b.recycle();
-        back.setPhoto(sc);
-    }
+    float region() { return paged ? xOff * (pages - 1) : regionNow; }
 
     /** 톡 친 자리에 퍼지는 물결 (맞혔으면 금빛으로 크게) */
     private void ripples(Canvas c, float cx) {
@@ -372,7 +337,7 @@ final class WallScene {
         if (k < 0 || k >= 1) return;
         float al = k < 0.15f ? k / 0.15f : k > 0.7f ? (1 - k) / 0.3f : 1;
         int th = back.themeNow();
-        String name = WallBack.REGION_ICON[th] + " " + WallBack.REGION[th] + (th < WallBack.BASE_N ? " 지대" : "");
+        String name = WallBack.REGION_ICON[th] + " " + WallBack.REGION[th] + " 지대";
         p.setTextAlign(Paint.Align.CENTER);
         p.setTextSize(17 * d);
         p.setTypeface(s.pixel ? Game.pixelFont(ctx, true) : android.graphics.Typeface.DEFAULT_BOLD);
