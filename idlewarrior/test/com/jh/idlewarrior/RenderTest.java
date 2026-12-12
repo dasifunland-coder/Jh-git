@@ -87,6 +87,17 @@ public class RenderTest {
         }
         save(dotB, "pixel.png");
 
+        // 걷는 모습: 이동 중인 장면을 시간만 바꿔 세 장
+        Bitmap wkB = Bitmap.createBitmap(CW * 3, CH, Bitmap.Config.ARGB_8888);
+        Canvas wkC = new Canvas(wkB);
+        wkC.drawColor(0xFFDCE8F2);
+        for (int i = 0; i < 3; i++) {
+            GameState tv = make(55, false, 3.0 + i * 0.2);
+            tv.travel = true; tv.mons.clear();
+            cell(wkC, ctx, tv, i, 0);
+        }
+        save(wkB, "walk.png");
+
         // 무기 아이콘을 손에 쥔 모습 점검: 등급 4 x 종류 8, 가만히 선 자세와 휘두르는 자세
         Bitmap wb = Bitmap.createBitmap(CW * 8, CH * 8, Bitmap.Config.ARGB_8888);
         Canvas wc = new Canvas(wb);

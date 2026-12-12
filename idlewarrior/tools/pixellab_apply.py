@@ -13,8 +13,7 @@ def clean():
         k = os.path.basename(f)[3:-4]
         m = re.match(r'(w|c\d\d|a\d)_(body|weapon|face_\w+|idle|atk_\d+|walk_\d+)$', k)
         if m: gone = m.group(1) + '_idle' in have
-        elif k.startswith('mb_'): gone = True
-        elif k.startswith('m_'): gone = k not in have
+        elif k.startswith(('m_', 'mb_')): gone = k not in have
         elif k.startswith('fx_'): gone = re.sub(r'_[fl]_\d+$', '', k) in have and k not in have
         else: gone = False
         if gone: os.remove(f); n += 1

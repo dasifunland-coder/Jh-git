@@ -33,8 +33,12 @@ def jobs():
         k = os.path.basename(f)[2:-4]
         if re.search(r'_(a|h)$', k): continue
         out.append(('m_' + k, f, 128 if k in boss else 64, False))
+        if k not in boss: out.append(('mb_' + k, f, 128, False))   # 스테이지 보스로 크게 나올 때 쓰는 큰 판
     looks = ['w'] + ['c%d%d' % (j, t) for j in range(4) for t in range(1, 5)] + ['a0', 'a1', 'a2']
     for l in looks: out.append((l + '_idle', [R + l + '_body.png', R + l + '_face_normal.png', R + l + '_weapon.png'], 64 if l[0] == 'a' else 96, False))
+    for l in looks:   # 시무룩한 모습과 쓰러진 모습 (동료는 쓰러졌을 때도 시무룩한 얼굴을 쓴다)
+        for face in ('sad',) if l[0] == 'a' else ('sad', 'dead'):
+            out.append((l + '_' + face, [R + l + '_body.png', R + l + '_face_' + face + '.png', R + l + '_weapon.png'], 64 if l[0] == 'a' else 96, False))
     for f in sorted(glob.glob(R + 'p_*.png')): out.append((os.path.basename(f)[:-4], f, 40, False))
     for pat in ('i_*.png', 's_*.png', 'it_*.png', 'c[0-3][1-4]_icon.png', 'a[0-2]_icon.png'):
         for f in sorted(glob.glob(R + pat)): out.append((os.path.basename(f)[:-4], f, 32, False))

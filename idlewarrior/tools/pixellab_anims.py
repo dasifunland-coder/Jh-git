@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """픽셀랩으로 받은 정지 그림(gen/pixellab_full/)을 첫 장면으로 삼아 공격 동작 프레임을 만든다.
 결과는 gen/pixellab_full/anim/<이름>_atk_<번호>.png. 이미 받은 것은 건너뛴다.
-사용: python3 tools/pixellab_anims.py chars|monsters|이름,이름… [--floor 남길 잔액(USD)]"""
+사용: python3 tools/pixellab_anims.py chars|walk|monsters|이름,이름… [--floor 남길 잔액(USD)]"""
 import base64, glob, json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pixellab_stills import call, balance, zone_bosses, OUT
@@ -11,6 +11,7 @@ SLASH = 'raises the weapon high and strikes it down in front in a big overhead s
 CHAR = {'a0': 'draws the bow, shoots an arrow forward, then lowers the bow',
         'a1': 'thrusts the magic staff forward casting a spell, then returns to the starting pose',
         'a2': 'raises the staff up high praying to cast a healing spell, then returns to the starting pose'}
+WALK = 'walking forward, side view walk cycle, legs stepping'
 MON = 'leans back then lunges forward to bite and strike, attack, then returns to the starting pose'
 
 def jobs(what):
@@ -19,6 +20,10 @@ def jobs(what):
         for f in sorted(glob.glob(OUT + '*_idle.png')):
             l = os.path.basename(f)[:-9]
             out.append((l, f, CHAR.get(l, SLASH), 8 if l[0] != 'a' else 6))
+    if what == 'walk':
+        for f in sorted(glob.glob(OUT + '*_idle.png')):
+            out.append((os.path.basename(f)[:-9] + '_walk', f, WALK, 6))
+        return [j for j in out if not os.path.exists(ANIM + j[0] + '_0.png')]
     if what in ('monsters', 'all'):
         for f in sorted(glob.glob(OUT + 'm_*.png')):
             out.append((os.path.basename(f)[:-4], f, MON, 4))
@@ -26,7 +31,8 @@ def jobs(what):
         for n in what.split(','):
             f = OUT + (n + '_idle.png' if os.path.exists(OUT + n + '_idle.png') else n + '.png')
             out.append((n, f, CHAR.get(n, MON if n.startswith('m_') else SLASH), 4 if n.startswith('m_') else 8))
-    return [j for j in out if not os.path.exists(ANIM + j[0] + '_atk_0.png')]
+    out = [(n + '_atk', f, a, c) for n, f, a, c in out]
+    return [j for j in out if not os.path.exists(ANIM + j[0] + '_0.png')]
 
 def post(name, src, action, n):
     body = {'first_frame': {'type': 'base64', 'base64': base64.b64encode(open(src, 'rb').read()).decode(), 'format': 'png'},
@@ -59,7 +65,7 @@ if __name__ == '__main__':
             del run[i]
             imgs = (jj.get('last_response') or {}).get('images') or []
             for k, im in enumerate(imgs):
-                open(ANIM + '%s_atk_%d.png' % (name, k), 'wb').write(base64.b64decode(im['base64'].split(',')[-1]))
+                open(ANIM + '%s_%d.png' % (name, k), 'wb').write(base64.b64decode(im['base64'].split(',')[-1]))
             done += 1
             print(name, jj.get('status'), len(imgs), 'frames', jj.get('usage'), flush=True)
     print('done', done, 'balance', balance(), flush=True)
