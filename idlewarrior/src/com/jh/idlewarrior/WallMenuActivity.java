@@ -72,7 +72,13 @@ public class WallMenuActivity extends Activity implements MenuPanel.Host {
                 m = s.roam ? "이제 배경화면을 돌아다니며 싸워요" : "이제 한자리에서 싸워요";
                 break;
             case MenuPanel.SOUND:
-                m = "배경화면판은 소리를 내지 않아요";
+                s.sound = !s.sound;
+                if (s.sound) Sfx.load(this);
+                m = s.sound ? "효과음을 켰어요. 강화·득템·보스 처치 때 소리가 나요 (톡 칠 땐 타격음도). 폰이 무음·진동이면 조용해요" : "효과음을 껐어요";
+                break;
+            case MenuPanel.HAPTIC:
+                s.haptic = !s.haptic;
+                m = s.haptic ? "진동을 켰어요 (강화·득템·보스 처치 때 손맛)" : "진동을 껐어요";
                 break;
             case MenuPanel.FIELD:
             case MenuPanel.SCOUT:
@@ -93,7 +99,8 @@ public class WallMenuActivity extends Activity implements MenuPanel.Host {
                 m = MenuActs.common(s, id);
                 if (m == MenuActs.NONE) return;
         }
-        if (!menu.repeating()) Game.vibrate(this, 20);
+        // 강화 결과·득템은 그 자리에서 소리·진동을 낸다. 아니면 누름 진동
+        if (!Sfx.flush(this, s, false) && !menu.repeating()) Game.vibrate(this, 20);
         Ui.pixel = s.pixel;
         Game.save(this);
         Game.clearIfFine(this);

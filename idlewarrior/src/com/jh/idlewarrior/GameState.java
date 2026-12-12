@@ -79,6 +79,7 @@ public class GameState {
     public int buyN = 1;          // 한 번에 살 훈련 횟수. 0이면 살 수 있는 만큼
     public boolean roam = true;
     public boolean sound;         // 효과음 (다른 앱 위에 떠 있으므로 기본은 꺼짐)
+    public boolean haptic = true; // 진동 (강화·득템·보스 처치 손맛, 누를 때 톡)
     // 업적·의뢰·도감용 기록
     public long bossKills, upgrades, feeds, cheers, itemsGot, stageUps;
     public double playSec;
@@ -132,7 +133,10 @@ public class GameState {
     public transient int fever, swing;
     // 이동: 남은 몬스터를 정리하면(travelWanted) 새 자리로 걸어간다(travel). 창을 옮기는 일은 서비스가 한다.
     public static final int SFX_HIT = 1, SFX_CRIT = 2, SFX_KILL = 4, SFX_COIN = 8, SFX_LEVEL = 16, SFX_SKILL = 32, SFX_BOSS = 64,
-            SFX_FEVER = 128, SFX_DOWN = 256, SFX_SLAM = 512, SFX_GOAL = 1024, SFX_SHOT = 2048;
+            SFX_FEVER = 128, SFX_DOWN = 256, SFX_SLAM = 512, SFX_GOAL = 1024, SFX_SHOT = 2048,
+            // 손맛: 강화 결과·득템 등급·보스 처치 (Sfx가 소리와 진동을 함께 낸다)
+            SFX_ENH_OK = 1 << 12, SFX_ENH_BIG = 1 << 13, SFX_ENH_FAIL = 1 << 14, SFX_ENH_BREAK = 1 << 15, SFX_WARD = 1 << 16,
+            SFX_RARE = 1 << 17, SFX_EPIC = 1 << 18, SFX_LEGEND = 1 << 19, SFX_BOSS_WIN = 1 << 20;
     public transient int sfx;
     // 깜짝 이벤트: 화면에 잠깐 나타나고, 톡 건드리면 보상을 준다
     public static class Ev {
@@ -671,9 +675,9 @@ public class GameState {
             setEnh(slot, enh(slot) + 1);
             int e = enh(slot);
             if (risky) enhPity = 0;
+            sfx |= e > SAFE_ENH ? SFX_ENH_BIG : SFX_ENH_OK;
             if (ready) {
                 fx("fx_glitter", WX, GROUND - 30, 56, 0.5, false, false);
-                sfx |= SFX_GOAL;
                 if (e > SAFE_ENH) { flashAt = time; fx("fx_levelup", WX, GROUND - 34, 80, 0.9, true, false); pop(SLOT[slot] + " +" + e + "!", enhColor(e), WX, true); }
             }
             if (e >= 8) log(itemName(slot) + " +" + e + " 강화 성공!");
@@ -682,11 +686,13 @@ public class GameState {
         enhPity++;
         if (wards > 0) {
             wards--;
+            sfx |= SFX_WARD;
             if (ready) fx("fx_shock", WX, GROUND - 30, 50, 0.4, false, false);
             log(itemName(slot) + " +" + (enh(slot) + 1) + " 강화 실패 (수호 주문서가 막음)");
             return "강화 실패… 수호 주문서가 지켜 줬어요 (+" + enh(slot) + " 그대로 · 남은 주문서 " + wards + "장 · 다음 확률 +5%)";
         }
-        if (rnd.nextBoolean()) return "강화 실패… 다행히 +" + enh(slot) + " 그대로예요 (다음 확률 +5%)";
+        if (rnd.nextBoolean()) { sfx |= SFX_ENH_FAIL; return "강화 실패… 다행히 +" + enh(slot) + " 그대로예요 (다음 확률 +5%)"; }
+        sfx |= SFX_ENH_BREAK;
         int lost = enh(slot) - SAFE_ENH;
         log(itemName(slot) + " +" + (enh(slot) + 1) + " 강화 실패… +" + SAFE_ENH + "로 떨어짐");
         setEnh(slot, SAFE_ENH);
@@ -1248,6 +1254,7 @@ public class GameState {
         }
         totalKills++;
         sfx |= SFX_KILL | (m.boss || m.golden ? SFX_COIN : 0);
+        if (m.boss || m.fb) sfx |= SFX_BOSS_WIN;
         if (m.boss) { bossKills++; fx("fx_chest", (float) m.x, GROUND - 26, 70, 1.0, false, false); }
         if (m.golden) fx("fx_gem", (float) m.x, GROUND - 30, 34, 0.8, true, false);
         if (m.siege) { siegeWin(m); return; }
@@ -1371,7 +1378,8 @@ public class GameState {
         b.x = Math.max(12, Math.min(188, x)); b.dy = dyAt(b.x); b.rar = rar; b.born = time; b.name = name; b.sold = sold;
         beams.add(b);
         if (beams.size() > 4) beams.remove(0);
-        if (rar >= EPIC) { flashAt = time; sfx |= SFX_LEVEL; }
+        sfx |= rar >= LEGEND ? SFX_LEGEND : rar >= EPIC ? SFX_EPIC : SFX_RARE;
+        if (rar >= EPIC) flashAt = time;
         if (rar >= LEGEND) { shakeAt = time; hitStop = Math.max(hitStop, 0.25); }
     }
 
@@ -2470,7 +2478,7 @@ public class GameState {
 
     /** 처음부터 다시: 이 객체를 새로 만든 것과 같게 되돌린다 (설정은 남김).
      *  배경화면 엔진·떠 있는 창·메뉴가 모두 같은 객체를 들고 있으므로, 새 객체로 바꾸지 않고 그 자리에서 지운다. */
-    public static final String[] KEEP_ON_RESET = {"roam", "sound", "eventsOn", "pixel", "notiOn", "potKeep", "potAt", "backAt",
+    public static final String[] KEEP_ON_RESET = {"roam", "sound", "haptic", "eventsOn", "pixel", "notiOn", "potKeep", "potAt", "backAt",
             // 함께하기: 이름·혈맹과 이번 주 공성 기록은 서버에도 있으므로 처음부터 다시 해도 이어 간다
             "nick", "clan", "clanName", "netWeek", "netPts", "netSent", "netTier", "netPct"};
 

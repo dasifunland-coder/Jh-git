@@ -20,7 +20,7 @@ public class MenuPanel extends LinearLayout {
         void close();
     }
 
-    public static final int FEED = 0, CHEER = 1, UP_ATK = 2, UP_HP = 3, UP_CRIT = 4, REBIRTH = 5, UP_SPD = 6, ROAM = 7, SOUND = 8, EVT = 9, PIXEL = 34, FIELD = 35, SCOUT = 36, PHONE = 37, NOTI = 38, UP_CDMG = 30, UP_GOLD = 31, UP_REGEN = 32, BUYN = 33, ENH0 = 40, JOB0 = 10, ALLY0 = 20,
+    public static final int FEED = 0, CHEER = 1, UP_ATK = 2, UP_HP = 3, UP_CRIT = 4, REBIRTH = 5, UP_SPD = 6, ROAM = 7, SOUND = 8, EVT = 9, HAPTIC = 39, PIXEL = 34, FIELD = 35, SCOUT = 36, PHONE = 37, NOTI = 38, UP_CDMG = 30, UP_GOLD = 31, UP_REGEN = 32, BUYN = 33, ENH0 = 40, JOB0 = 10, ALLY0 = 20,
             RELIC_FIND = 59, RELIC0 = 60, TREE0 = 80, TREE_RESET = 95,
             HUNT0 = 100, POT_BUY = 110, POT_KEEP = 111, POT_AT = 112, BACK_AT = 113,
             NET_B0 = 120, NET_NICK = 123, NET_A = 124, NET_B = 125, NET_C = 126,
@@ -42,7 +42,7 @@ public class MenuPanel extends LinearLayout {
     private static final int[] UP_ID = {UP_ATK, UP_HP, UP_CRIT, UP_SPD, UP_CDMG, UP_GOLD, UP_REGEN};
     private TextView buyBtn, upInfo, enhHead, fbInfo, huntInfo, potInfo, potBuyBtn, potKeepBtn, potAtBtn, backAtBtn;
     private int lastUp;
-    private TextView jobInfo, allyInfo, soundBtn, evtBtn, pixBtn, fieldBtn, scoutBtn, goal, achHead, achList;
+    private TextView jobInfo, allyInfo, soundBtn, hapticBtn, evtBtn, pixBtn, fieldBtn, scoutBtn, goal, achHead, achList;
     private final TextView[] quest = new TextView[3];
     private TextView phoneBtn, notiBtn, deskInfo;
     private final TextView[] skillLabel = new TextView[GameState.SKILL.length];
@@ -254,10 +254,12 @@ public class MenuPanel extends LinearLayout {
         pg.addView(rins, top(4));
         LinearLayout rsnd = row();
         TextView sl = label(12, Ui.MUTED, true);
-        sl.setText("효과음 · 이벤트");
-        rsnd.addView(sl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.2f));
+        sl.setText("소리 · 진동 · 이벤트");
+        rsnd.addView(sl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.0f));
         soundBtn = button(rsnd, SOUND, Ui.BTN_MOSS);
         soundBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
+        hapticBtn = button(rsnd, HAPTIC, Ui.BTN_MOSS);
+        hapticBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
         evtBtn = button(rsnd, EVT, Ui.BTN);
         evtBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
         page[2].addView(rsnd, top(6));
@@ -290,7 +292,7 @@ public class MenuPanel extends LinearLayout {
         notiBtn = button(rph, NOTI, Ui.BTN);
         notiBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
         page[2].addView(rph, top(6));
-        if (wall) { notiBtn.setVisibility(GONE); soundBtn.setVisibility(GONE); }
+        if (wall) notiBtn.setVisibility(GONE);
         deskInfo = label(11, Ui.MUTED, false);
         page[2].addView(deskInfo, top(4));
 
@@ -554,10 +556,12 @@ public class MenuPanel extends LinearLayout {
                 + (IconScout.available(getContext()) || WarriorWall.available(getContext()) ? "" : "\n기본판은 아이콘 자리를 어림해 던전을 만들어요. 연동판은 앱 종류별 던전과 앱 연 횟수로 던전이 자라요"));
         pixBtn.setText(s.pixel ? "도트 켬" : "도트 끔");
         pixBtn.setAlpha(s.pixel ? 1f : 0.55f);
-        evtBtn.setText(s.eventsOn ? "깜짝 이벤트 켬" : "깜짝 이벤트 끔");
+        evtBtn.setText(s.eventsOn ? "이벤트 켬" : "이벤트 끔");
         evtBtn.setAlpha(s.eventsOn ? 1f : 0.55f);
         soundBtn.setText(s.sound ? "효과음 켬" : "효과음 끔");
         soundBtn.setAlpha(s.sound ? 1f : 0.55f);
+        hapticBtn.setText(s.haptic ? "진동 켬" : "진동 끔");
+        hapticBtn.setAlpha(s.haptic ? 1f : 0.55f);
         for (int i = 0; i < 3; i++) {
             quest[i].setText(s.questText(i));
             quest[i].setAlpha(s.questDone(i) ? 0.5f : 1f);

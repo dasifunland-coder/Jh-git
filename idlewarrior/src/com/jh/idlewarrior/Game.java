@@ -85,6 +85,7 @@ public final class Game {
     public static synchronized void catchUp(Context c) {
         GameState s = state(c);
         s.catchUp(System.currentTimeMillis());
+        s.sfx = 0;   // 안 보던 동안 생긴 소리 신호는 버린다 (돌아오자마자 한꺼번에 울리지 않게)
         int ev = s.events & (GameState.EV_HUNGRY | GameState.EV_BANK_FULL);
         s.events &= ~(GameState.EV_HUNGRY | GameState.EV_BANK_FULL);
         long now = GameState.wallNow(), id = GameState.fbId(now);
@@ -135,6 +136,9 @@ public final class Game {
     }
 
     static void vibrate(Context c, long ms) {
+        if (!state(c).haptic) return;   // 메뉴의 '진동 끔'
+        android.media.AudioManager am = c.getSystemService(android.media.AudioManager.class);
+        if (am != null && am.getRingerMode() == android.media.AudioManager.RINGER_MODE_SILENT) return;
         Vibrator v = c.getSystemService(Vibrator.class);
         if (v != null && v.hasVibrator()) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
     }

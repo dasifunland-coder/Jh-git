@@ -190,7 +190,6 @@ public class WarriorService extends Service implements MenuPanel.Host {
         if (view != null) try { wm.removeView(view); } catch (RuntimeException ignored) { }
         if (field != null) try { wm.removeView(field); } catch (RuntimeException ignored) { }
         s.fieldLive = false;
-        if (pool != null) { pool.release(); pool = null; }
         if (desk) { px = spX - fullW * GameState.WX / BattleView.W; py = spY - fullH * GameState.GROUND / BattleView.H; }
         Game.prefs(this).edit().putFloat("px", px).putFloat("py", py).putFloat("qx", qx).putFloat("qy", qy).apply();
         super.onDestroy();
@@ -305,11 +304,11 @@ public class WarriorService extends Service implements MenuPanel.Host {
         roam((float) dt);
         updateField(now);
         deskWorld(now);
-        playSounds(now);
+        boolean buzzed = playSounds(now);
 
         int ev = s.events;
         s.events = 0;
-        if ((ev & (GameState.EV_ITEM | GameState.EV_STAGE)) != 0) Game.vibrate(this, 30);
+        if (!buzzed && (ev & (GameState.EV_ITEM | GameState.EV_STAGE)) != 0) Game.vibrate(this, 30);
 
         if (now - lastSave > 10000) {
             lastSave = now;
@@ -488,50 +487,9 @@ public class WarriorService extends Service implements MenuPanel.Host {
 
     // ---------- 효과음 ----------
 
-    private android.media.SoundPool pool;
-    private final int[] snd = new int[14];
-    private long lastHitSound;
-    private static final String[] SND = {"s_hit1", "s_hit2", "s_hit3", "s_crit", "s_kill", "s_coin", "s_level", "s_skill", "s_boss",
-            "s_fever", "s_down", "s_slam", "s_goal", "s_shot"};
-
-    private void loadSounds() {
-        if (pool != null) return;
-        pool = new android.media.SoundPool.Builder().setMaxStreams(6)
-                .setAudioAttributes(new android.media.AudioAttributes.Builder()
-                        .setUsage(android.media.AudioAttributes.USAGE_GAME)
-                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-                .build();
-        for (int i = 0; i < SND.length; i++) {
-            int id = getResources().getIdentifier(SND[i], "raw", getPackageName());
-            snd[i] = id == 0 ? 0 : pool.load(this, id, 1);
-        }
-    }
-
-    private void play(int i, float vol) {
-        if (pool != null && snd[i] != 0) pool.play(snd[i], vol, vol, 1, 0, 0.92f + rnd.nextFloat() * 0.16f);
-    }
-
-    /** 전투에서 생긴 소리 신호를 한 프레임에 종류별로 한 번씩만 낸다. 메뉴를 볼 때나 꺼 두었을 때는 조용하다. */
-    private void playSounds(long now) {
-        int f = s.sfx;
-        s.sfx = 0;
-        if (!s.sound || f == 0) return;
-        loadSounds();
-        // 타격음은 너무 촘촘하면 시끄러우므로 0.11초에 한 번까지만
-        if ((f & (GameState.SFX_HIT | GameState.SFX_CRIT)) != 0 && now - lastHitSound > 110) {
-            lastHitSound = now;
-            if ((f & GameState.SFX_CRIT) != 0) play(3, 0.5f); else play(rnd.nextInt(3), 0.35f);
-        }
-        if ((f & GameState.SFX_KILL) != 0 && rnd.nextInt(3) == 0) play(4, 0.3f);
-        if ((f & GameState.SFX_COIN) != 0) play(5, 0.5f);
-        if ((f & GameState.SFX_LEVEL) != 0) play(6, 0.6f);
-        if ((f & GameState.SFX_SKILL) != 0) play(7, 0.5f);
-        if ((f & GameState.SFX_BOSS) != 0) play(8, 0.6f);
-        if ((f & GameState.SFX_FEVER) != 0) play(9, 0.6f);
-        if ((f & GameState.SFX_DOWN) != 0) play(10, 0.6f);
-        if ((f & GameState.SFX_SLAM) != 0) play(11, 0.45f);
-        if ((f & GameState.SFX_GOAL) != 0) play(12, 0.7f);
-        if ((f & GameState.SFX_SHOT) != 0 && rnd.nextInt(2) == 0) play(13, 0.25f);
+    /** 전투에서 생긴 소리·진동 신호를 낸다 (Sfx). 진동을 냈으면 true */
+    private boolean playSounds(long now) {
+        return Sfx.flush(this, s, false);
     }
 
     // ---------- 터치 ----------
@@ -637,7 +595,7 @@ public class WarriorService extends Service implements MenuPanel.Host {
                 break;
             case MenuPanel.SOUND:
                 s.sound = !s.sound;
-                if (s.sound) loadSounds();
+                if (s.sound) Sfx.load(this);
                 m = s.sound ? "효과음을 켰어요" : "효과음을 껐어요";
                 break;
             case MenuPanel.ROAM:
@@ -655,12 +613,16 @@ public class WarriorService extends Service implements MenuPanel.Host {
                     m = s.rebirth();
                 }
                 break;
+            case MenuPanel.HAPTIC:
+                s.haptic = !s.haptic;
+                m = s.haptic ? "진동을 켰어요 (강화·득템·보스 처치 때 손맛)" : "진동을 껐어요";
+                break;
             default:
                 m = MenuActs.common(s, id);
                 if (m == MenuActs.NONE) return;
         }
-        // 누르고 있어서 반복되는 훈련은 처음 한 번만 진동한다
-        if (!menu.repeating()) Game.vibrate(this, 20);
+        // 강화 결과·득템은 그 자리에서 소리·진동을 낸다. 아니면 누름 진동 (누르고 있어서 반복되는 훈련은 처음 한 번만)
+        if (!Sfx.flush(this, s, false) && !menu.repeating()) Game.vibrate(this, 20);
         Game.save(this);
         Game.clearIfFine(this);
         menu.refresh(s, m);

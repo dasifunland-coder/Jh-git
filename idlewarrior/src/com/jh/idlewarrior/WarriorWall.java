@@ -169,7 +169,7 @@ public class WarriorWall extends WallpaperService {
             int r = scene.tap(x, y);
             if (r == WallScene.TAP_MENU) { scene.menuOpened(); savePrefs(); openMenu(); }
             else if (r == WallScene.TAP_EVENT) Game.vibrate(WarriorWall.this, 30);
-            else if (r == WallScene.TAP_HIT) Game.vibrate(WarriorWall.this, 12);
+            else if (r == WallScene.TAP_HIT) { Sfx.tapped(); Game.vibrate(WarriorWall.this, 12); }
             if (r != WallScene.TAP_NONE) draw();
         }
 
@@ -284,6 +284,8 @@ public class WarriorWall extends WallpaperService {
                 phone(now);
                 power(now);
                 scene.step(dt);
+                // 보이는 동안만 소리·진동 (안 보이면 이 고리가 멈춰 있다). 잦은 타격음은 톡 친 직후에만
+                Sfx.flush(WarriorWall.this, s, true);
                 savePrefs();
                 int ev = s.events;
                 s.events = 0;
