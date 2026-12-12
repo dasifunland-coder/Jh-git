@@ -62,6 +62,7 @@ public class DeskFeatureTest {
         assertEquals(1.15, s.terrMult(), 1e-9);
         // 방치 보상이 영토만큼 늘어난다
         GameState a = new GameState(), b = new GameState();
+        a.rnd = new Random(21); b.rnd = new Random(21);   // 장비 뽑기(골드에 영향)가 같게: 영토 차이만 비교한다
         a.lastSeen = b.lastSeen = 1000;
         for (int i = 0; i < 5; i++) b.dun("x" + i, 0).st = 1;
         a.catchUp(1000 + 3600_000L);
