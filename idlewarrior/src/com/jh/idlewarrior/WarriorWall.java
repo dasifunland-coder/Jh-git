@@ -85,7 +85,9 @@ public class WarriorWall extends WallpaperService {
             super.onCreate(holder);
             s = Game.state(WarriorWall.this);
             scene = new WallScene(WarriorWall.this, s);
-            setTouchEventsEnabled(false);   // 톡은 런처가 onCommand로 알려 준다 (끌기·넘기기는 런처 몫)
+            // 톡은 두 길로 받는다: 런처가 알려 주는 onCommand(TAP)와, 직접 받는 터치(삼성 홈 화면은 TAP을 안 보내는 경우가 있다).
+            // 같은 톡이 두 번 처리되지 않게 0.35초 안의 두 번째는 버린다
+            setTouchEventsEnabled(true);
             setOffsetNotificationsEnabled(true);
             Game.channels(WarriorWall.this);
             Game.schedule(WarriorWall.this);
@@ -94,6 +96,7 @@ public class WarriorWall extends WallpaperService {
         @Override
         public void onSurfaceChanged(SurfaceHolder holder, int format, int width, int height) {
             super.onSurfaceChanged(holder, format, width, height);
+            scene.setBand(Game.prefs(WarriorWall.this).getInt("wallBand", 0));
             scene.size(width, height);
             scene.layout();
             draw();
@@ -124,15 +127,46 @@ public class WarriorWall extends WallpaperService {
             super.onDestroy();
         }
 
+        private float downX, downY;
+        private long downAt, lastTap;
+        private boolean downOk;
+
+        @Override
+        public void onTouchEvent(android.view.MotionEvent e) {
+            switch (e.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    downX = e.getX(); downY = e.getY(); downAt = SystemClock.uptimeMillis(); downOk = true;
+                    break;
+                case android.view.MotionEvent.ACTION_MOVE:
+                    // 페이지 넘기기·끌기는 톡이 아니다
+                    float slop = android.view.ViewConfiguration.get(WarriorWall.this).getScaledTouchSlop() * 1.5f;
+                    if (Math.hypot(e.getX() - downX, e.getY() - downY) > slop) downOk = false;
+                    break;
+                case android.view.MotionEvent.ACTION_UP:
+                    if (downOk && SystemClock.uptimeMillis() - downAt < 400) tapAt(downX, downY);
+                    downOk = false;
+                    break;
+                case android.view.MotionEvent.ACTION_CANCEL:
+                    downOk = false;
+                    break;
+            }
+            super.onTouchEvent(e);
+        }
+
+        private void tapAt(float x, float y) {
+            long now = SystemClock.uptimeMillis();
+            if (!running || now - lastTap < 350) return;
+            lastTap = now;
+            int r = scene.tap(x, y);
+            if (r == WallScene.TAP_MENU) openMenu();
+            else if (r == WallScene.TAP_EVENT) Game.vibrate(WarriorWall.this, 30);
+            else if (r == WallScene.TAP_HIT) Game.vibrate(WarriorWall.this, 12);
+            if (r != WallScene.TAP_NONE) draw();
+        }
+
         @Override
         public Bundle onCommand(String action, int x, int y, int z, Bundle extras, boolean resultRequested) {
-            if (WallpaperManager.COMMAND_TAP.equals(action) && running) {
-                int r = scene.tap(x, y);
-                if (r == WallScene.TAP_MENU) openMenu();
-                else if (r == WallScene.TAP_EVENT) Game.vibrate(WarriorWall.this, 30);
-                else if (r == WallScene.TAP_HIT) Game.vibrate(WarriorWall.this, 12);
-                if (r != WallScene.TAP_NONE) draw();
-            }
+            if (WallpaperManager.COMMAND_TAP.equals(action)) tapAt(x, y);
             return null;
         }
 
@@ -150,6 +184,7 @@ public class WarriorWall extends WallpaperService {
             s.recapMake(System.currentTimeMillis());
             if (!s.ready) s.update(0);
             phoneAt = 0;
+            scene.setBand(Game.prefs(WarriorWall.this).getInt("wallBand", 0));
             running = true;
             lastFrame = SystemClock.uptimeMillis();
             h.post(loop);
@@ -170,7 +205,7 @@ public class WarriorWall extends WallpaperService {
             long now = SystemClock.uptimeMillis();
             double dt = Math.min(0.2, (now - lastFrame) / 1000.0);
             lastFrame = now;
-            if (seenGen != photoGen) { seenGen = photoGen; scene.photoChanged(); }
+            if (seenGen != photoGen) { seenGen = photoGen; scene.photoChanged(); scene.setBand(Game.prefs(WarriorWall.this).getInt("wallBand", 0)); }
             if (active == this) {
                 phone(now);
                 scene.step(dt);

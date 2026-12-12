@@ -51,6 +51,21 @@ final class WallScene {
     private final Path far = new Path(), near = new Path();
     private final RectF r = new RectF();
     private float pillX, pillY, pillU;
+    /** 전장 높이: 0 위쪽(아이콘이 적은 하늘 자리, 기본), 1 가운데, 2 아래쪽. 앱에서 고른다 */
+    int band;
+    static final String[] BAND_NAME = {"위쪽", "가운데", "아래쪽"};
+    private static final float[] BAND_LO = {0.27f, 0.45f, 0.62f}, BAND_HI = {0.40f, 0.62f, 0.86f}, HORIZON = {0.20f, 0.37f, 0.44f};
+    float lo() { return h * BAND_LO[band]; }
+    float hi() { return h * BAND_HI[band]; }
+    private float hz() { return h * HORIZON[band]; }
+
+    /** 전장 높이를 바꾼다 (전사를 새 높이로 옮기고 균열·언덕을 다시 놓는다) */
+    void setBand(int b) {
+        b = Math.max(0, Math.min(2, b));
+        if (b == band) return;
+        band = b;
+        if (w > 0) { spY = (lo() + hi()) / 2; world(); clampSpot(); roaming = false; }
+    }
 
     WallScene(Context c, GameState state) {
         ctx = c;
@@ -80,7 +95,7 @@ final class WallScene {
         pillX = (w - BattleView.PILL_W * pillU) / 2;
         pillY = Math.max(h * 0.045f, 30 * d);
         world();
-        if (first) { spX = worldW / 2; spY = h * 0.66f; }
+        if (first) { spX = worldW / 2; spY = (lo() + hi()) / 2; }
         clampSpot();
         photo = null; photoTried = false;
     }
@@ -102,7 +117,7 @@ final class WallScene {
         Random sr = new Random(42);
         for (int i = 0; i < n; i++) {
             spots[i * 2] = (i + 0.3f + sr.nextFloat() * 0.4f) / n;
-            spots[i * 2 + 1] = 0.5f + sr.nextFloat() * 0.33f;
+            spots[i * 2 + 1] = BAND_LO[band] + 0.01f + sr.nextFloat() * (BAND_HI[band] - BAND_LO[band]);
         }
         buildHills();
     }
@@ -143,7 +158,7 @@ final class WallScene {
     private void clampSpot() {
         if (w == 0) return;
         spX = Math.max(70 * su, Math.min(worldW - 70 * su, spX));
-        spY = Math.max(h * 0.5f, Math.min(h * 0.86f, spY));
+        spY = Math.max(lo(), Math.min(hi(), spY));
     }
 
     /** 전사가 자리를 옮기려 하면 새 자리로 달려간다. 화면 밖에 있으면 지금 보는 화면 쪽으로 잘 돌아온다. */
@@ -156,12 +171,12 @@ final class WallScene {
                 boolean seen = spX > cx && spX < cx + w;
                 for (int i = 0; i < 10; i++) {
                     goX = !seen || rnd.nextFloat() < 0.6f ? cx + w * (0.15f + rnd.nextFloat() * 0.7f) : rnd.nextFloat() * worldW;
-                    goY = h * (0.5f + rnd.nextFloat() * 0.36f);
+                    goY = lo() + rnd.nextFloat() * (hi() - lo());
                     if (Math.hypot(goX - spX, goY - spY) > w * 0.22f) break;
                 }
             }
             goX = Math.max(70 * su, Math.min(worldW - 70 * su, goX));
-            goY = Math.max(h * 0.5f, Math.min(h * 0.86f, goY));
+            goY = Math.max(lo(), Math.min(hi(), goY));
             roaming = true;
             runT = 0;
         }
@@ -193,7 +208,7 @@ final class WallScene {
         float sx = (x + camX() - (spX - GameState.WX * su)) / su, sy = (y - (spY - GameState.GROUND * su)) / su;
         if (s.tap(sx, sy)) return TAP_EVENT;
         if (s.tapStrike(sx, sy)) return TAP_HIT;
-        if (s.mons.isEmpty() && s.duel == null && !s.dead && !s.travel && y > h * 0.4f) {
+        if (s.mons.isEmpty() && s.duel == null && !s.dead && !s.travel && y > lo() - 40 * d && y < hi() + 60 * d) {
             tapGoX = x + camX(); tapGoY = y; tapGoal = true;
             s.travelWanted = true;
             return TAP_MOVE;
@@ -244,8 +259,10 @@ final class WallScene {
         float extra = photo.getWidth() - w, ox = worldW > w ? -extra * (cx / (worldW - w)) : -extra / 2;
         c.drawBitmap(photo, ox, (h - photo.getHeight()) / 2f, null);
         // 아래쪽을 살짝 어둡게 해 전투가 잘 보이게
-        p.setShader(new LinearGradient(0, h * 0.45f, 0, h, 0x00000000, 0x55000000, Shader.TileMode.CLAMP));
-        c.drawRect(0, h * 0.45f, w, h, p);
+        // 전장 언저리를 살짝 어둡게 해 전투가 잘 보이게
+        float a = lo() - 0.12f * h, b = hi() + 0.05f * h;
+        p.setShader(new LinearGradient(0, a, 0, b, new int[]{0x00000000, 0x44000000, 0x00000000}, null, Shader.TileMode.CLAMP));
+        c.drawRect(0, a, w, b, p);
         p.setShader(null);
     }
 
@@ -254,12 +271,12 @@ final class WallScene {
         int sky = s.sky();
         int[] top = {0xFF5E9AD6, 0xFF3B3F78, 0xFF0E1533, 0xFF6C77B5}, mid = {0xFFA9D3F0, 0xFFE08A6A, 0xFF27325A, 0xFFF2B48C};
         int k = s.phoneSky ? Math.max(0, Math.min(3, sky)) : 0;
-        float hz = h * 0.44f;
+        float hz = hz();
         p.setShader(new LinearGradient(0, 0, 0, hz, top[k], mid[k], Shader.TileMode.CLAMP));
         c.drawRect(0, 0, w, hz + 2, p);
         p.setShader(null);
         // 해나 달
-        float sx = w * 0.74f - cx * 0.05f, sy = h * 0.16f;
+        float sx = w * 0.74f - cx * 0.05f, sy = Math.max(pillY + 60 * d, hz * 0.55f);
         p.setShader(new RadialGradient(sx, sy, 60 * d, k == 2 ? 0x55E8EEFF : 0x66FFF3C0, 0x00FFFFFF, Shader.TileMode.CLAMP));
         c.drawCircle(sx, sy, 60 * d, p);
         p.setShader(null);
@@ -300,7 +317,7 @@ final class WallScene {
 
     private void buildHills() {
         if (w == 0) return;
-        float hz = h * 0.44f;
+        float hz = hz();
         far.reset(); near.reset();
         float fw = w + (worldW - w) * 0.3f + 40, nw = w + (worldW - w) * 0.6f + 40;
         Random hr = new Random(3);

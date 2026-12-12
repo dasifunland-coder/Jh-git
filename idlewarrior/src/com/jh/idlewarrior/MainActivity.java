@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
     private float d;
     // 라이브 배경화면판이면 '다른 앱 위에 표시' 대신 배경화면 설정·사진 고르기·메뉴 단추를 보여 준다
     private boolean wall;
-    private TextView photoBtn, plainBtn;
+    private TextView photoBtn, plainBtn, bandBtn;
     private static final int PICK_PHOTO = 7;
 
     @Override
@@ -101,6 +101,17 @@ public class MainActivity extends Activity {
                     try {
                         startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), PICK_PHOTO);
                     } catch (RuntimeException e) { status.setText("사진을 고를 앱을 찾지 못했어요"); }
+                }
+            });
+            bandBtn = button(root, Ui.BTN_SKY);
+            bandBtn.setTextSize(14);
+            bandBtn.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    int b = (Game.prefs(MainActivity.this).getInt("wallBand", 0) + 1) % 3;
+                    Game.prefs(MainActivity.this).edit().putInt("wallBand", b).apply();
+                    WarriorWall.photoGen++;
+                    refresh();
+                    status.setText("전장을 화면 " + WallScene.BAND_NAME[b] + "으로 옮겼어요. 아이콘이 적은 쪽을 고르세요");
                 }
             });
             plainBtn = button(root, Ui.BTN_MOSS);
@@ -293,6 +304,7 @@ public class MainActivity extends Activity {
         photoBtn.setText(has ? "배경 사진 바꾸기" : "배경 사진 고르기 (지금은 기본 들판)");
         plainBtn.setVisibility(has ? View.VISIBLE : View.GONE);
         plainBtn.setText("사진 빼고 기본 들판으로");
+        bandBtn.setText("전장 높이: 화면 " + WallScene.BAND_NAME[Game.prefs(this).getInt("wallBand", 0)] + " (누르면 바꾸기)");
         pixelBtn.setText(s.pixel ? "도트 그래픽: 켜짐 (누르면 원래 그림)" : "도트 그래픽: 꺼짐 (누르면 도트로)");
         Ui.pixel = s.pixel;
         if (pixel == null || pixel != s.pixel) { pixel = s.pixel; redraw(root); }
