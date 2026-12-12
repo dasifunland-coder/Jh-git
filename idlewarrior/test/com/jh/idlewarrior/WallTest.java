@@ -169,6 +169,52 @@ public class WallTest {
         save(wb, "widget.png");
     }
 
+    /** 계절 테마·안내·성장 기운·자랑 카드 그림과 폰 생활 보상 */
+    @Test
+    public void extras() throws Exception {
+        Context ctx = RuntimeEnvironment.getApplication();
+        String[] cap = {"🌸 벚꽃길 (3~4월)", "🎃 할로윈 밤 (10월)", "🎄 성탄 마을 (12월)", "처음: 톡 안내 · 환생 6회 금빛 기운", "절전 그래픽"};
+        int PW = W / 2, PH = H / 2;
+        Bitmap out = Bitmap.createBitmap(PW * cap.length, PH + 30, Bitmap.Config.ARGB_8888);
+        Canvas oc = new Canvas(out);
+        oc.drawColor(0xFF101018);
+        Paint lb = new Paint(Paint.ANTI_ALIAS_FLAG);
+        lb.setColor(0xFFFFFFFF); lb.setTextSize(15); lb.setTextAlign(Paint.Align.CENTER);
+        for (int i = 0; i < cap.length; i++) {
+            GameState s = make(22);
+            s.pixel = true;
+            if (i == 3) { s.rebirths = 6; s.job = 1; }
+            WallScene w = new WallScene(ctx, s);
+            w.back.hourOverride = i == 1 ? 21 : i == 2 ? 18 : 12;
+            w.back.order = new int[]{i < 3 ? 5 + i : 0};
+            w.back.lite = i == 4;
+            w.tut = i == 3 ? 0 : 3;
+            w.size(W, H);
+            for (int n = 0; n < 60; n++) w.step(0.05);
+            w.anim = 5 + i;
+            Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+            w.draw(new Canvas(b));
+            oc.drawBitmap(b, null, new android.graphics.RectF(i * PW, 0, (i + 1) * PW, PH), null);
+            oc.drawText(cap[i], i * PW + PW / 2f, PH + 20, lb);
+            assertTrue("본 테마는 수집된다", i >= 3 || (w.themesSeen & (1 << (5 + i))) != 0);
+        }
+        save(out, "wall_extras.png");
+        save(ShareCard.make(ctx, make(41)), "share_card.png");
+
+        GameState s = make(20);
+        double g0 = s.gold;
+        assertTrue(s.walked(50) == null);
+        assertTrue(s.walked(3000) != null && s.gold > g0);
+        s.morning();
+        assertTrue("아침 출정은 골드 ×3", s.buffGoldUntil > s.time + 500);
+        s.rested(3600);
+        assertTrue("1시간은 쉰 게 아니다", s.buffAtkUntil < s.time);
+        s.rested(3 * 3600);
+        assertTrue("3시간 쉬면 공격 ×2", s.buffAtkUntil > s.time + 200);
+        assertTrue(WallBack.seasonTheme(new java.util.GregorianCalendar(2026, java.util.Calendar.DECEMBER, 12)) == WallBack.XMAS);
+        assertTrue(WallBack.seasonTheme(new java.util.GregorianCalendar(2026, java.util.Calendar.JULY, 1)) == -1);
+    }
+
     /** 사진 흉내: 노을 진 바다 */
     private void fakePhoto(File f) throws Exception {
         Bitmap b = Bitmap.createBitmap(900, 1600, Bitmap.Config.ARGB_8888);

@@ -272,7 +272,53 @@ final class WallScene {
             c.restore();
             regionBanner(c);
             comboBadge(c);
+            coach(c);
         }
+        // 테마 수집: 한 번 보인 테마를 적어 둔다 (서비스가 저장)
+        int bit = 1 << back.themeNow();
+        if ((themesSeen & bit) == 0) { themesSeen |= bit; dirty = true; }
+    }
+
+    // ---------- 처음 하는 사람 안내 (3단계) ----------
+
+    /** 안내 단계: 0 톡 베기, 1 메뉴 열기, 2 환생·페이지 넘기기 소개, 3 끝. themesSeen은 본 테마(비트). dirty면 서비스가 저장한다 */
+    int tut = 3, themesSeen = 1;
+    boolean dirty;
+    private double tutAt = -1;
+
+    /** 메뉴를 열었다 (안내 2단계를 넘긴다) */
+    void menuOpened() { if (tut == 1) { tut = 2; tutAt = anim; dirty = true; } }
+
+    private void coach(Canvas c) {
+        if (tut >= 3) return;
+        if (tut == 0 && s.tapHits >= 3) { tut = 1; dirty = true; }
+        if (tut == 2) { if (tutAt < 0) tutAt = anim; if (anim - tutAt > 9) { tut = 3; dirty = true; return; } }
+        String[] msg = {"👆 몬스터를 톡! 쳐서 베어 보세요  (" + Math.min(3, s.tapHits) + "/3)", "👆 맨 위 나무 막대를 누르면 훈련·장비 메뉴가 열려요",
+                "👉 홈 화면을 옆으로 넘기면 다른 지역이 나와요. 스테이지 30부터는 환생으로 영구히 강해져요!"};
+        String m = msg[tut];
+        p.setTypeface(s.pixel ? Game.pixelFont(ctx, true) : android.graphics.Typeface.DEFAULT_BOLD);
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setTextSize(13 * d);
+        float maxW = w - 40 * d;
+        // 길면 두 줄로
+        String l1 = m, l2 = null;
+        if (p.measureText(m) > maxW) {
+            int cut = m.lastIndexOf(' ', m.length() / 2 + 6);
+            if (cut > 0) { l1 = m.substring(0, cut); l2 = m.substring(cut + 1); }
+        }
+        float bw = Math.min(maxW, Math.max(p.measureText(l1), l2 == null ? 0 : p.measureText(l2)) + 28 * d), bh = (l2 == null ? 34 : 54) * d;
+        float y = Math.min(h - bh - 90 * d, spY + 70 * su);
+        float bob = (float) Math.sin(anim * 3) * 2 * d;
+        RectF box = new RectF((w - bw) / 2, y + bob, (w + bw) / 2, y + bh + bob);
+        p.setColor(0xF0F2E2BC);
+        c.drawRoundRect(box, 10 * d, 10 * d, p);
+        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2 * d); p.setColor(0xFF8A5A2A);
+        c.drawRoundRect(box, 10 * d, 10 * d, p);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(0xFF3A2414);
+        c.drawText(l1, w / 2f, box.top + 22 * d, p);
+        if (l2 != null) c.drawText(l2, w / 2f, box.top + 42 * d, p);
+        p.setTypeface(null);
     }
 
     /** 지금 보는 페이지의 지역 (페이지 사이면 소수점) */
@@ -325,7 +371,8 @@ final class WallScene {
         float k = (float) ((anim - regionAt) / 1.8);
         if (k < 0 || k >= 1) return;
         float al = k < 0.15f ? k / 0.15f : k > 0.7f ? (1 - k) / 0.3f : 1;
-        String name = WallBack.REGION_ICON[Math.floorMod(ri, WallBack.REGION.length)] + " " + WallBack.REGION[Math.floorMod(ri, WallBack.REGION.length)] + " 지대";
+        int th = back.themeNow();
+        String name = WallBack.REGION_ICON[th] + " " + WallBack.REGION[th] + (th < WallBack.BASE_N ? " 지대" : "");
         p.setTextAlign(Paint.Align.CENTER);
         p.setTextSize(17 * d);
         p.setTypeface(s.pixel ? Game.pixelFont(ctx, true) : android.graphics.Typeface.DEFAULT_BOLD);

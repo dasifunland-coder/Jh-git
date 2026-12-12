@@ -2154,4 +2154,34 @@ public class GameState {
         for (int i = 0; i < 3; i++) if (Math.abs(x - allyX(i)) < 1.5f) return allyDy(i);
         return heroDy;
     }
+
+    // ---------- 폰 생활과 연결 (배경화면판) ----------
+
+    /** 걸은 만큼 전사도 여행해서 골드를 번다: 1,000보에 지금 스테이지 하나를 깨는 만큼 (하루 2만 보까지). 돌려준 문구를 띄운다 */
+    public String walked(long steps) {
+        if (steps < 100) return null;
+        long st = Math.min(20000, steps);
+        double g = goldAt(stage) * killsNeed() * goldMult() * st / 1000.0;
+        gold += g;
+        String m = "걸음 " + String.format(java.util.Locale.KOREA, "%,d", st) + "보만큼 여행했다! +" + fmt(g) + "G";
+        pop(m, 0xFFFFD34D, WX, true);
+        fx("fx_coins", WX, GROUND - 40, 60, 0.9, true, false);
+        sfx |= SFX_COIN;
+        return m;
+    }
+
+    /** 아침(5~11시) 첫 화면: 10분 동안 골드 ×3 */
+    public void morning() {
+        buffGoldUntil = Math.max(buffGoldUntil, time + 600);
+        pop("☀ 아침 출정! 10분간 골드 ×3", 0xFFFFE14D, WX, true);
+        fx("fx_glitter", WX, GROUND - 40, 70, 0.8, false, false);
+        flashAt = time;
+    }
+
+    /** 폰을 2시간 넘게 쉬게 했으면: 5분 동안 공격 ×2 (폰을 덜 쓴 보상) */
+    public void rested(long awaySec) {
+        if (awaySec < 7200) return;
+        buffAtkUntil = Math.max(buffAtkUntil, time + 300);
+        pop("푹 쉬고 왔다! 5분간 공격 ×2", 0xFFFF8A6B, WX, true);
+    }
 }

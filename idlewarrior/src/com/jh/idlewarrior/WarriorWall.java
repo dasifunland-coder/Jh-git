@@ -76,7 +76,8 @@ public class WarriorWall extends WallpaperService {
                 frame();
                 // 움직이는 게 없으면 느긋하게, 배터리가 적으면 더 느긋하게 그린다
                 boolean lively = scene.lively();
-                h.postDelayed(this, !lively ? 120 : s.lowBattery() ? 70 : 50);
+                boolean lite = scene.back.lite;
+                h.postDelayed(this, !lively ? (lite ? 250 : 120) : lite ? 90 : s.lowBattery() ? 70 : 50);
             }
         };
 
@@ -166,7 +167,7 @@ public class WarriorWall extends WallpaperService {
             if (!running || now - lastTap < 350) return;
             lastTap = now;
             int r = scene.tap(x, y);
-            if (r == WallScene.TAP_MENU) openMenu();
+            if (r == WallScene.TAP_MENU) { scene.menuOpened(); savePrefs(); openMenu(); }
             else if (r == WallScene.TAP_EVENT) Game.vibrate(WarriorWall.this, 30);
             else if (r == WallScene.TAP_HIT) Game.vibrate(WarriorWall.this, 12);
             if (r != WallScene.TAP_NONE) draw();
@@ -188,11 +189,19 @@ public class WarriorWall extends WallpaperService {
             if (running) return;
             active = this;
             // 보이지 않던 동안의 방치 보상을 먼저 계산하고, 5분 넘게 떠나 있었으면 요약을 띄운다
+            long away = s.lastSeen > 0 ? (System.currentTimeMillis() - s.lastSeen) / 1000 : 0;
             Game.catchUp(WarriorWall.this);
             s.recapMake(System.currentTimeMillis());
             if (!s.ready) s.update(0);
-            phoneAt = 0; lockAt = 0;
-            scene.setBand(Game.prefs(WarriorWall.this).getInt("wallBand", 1));
+            phoneAt = 0; lockAt = 0; powerAt = 0;
+            loadPrefs();
+            // 폰 생활 보상: 푹 쉬었으면 공격 ×2, 그날 아침 첫 화면이면 골드 ×3, 걸은 만큼 여행 골드
+            s.rested(away);
+            android.content.SharedPreferences pr = Game.prefs(WarriorWall.this);
+            java.util.Calendar cal = java.util.Calendar.getInstance();
+            int day = cal.get(java.util.Calendar.YEAR) * 1000 + cal.get(java.util.Calendar.DAY_OF_YEAR), hr = cal.get(java.util.Calendar.HOUR_OF_DAY);
+            if (hr >= 5 && hr < 11 && pr.getInt("morningDay", 0) != day) { pr.edit().putInt("morningDay", day).apply(); s.morning(); }
+            readSteps();
             running = true;
             lastFrame = SystemClock.uptimeMillis();
             h.post(loop);
@@ -210,14 +219,72 @@ public class WarriorWall extends WallpaperService {
             WarriorWidget.update(WarriorWall.this);
         }
 
+        private long powerAt;
+
+        /** 안내 단계·전장 높이·테마 고르기를 앱 설정에서 읽는다 */
+        private void loadPrefs() {
+            android.content.SharedPreferences pr = Game.prefs(WarriorWall.this);
+            scene.setBand(pr.getInt("wallBand", 1));
+            scene.tut = pr.getInt("wallTut", 0);
+            scene.themesSeen = pr.getInt("themesSeen", 1);
+            int fixed = pr.getInt("wallTheme", -1);
+            int season = WallBack.seasonTheme(java.util.Calendar.getInstance());
+            if (fixed >= 0 && fixed < WallBack.REGION.length) scene.back.order = new int[]{fixed};
+            else if (season >= 0) scene.back.order = new int[]{season, 0, 1, 2, 3, 4};
+            else scene.back.order = new int[]{0, 1, 2, 3, 4};
+        }
+
+        private void savePrefs() {
+            if (!scene.dirty) return;
+            scene.dirty = false;
+            Game.prefs(WarriorWall.this).edit().putInt("wallTut", scene.tut).putInt("themesSeen", scene.themesSeen).apply();
+        }
+
+        /** 걸음 수 센서(권한을 준 경우만)를 한 번 읽어 지난번보다 늘어난 만큼 보상한다 */
+        private void readSteps() {
+            if (android.os.Build.VERSION.SDK_INT >= 29
+                    && checkSelfPermission(android.Manifest.permission.ACTIVITY_RECOGNITION) != PackageManager.PERMISSION_GRANTED) return;
+            final android.hardware.SensorManager sm = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE);
+            android.hardware.Sensor sc = sm == null ? null : sm.getDefaultSensor(android.hardware.Sensor.TYPE_STEP_COUNTER);
+            if (sc == null) return;
+            sm.registerListener(new android.hardware.SensorEventListener() {
+                @Override public void onSensorChanged(android.hardware.SensorEvent e) {
+                    sm.unregisterListener(this);
+                    float total = e.values[0];
+                    android.content.SharedPreferences pr = Game.prefs(WarriorWall.this);
+                    float last = pr.getFloat("stepsLast", -1);
+                    pr.edit().putFloat("stepsLast", total).apply();
+                    if (last < 0) return;   // 처음엔 기준만 잡는다
+                    long delta = (long) (total >= last ? total - last : total);   // 재부팅하면 0부터 다시 센다
+                    if (s.walked(delta) != null) Game.save(WarriorWall.this);
+                }
+                @Override public void onAccuracyChanged(android.hardware.Sensor sensor, int a) { }
+            }, sc, android.hardware.SensorManager.SENSOR_DELAY_NORMAL);
+        }
+
+        /** 절전 모드·발열이면 가볍게: 프레임을 줄이고 구름·날씨 알갱이를 뺀다. 앱에서 늘 가볍게로 고를 수도 있다 */
+        private void power(long now) {
+            if (now - powerAt < 5000 && powerAt != 0) return;
+            powerAt = now;
+            boolean lite = Game.prefs(WarriorWall.this).getBoolean("liteGfx", false);
+            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            if (pm != null) {
+                if (pm.isPowerSaveMode()) lite = true;
+                if (android.os.Build.VERSION.SDK_INT >= 29 && pm.getCurrentThermalStatus() >= android.os.PowerManager.THERMAL_STATUS_MODERATE) lite = true;
+            }
+            scene.back.lite = lite;
+        }
+
         private void frame() {
             long now = SystemClock.uptimeMillis();
             double dt = Math.min(0.2, (now - lastFrame) / 1000.0);
             lastFrame = now;
-            if (seenGen != photoGen) { seenGen = photoGen; scene.photoChanged(); scene.setBand(Game.prefs(WarriorWall.this).getInt("wallBand", 1)); }
+            if (seenGen != photoGen) { seenGen = photoGen; scene.photoChanged(); loadPrefs(); }
             if (active == this) {
                 phone(now);
+                power(now);
                 scene.step(dt);
+                savePrefs();
                 int ev = s.events;
                 s.events = 0;
                 if ((ev & GameState.EV_HUNGRY) != 0) Game.notifyCare(WarriorWall.this, "전사가 배고파서 힘을 못 써요! 고기를 먹여 주세요 🍖");

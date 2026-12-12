@@ -20,8 +20,21 @@ import java.util.Random;
  * - 내 사진: 사진을 깔면 사진의 색을 읽어 전장 바닥 그림자·균열 빛·몬스터 그림자 색을 사진에 맞춘다.
  */
 final class WallBack {
-    static final String[] REGION = {"초원", "숲", "사막", "설원", "화산"};
-    static final String[] REGION_ICON = {"🌿", "🌲", "🌵", "❄", "🌋"};
+    /** 배경 테마. 0~4는 기본 지역, 5~7은 계절·행사 테마(그 철에만 페이지에 끼어들고, 한 번 보면 수집돼 고정 테마로 고를 수 있다) */
+    static final String[] REGION = {"초원", "숲", "사막", "설원", "화산", "벚꽃길", "할로윈 밤", "성탄 마을"};
+    static final String[] REGION_ICON = {"🌿", "🌲", "🌵", "❄", "🌋", "🌸", "🎃", "🎄"};
+    static final int BASE_N = 5, SAKURA = 5, HALLOWEEN = 6, XMAS = 7;
+
+    /** 지금 철의 행사 테마 (없으면 -1): 3~4월 벚꽃, 10월 할로윈, 12월 성탄 */
+    static int seasonTheme(java.util.Calendar c) {
+        int m = c.get(java.util.Calendar.MONTH) + 1;
+        return m == 3 || m == 4 ? SAKURA : m == 10 ? HALLOWEEN : m == 12 ? XMAS : -1;
+    }
+
+    /** 페이지마다 나오는 테마 순서 (WallScene이 정한다: 기본 다섯 + 철 테마, 또는 고정 테마 하나) */
+    int[] order = {0, 1, 2, 3, 4};
+    /** 가벼운 그림(절전 모드·발열): 구름·새·날씨 알갱이를 줄인다 */
+    boolean lite;
     // 지역별 낮 색: 하늘 위·아래, 먼 산, 언덕, 땅 위·아래
     private static final int[][] COL = {
             {0xFF5E9AD6, 0xFFA9D3F0, 0xFF6F86A8, 0xFF5C8C4A, 0xFF79AE52, 0xFF3F6E2E},
@@ -29,6 +42,9 @@ final class WallBack {
             {0xFF6FA6D8, 0xFFF2D9A6, 0xFFC99A6A, 0xFFD8B074, 0xFFE2C27E, 0xFFB8894E},
             {0xFF8FB0D8, 0xFFDCE8F4, 0xFF9AAEC8, 0xFFCFDDEA, 0xFFEEF3F8, 0xFFB9C8D8},
             {0xFF5A3A48, 0xFFC2604A, 0xFF4A2E36, 0xFF3A2A2A, 0xFF4A3530, 0xFF231817},
+            {0xFF7FB4E8, 0xFFF6D6E4, 0xFF9C8FB8, 0xFF8FBF6A, 0xFF9CCB6E, 0xFF5E8E44},
+            {0xFF2A1840, 0xFFB0507A, 0xFF2E2038, 0xFF2A2430, 0xFF3E3A30, 0xFF1A1612},
+            {0xFF4C6A9C, 0xFFC8D8EE, 0xFF7E90B0, 0xFFD6E2EE, 0xFFF2F6FA, 0xFFC0CEDC},
     };
     /** 시각: 0 낮, 1 저녁, 2 밤, 3 새벽 */
     static final int DAY = 0, DUSK = 1, NIGHT = 2, DAWN = 3;
@@ -118,7 +134,9 @@ final class WallBack {
         return hr >= 5 && hr < 7 ? DAWN : hr >= 7 && hr < 17 ? DAY : hr >= 17 && hr < 20 ? DUSK : NIGHT;
     }
 
-    private int ri(int k) { return Math.floorMod((int) Math.floor(region) + k, REGION.length); }
+    private int ri(int k) { return order[Math.floorMod((int) Math.floor(region) + k, order.length)]; }
+    /** 지금 보이는 테마 (반올림) */
+    int themeNow() { return order[Math.floorMod(Math.round(region), order.length)]; }
     private float frac() { return region - (float) Math.floor(region); }
 
     // ---------- 그리기 ----------
@@ -127,7 +145,10 @@ final class WallBack {
      * 배경 전체. cx는 카메라(전장 좌표에서 화면 왼쪽), anim은 흐르는 시간(초),
      * lo·hi는 전사가 서는 땅 높이, spots는 균열 자리(전장 비율), gameT는 게임 시각(균열 깜빡임).
      */
+    private double animNow;
+
     void draw(Canvas c, float cx, double anim, float lo, float hi, float[] spots, double gameT) {
+        animNow = anim;
         int tod = timeOfDay();
         if (photo != null) drawPhoto(c, cx, lo, hi);
         else {
@@ -135,8 +156,8 @@ final class WallBack {
             float f = frac();
             sky(c, tod, a, b, f);
             sunMoon(c, cx, tod);
-            clouds(c, cx, anim, tod, a, b, f);
-            if (tod != NIGHT) birds(c, anim, tod, a, b, f);
+            if (!lite) clouds(c, cx, anim, tod, a, b, f);
+            if (tod != NIGHT && !lite) birds(c, anim, tod, a, b, f);
             land(c, cx, tod, a, b, f);
             decorBoth(c, cx, tod, a, b, f);
             weather(c, cx, anim, tod, a, b, f, lo, hi);
@@ -243,16 +264,43 @@ final class WallBack {
         float dk = LAND_DARK[tod];
         int A = Math.round(al * 255);
         // 언덕 위 나무(숲·설원) 또는 선인장(사막)은 언덕과 같이 밀린다
-        if (reg == 1 || reg == 3) {
+        if (reg == 1 || reg == 3 || reg == 7) {
             Random tr = new Random(31 + reg);
-            int col = reg == 1 ? 0xFF1E4228 : 0xFF5E7C74;
+            int col = reg == 1 ? 0xFF1E4228 : reg == 7 ? 0xFF2E5A44 : 0xFF5E7C74;
             col = mix(col, LAND_TINT[Math.max(1, tod)], dk);
             float nw = w + (worldW - w) * 0.6f;
             for (float x = 0; x < nw; x += (22 + tr.nextFloat() * 30) * d) {
                 float sx = x - cx * 0.6f;
                 if (sx < -30 * d || sx > w + 30 * d) { tr.nextFloat(); continue; }
                 float s = (0.7f + tr.nextFloat() * 0.6f) * d, base = hz + (10 + (float) Math.sin(x / (90 * d)) * 14) * d;
-                pine(c, sx, base, s, alpha(col, A), reg == 3 ? alpha(0xFFF4F8FF, A) : 0);
+                pine(c, sx, base, s, alpha(col, A), reg != 1 ? alpha(0xFFF4F8FF, A) : 0);
+                if (reg == 7) {   // 성탄: 나무마다 꼬마전구가 반짝인다
+                    int[] lc = {0xFFFF5A5A, 0xFFFFE04A, 0xFF5AD8FF, 0xFF8CFF6A};
+                    for (int k = 0; k < 5; k++) {
+                        boolean on = ((int) (animNow * 2.5 + k + x)) % 2 == 0 || lite;
+                        p.setColor(alpha(lc[(k + (int) x) % 4], on ? A : A / 3));
+                        c.drawCircle(sx + (k % 2 == 0 ? -1 : 1) * (4 + k * 1.6f) * s, base - (16 + k * 6) * s, 1.6f * s, p);
+                    }
+                }
+            }
+        }
+        if (reg == 5 || reg == 6) {   // 벚나무(둥근 분홍 잎) / 앙상한 나무
+            Random tr = new Random(41 + reg);
+            float nw = w + (worldW - w) * 0.6f;
+            for (float x = 0; x < nw; x += (40 + tr.nextFloat() * 50) * d) {
+                float sx = x - cx * 0.6f, s = (0.8f + tr.nextFloat() * 0.5f) * d, base = hz + (12 + (float) Math.sin(x / (90 * d)) * 14) * d;
+                if (sx < -40 * d || sx > w + 40 * d) continue;
+                p.setColor(alpha(mix(reg == 5 ? 0xFF6A4A3A : 0xFF1A1218, LAND_TINT[Math.max(1, tod)], dk), A));
+                p.setStrokeWidth(3 * s); p.setStyle(Paint.Style.STROKE);
+                c.drawLine(sx, base, sx, base - 26 * s, p);
+                if (reg == 6) { c.drawLine(sx, base - 18 * s, sx - 9 * s, base - 30 * s, p); c.drawLine(sx, base - 22 * s, sx + 8 * s, base - 34 * s, p); }
+                p.setStyle(Paint.Style.FILL);
+                if (reg == 5) {
+                    p.setColor(alpha(mix(0xFFF6B8CC, LAND_TINT[Math.max(1, tod)], dk), A));
+                    c.drawCircle(sx - 7 * s, base - 30 * s, 10 * s, p);
+                    c.drawCircle(sx + 7 * s, base - 31 * s, 11 * s, p);
+                    c.drawCircle(sx, base - 40 * s, 11 * s, p);
+                }
             }
         }
         Random gr = new Random(9 + reg);
@@ -273,7 +321,13 @@ final class WallBack {
                     c.drawLine(gx, gy - sz * 0.4f, gx + sz * 1.6f, gy + sz * 0.3f, p);
                     p.setStyle(Paint.Style.FILL);
                 } else if (kind < 4) { p.setColor(alpha(0xFF1A1414, A)); c.drawOval(gx - sz, gy - sz * 0.6f, gx + sz, gy, p); }
-            } else if (reg == 3) {   // 설원: 눈 더미
+            } else if (reg == 6) {   // 할로윈: 호박등
+                if (kind == 0) {
+                    p.setColor(alpha(0xFFFF8A1E, A)); c.drawOval(gx - sz * 1.3f, gy - sz * 1.8f, gx + sz * 1.3f, gy, p);
+                    p.setColor(alpha(0xFFFFE070, A)); c.drawCircle(gx - sz * 0.45f, gy - sz, sz * 0.22f, p); c.drawCircle(gx + sz * 0.45f, gy - sz, sz * 0.22f, p);
+                    p.setColor(alpha(0xFF3A5A20, A)); c.drawRect(gx - sz * 0.15f, gy - sz * 2.2f, gx + sz * 0.15f, gy - sz * 1.7f, p);
+                } else if (kind == 1) { p.setColor(alpha(0xFF2A2026, A)); c.drawOval(gx - sz, gy - sz * 0.6f, gx + sz, gy, p); }
+            } else if (reg == 3 || reg == 7) {   // 설원·성탄: 눈 더미
                 if (kind < 2) { p.setColor(alpha(mix(0xFFFFFFFF, LAND_TINT[Math.max(1, tod)], dk * 0.7f), A)); c.drawOval(gx - sz * 1.4f, gy - sz * 0.7f, gx + sz * 1.4f, gy, p); }
             } else {   // 초원·숲: 풀포기·돌
                 if (kind == 0) { p.setColor(alpha(mix(0xFF8A8F86, LAND_TINT[Math.max(1, tod)], dk), A)); c.drawOval(gx - sz, gy - sz * 0.6f, gx + sz, gy, p); }
@@ -314,9 +368,34 @@ final class WallBack {
 
     /** 반딧불(밤·저녁의 초원·숲), 눈(설원), 불티(화산) */
     private void weather(Canvas c, float cx, double anim, int tod, int a, int b, float f, float lo, float hi) {
+        if (lite) return;
         float[] wt = new float[REGION.length];
         wt[a] += 1 - f; wt[b] += f;
-        float fire = (tod == NIGHT ? 1 : tod == DUSK ? 0.6f : 0) * (wt[0] + wt[1]);
+        float fire = (tod == NIGHT ? 1 : tod == DUSK ? 0.6f : 0) * (wt[0] + wt[1] + wt[5]);
+        // 할로윈: 보랏빛 도깨비불이 늘 떠다닌다
+        if (wt[6] > 0.05f) {
+            Random hr = new Random(88);
+            for (int i = 0; i < 12; i++) {
+                float ph = hr.nextFloat() * 6.28f, bx = hr.nextFloat() * w, by = lo - 60 * d + hr.nextFloat() * (hi - lo + 160 * d);
+                float x = bx + (float) Math.sin(anim * 0.5 + ph) * 26 * d, y = by + (float) Math.sin(anim * 1.1 + ph) * 14 * d;
+                float al = (0.55f + 0.45f * (float) Math.sin(anim * 2 + ph)) * wt[6];
+                g.setShader(new RadialGradient(x, y, 9 * d, alpha(0xFFB070FF, Math.round(210 * al)), 0x00B070FF, Shader.TileMode.CLAMP));
+                c.drawCircle(x, y, 9 * d, g);
+                g.setShader(null);
+            }
+        }
+        // 벚꽃: 꽃잎이 흩날린다
+        if (wt[5] > 0.05f) {
+            Random pr = new Random(99);
+            p.setColor(alpha(0xFFFFC6D8, Math.round(230 * wt[5])));
+            for (int i = 0; i < 30; i++) {
+                float sp = (14 + pr.nextFloat() * 18) * d, x0 = pr.nextFloat() * w, y0 = pr.nextFloat() * h;
+                float y = (float) ((y0 + anim * sp) % h), x = (float) ((x0 + anim * sp * 0.6 + Math.sin(anim + i) * 12 * d) % w);
+                c.save(); c.rotate((float) (anim * 60 + i * 40) % 360, x, y);
+                c.drawOval(x - 3 * d, y - 1.6f * d, x + 3 * d, y + 1.6f * d, p);
+                c.restore();
+            }
+        }
         if (fire > 0.05f) {
             Random fr = new Random(77);
             for (int i = 0; i < 18; i++) {
@@ -330,9 +409,10 @@ final class WallBack {
                 g.setShader(null);
             }
         }
-        if (wt[3] > 0.05f) {
+        float snow = wt[3] + wt[7];
+        if (snow > 0.05f) {
             Random sr = new Random(55);
-            p.setColor(alpha(0xFFFFFFFF, Math.round(220 * wt[3])));
+            p.setColor(alpha(0xFFFFFFFF, Math.round(220 * Math.min(1, snow))));
             for (int i = 0; i < 40; i++) {
                 float sp = (20 + sr.nextFloat() * 25) * d, x0 = sr.nextFloat() * w, y0 = sr.nextFloat() * h;
                 float y = (float) ((y0 + anim * sp) % h), x = x0 + (float) Math.sin(anim * 0.9 + i) * 10 * d;

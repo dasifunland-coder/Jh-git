@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
     private float d;
     // 라이브 배경화면판이면 '다른 앱 위에 표시' 대신 배경화면 설정·사진 고르기·메뉴 단추를 보여 준다
     private boolean wall;
-    private TextView photoBtn, plainBtn, bandBtn, lockBtn, widgetBtn;
+    private TextView photoBtn, plainBtn, bandBtn, lockBtn, widgetBtn, shareBtn, stepsBtn, themeBtn, liteBtn;
     private static final int PICK_PHOTO = 7;
 
     @Override
@@ -101,6 +101,46 @@ public class MainActivity extends Activity {
                     try {
                         startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), PICK_PHOTO);
                     } catch (RuntimeException e) { status.setText("사진을 고를 앱을 찾지 못했어요"); }
+                }
+            });
+            shareBtn = button(root, Ui.BTN_GOLD);
+            shareBtn.setText("📸 자랑하기 (내 전투 카드 공유)");
+            shareBtn.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    String err = ShareCard.share(MainActivity.this, Game.state(MainActivity.this));
+                    if (err != null) status.setText(err);
+                }
+            });
+            stepsBtn = button(root, Ui.BTN_MOSS);
+            stepsBtn.setTextSize(14);
+            stepsBtn.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    if (Build.VERSION.SDK_INT >= 29 && checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) != PackageManager.PERMISSION_GRANTED)
+                        requestPermissions(new String[]{Manifest.permission.ACTIVITY_RECOGNITION}, 2);
+                    else status.setText("걸음 수가 연결돼 있어요. 걸은 만큼 배경화면을 켤 때 여행 골드가 들어와요 (1,000보 = 스테이지 하나)");
+                }
+            });
+            themeBtn = button(root, Ui.BTN_SKY);
+            themeBtn.setTextSize(14);
+            themeBtn.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    // 자동(페이지마다) → 모은 테마를 하나씩 고정 → 다시 자동
+                    android.content.SharedPreferences pr = Game.prefs(MainActivity.this);
+                    int seen = pr.getInt("themesSeen", 1), cur = pr.getInt("wallTheme", -1), next = -1;
+                    for (int i = cur + 1; i < WallBack.REGION.length; i++) if ((seen & (1 << i)) != 0) { next = i; break; }
+                    pr.edit().putInt("wallTheme", next).apply();
+                    WarriorWall.photoGen++;
+                    refresh();
+                    status.setText(next < 0 ? "페이지마다 다른 지역이 나와요 (철마다 행사 테마도 끼어들어요)" : "배경을 '" + WallBack.REGION[next] + "'으로 고정했어요");
+                }
+            });
+            liteBtn = button(root, Ui.BTN_MOSS);
+            liteBtn.setTextSize(13);
+            liteBtn.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    android.content.SharedPreferences pr = Game.prefs(MainActivity.this);
+                    pr.edit().putBoolean("liteGfx", !pr.getBoolean("liteGfx", false)).apply();
+                    refresh();
                 }
             });
             lockBtn = button(root, Ui.BTN_SKY);
@@ -318,8 +358,16 @@ public class MainActivity extends Activity {
     /** 배경화면판의 단추 글자 */
     private void wallRefresh(GameState s) {
         boolean set = WarriorWall.isSet(this);
-        overlayBtn.setText(set ? "① 배경화면: 설정됨 ✓ (다시 고르기)" : "① 배경화면으로 설정하기");
+        overlayBtn.setText(set ? "① 배경화면: 설정됨 ✓ (다시 고르기)" : "▶ 배경화면으로 시작하기\n(누르고 '배경화면 설정' 한 번이면 끝)");
         overlayBtn.setAlpha(set ? 0.6f : 1f);
+        if (!set && !s.hasPending()) status.setText("처음이세요? 위 미리보기처럼 전사가 내 배경화면에서 싸워요.\n아래 금색 단추 하나만 누르면 시작돼요!");
+        android.content.SharedPreferences pr = Game.prefs(this);
+        boolean stepsOk = Build.VERSION.SDK_INT < 29 || checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED;
+        stepsBtn.setText(stepsOk ? "👟 걸음 수: 연결됨 ✓ (걸은 만큼 여행 골드)" : "👟 걸음 수 연결하기 (걸은 만큼 여행 골드)");
+        stepsBtn.setAlpha(stepsOk ? 0.6f : 1f);
+        int seen = pr.getInt("themesSeen", 1), fixed = pr.getInt("wallTheme", -1);
+        themeBtn.setText("🎨 배경 테마: " + (fixed < 0 ? "자동 (페이지마다)" : WallBack.REGION_ICON[fixed] + " " + WallBack.REGION[fixed]) + "  ·  수집 " + Integer.bitCount(seen) + "/" + WallBack.REGION.length);
+        liteBtn.setText(pr.getBoolean("liteGfx", false) ? "🔋 절전 그래픽: 늘 켬 (누르면 자동)" : "🔋 절전 그래픽: 자동 (절전 모드·발열 때만)");
         notiBtn.setText(notiOk() ? "② 알림: 허용됨 ✓" : "② 알림 허용하기");
         notiBtn.setAlpha(notiOk() ? 0.5f : 1f);
         toggleBtn.setText("메뉴 열기 (훈련·장비·유물)");

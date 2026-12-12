@@ -656,8 +656,20 @@ public class BattleView extends View {
         float lunge = s.dead ? 0 : strike(atkA) * (slam ? 13 : 9);
         float hurt = pulse(t - s.hurtAnim, 0.2f);
         shadow(c, WX + s.face * lunge, GROUND + 3, 15, s.dead ? 1 : 1 - jump(atkA, slam) / 30f);
+        if (!s.dead) aura(c, s, t, WX + s.face * lunge);
         c.save();
         c.scale(s.face, 1, WX, 0);
+        // 흩어져 싸울 때(배경화면판)는 모은 펫이 둘 더 따라다닌다: 환생할수록 배경화면이 북적인다
+        if (s.spread > 0) for (int j = 1; j <= Math.min(2, s.pets() - 1); j++) {
+            float pb = (float) Math.sin(t * 3.1 + j * 2) * 1.6f, px = WX - 30 - j * 14, py = GROUND - 22 + j * 20 + pb;
+            r.set(px, py, px + 22, py + 22);
+            bmp.setColorFilter(null);
+            String pk = "p_" + (s.pets() - 1 - j);
+            boolean petFlip = s.pixel && sprite("px_" + pk) != null && !PX_PET_RIGHT.contains(pk.substring(2));
+            if (petFlip) { c.save(); c.scale(-1, 1, r.centerX(), 0); }
+            draw(c, pk);
+            if (petFlip) c.restore();
+        }
         if (s.pets() > 0) {
             // 가장 최근에 합류한 동료 펫이 등 뒤에서 따라다닌다
             float pb = (float) Math.sin(t * 3.4 + 1) * 1.6f;
@@ -684,6 +696,31 @@ public class BattleView extends View {
         fill.setColor(s.feverOn() ? 0xFFFF8A1F : 0xFFFFD34D);
         r.set(WX - 18, GROUND - 54, WX - 18 + 36 * Math.max(0, Math.min(1, fk)), GROUND - 51.5f);
         c.drawRoundRect(r, 1.5f, 1.5f, fill);
+    }
+
+    /**
+     * 눈에 보이는 성장: 환생할수록 발밑 기운의 색이 바뀌고(1~2번 하늘색, 3~5번 보라, 6번부터 금빛),
+     * 직업 단계만큼 작은 빛 알갱이가 몸 둘레를 돈다. 전설 무기(4등급 이상)를 들면 기운이 더 짙다.
+     */
+    private void aura(Canvas c, GameState s, double t, float x) {
+        int rb = s.rebirths, tier = Math.min(5, s.tier());
+        if (rb <= 0 && tier <= 0 && s.wRar < 4) return;
+        int col = rb >= 6 ? 0xFFFFD34D : rb >= 3 ? 0xFFB070FF : rb >= 1 ? 0xFF6CC8FF : 0xFFE0E0E0;
+        float k = 0.75f + 0.25f * (float) Math.sin(t * 2.4);
+        float rad = 20 + Math.min(10, rb) * 0.8f + (s.wRar >= 4 ? 4 : 0);
+        fill.setShader(new android.graphics.RadialGradient(x, GROUND, rad, (Math.round(150 * k) << 24) | (col & 0xFFFFFF), col & 0xFFFFFF, android.graphics.Shader.TileMode.CLAMP));
+        c.save();
+        c.scale(1, 0.32f, x, GROUND);
+        c.drawCircle(x, GROUND, rad, fill);
+        c.restore();
+        fill.setShader(null);
+        for (int i = 0; i < tier; i++) {
+            double a = t * 1.6 + i * Math.PI * 2 / Math.max(1, tier);
+            float ox = (float) Math.cos(a) * 16, oy = (float) Math.sin(a) * 5;
+            boolean front = Math.sin(a) > 0;
+            fill.setColor(((front ? 230 : 120) << 24) | (col & 0xFFFFFF));
+            c.drawCircle(x + ox, GROUND - 22 + oy, front ? 1.6f : 1.2f, fill);
+        }
     }
 
     /**
