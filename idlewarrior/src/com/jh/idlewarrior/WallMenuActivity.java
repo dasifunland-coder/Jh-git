@@ -81,8 +81,6 @@ public class WallMenuActivity extends Activity implements MenuPanel.Host {
                 m = s.haptic ? "진동을 켰어요 (강화·득템·보스 처치 때 손맛)" : "진동을 껐어요";
                 break;
             case MenuPanel.FIELD:
-            case MenuPanel.SCOUT:
-            case MenuPanel.NOTI:
                 m = "배경화면판에서는 늘 바탕화면 전체가 전장이에요";
                 break;
             case MenuPanel.REBIRTH:

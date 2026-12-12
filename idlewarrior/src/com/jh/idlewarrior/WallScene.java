@@ -24,7 +24,7 @@ import java.util.Random;
 final class WallScene {
     static final String PHOTO = "wall_photo.jpg";
     /** 톡 결과 */
-    static final int TAP_NONE = 0, TAP_HIT = 1, TAP_EVENT = 2, TAP_MENU = 3, TAP_MOVE = 4;
+    static final int TAP_NONE = 0, TAP_HIT = 1, TAP_MENU = 3, TAP_MOVE = 4;
 
     final Context ctx;
     final GameState s;
@@ -158,7 +158,6 @@ final class WallScene {
     void step(double dt) {
         s.fieldLive = true;
         s.fieldPts = spots;
-        s.fieldIds = null;
         s.spread = 1;   // 화면이 넓으니 한 줄이 아니라 위아래로 흩어져 싸운다
         anim += dt;
         // 손짓으로 센 페이지 쪽으로 지역이 0.4초쯤에 걸쳐 섞이며 바뀐다
@@ -173,7 +172,7 @@ final class WallScene {
     /** 무엇이 움직이는 중인지 (아니면 느리게 그려도 된다) */
     boolean lively() {
         return FieldView.busy(s) || s.travel || !s.mons.isEmpty() || !s.fxs.isEmpty() || !s.beams.isEmpty() || !s.corpses.isEmpty() || !s.pops.isEmpty()
-                || s.time - s.atkAnim < 1 || s.ev != null || s.dead || s.recapOn() || !rip.isEmpty() || s.tapComboOn();
+                || s.time - s.atkAnim < 1 || s.dead || !rip.isEmpty() || s.tapComboOn();
     }
 
     void layout() {
@@ -182,7 +181,6 @@ final class WallScene {
         field.scrW = worldW; field.scrH = h; field.offX = cx; field.offY = 0;
         field.winX = spX - cx - GameState.WX * su;
         field.winY = spY - GameState.GROUND * su;
-        s.sceneTop = -(spY - GameState.GROUND * su) / su;
     }
 
     private void clampSpot() {
@@ -226,23 +224,20 @@ final class WallScene {
     // ---------- 터치 ----------
 
     /**
-     * 빈 곳을 톡 쳤을 때 (화면 좌표). 상태 막대를 치면 메뉴, 깜짝 이벤트를 맞히면 보상,
+     * 빈 곳을 톡 쳤을 때 (화면 좌표). 상태 막대를 치면 메뉴,
      * 몬스터 가까이면 칼바람 베기, 싸우는 몬스터가 없으면 전사가 그쪽으로 달려간다.
      */
     int tap(float x, float y) {
         if (!locked && x >= pillX && x <= pillX + BattleView.PILL_W * pillU && y >= pillY - 8 * d && y <= pillY + BattleView.PILL_H * pillU + 8 * d) {
-            GameState.Ev ev = s.ev;
-            if (ev != null && x > pillX + (BattleView.PILL_W - 34) * pillU && s.tap(ev.x, ev.y)) return TAP_EVENT;
             return TAP_MENU;
         }
         if (locked) return TAP_NONE;
         float sx = (x + camX() - (spX - GameState.WX * su)) / su, sy = (y - (spY - GameState.GROUND * su)) / su;
-        if (s.tap(sx, sy)) { rip.add(new float[]{x + camX(), y, (float) anim, 1}); return TAP_EVENT; }
         boolean hit = s.tapStrike(sx, sy);
         rip.add(new float[]{x + camX(), y, (float) anim, hit ? 1 : 0});
         if (rip.size() > 8) rip.remove(0);
         if (hit) return TAP_HIT;
-        if (s.mons.isEmpty() && s.duel == null && !s.dead && !s.travel && y > lo() - 40 * d && y < hi() + 60 * d) {
+        if (s.mons.isEmpty() && !s.dead && !s.travel && y > lo() - 40 * d && y < hi() + 60 * d) {
             tapGoX = x + camX(); tapGoY = y; tapGoal = true;
             s.travelWanted = true;
             return TAP_MOVE;

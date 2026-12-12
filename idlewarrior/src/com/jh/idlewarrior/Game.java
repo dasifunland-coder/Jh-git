@@ -86,8 +86,8 @@ public final class Game {
         GameState s = state(c);
         s.catchUp(System.currentTimeMillis());
         s.sfx = 0;   // 안 보던 동안 생긴 소리 신호는 버린다 (돌아오자마자 한꺼번에 울리지 않게)
-        int ev = s.events & (GameState.EV_HUNGRY | GameState.EV_BANK_FULL);
-        s.events &= ~(GameState.EV_HUNGRY | GameState.EV_BANK_FULL);
+        int ev = s.events & GameState.EV_BANK_FULL;
+        s.events &= ~GameState.EV_BANK_FULL;
         long now = GameState.wallNow(), id = GameState.fbId(now);
         boolean fb = s.fbWaiting() && s.fbNoti != id;
         if (fb) s.fbNoti = id;

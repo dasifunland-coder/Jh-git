@@ -15,8 +15,6 @@ public class FrenzyTest {
         s.rnd = new Random(seed);
         s.stage = stage; s.bestStage = stage; s.level = stage * 2; s.topLevel = s.level;
         s.atkUp = stage * 2; s.hpUp = stage * 3; s.job = 1;
-        s.ally0 = 3; s.ally1 = 2;
-        s.hunger = 100; s.mood = 100;
         return s;
     }
 
@@ -36,8 +34,7 @@ public class FrenzyTest {
             if (s.dead && !wasDead) r.deaths++;
             wasDead = s.dead;
             r.maxMons = Math.max(r.maxMons, s.mons.size());
-            s.hunger = 100; s.mood = 100;
-            if (pin) { r.stages += s.stage - st0; s.stage = st0; s.kills = 0; s.boss = false; }
+                if (pin) { r.stages += s.stage - st0; s.stage = st0; s.kills = 0; s.boss = false; }
             // 경험치는 레벨이 오르며 사라지므로 오른 만큼 더해 센다
             while (s.level > lv) { e += s.expNeedAt(lv) - ex; ex = 0; lv++; }
         }

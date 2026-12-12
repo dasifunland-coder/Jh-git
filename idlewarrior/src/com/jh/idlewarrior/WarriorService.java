@@ -65,20 +65,16 @@ public class WarriorService extends Service implements MenuPanel.Host {
         @Override public void run() {
             if (!fighting) return;
             frame();
-            // 배터리가 적으면(밤) 조금 느긋하게 그린다
-            h.postDelayed(this, s.lowBattery() ? 70 : 50);
+            h.postDelayed(this, 50);
         }
     };
 
     private final BroadcastReceiver screen = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
-            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { s.recapMark(System.currentTimeMillis()); stopLoop(); }
-            else if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) { startLoop(); s.recapMake(System.currentTimeMillis()); }
+            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) stopLoop();
+            else if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) startLoop();
         }
     };
-    private String[] gridIds;
-    private int[] gridHint;
-    private long phoneAt, drainAt;
 
     @Override public IBinder onBind(Intent intent) { return null; }
 
@@ -144,10 +140,6 @@ public class WarriorService extends Service implements MenuPanel.Host {
         // 아이콘 자리를 모를 때 쓰는 어림 자리: 흔한 홈 화면 배치(가로 4칸)
         gridPts = new float[4 * 5 * 2];
         for (int i = 0; i < 20; i++) { gridPts[i * 2] = (i % 4 + 0.5f) / 4f; gridPts[i * 2 + 1] = 0.14f + (i / 4) * 0.155f; }
-        // 기본판은 어떤 앱 아이콘인지 모르므로 자리마다 던전을 하나씩 둔다 (테마는 자리로 정해진다)
-        gridIds = new String[20];
-        gridHint = new int[20];
-        for (int i = 0; i < 20; i++) { gridIds[i] = "g" + i; gridHint[i] = -1; }
         try {
             wm.addView(view, lp);
         } catch (RuntimeException e) {
@@ -279,6 +271,7 @@ public class WarriorService extends Service implements MenuPanel.Host {
         if (fighting) return;
         // 화면이 꺼져 있던 동안의 보상을 먼저 계산한다
         Game.catchUp(this);
+        s.attend(System.currentTimeMillis());   // 하루 첫 화면이면 출석 보상
         fighting = true;
         lastFrame = SystemClock.uptimeMillis();
         h.post(loop);
@@ -303,7 +296,6 @@ public class WarriorService extends Service implements MenuPanel.Host {
 
         roam((float) dt);
         updateField(now);
-        deskWorld(now);
         boolean buzzed = playSounds(now);
 
         int ev = s.events;
@@ -323,8 +315,8 @@ public class WarriorService extends Service implements MenuPanel.Host {
     /** 바탕화면 전장을 보일지 정하고, 전투 창 위치와 배경화면 색을 알려 준다. */
     private void updateField(long now) {
         if (field == null) { s.fieldLive = false; return; }
-        // 아이콘 연동이 켜져 있으면 홈 화면에서만, 아니면 접혀 있지 않은 동안 늘 보인다
-        boolean show = s.field && !mini && (!IconScout.on || IconScout.home);
+        // 접혀 있지 않은 동안 늘 보인다
+        boolean show = s.field && !mini;
         if (show != (field.getVisibility() == View.VISIBLE)) {
             field.setVisibility(show ? View.VISIBLE : View.GONE);
             if (show) field.invalidate();
@@ -332,16 +324,9 @@ public class WarriorService extends Service implements MenuPanel.Host {
         // 바탕화면이 보이는 동안에는 전투가 바탕화면에서 벌어지고, 다른 앱을 쓰거나 접으면 창 안으로 돌아온다
         if (show != desk) setDesk(show);
         s.fieldLive = show;
-        if (!show) { fieldBusy = false; IconScout.quiet = true; IconScout.busyRect = null; s.fieldIds = null; s.sceneTop = -30; return; }
-        float[] p = IconScout.on ? IconScout.pts : null;
-        String[] ids = IconScout.on ? IconScout.ids : null;
-        int[] hints = IconScout.on ? IconScout.hints : null;
-        if (p != null && (ids == null || hints == null || ids.length != p.length / 2 || hints.length != ids.length)) { ids = null; hints = null; }
-        s.fieldPts = p != null ? p : gridPts;
-        s.fieldIds = p != null ? ids : gridIds;
-        s.fieldHint = p != null ? hints : gridHint;
+        if (!show) { fieldBusy = false; return; }
+        s.fieldPts = gridPts;
         field.getLocationOnScreen(locB);
-        s.sceneTop = -(spY - GameState.GROUND * su) / su;
         field.scene = true;
         field.unit = su;
         field.winX = spX - locB[0] - GameState.WX * su;
@@ -350,10 +335,8 @@ public class WarriorService extends Service implements MenuPanel.Host {
         // 싸우거나 걷는 동안은 매 프레임, 조용히 서 있을 때는 네 프레임에 한 번만 다시 그린다 (배터리)
         boolean busy = FieldView.busy(s);
         boolean lively = busy || fieldBusy || s.travel || !s.mons.isEmpty() || !s.fxs.isEmpty() || !s.corpses.isEmpty() || !s.pops.isEmpty()
-                || s.time - s.atkAnim < 1 || s.ev != null || s.dead || s.recapOn() || !s.nchests.isEmpty();
+                || s.time - s.atkAnim < 1 || s.dead;
         if (lively || (++deskFrame & 3) == 0) field.invalidate();
-        IconScout.quiet = !busy;   // 아이콘 그림을 찍을 때 달려오는 몬스터가 같이 찍히지 않게
-        IconScout.busyRect = new float[]{(spX - 110 * su) / sw, (spY - 120 * su) / sh, (spX + 110 * su) / sw, (spY + 24 * su) / sh};
         fieldBusy = busy;
         if (now - wallReadAt > 30000 || wallReadAt == 0) {
             wallReadAt = now;
@@ -367,40 +350,6 @@ public class WarriorService extends Service implements MenuPanel.Host {
                     }
                 } catch (RuntimeException ignored) { }
             }
-        }
-    }
-
-    /**
-     * 바탕화면 특화 기능의 바깥 정보를 게임에 넣는다:
-     * 폰 상태(배터리·충전·시각, 1분마다), 연동판에서 센 앱 연 횟수와 알림(2초마다), 화면을 켠 뒤의 요약 시작 시점.
-     */
-    private void deskWorld(long now) {
-        if (now - phoneAt > 60000 || phoneAt == 0) {
-            phoneAt = now;
-            try {
-                Intent b = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-                int lv = 100;
-                boolean ch = false;
-                if (b != null) {
-                    int l = b.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1), sc = b.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100);
-                    if (l >= 0 && sc > 0) lv = l * 100 / sc;
-                    int st = b.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1);
-                    ch = st == android.os.BatteryManager.BATTERY_STATUS_CHARGING || st == android.os.BatteryManager.BATTERY_STATUS_FULL;
-                }
-                s.setPhone(lv, ch, java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY));
-            } catch (RuntimeException ignored) { }
-        }
-        if (now - drainAt > 2000) {
-            drainAt = now;
-            for (java.util.Map.Entry<String, Integer> e : IconScout.takeOpens().entrySet()) s.dunOpen(e.getKey(), IconScout.themeHint(e.getKey()), e.getValue());
-            int[] ev;
-            while ((ev = NotiScout.poll()) != null) { if (ev[0] == 0) s.notiPosted(ev[1]); else s.notiRemoved(ev[1]); }
-        }
-        // 화면을 켠 뒤 잠금이 풀리고 전투가 보일 때 요약을 시작한다
-        GameState.Recap r = s.recap;
-        if (r != null && r.startAt < 0 && !mini) {
-            android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE);
-            if (km == null || !km.isKeyguardLocked()) { r.startAt = s.time + 0.4; if (field != null) field.invalidate(); }
         }
     }
 
@@ -524,17 +473,7 @@ public class WarriorService extends Service implements MenuPanel.Host {
                     Game.vibrate(this, 20);
                     setMini(false);
                 } else if (e.getActionMasked() == MotionEvent.ACTION_UP) {
-                    // 상태 막대의 '톡!' 단추: 바탕화면에 뜬 깜짝 이벤트를 받는다
-                    if (desk) {
-                        GameState.Ev ev = s.ev;
-                        if (ev != null && view.pillEventHit(e.getX()) && s.tap(ev.x, ev.y)) Game.vibrate(this, 30);
-                        else toggleMenu();
-                        return true;
-                    }
-                    // 깜짝 이벤트를 맞혔으면 보상을 주고, 아니면 메뉴를 연다
-                    float u = Math.min(view.getWidth() / BattleView.W, view.getHeight() / BattleView.H);
-                    if (u > 0 && s.tap(e.getX() / u, e.getY() / u)) Game.vibrate(this, 30);
-                    else toggleMenu();
+                    toggleMenu();
                 }
                 return true;
         }
@@ -574,24 +513,7 @@ public class WarriorService extends Service implements MenuPanel.Host {
         switch (id) {
             case MenuPanel.FIELD:
                 s.field = !s.field;
-                m = s.field ? "몬스터가 아이콘에서 튀어나오고, 전사가 가끔 뛰쳐나가 맞붙어요" : "바탕화면 전장을 껐어요";
-                break;
-            case MenuPanel.SCOUT:
-                if (IconScout.on) { m = "아이콘 연동이 켜져 있어요. 끄려면 설정 > 접근성에서 꺼 주세요"; break; }
-                try {
-                    startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                    close();
-                    m = null;
-                } catch (RuntimeException e) { m = "설정 > 접근성에서 '떠돌이 전사 · 아이콘 연동'을 켜 주세요"; }
-                break;
-            case MenuPanel.NOTI:
-                if (!NotiScout.available(this)) { m = "알림 상자는 아이콘 연동판에서만 쓸 수 있어요"; break; }
-                if (NotiScout.on) { s.notiOn = !s.notiOn; m = s.notiOn ? "알림이 오면 보물 상자가 떨어져요" : "알림 상자를 껐어요"; break; }
-                try {
-                    startActivity(new Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                    close();
-                    m = null;
-                } catch (RuntimeException e) { m = "설정 > 알림 > 기기 및 앱 알림에서 '떠돌이 전사'를 허용해 주세요"; }
+                m = s.field ? "바탕화면이 전장이 돼요. 몬스터가 화면 곳곳에서 튀어나와요" : "바탕화면 전장을 껐어요";
                 break;
             case MenuPanel.SOUND:
                 s.sound = !s.sound;

@@ -21,7 +21,7 @@ public class ResetTest {
     private static void progress(GameState s) {
         s.rnd = new Random(7);
         s.stage = 120; s.bestStage = 130; s.level = 240; s.topLevel = 240; s.gold = 1e9; s.atkUp = 50;
-        s.souls = 40; s.soulsTotal = 90; s.rebirths = 3; s.relics = "3,2,1"; s.tree = "1,1";
+        s.souls = 40; s.soulsTotal = 90; s.rebirths = 3; s.elix = "3,2,1";
         s.pixel = false; s.sound = true; s.roam = false;
         s.update(0.5);
     }
@@ -58,7 +58,7 @@ public class ResetTest {
 
         Game.reset(c);
         assertSame("초기화 뒤에도 같은 객체여야 실행 중인 화면이 새 게임을 본다", held, Game.state(c));
-        assertEquals(1, held.stage); assertEquals(0, held.souls); assertEquals(0, held.soulsTotal); assertEquals("", held.relics);
+        assertEquals(1, held.stage); assertEquals(0, held.souls); assertEquals(0, held.soulsTotal); assertEquals("", held.elix);
         // 실행 중인 엔진이 다시 저장해도 옛 기록이 살아나지 않는다
         held.update(0.1);
         Game.save(c);

@@ -61,8 +61,7 @@ final class ShareCard {
         c.drawText(GameState.ZONE[s.zone()] + " " + s.stage + " 스테이지", CW / 2f, top + 36 * d, p);
         p.setTextSize(14 * d);
         p.setColor(0xFFF4E6C8);
-        int party = (s.allyLv(0) > 0 ? 1 : 0) + (s.allyLv(1) > 0 ? 1 : 0) + (s.allyLv(2) > 0 ? 1 : 0);
-        c.drawText("Lv." + s.level + " " + s.jobTitle() + "  ·  환생 " + s.rebirths + "회  ·  동료 " + party + "명", CW / 2f, top + 64 * d, p);
+        c.drawText("Lv." + s.level + " " + s.jobTitle() + "  ·  환생 " + s.rebirths + "회  ·  " + s.clanTitle() + " Lv." + s.clanLv, CW / 2f, top + 64 * d, p);
         p.setTextSize(12.5f * d);
         c.drawText("지금까지 몬스터 " + String.format(java.util.Locale.KOREA, "%,d", s.totalKills) + "마리 처치  ·  최고 " + s.bestStage + " 스테이지", CW / 2f, top + 88 * d, p);
         p.setTextSize(11 * d);

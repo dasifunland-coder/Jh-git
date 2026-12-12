@@ -29,7 +29,6 @@ public class RenderTest {
         s.stage = stage; s.boss = boss; s.kills = 4; s.level = stage * 2; s.atkUp = stage * 2; s.hpUp = stage * 3;
         s.topLevel = s.level; s.bestStage = stage;
         if (stage >= 13) s.job = stage % 4;
-        s.ally0 = stage >= 10 ? 3 : 0; s.ally1 = stage >= 25 ? 2 : 0; s.ally2 = stage >= 45 ? 1 : 0;
         for (double t = 0; t < seconds; t += 0.05) s.update(0.05);
         return s;
     }
@@ -54,20 +53,18 @@ public class RenderTest {
         Canvas c = new Canvas(bmp);
         c.drawColor(0xFFDCE8F2);
         GameState ez = make(1, false, 3.2);
-        ez.ev = new GameState.Ev(); ez.ev.kind = GameState.EV_CHEST; ez.ev.x = 160; ez.ev.y = GameState.GROUND - 14; ez.ev.born = ez.time - 2; ez.ev.until = ez.time + 28;
         ez.buffAtkUntil = ez.time + 31;
         cell(c, ctx, ez, 0, 0);
         GameState pt = make(13, false, 6.05);
         pt.rebirths = 4; pt.souls = 12;
         cell(c, ctx, pt, 1, 0);
         GameState h = make(47, false, 9.3);
-        h.hunger = 0; h.say(Lines.STARVING);
+        h.say(Lines.IDLE);
         cell(c, ctx, h, 2, 0);
         GameState d = make(4, true, 1.65);
-        d.hunger = 0; d.hp = 0; d.dead = true; d.say(Lines.DEFEATED);
+        d.hp = 0; d.dead = true; d.say(Lines.DEFEATED);
         cell(c, ctx, d, 0, 1);
         GameState bz = make(15, true, 2.6);
-        bz.ev = new GameState.Ev(); bz.ev.kind = GameState.EV_GOBLIN; bz.ev.x = 40; bz.ev.y = GameState.GROUND - 14; bz.ev.born = bz.time - 5; bz.ev.until = bz.time + 15; bz.ev.taps = 2;
         cell(c, ctx, bz, 1, 1);
         d = make(120, false, 21.3);
         cell(c, ctx, d, 2, 1);
@@ -221,14 +218,13 @@ public class RenderTest {
         GameState s = make(32, false, 1);
         s.touch(1796980000000L); s.totalKills = 4321; s.touch(1796980001000L);
         s.rebirths = 2; s.souls = 9; s.soulsTotal = 60;
-        java.util.HashMap<String, Object> sv = new java.util.HashMap<>();
-        sv.put("relics", "3,2,0,1,0,0,4,2,0,1,0,0,0,0,0,1"); sv.put("tree", "2,1,0,1,0,0,0,0,0,0,0,0");
-        s.load(sv);
+        s.elix = "4,3,2,1,2"; s.load(new java.util.HashMap<String, Object>());
+        s.attendN = 3; s.journal = "29949000|출석 3일째! 수호 주문서 +1 · 물약 +20\n29948990|💤 자리 비운 2시간 5분 동안 812마리 처치, 스테이지 30→32";
         s.tabsOpen = GameState.TABS_ALL;
         s.gold = 15300; s.wLv = 11; s.wRar = 3; s.aLv = 9; s.aRar = 1; s.cLv = 12; s.cRar = 4;
         s.enhW = 9; s.enhA = 7; s.enhC = 3; s.wards = 4; s.enhPity = 1; s.potions = 27; s.hunt = 2; s.fbWins = 3; s.fbAway = 5; s.potUsed = 112; s.recalls = 2;
         m.refresh(s, null);
-        m.pick(2, -1, -1);
+        m.pick(2);
         m.measure(View.MeasureSpec.makeMeasureSpec(680, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         m.layout(0, 0, m.getMeasuredWidth(), m.getMeasuredHeight());
@@ -237,11 +233,10 @@ public class RenderTest {
         mc.drawColor(0xFFDCE8F2);
         m.draw(mc);
         save(mb, "menu.png");
-        for (int pgN = 1; pgN <= 6; pgN++) {
-            m.show(Math.min(5, pgN));
+        for (int tb : GameState.TAB_ORDER) {
+            if (tb == 0) continue;
+            m.show(tb);
             m.refresh(s, null);
-            if (pgN == 4) m.pick(-1, 0, -1);
-            if (pgN == 6) { m.show(4); m.pick(-1, -1, 5); }
             m.measure(View.MeasureSpec.makeMeasureSpec(680, View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
             m.layout(0, 0, m.getMeasuredWidth(), m.getMeasuredHeight());
@@ -249,11 +244,11 @@ public class RenderTest {
             Canvas pc = new Canvas(pb);
             pc.drawColor(0xFFDCE8F2);
             m.draw(pc);
-            save(pb, "menu" + (pgN + 1) + ".png");
+            save(pb, "menu_tab" + tb + ".png");
         }
         // 도트 끈 모습 (같은 색 체계, 둥근 모서리)
         s.pixel = false;
-        m.show(0); m.pick(2, -1, -1); m.refresh(s, null);
+        m.show(0); m.pick(2); m.refresh(s, null);
         m.measure(View.MeasureSpec.makeMeasureSpec(680, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         m.layout(0, 0, m.getMeasuredWidth(), m.getMeasuredHeight());
@@ -264,233 +259,20 @@ public class RenderTest {
         save(sb, "menu_soft.png");
         s.pixel = true;
 
-        // 상태 막대 네 가지: 보통·보스·피버·이벤트
+        // 상태 막대 네 가지: 보통·보스·피버·질주
         Bitmap pl = Bitmap.createBitmap(480, 300, Bitmap.Config.ARGB_8888);
         Canvas plc = new Canvas(pl);
         plc.drawColor(0xFF5A7A9A);
         for (int k = 0; k < 4; k++) {
             GameState ps = make(18, k == 1, 1);
             if (k == 2) { ps.fever = GameState.FEVER_HITS; ps.feverUntil = ps.time + 5; }
-            if (k == 3) { ps.ev = new GameState.Ev(); }
+            if (k == 3) { ps.dashTo = ps.stage + 20; }
             ps.hp = ps.maxHp() * (k == 1 ? 0.3 : 0.8);
             plc.save(); plc.translate(0, k * 70 - 30);
             pill(plc, ctx, ps, 480);
             plc.restore();
         }
         save(pl, "pill.png");
-    }
-
-    /**
-     * 출격과 아이콘 들썩임: 같은 출격을 시간 순서대로 다섯 칸에 그린다.
-     * 윗줄은 아이콘 연동(아이콘 그림을 오려 둔 경우), 아랫줄은 기본판(흔들림 표시·금 간 자국).
-     */
-    @Test
-    public void fieldDuel() throws Exception {
-        Context ctx = RuntimeEnvironment.getApplication();
-        final int FW = 540, FH = 960;
-        float[] grid = new float[40];
-        for (int i = 0; i < 20; i++) { grid[i * 2] = (i % 4 + 0.5f) / 4f; grid[i * 2 + 1] = 0.14f + (i / 4) * 0.155f; }
-        int[] cols = {0xFF4CAF50, 0xFFE53935, 0xFF1E88E5, 0xFFFFB300, 0xFF8E24AA};
-        Bitmap wall = Bitmap.createBitmap(FW, FH, Bitmap.Config.ARGB_8888);
-        Canvas wc = new Canvas(wall);
-        android.graphics.Paint wp = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        wp.setShader(new android.graphics.LinearGradient(0, 0, FW, FH, 0xFF1F2A52, 0xFF4A2A5E, android.graphics.Shader.TileMode.CLAMP));
-        wc.drawRect(0, 0, FW, FH, wp);
-        wp.setShader(null);
-        for (int i = 0; i < 20; i++) {   // 아이콘 흉내: 색 동그라미 + 흰 기호
-            float cx = grid[i * 2] * FW, cy = grid[i * 2 + 1] * FH;
-            wp.setColor(cols[i % cols.length]);
-            wc.drawRoundRect(cx - 30, cy - 30, cx + 30, cy + 30, 16, 16, wp);
-            wp.setColor(0xFFFFFFFF);
-            wc.drawCircle(cx, cy, 11, wp);
-            wp.setTextSize(14); wp.setTextAlign(android.graphics.Paint.Align.CENTER);
-            wc.drawText("앱" + (i + 1), cx, cy + 50, wp);
-        }
-        // 아이콘 연동이 오려 두는 그림 흉내: 배경화면에서 아이콘 자리를 그대로 오린다
-        int sz = 92;
-        Bitmap[] icons = new Bitmap[20];
-        for (int i = 0; i < 20; i++) {
-            Bitmap b = Bitmap.createBitmap(sz, sz, Bitmap.Config.ARGB_8888);
-            Canvas bc = new Canvas(b);
-            int cx = Math.round(grid[i * 2] * FW), cy = Math.round(grid[i * 2 + 1] * FH);
-            bc.drawBitmap(wall, new android.graphics.Rect(cx - sz / 2, cy - sz / 2, cx + sz / 2, cy + sz / 2), new android.graphics.Rect(0, 0, sz, sz), null);
-            android.graphics.Paint mk = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-            mk.setShader(new android.graphics.RadialGradient(sz / 2f, sz / 2f, sz / 2f, new int[]{0xFF000000, 0xFF000000, 0}, new float[]{0, 0.72f, 1}, android.graphics.Shader.TileMode.CLAMP));
-            mk.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN));
-            bc.drawRect(0, 0, sz, sz, mk);
-            icons[i] = b;
-        }
-        double[] at = {0.3, 0.7, 1.12, 2.06, 2.75};
-        String[] cap = {"몹이 나오며 아이콘 들썩", "전사 출격!", "아이콘 앞에서 베기", "세 번째 내려찍기", "쓰러뜨리고 복귀"};
-        int PW = FW / 2, PH = FH / 2;
-        Bitmap out = Bitmap.createBitmap(PW * at.length, PH * 2 + 40, Bitmap.Config.ARGB_8888);
-        Canvas oc = new Canvas(out);
-        oc.drawColor(0xFF101018);
-        android.graphics.Paint lb = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        lb.setColor(0xFFFFFFFF); lb.setTextSize(16); lb.setTextAlign(android.graphics.Paint.Align.CENTER);
-        for (int row = 0; row < 2; row++) {
-            if (row == 0) { IconScout.icons = icons; IconScout.iconPts = grid; IconScout.iconSide = sz; }
-            else { IconScout.icons = null; IconScout.iconPts = null; }
-            for (int i = 0; i < at.length; i++) {
-                GameState fs = make(33, false, 2.0);
-                fs.pixel = row == 0;
-                fs.mons.clear();
-                fs.fieldLive = true;
-                fs.fieldPts = new float[]{grid[2 * 5], grid[2 * 5 + 1]};   // 2번째 줄 둘째 아이콘에서 나온다
-                java.lang.reflect.Field nd = GameState.class.getDeclaredField("nextDuel");
-                nd.setAccessible(true);
-                nd.setDouble(fs, 0);
-                for (int n = 0; n < 400 && fs.duel == null; n++) { fs.mons.clear(); fs.update(0.05); }
-                if (fs.duel == null) throw new AssertionError("출격이 안 나왔다");
-                GameState.Mon dm = fs.duel;
-                fs.fieldPts = grid;   // 뒤이어 나오는 몬스터는 다른 아이콘들에서
-                if (i < 4) dm.max = dm.hp = 1e30;   // 앞 칸들은 끝까지 버티게
-                else dm.max = dm.hp = 1;          // 마지막 칸은 첫 칼에 쓰러지게
-                double end = fs.duelAt + at[i];
-                if (i == 4) {   // 쓰러뜨린 뒤 돌아오는 길 한가운데
-                    while (fs.duelDied < 0 && fs.duel != null) fs.update(0.02);
-                    end = fs.duelDied + 0.35 + GameState.DUEL_BACK * 0.5;
-                }
-                while (fs.time < end - 1e-6) {
-                    fs.update(Math.min(0.02, end - fs.time));
-                    if (fs.duel == null) throw new AssertionError("출격이 일찍 끝났다 " + i + " t=" + (fs.time - fs.duelAt));
-                }
-                if (i == 4 && dm.hp > 0) throw new AssertionError("마지막 칸에서는 쓰러뜨려야 한다");
-                if (!fs.heroAway()) throw new AssertionError("전사가 밖에 있어야 한다");
-                Bitmap fb = Bitmap.createBitmap(FW, FH, Bitmap.Config.ARGB_8888);
-                Canvas fc = new Canvas(fb);
-                fc.drawBitmap(wall, 0, 0, null);
-                BattleView bv = new BattleView(ctx);
-                bv.state = fs;
-                int bw = 420, bh = 252, bx = 60, by = 640;
-                bv.measure(View.MeasureSpec.makeMeasureSpec(bw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(bh, View.MeasureSpec.EXACTLY));
-                bv.layout(0, 0, bw, bh);
-                FieldView fv = new FieldView(ctx);
-                fv.state = fs; fv.battle = bv; fv.winX = bx; fv.winY = by; fv.unit = bw / BattleView.W; fv.tint = 0xFF5868C8; fv.darkWall = true; fv.scene = true;
-                fv.measure(View.MeasureSpec.makeMeasureSpec(FW, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(FH, View.MeasureSpec.EXACTLY));
-                fv.layout(0, 0, FW, FH);
-                if (!FieldView.busy(fs)) throw new AssertionError("출격 중에는 다시 그려야 한다");
-                fc.saveLayerAlpha(0, 0, FW, FH, 204);
-                fv.draw(fc);
-                fc.restore();
-                pill(fc, ctx, fs, FW);
-                oc.drawBitmap(fb, null, new android.graphics.RectF(i * PW, row * (PH + 20), (i + 1) * PW, row * (PH + 20) + PH), null);
-                oc.drawText(cap[i] + (row == 0 ? " (연동)" : " (기본)"), i * PW + PW / 2f, row * (PH + 20) + PH + 16, lb);
-            }
-        }
-        IconScout.icons = null; IconScout.iconPts = null;
-        save(out, "field_duel.png");
-    }
-
-    /** 바탕화면 특화 기능: 아이콘 던전·깃발·습격 / 밤(배터리 부족) / 충전 중 모닥불·알림 상자 / 화면 켤 때 요약 */
-    @Test
-    public void deskFeatures() throws Exception {
-        Context ctx = RuntimeEnvironment.getApplication();
-        final int FW = 540, FH = 960;
-        float[] grid = new float[40];
-        String[] ids = new String[20];
-        int[] hint = new int[20];
-        for (int i = 0; i < 20; i++) { grid[i * 2] = (i % 4 + 0.5f) / 4f; grid[i * 2 + 1] = 0.14f + (i / 4) * 0.155f; ids[i] = "app" + i; hint[i] = i % 8; }
-        int[] cols = {0xFF4CAF50, 0xFFE53935, 0xFF1E88E5, 0xFFFFB300, 0xFF8E24AA};
-        Bitmap wall = Bitmap.createBitmap(FW, FH, Bitmap.Config.ARGB_8888);
-        Canvas wc = new Canvas(wall);
-        android.graphics.Paint wp = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        wp.setShader(new android.graphics.LinearGradient(0, 0, FW, FH, 0xFF2F6F8F, 0xFF6A8F5E, android.graphics.Shader.TileMode.CLAMP));
-        wc.drawRect(0, 0, FW, FH, wp);
-        wp.setShader(null);
-        for (int i = 0; i < 20; i++) {
-            float cx = grid[i * 2] * FW, cy = grid[i * 2 + 1] * FH;
-            wp.setColor(cols[i % cols.length]);
-            wc.drawRoundRect(cx - 30, cy - 30, cx + 30, cy + 30, 16, 16, wp);
-            wp.setColor(0xFFFFFFFF);
-            wc.drawCircle(cx, cy, 11, wp);
-            wp.setTextSize(14); wp.setTextAlign(android.graphics.Paint.Align.CENTER);
-            wc.drawText("앱" + (i + 1), cx, cy + 50, wp);
-        }
-        String[] cap = {"아이콘 던전 · 깃발 · 습격", "밤 (배터리 15%)", "충전 중 모닥불 · 알림 상자", "화면 켤 때 요약"};
-        int PW = FW / 2, PH = FH / 2;
-        Bitmap out = Bitmap.createBitmap(PW * 4, PH + 30, Bitmap.Config.ARGB_8888);
-        Canvas oc = new Canvas(out);
-        oc.drawColor(0xFF101018);
-        android.graphics.Paint lb = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        lb.setColor(0xFFFFFFFF); lb.setTextSize(16); lb.setTextAlign(android.graphics.Paint.Align.CENTER);
-        for (int i = 0; i < 4; i++) {
-            GameState fs = make(33, false, 2.0);
-            fs.fieldLive = true;
-            fs.fieldPts = grid; fs.fieldIds = ids; fs.fieldHint = hint;
-            fs.setPhone(80, false, 13);
-            // 던전: 몇 곳은 레벨이 오르고 깃발, 한 곳은 습격당함
-            for (int k = 0; k < 20; k++) {
-                GameState.Dun d = fs.dun(ids[k], hint[k]);
-                d.kills = (k * 37) % 90;
-                if (k % 3 == 0) d.st = 1;
-                if (k == 6) { d.st = 2; d.retake = 2; }
-            }
-            if (i == 0) {
-                // 아이콘 연동으로 자리를 확실히 알 때: 몬스터가 나오는 아이콘과 막 깃발을 꽂은 아이콘에만 잠깐 표시
-                IconScout.on = true; IconScout.home = true; IconScout.pts = grid;
-                GameState.Mon em = new GameState.Mon();
-                em.key = GameState.THEME_MON[6]; em.fromX = grid[12]; em.fromY = grid[13]; em.fromIcon = true; em.lead = 1; em.born = fs.time + 0.5; em.side = 1;
-                em.dun = fs.dunIf(ids[6]); em.max = em.hp = 10;
-                fs.mons.add(em);
-                GameState.Dun fd = fs.dunIf(ids[9]);
-                fd.st = 1; fd.flagAt = fs.time - 0.8; fd.fx = grid[18]; fd.fy = grid[19];
-            }
-            if (i == 1) { IconScout.on = false; IconScout.pts = null; fs.setPhone(15, false, 13); }
-            if (i == 2) {
-                fs.setPhone(60, true, 13);
-                fs.mons.clear();
-                for (int n = 0; n < 3; n++) {
-                    java.lang.reflect.Field lt = GameState.class.getDeclaredField("lastNoti");
-                    lt.setAccessible(true);
-                    lt.setDouble(fs, -99);
-                    fs.rnd = new Random(40 + n * 3);
-                    fs.notiPosted(500 + n);
-                }
-                for (int n = 0; n < 30; n++) { fs.update(0.05); fs.mons.clear(); }
-                if (fs.nchests.size() > 1) fs.notiRemoved(fs.nchests.get(1).key);
-                for (int n = 0; n < 6; n++) { fs.update(0.05); fs.mons.clear(); }
-            }
-            if (i == 3) {
-                GameState.Recap r = new GameState.Recap();
-                r.awaySec = 3 * 3600 + 25 * 60; r.kills = 1840; r.gold = 2.4e6; r.stage0 = 31; r.stage1 = 33; r.lv0 = 60; r.lv1 = 64; r.items = 3;
-                r.startAt = fs.time - 2.0;
-                fs.recap = r;
-            }
-            Bitmap fb = Bitmap.createBitmap(FW, FH, Bitmap.Config.ARGB_8888);
-            Canvas fc = new Canvas(fb);
-            fc.drawBitmap(wall, 0, 0, null);
-            BattleView bv = new BattleView(ctx);
-            bv.state = fs;
-            int bw = 420, bh = 252, bx = 60, by = 600;
-            bv.measure(View.MeasureSpec.makeMeasureSpec(bw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(bh, View.MeasureSpec.EXACTLY));
-            bv.layout(0, 0, bw, bh);
-            fs.sceneTop = -by / (bw / BattleView.W);
-            FieldView fv = new FieldView(ctx);
-            fv.state = fs; fv.battle = bv; fv.winX = bx; fv.winY = by; fv.unit = bw / BattleView.W; fv.tint = 0xFF5868C8; fv.darkWall = false; fv.scene = true;
-            fv.measure(View.MeasureSpec.makeMeasureSpec(FW, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(FH, View.MeasureSpec.EXACTLY));
-            fv.layout(0, 0, FW, FH);
-            fc.saveLayerAlpha(0, 0, FW, FH, 204);
-            fv.draw(fc);
-            fc.restore();
-            pill(fc, ctx, fs, FW);
-            oc.drawBitmap(fb, null, new android.graphics.RectF(i * PW, 0, (i + 1) * PW, PH), null);
-            oc.drawText(cap[i], i * PW + PW / 2f, PH + 20, lb);
-        }
-        IconScout.on = false; IconScout.pts = null;
-        save(out, "desk_features.png");
-        // 창 안 전투일 때의 요약과 모닥불
-        GameState ws = make(20, false, 2.0);
-        ws.setPhone(60, true, 22);
-        GameState.Recap r = new GameState.Recap();
-        r.awaySec = 50 * 60; r.kills = 230; r.gold = 52000; r.stage0 = 20; r.stage1 = 20; r.lv0 = 40; r.lv1 = 41;
-        r.startAt = ws.time - 1.9;
-        ws.recap = r;
-        Bitmap wb = Bitmap.createBitmap(CW, CH, Bitmap.Config.ARGB_8888);
-        Canvas wcv = new Canvas(wb);
-        wcv.drawColor(0xFF3A5A40);
-        cell(wcv, ctx, ws, 0, 0);
-        save(wb, "window_recap.png");
     }
 
     /** 바탕화면 전장일 때 위쪽에 뜨는 상태 막대 */

@@ -35,14 +35,14 @@ public class OnboardTest {
     public void startsWithGrowthOnly() {
         GameState s = fresh();
         assertEquals(1, s.tabsOpen);
-        assertEquals(5, s.tabNext());
-        assertTrue(s.tabTip().contains("목표"));
+        assertEquals(2, s.tabNext());
+        assertTrue(s.tabTip().contains("장비"));
     }
 
     @Test
     public void opensInOrderWithNotice() {
         GameState s = fresh();
-        int[] st = {2, 6, 10, 12, 15, 18, 25, 30};
+        int[] st = {6, 10, 12, 25, 30};
         for (int k = 0; k < st.length; k++) {
             s.bestStage = st[k];
             s.pops.clear();
@@ -54,7 +54,7 @@ public class OnboardTest {
             if (k + 2 < GameState.TAB_ORDER.length) assertFalse(s.tabOpen(GameState.TAB_ORDER[k + 2]));
             s.tabSeen(t);
         }
-        assertEquals(GameState.TABS_ALL, s.tabsOpen);
+        for (int i = 0; i < GameState.TAB.length; i++) assertEquals(!GameState.tabGone(i), s.tabOpen(i));
         assertNull(s.tabTip());
     }
 
@@ -95,9 +95,9 @@ public class OnboardTest {
         GameState s = fresh();
         s.gold = 40;
         m.refresh(s, null);
-        draw(m, "onboard0.png");          // 처음: 성장 + 자물쇠 목표
+        draw(m, "onboard0.png");          // 처음: 성장 + 자물쇠 장비·환생
         s.bestStage = 10; s.stage = 10; s.level = 8; s.update(0.05);
-        s.tabSeen(5); s.tabSeen(2);
+        s.tabSeen(2);
         m.refresh(s, null);
         draw(m, "onboard1.png");          // 사냥이 막 열림 (✦)
         // 새 탭을 누르면 그 탭 안내가 뜬다

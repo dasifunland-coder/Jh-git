@@ -57,8 +57,8 @@ public class BattleView extends View {
             c.scale(pu, pu);
             pill(c, state);
             c.restore();
-            // 배터리: 상태 막대는 느긋하게 다시 그린다 (보스·이벤트 때만 조금 자주)
-            postInvalidateDelayed(state.boss || state.ev != null ? 120 : 250);
+            // 배터리: 상태 막대는 느긋하게 다시 그린다 (보스 때만 조금 자주)
+            postInvalidateDelayed(state.boss ? 120 : 250);
             return;
         }
         if (mini) {
@@ -75,7 +75,6 @@ public class BattleView extends View {
         c.save();
         c.scale(u, u);
         draw(c, state, false);
-        recap(c, state, 0, 18, 1);   // 화면을 켰을 때 요약 (바탕화면 전장일 때는 FieldView가 그린다)
         c.restore();
         postInvalidateDelayed(33);
     }
@@ -96,10 +95,9 @@ public class BattleView extends View {
         // 윗줄: 지역·스테이지·진행 (말하는 중이면 말)
         boolean talking = s.speech != null && t - s.speechAt < 3.2;
         String label = s.dead ? "쓰러짐… 곧 일어나요" : GameState.ZONE[s.zone()] + " " + s.stage
-                + (s.boss ? "  BOSS" : s.travel ? "  이동 중" : s.heroAway() ? "  출격!" : s.frenzy ? "  폭젠 " + frenzyClock() : s.feverOn() ? "  FEVER" : "  " + s.kills + "/" + s.killsNeed());
+                + (s.boss ? "  BOSS" : s.travel ? "  이동 중" : s.frenzy ? "  폭젠 " + frenzyClock() : s.feverOn() ? "  FEVER" : "  " + s.kills + "/" + s.killsNeed());
         String bf = buffText(s, t);
-        boolean ev = s.ev != null;
-        float right = ev ? PILL_W - 30 : PILL_W - 6;
+        float right = PILL_W - 6;
         text.setTextAlign(Paint.Align.LEFT);
         text.setTextSize(8.5f);
         String shown = label;
@@ -118,19 +116,6 @@ public class BattleView extends View {
             text.setTextAlign(Paint.Align.RIGHT);
             outlined(c, bf, right, 12.5f, 6.5f, t < s.buffAtkUntil ? 0xFFFF8A6B : 0xFFFFD34D, 255);
             text.setTextAlign(Paint.Align.CENTER);
-        }
-        // 깜짝 이벤트: 오른쪽 '톡!' 단추 (누르면 받는다)
-        if (ev) {
-            float g = 1 + 0.12f * (float) Math.abs(Math.sin(t * 6));
-            fill.setColor(Ui.sdk());
-            c.drawCircle(PILL_W - 15, PILL_H / 2, 10.5f * g, fill);
-            fill.setColor(0xFFFFC21F);
-            c.drawCircle(PILL_W - 15, PILL_H / 2, 9 * g, fill);
-            fill.setColor(Ui.slt());
-            c.drawCircle(PILL_W - 17.5f, PILL_H / 2 - 3, 2.5f * g, fill);
-            stroke(Ui.OUTLINE, 1.2f);
-            c.drawCircle(PILL_W - 15, PILL_H / 2, 10.5f * g, line);
-            outlined(c, "톡!", PILL_W - 15, PILL_H / 2 + 3.5f, 8.5f * g, 0xFFFFFFFF, 255);
         }
     }
 
@@ -171,12 +156,6 @@ public class BattleView extends View {
             float sw = (rr - l) / seg;
             for (int i = 1; i < seg; i++) c.drawRect(l + i * sw - 0.35f, t, l + i * sw + 0.35f, b, fill);
         }
-    }
-
-    /** 상태 막대를 눌렀을 때 '톡!' 단추를 맞혔는지 (막대 좌표 기준 픽셀 x). */
-    public boolean pillEventHit(float x) {
-        float pu = Math.min(getWidth() / PILL_W, getHeight() / PILL_H);
-        return state != null && state.ev != null && pu > 0 && x / pu > PILL_W - 30;
     }
 
     /** 작게 접은 모습: 동그란 아이콘 안에서 전사가 계속 싸우고(움직이고), 테두리 고리가 체력을 보여 준다. */
@@ -338,7 +317,6 @@ public class BattleView extends View {
         if (sh > 0) c.translate((float) Math.sin(t * 90) * 2.6f * sh, (float) Math.cos(t * 70) * 1.6f * sh);
 
         // 바닥
-        skyLayer(c, s, t);
         if (!field) {
             weather(c, s, t);
             bossDim(c, s, t);
@@ -408,14 +386,6 @@ public class BattleView extends View {
         loots(c, s, t);
         orbs(c, s, t);
 
-        // 동료: 흩어져 싸울 때는 전사 둘레 위·아래로 나뉘어 선다 (뒷줄 높이 17칸을 내려 땅에 붙인다)
-        for (int i = 2; i >= 0; i--) if (s.allyLv(i) > 0) {
-            c.save();
-            c.translate(s.allyDx(i), s.allyDy(i) + 17 * s.spread);
-            ally(c, s, i, t);
-            c.restore();
-        }
-
         // 혈맹원 (가끔 둘, 공성전에는 모두)
         for (int i : Lin.CLAN_ORDER) if (s.clanHere(i)) clanMember(c, s, i, t);
 
@@ -446,21 +416,18 @@ public class BattleView extends View {
             }
         }
 
-        // 전사 (치는 몬스터 쪽을 바라본다). 출격 중에는 바탕화면(FieldView)에 나가 있으므로 여기엔 그리지 않는다
-        campfire(c, s, t);
-        if (!s.heroAway()) {
+        // 전사 (치는 몬스터 쪽을 바라본다)
+        {
             c.save();
             c.translate(0, s.heroDy);
             hero(c, s, t);
             c.restore();
         }
 
-        event(c, s, t);
-        nchests(c, s, t);
         if (!field && s.chatOn) chatBox(c, s, 3, H - 2.5f, 86, 4.6f, 3);
 
 
-        // 동료가 쏜 화살과 마법
+        // 혈맹원이 쏜 화살과 마법
         for (GameState.Shot h : s.shots) {
             float k = (float) ((t - h.born) / h.dur);
             if (k < 0 || k >= 1) continue;
@@ -714,13 +681,13 @@ public class BattleView extends View {
         return Math.max(1, Math.round((n - 1) * (1 - (a - 0.72f) / 0.28f)));
     }
 
-    /** 픽셀랩으로 그린 캐릭터(몸·얼굴·무기가 한 장). who: -1 전사, 0~2 동료. 그림이 없으면 false. */
+    /** 픽셀랩으로 그린 캐릭터(몸·얼굴·무기가 한 장). who: -1 전사. 그림이 없으면 false. */
     private boolean pixelChar(Canvas c, GameState s, double t, String look, int who) {
         Bitmap idle = sprite("px_" + look + "_idle");
         if (idle == null) return false;
         boolean me = who < 0;
-        float k = me ? 0.62f : 0.46f, x = me ? WX : GameState.allyX(who), gy = me ? GROUND : GROUND - 17;
-        float a = me ? (s.dead ? 9 : (float) ((t - s.atkAnim) / 0.4)) : (float) ((t - s.allyAnim[who]) / 0.4);
+        float k = me ? 0.62f : 0.46f, x = WX, gy = me ? GROUND : GROUND - 17;
+        float a = me ? (s.dead ? 9 : (float) ((t - s.atkAnim) / 0.4)) : (float) ((t - s.atkAnim) / 0.4);
         boolean acting = a >= 0 && a < 1;
         int n = frames("px_" + look + "_atk"), nw = frames("px_" + look + "_walk");
         Bitmap b = acting && n > 1 ? sprite("px_" + look + "_atk_" + atkFrame(a, n)) : null;
@@ -732,7 +699,6 @@ public class BattleView extends View {
         float step = (float) Math.sin(t * (s.travel ? 19 : 11) + (me ? 0 : who));
         float br = s.dead || s.travel || acting ? 0 : (float) Math.sin(t * 3.2 + (me ? 0 : who * 2)) * 0.02f;
         c.save();
-        if (!me) c.scale(s.dead ? 1 : s.allyFace[who], 1, x, 0);
         if (PX_LOOK_LEFT.contains(look)) c.scale(-1, 1, x, 0);   // 왼쪽을 보고 그려진 캐릭터는 뒤집어 늘 싸우는 쪽을 보게 한다
         if (me && s.dead) c.rotate(-80, x, gy - 11);
         else if (walking) { c.rotate(me ? 11 + step * 2 : 6, x, gy); c.translate(0, -Math.abs(step) * 3f); }   // 몸을 앞으로 숙이고 통통 뛰며 달린다
@@ -956,7 +922,7 @@ public class BattleView extends View {
         }
     }
 
-    /** 창 안의 전사와 등 뒤의 펫, 체력·피버 막대. */
+    /** 창 안의 전사와 등 뒤의 인형, 체력·피버 막대. */
     private void hero(Canvas c, GameState s, double t) {
         float atkA = (float) ((t - s.atkAnim) / ATK_DUR);
         boolean slam = s.swing > 0 && s.swing % 3 == 0;
@@ -966,31 +932,6 @@ public class BattleView extends View {
         if (!s.dead) aura(c, s, t, WX + s.face * lunge);
         c.save();
         c.scale(s.face, 1, WX, 0);
-        // 흩어져 싸울 때(배경화면판)는 모은 펫이 둘 더 따라다닌다: 환생할수록 배경화면이 북적인다
-        if (s.spread > 0) for (int j = 1; j <= Math.min(2, s.pets() - 1); j++) {
-            float pb = (float) Math.sin(t * 3.1 + j * 2) * 1.6f, px = WX - 30 - j * 14, py = GROUND - 22 + j * 20 + pb;
-            r.set(px, py, px + 22, py + 22);
-            bmp.setColorFilter(null);
-            String pk = "p_" + (s.pets() - 1 - j);
-            boolean petFlip = s.pixel && sprite("px_" + pk) != null && !PX_PET_RIGHT.contains(pk.substring(2));
-            if (petFlip) { c.save(); c.scale(-1, 1, r.centerX(), 0); }
-            draw(c, pk);
-            if (petFlip) c.restore();
-        }
-        if (s.pets() > 0) {
-            // 가장 최근에 합류한 동료 펫이 등 뒤에서 따라다닌다
-            float pb = (float) Math.sin(t * 3.4 + 1) * 1.6f;
-            r.set(WX - 44, GROUND - 22 + pb, WX - 20, GROUND + 2 + pb);
-            bmp.setColorFilter(null);
-            // 영혼석이 모이면 펫이 자란 모습으로 바뀐다 (그 단계 그림이 없으면 아기 모습)
-            String pk = "p_" + (s.pets() - 1);
-            if (s.petStage() > 1 && sprite(pk + "_" + s.petStage()) != null) { pk += "_" + s.petStage(); r.inset(-3, -3); r.offset(0, -3); }
-            // 펫도 전사와 같은 쪽(앞)을 본다. 도트 펫은 대부분 왼쪽을 보고 그려져 있어 뒤집는다
-            boolean petFlip = s.pixel && sprite("px_" + pk) != null && !PX_PET_RIGHT.contains(pk.substring(2));
-            if (petFlip) { c.save(); c.scale(-1, 1, r.centerX(), 0); }
-            draw(c, pk);
-            if (petFlip) c.restore();
-        }
         if (!s.dead) dollAt(c, s, t, WX - 26, GROUND - 40);
         c.translate(lunge - hurt * 4, 0);
         warrior(c, s, t);
@@ -1033,60 +974,11 @@ public class BattleView extends View {
         }
     }
 
-    /**
-     * 바탕화면 전장(출격)에서 전사를 그린다. (x, y)는 발 위치, u는 전투 화면 1단위의 픽셀 수.
-     * face는 바라보는 쪽(+1 오른쪽), atkAt·swing은 바깥에서 휘두른 때와 몇 번째인지, run이면 달리는 자세.
-     */
-    void heroAt(Canvas c, GameState s, float x, float y, float u, int face, double atkAt, int swing, boolean run, float lean) {
-        double oa = s.atkAnim, oh = s.hurtAnim;
-        int osw = s.swing;
-        boolean otr = s.travel;
-        s.atkAnim = atkAt; s.swing = swing; s.travel = run; s.hurtAnim = -9;
-        try {
-            double t = s.time;
-            float atkA = (float) ((t - atkAt) / ATK_DUR);
-            boolean slam = swing > 0 && swing % 3 == 0;
-            float lunge = strike(atkA) * (slam ? 13 : 9);
-            c.save();
-            c.translate(x - WX * u, y - GROUND * u);
-            c.scale(u, u);
-            shadow(c, WX + face * lunge, GROUND + 3, 15, 1 - jump(atkA, slam) / 30f);
-            c.scale(face, 1, WX, 0);
-            if (lean != 0) c.rotate(lean, WX, GROUND);
-            c.translate(lunge, 0);
-            bmp.setAlpha(255);
-            bmp.setColorFilter(null);
-            warrior(c, s, t);
-            c.restore();
-        } finally {
-            s.atkAnim = oa; s.swing = osw; s.travel = otr; s.hurtAnim = oh;
-        }
-    }
-
-    /** 이펙트 그림 하나를 (cx, cy)에 그린다. k는 진행도(0~1). 바탕화면 전장에서 쓴다. */
-    void fxAt(Canvas c, GameState s, String key, float cx, float cy, float size, float k, boolean flip) {
-        if (k < 0 || k >= 1) return;
-        boolean framed = s.pixel && frames("px_" + key + "_f") > 0;
-        float sz = framed ? size * 1.05f : size * (0.55f + 0.55f * (float) Math.sqrt(k));
-        r.set(cx - sz / 2, cy - sz / 2, cx + sz / 2, cy + sz / 2);
-        bmp.setColorFilter(null);
-        bmp.setAlpha(framed ? 255 : (int) (255 * Math.min(1, (1 - k) * 2.2f)));
-        c.save();
-        if (flip) c.scale(-1, 1, cx, 0);
-        fxK = framed ? k : -1;
-        draw(c, key);
-        fxK = -1;
-        c.restore();
-        bmp.setAlpha(255);
-    }
-
-    /** 바탕화면 전장에서 쓰는 테두리 글자 (피해 숫자 등). */
-    void label(Canvas c, String str, float x, float y, float size, int color, int alpha) { outlined(c, str, x, y, size, color, alpha); }
 
     private Bitmap buf;
     private Canvas bc;
 
-    /** 몸·얼굴·무기를 겹쳐 그리는 캐릭터를 도트 칸에 맞춰 그린다. who: -1 전사, 0~2 동료. */
+    /** 몸·얼굴·무기를 겹쳐 그리는 캐릭터를 도트 칸에 맞춰 그린다. who: -1 전사. */
     private void pixelized(Canvas c, float cx, float cy, float pxu, int who, GameState s, double t) {
         if (buf == null) { buf = Bitmap.createBitmap(112, 112, Bitmap.Config.ARGB_8888); bc = new Canvas(buf); }
         buf.eraseColor(0);
@@ -1094,7 +986,7 @@ public class BattleView extends View {
         bc.save();
         bc.scale(1 / pxu, 1 / pxu);
         bc.translate(-(cx - half), -(cy - half));
-        if (who < 0) warriorLayers(bc, s, t); else allyLayers(bc, s, who, t);
+        warriorLayers(bc, s, t);
         bc.restore();
         r.set(cx - half, cy - half, cx + half, cy + half);
         bmp.setColorFilter(null);
@@ -1190,37 +1082,6 @@ public class BattleView extends View {
         bmp.setFilterBitmap(true);
         c.restore();
         return true;
-    }
-
-    /** 파티 동료: 전사 뒤쪽 줄에 조금 작게 서서 각자 싸운다. */
-    private void ally(Canvas c, GameState s, int i, double t) {
-        // 몬스터 무리에 가려지지 않도록 한 단 높은 뒷줄에 선다
-        final float k = 0.46f, x = GameState.allyX(i), gy = GROUND - 17;
-        float left = x - 45 * k, top = gy + 2 - 92 * k;
-        shadow(c, x, gy + 3, 11, 1);
-        if (s.pixel && pixelChar(c, s, t, "a" + i, i)) return;
-        if (s.pixel && sprite("px_a" + i + "_body") != null) pixelized(c, x, gy - 22, 100 * k / 48f, i, s, t);
-        else allyLayers(c, s, i, t);
-    }
-
-    private void allyLayers(Canvas c, GameState s, int i, double t) {
-        final float k = 0.46f, x = GameState.allyX(i), gy = GROUND - 17;
-        float left = x - 45 * k, top = gy + 2 - 92 * k;
-        float br = s.travel ? 0 : (float) Math.sin(t * 3 + i * 2) * 0.02f;
-        float act = pulse(t - s.allyAnim[i], 0.25f);
-        c.save();
-        c.scale(s.dead ? 1 : s.allyFace[i], 1, x, 0);
-        c.translate(0, s.travel ? -Math.abs((float) Math.sin(t * 11 + i)) * 2.5f : 0);
-        // 쏘거나 주문을 욀 때 반동으로 몸이 뒤로 젖혀진다
-        c.rotate(-act * (i == 2 ? 4 : 7), x, gy);
-        c.scale(1 - br, 1 + br, x, gy);
-        r.set(left, top, left + 100 * k, top + 100 * k);
-        bmp.setColorFilter(null);
-        draw(c, "a" + i + "_body");
-        draw(c, "a" + i + (s.dead ? "_face_sad" : "_face_normal"));
-        c.rotate(pulse(t - s.allyAnim[i], 0.25f) * (i == 0 ? 25 : 60), left + 64 * k, top + 66 * k);
-        draw(c, "a" + i + "_weapon");
-        c.restore();
     }
 
     private float fxK = -1;   // 지금 그리는 이펙트의 진행도 (0~1). 이펙트가 아니면 -1
@@ -1433,268 +1294,6 @@ public class BattleView extends View {
             o[i] = e0; o[i + 1] = e1; o[i + ow] = e2; o[i + ow + 1] = e3;
         }
         return o;
-    }
-
-    /** 깜짝 이벤트: 눈에 띄게 통통 튀고, 남은 시간이 줄어드는 띠와 '톡!' 표시가 붙는다. */
-    // ---------- 바탕화면 특화: 하늘·모닥불·알림 상자·잠깐 요약 ----------
-
-    /** 폰 상태 날씨: 밤(시각이나 배터리 부족)·저녁·새벽에 전사 둘레가 그 빛으로 물든다. 가장자리는 투명해서 네모난 틀이 보이지 않는다. */
-    private void skyLayer(Canvas c, GameState s, double t) {
-        int sky = s.sky();
-        if (sky == GameState.SKY_DAY) return;
-        boolean night = sky == GameState.SKY_NIGHT;
-        int rgb = night ? 0x1A1F4A : sky == GameState.SKY_DUSK ? 0xFF7043 : 0xF48FB1;
-        int a = night ? 120 : 64;
-        fill.setShader(new RadialGradient(WX, 70, 118, new int[]{(a << 24) | rgb, ((a / 2) << 24) | rgb, rgb},
-                new float[]{0f, 0.6f, 1f}, Shader.TileMode.CLAMP));
-        c.drawCircle(WX, 70, 118, fill);
-        fill.setShader(null);
-        if (night) {
-            // 별과 달
-            for (int i = 0; i < 7; i++) {
-                float tw = 0.5f + 0.5f * (float) Math.sin(t * (2 + rnd(i, 11)) + i * 1.7);
-                fill.setColor(Color.argb((int) (90 + 140 * tw), 255, 250, 220));
-                c.drawCircle(WX - 80 + rnd(i, 12) * 160, 8 + rnd(i, 13) * 34, 0.7f + 0.6f * tw, fill);
-            }
-            float mx = WX + 68, my = 20;
-            fill.setColor(0x55FFF3B0);
-            c.drawCircle(mx, my, 11, fill);
-            fill.setColor(0xFFFFF3B0);
-            c.drawCircle(mx, my, 7, fill);
-            fill.setColor(0xFF1A1F4A);
-            c.drawCircle(mx + 3.5f, my - 2.5f, 6, fill);
-            if (s.lowBattery()) {
-                // 배터리가 적어서 밤이 됐다는 표시
-                stroke(0xFFFFFFFF, 0.9f);
-                r.set(mx - 8, my + 11, mx + 5, my + 17);
-                c.drawRoundRect(r, 1, 1, line);
-                fill.setColor(0xFFFFFFFF);
-                c.drawRect(mx + 5, my + 12.5f, mx + 6.5f, my + 15.5f, fill);
-                fill.setColor(s.battery <= 10 ? 0xFFFF5252 : 0xFFFFC107);
-                c.drawRect(mx - 7, my + 12, mx - 7 + 11 * Math.max(0.08f, s.battery / 100f), my + 16, fill);
-            }
-        }
-    }
-
-    /** 충전 중: 전사 등 뒤에 모닥불이 타오르고, 싸우지 않는 동안 회복한다. */
-    private void campfire(Canvas c, GameState s, double t) {
-        if (!s.resting()) return;
-        float x = WX - s.face * 30, y = GROUND + 1;
-        float fl = 0.85f + 0.15f * (float) Math.sin(t * 13) * (float) Math.sin(t * 7.3);
-        float glow = 26 * fl;
-        fill.setShader(new RadialGradient(x, y - 8, glow, new int[]{0x88FFB74D, 0x33FF7043, 0}, new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
-        c.drawCircle(x, y - 8, glow, fill);
-        fill.setShader(null);
-        // 장작
-        for (int i = -1; i <= 1; i += 2) {
-            c.save();
-            c.rotate(i * 22, x, y);
-            fill.setColor(0xFF6D4C41);
-            r.set(x - 9, y - 2, x + 9, y + 1.5f);
-            c.drawRoundRect(r, 1.5f, 1.5f, fill);
-            fill.setColor(0xFF8D6E63);
-            c.drawCircle(x + 9 * i, y - 0.2f, 1.6f, fill);
-            c.restore();
-        }
-        // 불꽃 세 겹
-        int[] col = {0xFFFF7043, 0xFFFFB300, 0xFFFFF59D};
-        for (int i = 0; i < 3; i++) {
-            float hgt = (13 - i * 3.5f) * (0.85f + 0.2f * (float) Math.sin(t * (11 + i * 3) + i));
-            float wd = 5.5f - i * 1.5f;
-            float sway = (float) Math.sin(t * 6 + i) * 1.2f;
-            path.rewind();
-            path.moveTo(x - wd, y - 1);
-            path.quadTo(x - wd, y - hgt * 0.55f, x + sway, y - hgt);
-            path.quadTo(x + wd, y - hgt * 0.55f, x + wd, y - 1);
-            path.close();
-            fill.setColor(col[i]);
-            c.drawPath(path, fill);
-        }
-        // 튀는 불티
-        for (int i = 0; i < 3; i++) {
-            float k = (float) ((t * 0.9 + i / 3.0) % 1);
-            fill.setColor(Color.argb((int) (220 * (1 - k)), 255, 200, 80));
-            c.drawCircle(x + (float) Math.sin(t * 3 + i * 2) * 4, y - 12 - k * 18, 0.9f, fill);
-        }
-        // 쉬는 동안 회복하는 표시
-        if (s.mons.isEmpty() && !s.dead && s.hp < s.maxHp()) {
-            float k = (float) ((t * 0.8) % 1);
-            outlined(c, "+", WX + 8, GROUND - 40 - k * 12, 8, 0xFF7CF29C, (int) (255 * (1 - k)));
-        }
-    }
-
-    /** 알림 상자: 화면 맨 위(상단바)에서 떨어져 전사 곁에 놓이고, 그 알림을 확인하면 열린다. */
-    private void nchests(Canvas c, GameState s, double t) {
-        float top = Math.min(s.sceneTop, -24);
-        for (int i = 0; i < s.nchests.size(); i++) {
-            GameState.NChest ch = s.nchests.get(i);
-            float age = (float) (t - ch.born);
-            float fall = Math.min(1, age / 0.8f);
-            float ground = GROUND - 6, x = ch.x;
-            float y = top + (ground - top) * fall * fall;
-            if (age > 0.8f) y -= Math.abs((float) Math.sin((age - 0.8f) * 9)) * 6 * (float) Math.exp(-(age - 0.8f) * 3.5f);
-            if (fall < 1) {
-                // 떨어지는 자취
-                stroke(0x99FFFFFF, 1.4f);
-                c.drawLine(x, Math.max(top, y - 40), x, y - 8, line);
-            }
-            shadow(c, x, GROUND + 2, 8, fall);
-            float sz = 20, al = 1, sc = 1;
-            if (ch.openAt >= 0) {
-                float ok = (float) (t - ch.openAt) / 1.4f;
-                sc = 1 + 0.35f * pulse(t - ch.openAt, 0.3f);
-                al = Math.max(0, Math.min(1, (1 - ok) * 2.5f));
-                if (ch.gold != null) outlined(c, ch.gold, x, y - 16 - ok * 14, 8, 0xFFFFD34D, (int) (255 * al));
-            }
-            c.save();
-            c.scale(sc, sc, x, y + sz / 2);
-            r.set(x - sz / 2, y - sz / 2, x + sz / 2, y + sz / 2);
-            bmp.setColorFilter(null);
-            bmp.setAlpha((int) (255 * al));
-            draw(c, "fx_chest");
-            bmp.setAlpha(255);
-            c.restore();
-            if (ch.openAt < 0 && fall >= 1) {
-                // 알림 표시: 빨간 동그라미가 콩콩
-                float b = (float) Math.abs(Math.sin(t * 4 + i));
-                fill.setColor(0xFFFF3D3D);
-                c.drawCircle(x + 8, y - 10 - b * 2, 4, fill);
-                outlined(c, "!", x + 8, y - 7.5f - b * 2, 6.5f, 0xFFFFFFFF, 255);
-            }
-        }
-    }
-
-    private final GameState.Mon rcMon = new GameState.Mon();
-
-    /**
-     * 화면을 켜면 자는 동안 있었던 일을 세 칸 도트 만화로 3초쯤 보여 준다. (x0, y0)은 왼쪽 위, u는 1단위의 픽셀 수.
-     * 200x80 크기: 잠든 사이(시간) / 싸운 일(처치 수) / 얻은 것(골드·스테이지).
-     */
-    void recap(Canvas c, GameState s, float x0, float y0, float u) {
-        GameState.Recap rc = s.recap;
-        if (rc == null || rc.startAt < 0) return;
-        double t = s.time;
-        float k = (float) (t - rc.startAt);
-        if (k < 0 || k >= GameState.RECAP_SEC) return;
-        float fade = Math.min(1, (float) (GameState.RECAP_SEC - k) / 0.4f);
-        text.setTypeface(s.pixel ? Game.pixelFont(getContext(), true) : Typeface.DEFAULT_BOLD);
-        c.save();
-        c.translate(x0, y0);
-        c.scale(u, u);
-        if (fade < 1) c.saveLayerAlpha(-10, -10, 210, 90, (int) (255 * fade));
-        float tin = Math.min(1, k / 0.25f);
-        fill.setColor(Color.argb((int) (220 * tin), 43, 37, 64));
-        r.set(52, 0, 148, 12);
-        c.drawRoundRect(r, 6, 6, fill);
-        outlined(c, "자는 동안 있었던 일", 100, 9, 7.5f, 0xFFFFE14D, (int) (255 * tin));
-        String[] cap = new String[3], cap2 = new String[3];
-        long h = rc.awaySec / 3600, m = rc.awaySec % 3600 / 60;
-        cap[0] = h > 0 ? h + "시간 " + m + "분" : m + "분";
-        cap2[0] = "쿨쿨…";
-        cap[1] = "×" + GameState.fmt(rc.kills) + " 처치";
-        cap2[1] = rc.items > 0 ? "장비 " + rc.items + "개" : "열심히 싸움";
-        cap[2] = "+" + GameState.fmt(rc.gold) + "G";
-        cap2[2] = rc.stage1 > rc.stage0 ? "STAGE " + rc.stage0 + "→" + rc.stage1 : rc.lv1 > rc.lv0 ? "Lv." + rc.lv0 + "→" + rc.lv1 : "든든하다";
-        int[] bg = {0xFF2A2F5A, 0xFFFFF3D6, 0xFFFFE9A8};
-        for (int i = 0; i < 3; i++) {
-            float pk = (k - 0.15f - i * 0.5f) / 0.3f;
-            if (pk <= 0) continue;
-            float in = Math.min(1, pk);
-            float px = 4 + i * 65, py = 15, pw = 62, ph = 62;
-            c.save();
-            float sc = 0.55f + 0.45f * in + (float) Math.sin(in * Math.PI) * 0.1f;
-            c.rotate((i - 1) * 2.5f, px + pw / 2, py + ph / 2);
-            c.scale(sc, sc, px + pw / 2, py + ph / 2);
-            fill.setColor(0x55000000);
-            r.set(px + 1.5f, py + 2, px + pw + 1.5f, py + ph + 2);
-            c.drawRoundRect(r, 4, 4, fill);
-            fill.setColor(bg[i]);
-            r.set(px, py, px + pw, py + ph);
-            c.drawRoundRect(r, 4, 4, fill);
-            c.save();
-            c.clipRect(px + 1, py + 1, px + pw - 1, py + ph - 1);
-            float fx = px + pw / 2, fy = py + 44;
-            float lk = k - 0.15f - i * 0.5f;
-            if (i == 0) {
-                for (int j = 0; j < 5; j++) {
-                    fill.setColor(0xCCFFF8D0);
-                    c.drawCircle(px + 6 + rnd(j, 21) * (pw - 12), py + 5 + rnd(j, 22) * 18, 0.8f, fill);
-                }
-                fill.setColor(0xFFFFF3B0);
-                c.drawCircle(px + pw - 12, py + 11, 6, fill);
-                fill.setColor(bg[0]);
-                c.drawCircle(px + pw - 9, py + 9, 5, fill);
-                fill.setColor(0xFF3B4275);
-                c.drawRect(px, fy + 2, px + pw, py + ph, fill);
-                heroAt(c, s, fx - 4, fy + 2, 0.45f, 1, -9, 0, false, 0);
-                for (int j = 0; j < 3; j++) {
-                    float zk = (lk * 0.8f + j / 3f) % 1;
-                    outlined(c, "z", fx + 8 + zk * 10, fy - 22 - zk * 12, 5 + zk * 3, 0xFFFFFFFF, (int) (255 * (1 - zk)));
-                }
-            } else if (i == 1) {
-                fill.setColor(0xFFE8D5A8);
-                c.drawRect(px, fy + 2, px + pw, py + ph, fill);
-                float cyc = (lk % 0.5f);
-                heroAt(c, s, fx - 12, fy + 2, 0.45f, 1, t - cyc, (int) (lk / 0.5f) + 1, false, 0);
-                rcMon.key = GameState.ZONE_MON[s.zone()][0];
-                rcMon.golden = false; rcMon.boss = false;
-                float hk = pulse(cyc - 0.08f, 0.2f);
-                r.set(fx + 4 + hk * 3, fy - 18, fx + 24 + hk * 3, fy + 2);
-                runner(c, s, rcMon, r, false, 0, 0);
-                fxAt(c, s, "fx_slash", fx + 10, fy - 9, 22, cyc / 0.24f, false);
-            } else {
-                fill.setColor(0xFFF2C94C);
-                c.drawRect(px, fy + 2, px + pw, py + ph, fill);
-                float glow = 18 + 2 * (float) Math.sin(t * 6);
-                fill.setShader(new RadialGradient(fx, fy - 10, glow, new int[]{0xCCFFFFFF, 0x33FFF59D, 0}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
-                c.drawCircle(fx, fy - 10, glow, fill);
-                fill.setShader(null);
-                r.set(fx - 13, fy - 24, fx + 13, fy + 2);
-                bmp.setColorFilter(null);
-                bmp.setAlpha(255);
-                draw(c, "fx_chest");
-                fxAt(c, s, "fx_coins", fx, fy - 20, 26, (lk % 0.7f) / 0.7f, false);
-            }
-            c.restore();
-            stroke(INK, 1.6f);
-            r.set(px, py, px + pw, py + ph);
-            c.drawRoundRect(r, 4, 4, line);
-            outlined(c, cap[i], px + pw / 2, py + 10, 7.5f, i == 2 ? 0xFFFFD34D : 0xFFFFFFFF, 255);
-            outlined(c, cap2[i], px + pw / 2, py + ph - 4, 6.5f, 0xFFFFFFFF, 255);
-            c.restore();
-        }
-        if (fade < 1) c.restore();
-        c.restore();
-    }
-
-    private void event(Canvas c, GameState s, double t) {
-        GameState.Ev e = s.ev;
-        if (e == null) return;
-        float age = (float) (t - e.born), in = Math.min(1, age / 0.3f);
-        float hit = pulse(t - e.hitAt, 0.2f);
-        float x = e.x, y = e.y, size;
-        String key;
-        if (e.kind == GameState.EV_CHEST) { key = "fx_chest"; size = 40; y += -Math.abs((float) Math.sin(t * 5)) * 4 - (1 - in) * 70; }
-        else if (e.kind == GameState.EV_GOBLIN) { key = "m_kobold"; size = 36; y += -Math.abs((float) Math.sin(t * 13)) * 6; }
-        else { key = "fx_gem"; size = 30; y += (float) Math.sin(t * 3) * 4; }
-        // 뒤에서 빛이 퍼진다
-        float glow = size * (0.75f + 0.12f * (float) Math.sin(t * 6));
-        fill.setShader(new RadialGradient(x, y, glow, new int[]{0x99FFF2A8, 0x33FFE14D, 0}, new float[]{0f, 0.6f, 1f}, Shader.TileMode.CLAMP));
-        c.drawCircle(x, y, glow, fill);
-        fill.setShader(null);
-        if (e.kind != GameState.EV_GEM) shadow(c, x, GROUND + 3, size * 0.36f, 1 - (e.y - y) / 40f);
-        c.save();
-        float sq = 1 + hit * 0.3f;
-        // 그림은 왼쪽을 보고 있으므로 오른쪽으로 달릴 때 뒤집는다
-        c.scale((e.kind == GameState.EV_GOBLIN && e.dir > 0 ? -1 : 1) * sq * in, in / sq, x, y + size / 2);
-        r.set(x - size / 2, y - size / 2, x + size / 2, y + size / 2);
-        bmp.setColorFilter(e.kind == GameState.EV_GOBLIN ? (hit > 0.3f ? FLASH : GOLD) : null);
-        draw(c, key);
-        bmp.setColorFilter(null);
-        c.restore();
-        float left = (float) ((e.until - t) / (e.until - e.born));
-        bar(c, x, y - size / 2 - 7, 22, left, left < 0.3f ? 0xFFFF5470 : 0xFFFFD34D);
-        outlined(c, e.kind == GameState.EV_GOBLIN ? "톡! " + e.taps + "/" + GameState.GOBLIN_TAPS : "톡!", x, y - size / 2 - 10, 8.5f + 1.5f * (float) Math.abs(Math.sin(t * 6)), 0xFFFFFFFF, 255);
     }
 
     // ---------- 부품 ----------

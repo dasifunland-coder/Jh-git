@@ -31,7 +31,7 @@ public class FrenzyRenderTest {
         GameState s = new GameState();
         s.rnd = new Random(9);
         s.stage = stage; s.level = stage * 2; s.topLevel = s.level; s.bestStage = stage; s.atkUp = stage * 2; s.hpUp = stage * 3;
-        s.job = 1; s.ally0 = 3; s.ally1 = 2; s.hunt = hunt;
+        s.job = 1; s.hunt = hunt;
         s.frenzyForce = 1;
         s.update(0);
         return s;

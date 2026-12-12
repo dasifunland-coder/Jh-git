@@ -48,7 +48,6 @@
                 android:value="floating_idle_game_overlay" />
         </service>
 
-        <!-- 아이콘 연동(접근성 서비스)은 scout/AndroidManifest.xml 에 따로 있다. 파일로 받아 설치할 때 Play 프로텍트가 접근성 권한이 든 앱을 막기 때문 -->
 
         <!-- 이름·혈맹 이름·가입 코드 한 줄 받기 -->
         <activity

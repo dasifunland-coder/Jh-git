@@ -30,7 +30,6 @@ public class WallTest {
         s.rnd = new Random(5);
         s.stage = stage; s.level = stage * 2; s.topLevel = s.level; s.bestStage = stage; s.atkUp = stage * 2; s.hpUp = stage * 3;
         if (stage >= 13) s.job = stage % 4;
-        s.ally0 = stage >= 10 ? 3 : 0;
         s.update(0);
         return s;
     }
@@ -201,16 +200,6 @@ public class WallTest {
         save(out, "wall_extras.png");
         save(ShareCard.make(ctx, make(41)), "share_card.png");
 
-        GameState s = make(20);
-        double g0 = s.gold;
-        assertTrue(s.walked(50) == null);
-        assertTrue(s.walked(3000) != null && s.gold > g0);
-        s.morning();
-        assertTrue("아침 출정은 골드 ×3", s.buffGoldUntil > s.time + 500);
-        s.rested(3600);
-        assertTrue("1시간은 쉰 게 아니다", s.buffAtkUntil < s.time);
-        s.rested(3 * 3600);
-        assertTrue("3시간 쉬면 공격 ×2", s.buffAtkUntil > s.time + 200);
         assertTrue(WallBack.seasonTheme(new java.util.GregorianCalendar(2026, java.util.Calendar.DECEMBER, 12)) == WallBack.XMAS);
         assertTrue(WallBack.seasonTheme(new java.util.GregorianCalendar(2026, java.util.Calendar.JULY, 1)) == -1);
     }

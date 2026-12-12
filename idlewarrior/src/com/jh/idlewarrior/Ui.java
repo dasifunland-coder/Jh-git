@@ -40,13 +40,11 @@ public final class Ui {
     public static final int BTN = 0xFFE8D2A2,      // 기본 (양피지빛)
             BTN_GOLD = 0xFFF1C462,                   // 돈을 쓰는 핵심 동작
             BTN_STEEL = 0xFFC9D0D6,                  // 훈련
-            BTN_MOSS = 0xFFBFD198,                   // 켜고 끄기·동료
+            BTN_MOSS = 0xFFBFD198,                   // 켜고 끄기
             BTN_ARCANE = 0xFFCDBDE6,                 // 전직·도트
-            BTN_EMBER = 0xFFEFAE7A,                  // 환생·유물 찾기
+            BTN_EMBER = 0xFFEFAE7A,                  // 환생·뽑기
             BTN_ROSE = 0xFFE7B3A6,                   // 초기화 같은 위험한 일
             BTN_SKY = 0xFFB9CDE6;                    // 바탕화면 전장
-    // 수련 갈래 색 (검술·수호·기술·모험)
-    public static final int[] BRANCH = {0xFFE9B9A6, 0xFFC4D7A2, 0xFFC9BEE6, 0xFFF0D490};
 
     public static final int PANEL = 0, CARD = 1, BUTTON = 2, TAB_ON = 3, TAB_OFF = 4, BANNER = 5, RIBBON = 6, SLOT = 7, RULE = 8, PLAQUE = 9;
 

@@ -60,7 +60,6 @@ public class BalanceSimTest {
             if (s.recordHit && recAt != s.rebirths) { recAt = s.rebirths; sb.append(String.format("    신기록 돌파 t=%.0fmin stage=%d (환생 뒤 %.0f분)%n", t / 60, s.stage, (t - dashAt) / 60)); }
             if (t >= next) {
                 next = t + 30;
-                s.hunger = 100; s.mood = 100;
                 if (s.canJob() && s.job < 0) s.setJob(1);
                 for (int n = 0; n < 60; n++) {
                     int best = -1; double bc = 1e300;
@@ -72,20 +71,15 @@ public class BalanceSimTest {
                         && (!s.enhRisky(k) || !"0".equals(env.get("RISKY")) && (!lin || s.wards > 0 || s.enhCost(k) < s.gold * 0.05))) { riskyNs.setLong(s, 0); s.enhance(k); }
                 if (lin) linPlay(s, t, t - lastDeath > 300);
                 if (lin && !"0".equals(env.get("SIEGE")) && s.siegeOpen() && s.siegeMon == null && s.fboss == null && !s.boss && t - siegeAt > 600) { s.startSiege(); siegeAt = t; }
-                // 영혼석: 유물을 먼저 찾고, 남으면 가장 싼 유물을 올린다
+                // 영혼석: 가장 싼 엘릭서부터 마신다
                 for (int n = 0; n < 200; n++) {
-                    if (s.relicsFound() < GameState.RELIC.length && s.souls >= s.relicFindCost()) { s.relicFind(); continue; }
                     int best = -1; int bc = Integer.MAX_VALUE;
-                    for (int k = 0; k < GameState.RELIC.length; k++) if (s.relic(k) > 0 && !s.relicMaxed(k) && s.relicUpCost(k) < bc) { bc = s.relicUpCost(k); best = k; }
-                    if (best < 0 || s.souls < bc) break;
-                    s.relicUp(best);
+                    for (int k = 0; k < GameState.ELIX.length; k++) if (s.elixCost(k) < bc) { bc = s.elixCost(k); best = k; }
+                    if (s.souls < bc) break;
+                    s.drink(best);
                 }
-                // 수련: 검술 → 수호 → 기술 → 모험 차례로
-                int[] order = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
-                for (int k : order) while (s.treeLeft() > 0 && s.nodeOpen(k) && s.node(k) < 3) s.treeUp(k);
-                for (int k : order) while (s.treeLeft() > 0 && s.nodeOpen(k) && s.node(k) < GameState.NODE_MAX) s.treeUp(k);
                 if (s.stage >= GameState.REBIRTH_STAGE && t - bestAt > 20 * 60) {
-                    sb.append(String.format("  환생 t=%.0fmin stage=%d +%d영혼석 유물%d개 수련%d%n", t / 60, s.stage, s.rebirthGain(), s.relicsFound(), s.treeSpent()));
+                    sb.append(String.format("  환생 t=%.0fmin stage=%d +%d영혼석 엘릭서%d병%n", t / 60, s.stage, s.rebirthGain(), s.elixTotal()));
                     s.rebirth();
                     bestAt = t;
                 }

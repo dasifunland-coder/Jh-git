@@ -6,25 +6,8 @@ import org.junit.Test;
 
 import java.util.Random;
 
-/** 배고픔 벌칙 없음, 환생 질주·신기록 보상·미리보기 */
+/** 환생 질주·신기록 보상·미리보기 */
 public class RebirthTest {
-    @Test
-    public void hungerNeverPenalizes() {
-        GameState s = new GameState();
-        s.hunger = 100;
-        double full = s.atk();
-        s.hunger = 0; s.mood = 0;
-        double empty = s.atk();
-        assertTrue("배고파도 공격력이 기본 아래로 떨어지지 않는다", empty >= full / 1.2 - 1e-9);
-        assertEquals(1.0, s.hungerMult(), 1e-9);
-        assertEquals(1.0, s.moodMult(), 1e-9);
-        assertNull(s.need());
-        // 오래 비워 둬도 배고픔 알림이 생기지 않는다
-        s.lastSeen = 1000; s.hunger = 10;
-        s.catchUp(1000 + 12 * 3600_000L);
-        assertEquals(0, s.events & GameState.EV_HUNGRY);
-    }
-
     @Test
     public void dashAndRecord() {
         GameState s = new GameState();
