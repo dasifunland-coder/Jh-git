@@ -119,7 +119,14 @@ public class MenuPanel extends LinearLayout {
             tab[i].setPadding(dp(2), dp(9), dp(2), dp(8));
             tab[i].setOnClickListener(new OnClickListener() {
                 @Override public void onClick(View v) {
+                    if (last != null && !last.tabOpen(n)) {
+                        msg.setText("🔒 「" + GameState.TAB[n] + "」은(는) " + GameState.tabWhen(n) + "에 열려요");
+                        return;
+                    }
+                    boolean fresh = last != null && last.tabIsNew(n);
                     show(n);
+                    helpTab = fresh ? n : -1;
+                    if (fresh) { last.tabSeen(n); refresh(last, null); }
                     if (n == NET_TAB) { Online.sync(getContext(), false); if (last != null) refresh(last, null); }
                 }
             });
@@ -498,12 +505,31 @@ public class MenuPanel extends LinearLayout {
         show(0);
     }
 
+    /** 지금 보이는 탭, 처음 눌러 봐서 안내를 띄울 탭 (-1 없음) */
+    private int curTab, helpTab = -1;
+
     public void show(int n) {
+        if (n != curTab) helpTab = -1;
+        curTab = n;
         for (int i = 0; i < TABS; i++) {
             page[i].setVisibility(i == n ? VISIBLE : GONE);
             // 고른 탭은 양피지 색으로 아래 내용과 이어지고, 나머지는 나무 탭
             tab[i].setBackground(new Ui.Frame(i == n ? Ui.TAB_ON : Ui.TAB_OFF, Ui.PARCH, dp(2)));
             tab[i].setTextColor(i == n ? Ui.INK : Ui.CREAM);
+        }
+    }
+
+    /** 열린 탭과 다음에 열릴 탭 하나(자물쇠)만 보여 준다. 새로 열린 탭은 금빛 ✦ */
+    private void tabs(GameState s) {
+        if (!s.tabOpen(curTab)) show(0);
+        int nx = s.tabNext();
+        for (int i = 0; i < TABS; i++) {
+            boolean open = s.tabOpen(i);
+            tab[i].setVisibility(open || i == nx ? VISIBLE : GONE);
+            String t = !open ? "🔒" + GameState.TAB[i] : s.tabIsNew(i) ? GameState.TAB[i] + "✦" : GameState.TAB[i];
+            if (!t.contentEquals(tab[i].getText())) tab[i].setText(t);
+            tab[i].setAlpha(open ? 1f : 0.5f);
+            if (i != curTab) tab[i].setTextColor(s.tabIsNew(i) ? Ui.GOLD_LT : Ui.CREAM);
         }
     }
 
@@ -519,7 +545,11 @@ public class MenuPanel extends LinearLayout {
                 + "  ·  공격속도 " + String.format(java.util.Locale.US, "%.2f", s.atkSpeed()) + "회/초");
         care.setText("포만감 " + Math.round(s.hunger) + "%" + (s.hungerMult() > 1 ? " (공격력 +20%)" : " (먹이면 공격력 +20%)")
                 + "  ·  사기 " + Math.round(s.mood) + "%" + (s.moodMult() > 1 ? " (보상 +20%)" : " (응원하면 보상 +20%)"));
+        s.checkTabs();
+        tabs(s);
         String m = message != null ? message : s.need();
+        if (m == null && helpTab >= 0) m = "「" + GameState.TAB[helpTab] + "」 " + GameState.TAB_HELP[helpTab];
+        if (m == null) m = s.tabTip();
         msg.setText(m != null ? m : "열심히 싸우는 중이에요 ⚔️");
         feedBtn.setText("먹이기\n" + GameState.fmt(s.feedCost()) + " G");
         cheerBtn.setText("응원하기\n무료");

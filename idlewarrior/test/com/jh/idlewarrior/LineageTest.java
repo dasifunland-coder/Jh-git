@@ -257,6 +257,7 @@ public class LineageTest {
         sv.put("polyN", "2,1,0,3,1,0,1,0"); sv.put("poly", "4"); sv.put("dollN", "1,0,2,1,0,0,0,0"); sv.put("doll", "2");
         sv.put("align", "14500"); sv.put("clanLv", "4"); sv.put("clanExp", "3"); sv.put("resScrolls", "5"); sv.put("deaths", "7"); sv.put("resUsed", "4");
         s.load(sv);
+        s.tabsOpen = GameState.TABS_ALL;
         s.gold = 5e7; s.wRar = 3; s.aRar = 3; s.cRar = 2; s.wLv = s.aLv = s.cLv = 44; s.insW = 108; s.insA = 203; s.insC = 702;
         s.log("이전 기록");
         s.log("💤 자리 비운 7시간 12분 동안 18,422마리 처치, 스테이지 41→45");

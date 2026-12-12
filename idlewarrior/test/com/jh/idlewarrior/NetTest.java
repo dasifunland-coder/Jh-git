@@ -208,6 +208,7 @@ public class NetTest {
             @Override public void act(int id) { }
             @Override public void close() { }
         });
+        s.tabsOpen = GameState.TABS_ALL;
         m.show(MenuPanel.NET_TAB);
         m.refresh(s, null);
         draw(m, "menu_net.png");

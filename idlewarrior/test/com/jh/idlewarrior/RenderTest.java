@@ -224,6 +224,7 @@ public class RenderTest {
         java.util.HashMap<String, Object> sv = new java.util.HashMap<>();
         sv.put("relics", "3,2,0,1,0,0,4,2,0,1,0,0,0,0,0,1"); sv.put("tree", "2,1,0,1,0,0,0,0,0,0,0,0");
         s.load(sv);
+        s.tabsOpen = GameState.TABS_ALL;
         s.gold = 15300; s.wLv = 11; s.wRar = 3; s.aLv = 9; s.aRar = 1; s.cLv = 12; s.cRar = 4;
         s.enhW = 9; s.enhA = 7; s.enhC = 3; s.wards = 4; s.enhPity = 1; s.potions = 27; s.hunt = 2; s.fbWins = 3; s.fbAway = 5; s.potUsed = 112; s.recalls = 2;
         m.refresh(s, null);

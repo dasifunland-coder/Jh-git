@@ -963,6 +963,7 @@ public class GameState {
         tickDesk(dt);
         tickChests();
         tickRecap();
+        checkTabs();
         potionTick(dt);
         fbTick();
         siegeTick();
@@ -1718,6 +1719,89 @@ public class GameState {
     }
 
     public int itemRarity(int slot) { return slot == 0 ? wRar : slot == 1 ? aRar : cRar; }
+
+    // ---------- 첫 5분 안내: 메뉴 탭이 진행에 따라 하나씩 열린다 ----------
+
+    /** 메뉴 탭 이름 (MenuPanel 탭 순서와 같다) */
+    public static final String[] TAB = {"성장", "전직·파티", "장비·환생", "사냥", "유물·수련", "목표", "랭킹·혈맹", "변신·공성"};
+    /** 탭이 열리는 차례 (앞에서부터) */
+    public static final int[] TAB_ORDER = {0, 5, 2, 3, 4, 1, 7, 6};
+    /** 탭이 열릴 때 한 줄 안내 */
+    public static final String[] TAB_HELP = {
+            "골드가 모이면 훈련을 눌러 키워요. 누르고 있으면 계속 올라가요",
+            "레벨 " + JOB_LV + "에 직업을 고르고, 스테이지 " + 20 + "부터 동료를 영입해요",
+            "주운 장비를 강화해요. 스테이지 " + REBIRTH_STAGE + "부터는 환생으로 영구 보너스!",
+            "사냥터와 물약·귀환을 정해요. 2시간마다 필드 보스도 나와요",
+            "15스테이지마다 수련 점수 1점. 환생해서 얻은 영혼석으로 유물을 찾아요",
+            "오늘의 의뢰 셋을 끝내면 영혼석을 받아요. 업적도 여기서 봐요",
+            "다른 사람과 기록을 겨루고, 혈맹에 들어가 주간 공성에 힘을 보태요",
+            "변신·인형 카드를 모으고, 주간 공성전에 직접 도전해요"};
+    public static final int TABS_ALL = (1 << TAB.length) - 1;
+    /** 열린 탭(비트), 열렸지만 아직 안 눌러 본 탭(비트). 옛 저장은 load에서 전부 연다 */
+    public int tabsOpen = 1, tabsNew;
+
+    /** 탭이 열리는 조건을 채웠는지 */
+    public boolean tabReady(int i) {
+        switch (i) {
+            case 0: return true;
+            case 5: return bestStage >= 2;
+            case 2: return bestStage >= 6 || wRar >= 0 || aRar >= 0 || cRar >= 0;
+            case 3: return bestStage >= 10;
+            case 4: return bestStage >= 15 || rebirths > 0 || soulsTotal > 0;
+            case 1: return topLevel >= 15 || bestStage >= 18 || job >= 0;
+            case 7: return bestStage >= 25 || polyOwned() > 0;
+            case 6: return bestStage >= 30 || rebirths > 0 || !nick.isEmpty();
+        }
+        return true;
+    }
+
+    /** 아직 안 열린 탭의 열리는 조건 */
+    public static String tabWhen(int i) {
+        switch (i) {
+            case 5: return "스테이지 2";
+            case 2: return "스테이지 6 (첫 장비)";
+            case 3: return "스테이지 10";
+            case 4: return "스테이지 15";
+            case 1: return "레벨 15 또는 스테이지 18";
+            case 7: return "스테이지 25";
+            case 6: return "스테이지 30";
+        }
+        return "";
+    }
+
+    public boolean tabOpen(int i) { return (tabsOpen >> i & 1) != 0; }
+    public boolean tabIsNew(int i) { return (tabsNew >> i & 1) != 0; }
+    public void tabSeen(int i) { tabsNew &= ~(1 << i); }
+
+    /** 다음에 열릴 탭 (다 열렸으면 -1) */
+    public int tabNext() {
+        for (int i : TAB_ORDER) if (!tabOpen(i)) return i;
+        return -1;
+    }
+
+    /** 조건을 채운 탭을 연다. 새로 연 탭 번호(없으면 -1) */
+    public int checkTabs() {
+        if (tabsOpen == TABS_ALL) return -1;
+        int got = -1;
+        for (int i : TAB_ORDER) {
+            if (tabOpen(i) || !tabReady(i)) continue;
+            tabsOpen |= 1 << i; tabsNew |= 1 << i; got = i;
+            if (ready) {
+                pop("🔓 새 메뉴 「" + TAB[i] + "」", 0xFFFFE08A, WX, true);
+                sfx |= SFX_COIN;
+            }
+        }
+        return got;
+    }
+
+    /** 메뉴 맨 위 안내 한 줄 (할 말이 없으면 null) */
+    public String tabTip() {
+        if (tabsOpen == TABS_ALL) return null;
+        for (int i : TAB_ORDER) if (tabIsNew(i)) return "새 메뉴 「" + TAB[i] + "」이(가) 열렸어요! 눌러 보세요 ✦";
+        int nx = tabNext();
+        if (tabsOpen == 1) return "전사는 알아서 싸워요. 골드가 모이면 훈련으로 키워 주세요\n다음 메뉴 「" + TAB[nx] + "」은(는) " + tabWhen(nx) + "에 열려요";
+        return nx < 0 ? null : "다음 메뉴 「" + TAB[nx] + "」은(는) " + tabWhen(nx) + "에 열려요";
+    }
 
     public String need() {
         if (dashTo > stage) return "환생 질주 중! 스테이지 " + dashTo + "까지 공격력 ×3 💨";
@@ -2582,6 +2666,8 @@ public class GameState {
                 if (aRar >= 1) aRar++;
                 if (cRar >= 1) cRar++;
             }
+            // 탭 단계 해금 전 저장: 이미 해 본 사람은 모든 탭을 연 채로 둔다
+            if (in.get("tabsOpen") == null && in.get("level") != null) { tabsOpen = TABS_ALL; tabsNew = 0; }
             if (soulsTotal < souls) soulsTotal = souls;   // 유물이 생기기 전 저장: 그때까지 모은 영혼석이 곧 전부
             relicA = null; treeA = null; dunA = null; polyA = null; dollA = null;
         } catch (IllegalAccessException e) {
