@@ -273,6 +273,7 @@ public class WarriorWall extends WallpaperService {
                 if (android.os.Build.VERSION.SDK_INT >= 29 && pm.getCurrentThermalStatus() >= android.os.PowerManager.THERMAL_STATUS_MODERATE) lite = true;
             }
             scene.back.lite = lite;
+            if (s != null) s.liteSwarm = lite;
         }
 
         private void frame() {

@@ -92,6 +92,7 @@ final class WallScene {
         d = c.getResources().getDisplayMetrics().density;
         battle = new BattleView(c);
         battle.state = s;
+        battle.mobHudOff = true;
         pill = new BattleView(c);
         pill.state = s;
         pill.pill = true;
@@ -273,6 +274,7 @@ final class WallScene {
             c.restore();
             regionBanner(c);
             comboBadge(c);
+            mobBadge(c);
             // 채팅창: 전장 아래 왼쪽
             if (s.chatOn) battle.chatBox(c, s, w * 0.05f, Math.min(h - 110 * d, spY + 64 * su), w * 0.9f, 11.5f * d, 4);
             coach(c);
@@ -400,6 +402,41 @@ final class WallScene {
         c.drawText(txt, x + 1.5f * d, y + 1.5f * d, p);
         p.setColor(s.tapCombo >= 10 ? 0xFFFF8A3D : 0xFFFFE14D);
         c.drawText(txt, x, y, p);
+        p.setTypeface(null);
+    }
+
+    /** 폭젠: 전장 위 하늘에 남은 시간과 몰이 수를 크게 띄운다 */
+    private void mobBadge(Canvas c) {
+        boolean on = s.mobCombo >= 8 && s.time - s.mobComboAt <= 1.6 && !s.dead;
+        if (!s.frenzy && !on) return;
+        float x = spX - camX(), y = spY - (GameState.GROUND + 34) * su;
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setTypeface(s.pixel ? Game.pixelFont(ctx, true) : android.graphics.Typeface.DEFAULT_BOLD);
+        if (s.frenzy) {
+            long l = GameState.frenzyLeft(GameState.wallNow()) / 1000;
+            String tt = "🔥 폭젠 " + l / 60 + ":" + (l % 60 < 10 ? "0" : "") + l % 60;
+            p.setTextSize(13 * d);
+            float hw = p.measureText(tt) / 2 + 9 * d, ty = y - (on ? 44 : 0) * d;
+            p.setColor(0xD9501810);
+            c.drawRoundRect(x - hw, ty - 15 * d, x + hw, ty + 6 * d, 10 * d, 10 * d, p);
+            p.setColor(0xFFFFD9A0);
+            c.drawText(tt, x, ty, p);
+        }
+        if (on) {
+            int n = s.mobCombo;
+            float bump = (float) Math.max(0, 1 - (s.time - s.mobComboAt) / 0.16);
+            p.setTextSize((22 + Math.min(14, n / 10f) + bump * 6) * d);
+            String txt = n + " 몰이!";
+            p.setColor(0xCC1A120B);
+            c.drawText(txt, x + 2 * d, y + 2 * d, p);
+            p.setColor(n >= 100 ? 0xFFFF4A6A : n >= 50 ? 0xFFFF7A3C : n >= 25 ? 0xFFFFA23F : 0xFFFFD34D);
+            c.drawText(txt, x, y, p);
+            if (n >= s.mobBest && n >= 20) {
+                p.setTextSize(11 * d);
+                p.setColor(0xFF7CE0FF);
+                c.drawText("최고 기록!", x, y + 14 * d, p);
+            }
+        }
         p.setTypeface(null);
     }
 

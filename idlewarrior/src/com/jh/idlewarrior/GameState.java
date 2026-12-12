@@ -185,7 +185,8 @@ public class GameState {
     public static double monAtkAt(int st) { return ATK_B * Math.pow(ATK_G, st - 1); }
     public static double goldAt(int st) { return 5 * Math.pow(1.16, st - 1); }
     public static double expAt(int st) { return 6 * Math.pow(1.13, st - 1); }
-    public double expNeed() { return 30 * Math.pow(1.17, level - 1); }
+    public double expNeed() { return expNeedAt(level); }
+    double expNeedAt(int lv) { return 30 * Math.pow(1.17, lv - 1); }
 
     static double itemBonus(int lv, int rar) { return rar < 0 ? 0 : (0.10 + 0.03 * lv) * RARITY_MULT[rar]; }
 
@@ -796,6 +797,8 @@ public class GameState {
         /** 나온 아이콘 던전(없으면 null), 던전 테마 몬스터인지, 밤에 섞여 나왔는지, 알림 습격대인지 */
         public Dun dun;
         public boolean themed, night, raid;
+        /** 폭젠에 몰려온 잔몹 (약하고 몫이 작다) */
+        public boolean swarm;
     }
 
     /** 잠깐 떴다 사라지는 이펙트 그림. */
@@ -977,11 +980,14 @@ public class GameState {
         checkTabs();
         potionTick(dt);
         fbTick();
+        frenzyTick();
         siegeTick();
         clanTick(dt);
         chatTick(dt);
         buffTick(dt);
         for (int i = loots.size() - 1; i >= 0; i--) if (time - loots.get(i).born > LOOT_LIE + LOOT_FLY) loots.remove(i);
+        for (int i = orbs.size() - 1; i >= 0; i--) if (time - orbs.get(i).born > ORB_POP + ORB_FLY) orbs.remove(i);
+        if (time - mobComboAt > MOB_GAP) mobCombo = 0;
         if (boss && hasBoss() && time >= bossUntil) {
             // 제한 시간 안에 못 잡으면 보스가 물러난다. 사냥하며 힘을 길러 다시 도전한다.
             for (Mon o : new ArrayList<>(mons)) fx("fx_poof", (float) o.x, GROUND - 24, o.boss ? 70 : 40, 0.4, false, false);
@@ -1000,24 +1006,30 @@ public class GameState {
 
         // 몬스터가 화면 곳곳에서 나온다
         spawnT -= dt;
-        if (roam && !boss && fboss == null && siegeMon == null && !travelWanted && duel == null && time - lastTravel > (fieldLive ? 9 : 40)) travelWanted = true;   // 바탕화면에서는 자주 자리를 옮겨 다닌다
+        if (roam && !frenzy && !boss && fboss == null && siegeMon == null && !travelWanted && duel == null && time - lastTravel > (fieldLive ? 9 : 40)) travelWanted = true;   // 바탕화면에서는 자주 자리를 옮겨 다닌다
         if (travelWanted && mons.isEmpty() && duel == null) {
             travel = true;   // 서비스가 도착하면 endTravel()을 부른다
             return;
         }
         boolean room = travelWanted || fboss != null || siegeMon != null ? false : boss ? !hasBoss() && mons.isEmpty() : mons.size() - onTheWay() < maxAlive() && kills + mons.size() < killsNeed();
-        if (spawnT <= 0 && room) { spawnOne(); spawnT = boss ? 0.5 : (0.1 + rnd.nextDouble() * 0.3) * (mons.size() < maxAlive() / 2 ? 0.5 : 1); }
+        if (frenzyRoom() && !travelWanted && duel == null) {
+            // 폭젠: 한 무리씩 쉴 새 없이 몰려온다
+            if (spawnT <= 0) { spawnPack(); spawnT = 0.15 + rnd.nextDouble() * 0.2; }
+        } else if (spawnT <= 0 && room) { spawnOne(); spawnT = boss ? 0.5 : (0.1 + rnd.nextDouble() * 0.3) * (mons.size() < maxAlive() / 2 ? 0.5 : 1); }
 
         // 다가와서 맨 앞줄이 되면 때린다
         for (Mon m : mons) {
             m.moving = false;
             if (time - m.born < ENTRY_SEC) continue;
             if (time < m.stunUntil) { if (m.chargeAt >= 0) { m.chargeAt = -9; m.swings++; pop("저지!", 0xFF7CE0FF, (float) m.x, true); } continue; }
-            double want = WX + m.side * ((m.boss ? 50 : 30) + 12 * rank(m) + 16 * spread * Math.abs(m.lane));   // 흩어지면 위아래 몬스터는 조금 비켜 선다
-            double step = 80 * dt;
+            int rk = rank(m);
+            // 몰이 잔몹은 전사 둘레로 다닥다닥 뭉친다 (줄을 서지 않고 밀고 들어온다)
+            double want = m.swarm ? WX + m.side * (24 + 4.2 * Math.min(rk, 15) + 8 * spread * Math.abs(m.lane))
+                    : WX + m.side * ((m.boss ? 50 : 30) + 12 * rk + 16 * spread * Math.abs(m.lane));   // 흩어지면 위아래 몬스터는 조금 비켜 선다
+            double step = (m.swarm ? 115 : 80) * dt;
             if (Math.abs(m.x - want) > step) { m.x += m.x < want ? step : -step; m.moving = true; continue; }
             m.x = want;
-            if (rank(m) > 0) continue;
+            if (rk > (m.swarm ? 2 : 0)) continue;
             m.tAtk -= dt;
             if (m.tAtk > 0) continue;
             boolean heavy = false;
@@ -1032,7 +1044,7 @@ public class GameState {
             }
             m.swings++;
             m.tAtk = m.rage ? 0.9 : 1.4;
-            double dmg = (m.fb ? maxHp() * 0.035 : monAtkAt(stage) * (m.boss ? 1 : huntPow())) * (m.boss ? 1.8 : 0.75) * (heavy ? 2.5 : 1) * (0.9 + 0.2 * rnd.nextDouble()) * jobTaken() * (1 - 0.02 * relic(14)) * linTaken()
+            double dmg = (m.swarm ? 0.45 : 1) * (m.fb ? maxHp() * 0.035 : monAtkAt(stage) * (m.boss ? 1 : huntPow())) * (m.boss ? 1.8 : 0.75) * (heavy ? 2.5 : 1) * (0.9 + 0.2 * rnd.nextDouble()) * jobTaken() * (1 - 0.02 * relic(14)) * linTaken()
                     * (time < guardUntil ? 0.4 : 1) * (dashOn() ? DASH_TAKEN : 1);
             if (heavy) { shakeAt = time; flashAt = time; fx("fx_slam", WX, GROUND - 14, 80, 0.4, false, false); sfx |= SFX_SLAM; }
             hp -= dmg;
@@ -1074,6 +1086,7 @@ public class GameState {
         if (t != null && t.hp <= 0) t = pickTarget();
         wT -= dt;
         if (t == null) { wT = Math.max(wT, 0.05); return; }
+        if (frenzy) sweep();
         if (wT <= 0) {
             wT = atkInterval() / (feverOn() ? 1.8 : 1);
             boolean crit = rnd.nextDouble() < critChance();
@@ -1150,7 +1163,8 @@ public class GameState {
         fx(crit || label != null ? "fx_crit" : "fx_hit", ix, iy, crit || label != null ? 42 : 26, crit ? 0.35 : 0.25, false, false);
         if (crit || label != null) shakeAt = time;
         // 함께 베인 몬스터까지 숫자를 띄우면 화면이 가려지므로 겨냥한 몬스터와 큰 타격만 보여준다
-        if (push > 4 || crit || label != null) pop((label != null ? label + " " : "") + fmt(dmg) + (crit ? "!" : ""),
+        // 몰이 잔몹은 숫자를 거의 띄우지 않는다 (콤보 수와 구슬이 주인공)
+        if (m.swarm ? crit && rnd.nextInt(4) == 0 : push > 4 || crit || label != null) pop((label != null ? label + " " : "") + fmt(dmg) + (crit ? "!" : ""),
                 label != null ? 0xFFFFA23F : crit ? 0xFFFFC21F : 0xFFFFFFFF, (float) m.x, crit || label != null);
         if (m.hp <= 0) onKill(m);
     }
@@ -1298,11 +1312,11 @@ public class GameState {
         // 맞은 반대쪽으로 빙글빙글 날아간다
         Corpse c = new Corpse();
         c.key = m.key; c.x = (float) m.x; c.y = monDy(m); c.side = m.side; c.golden = m.golden; c.born = time;
-        c.size = m.fb ? 100 : m.boss ? 78 : m.golden ? 48 : 40;
+        c.size = m.fb ? 100 : m.boss ? 78 : m.golden ? 48 : m.swarm ? 34 : 40;
         c.vx = m.side * (120 + rnd.nextInt(90)); c.vy = -(150 + rnd.nextInt(90));
         corpses.add(c);
         if (corpses.size() > 16) corpses.remove(0);
-        fx(m.boss ? "fx_boom" : "fx_poof", (float) m.x, GROUND - (m.boss ? 30 : 20), m.boss ? 96 : 40, m.boss ? 0.6 : 0.35, false, false);
+        if (!m.swarm || rnd.nextInt(3) == 0) fx(m.boss ? "fx_boom" : "fx_poof", (float) m.x, GROUND - (m.boss ? 30 : 20), m.boss ? 96 : m.swarm ? 28 : 40, m.boss ? 0.6 : 0.35, false, false);
         if (m.boss || m.golden) {
             fx("fx_coins", (float) m.x, GROUND - 30, m.boss ? 44 : 40, 0.7, true, false);
             if (m.golden) fx("fx_glitter", (float) m.x, GROUND - 24, 60, 0.6, false, false);
@@ -1316,18 +1330,25 @@ public class GameState {
         if (m.siege) { siegeWin(m); return; }
         if (m.fb) { fbWin(m); return; }
         linKill();
+        mobKill(m);
         if (m.minion) { gold += goldAt(stage) * swarmScale(); return; }
-        double mm = moodMult() * (feverOn() ? 2 : 1) * (time < buffGoldUntil ? 3 : 1) * (dashOn() ? DASH_LOOT : 1);
+        double mm = (m.swarm ? SWARM_LOOT : 1) * moodMult() * (feverOn() ? 2 : 1) * (time < buffGoldUntil ? 3 : 1) * (dashOn() ? DASH_LOOT : 1);
         double sw = m.boss ? 1 : swarmScale();
         double dm = m.dun != null ? 1 + 0.05 * (dunLv(m.dun) - 1) : 1;
         double g = goldAt(stage) * (m.zoneBoss && boss ? 40 : m.boss ? 10 : m.golden ? 12 : 1) * sw * mm * soulMult() * goldMult() * dm * (m.raid ? 3 : 1) * (m.boss ? 1 : huntGold()),
-                e = expAt(stage) * (m.boss ? 8 : 1) * sw * moodMult() * dm * skyExp(m) * (dashOn() ? DASH_LOOT : 1) * (m.boss ? 1 : huntExp());
+                e = expAt(stage) * (m.boss ? 8 : 1) * sw * moodMult() * dm * skyExp(m) * (dashOn() ? DASH_LOOT : 1) * (m.boss ? 1 : huntExp()) * (m.swarm ? SWARM_EXP * mobBonus() : 1);
         dunKill(m);
         gold += g;
-        if (m.boss || m.golden || mons.size() < 6 || rnd.nextInt(3) == 0) pop("+" + fmt(g) + "G", 0xFFFFD34D, (float) m.x, m.golden);
+        if (!m.swarm && (m.boss || m.golden || mons.size() < 6 || rnd.nextInt(3) == 0)) pop("+" + fmt(g) + "G", 0xFFFFD34D, (float) m.x, m.golden);
         gainExp(e);
-        if (rnd.nextDouble() < (m.boss ? 0.35 : 0.08) * (1 + 0.05 * relic(10)) * huntDrop() * linDrop()) drop(m.boss, true, (float) m.x, 0);
-        hp = Math.min(maxHp(), hp + maxHp() * (m.boss ? 1 : 0.08 * sw * jobHeal()));
+        if (rnd.nextDouble() < (m.boss ? 0.35 : 0.08) * (m.swarm ? 0.25 : 1) * (1 + 0.05 * relic(10)) * huntDrop() * linDrop()) drop(m.boss, true, (float) m.x, 0);
+        hp = Math.min(maxHp(), hp + maxHp() * (m.boss ? 1 : 0.08 * sw * jobHeal() * (m.swarm ? 0.3 : 1)));
+        if (m.swarm && !boss) {
+            // 몰이 잔몹은 네 마리에 한 마리 몫만 스테이지 진행으로 친다
+            swarmAcc += SWARM_KILL;
+            if (swarmAcc < 1) return;
+            swarmAcc -= 1;
+        }
         if (m.boss) {
             if (!boss) return;   // 쓰러졌다 일어난 뒤에 남아 있던 보스
             boss = false; kills = 0; stage++;
@@ -1362,6 +1383,8 @@ public class GameState {
             stageUps++; deathStreak = 0;
             record();
             pop("돌파! STAGE " + stage, 0xFF7CF29C, WX, true);
+        } else if (frenzy && m.swarm) {
+            kills = Math.min(killsNeed(), kills + 1);   // 폭젠 중에는 보스를 부르지 않는다 (끝나면 바로 나온다)
         } else if (++kills >= killsNeed()) {
             if (holding()) { kills = 0; return; }
             boss = true;
@@ -2392,7 +2415,15 @@ public class GameState {
     public String huntInfo(int i) {
         if (!huntOpen(i)) return HUNT[i] + ": 최고 스테이지 " + HUNT_OPEN[i] + "에 열려요";
         return HUNT[i] + " (" + HUNT_TAG[i] + ") · 몬스터 힘 ×" + HUNT_POW[i] + " · 경험치 ×" + HUNT_EXP[i] + " · 골드 ×" + HUNT_GOLD[i]
-                + " · 드랍 ×" + HUNT_DROP[i] + (HUNT_LUCK[i] > 1 ? " · 희귀 이상 ×" + HUNT_LUCK[i] : "") + "\n(보스는 사냥터와 상관없이 같아요. 위험한 곳에서 세 번 연달아 쓰러지면 한 단계 낮은 곳으로 옮겨요)";
+                + " · 드랍 ×" + HUNT_DROP[i] + (HUNT_LUCK[i] > 1 ? " · 희귀 이상 ×" + HUNT_LUCK[i] : "") + "\n(보스는 사냥터와 상관없이 같아요. 위험한 곳에서 세 번 연달아 쓰러지면 한 단계 낮은 곳으로 옮겨요)"
+                + "\n" + frenzyInfo(i);
+    }
+
+    /** 폭젠 시간 안내 (사냥터마다 몰려오는 수가 다르다) */
+    public String frenzyInfo(int i) {
+        long now = wallNow(), left = frenzyLeft(now);
+        String when = frenzyOpen(now) ? "지금 폭젠 중! 남은 " + (left / 60000 + 1) + "분" : "다음 폭젠까지 " + (left / 60000 + 1) + "분";
+        return "🔥 폭젠: 매시 10분·40분부터 5분 · 한 번에 최대 " + FRENZY_HUNT[i] + "마리 · " + when + (mobBest > 0 ? " · 몰이 최고 " + mobBest : "");
     }
 
     public String setHunt(int i) {
@@ -3413,5 +3444,142 @@ public class GameState {
     public String buffInfo() {
         return "가속 물약 " + (hasteOn() ? "남은 " + (int) Math.ceil((hasteUntil - time) / 60) + "분" : "꺼짐") + " · 용기의 주문 " + (braveOn() ? "남은 " + (int) Math.ceil((braveUntil - time) / 60) + "분" : "꺼짐")
                 + "\n지금 물약: " + POT_NAME[potTier()] + " (체력 " + Math.round(potHeal() * 100) + "%) · 최고 스테이지 40에 주황, 100에 맑은 물약";
+    }
+
+    // ---------- 폭젠(몰이사냥) ----------
+    // 30분마다 5분(매시 10~15분, 40~45분) 사냥터에 몬스터가 쏟아진다. 필드 보스(2시간마다 정각 15분)와 겹치지 않는다.
+    // 몰려온 잔몹은 약하고(체력 ×SWARM_HP) 한 마리 몫이 작아서(골드 ×SWARM_LOOT·경험치 ×SWARM_EXP, 스테이지 진행 ×SWARM_KILL),
+    // 많이 잡아도 같은 시간의 평소 사냥보다 1.5배 남짓만 더 번다 (FrenzyTest가 확인). 대신 한 번에 쓸어 담는 맛이 있다.
+    public static final long FRENZY_PERIOD = 30 * 60000L, FRENZY_AT = 10 * 60000L, FRENZY_LEN = 5 * 60000L;
+    static double SWARM_HP = 0.55, SWARM_LOOT = 0.34, SWARM_EXP = 0.24, SWARM_KILL = 0.25;
+    /** 화면에 한 번에 보이는 몰이 몬스터 상한 (바탕화면 40, 작은 창 24, 절전 24) */
+    public static final int FRENZY_MAX = 40, FRENZY_MAX_SMALL = 24;
+    static final int[] FRENZY_HUNT = {24, 32, 40, 40};
+    static final double SWEEP_CD = 1.5;
+    /** 몰이 콤보: 1.6초 안에 다음 처치가 이어지면 계속 센다 */
+    static final double MOB_GAP = 1.6;
+
+    /** 지난 몰이 최고 기록, 폭젠에서 잡은 수 합 (저장) */
+    public int mobBest, frenzyKills;
+    /** 절전 모드(배경화면 lite)면 몰이 수를 줄인다 */
+    public transient boolean liteSwarm;
+    /** 테스트: 폭젠을 강제로 켜거나(1) 끈다(-1). 0이면 시계대로 */
+    transient int frenzyForce;
+    public transient boolean frenzy;
+    public transient int mobCombo, frenzyRun, sweepN;
+    public transient double mobComboAt = -9, frenzyFrom = -9, sweepAt = -9, mobPopAt = -9;
+    private transient double swarmAcc, frenzyCheckT, frenzyNotiT;
+    private transient int sweepKills = -1;
+
+    public static boolean frenzyOpen(long now) { long k = Math.floorMod(localMs(now), FRENZY_PERIOD); return k >= FRENZY_AT && k < FRENZY_AT + FRENZY_LEN; }
+    /** 다음 폭젠까지(열려 있으면 끝날 때까지) 남은 밀리초 */
+    public static long frenzyLeft(long now) {
+        long k = Math.floorMod(localMs(now), FRENZY_PERIOD);
+        if (k >= FRENZY_AT && k < FRENZY_AT + FRENZY_LEN) return FRENZY_AT + FRENZY_LEN - k;
+        return Math.floorMod(FRENZY_AT - k, FRENZY_PERIOD);
+    }
+
+    public int frenzyCap() {
+        int c = FRENZY_HUNT[huntNow()];
+        if (spread <= 0 || liteSwarm) c = Math.min(c, FRENZY_MAX_SMALL);
+        return Math.min(FRENZY_MAX, c);
+    }
+
+    /** 몰이 콤보에 붙는 경험치 덤 (10마리마다 +1%, 최대 +20%) */
+    double mobBonus() { return 1 + Math.min(0.2, mobCombo / 1000.0); }
+
+    private void frenzyTick() {
+        if (time < frenzyCheckT) return;
+        frenzyCheckT = time + 0.5;
+        long now = wallNow();
+        boolean open = frenzyForce > 0 || frenzyForce == 0 && frenzyOpen(now);
+        boolean can = open && ready && fboss == null && siegeMon == null && !travel;
+        if (can && !frenzy) {
+            frenzy = true; frenzyFrom = time; frenzyRun = 0;
+            travelWanted = false;
+            sfx |= SFX_FEVER | SFX_BOSS;
+            flashAt = time; shakeAt = time;
+            fx("fx_warning", WX, 46, 40, 1.1, false, false);
+            pop("폭젠! 몬스터가 몰려온다", 0xFFFF5A3C, WX, true);
+            chat("[알림] " + HUNT[huntNow()] + "에 마물이 쏟아집니다! (5분)", CH_NOTICE);
+            spawnT = 0;
+        } else if (!open && frenzy) {
+            frenzy = false;
+            if (!boss && kills >= killsNeed() && !holding()) { boss = true; spawnT = 0.6; }
+            if (frenzyRun > 0) {
+                pop("폭젠 끝! " + frenzyRun + "마리", 0xFFFFD34D, WX, true);
+                log("폭젠 " + frenzyRun + "마리 몰이 (최고 콤보 " + mobBest + ")");
+            }
+        } else if (frenzy && !can && (fboss != null || siegeMon != null)) {
+            frenzy = false;   // 필드 보스·공성이 끼어들면 그쪽이 먼저다
+        }
+        if (!open && frenzyForce == 0 && ready && time >= frenzyNotiT) {
+            long left = frenzyLeft(now);
+            if (left <= 60000 && left > 50000) { frenzyNotiT = time + 30; chat("[알림] 1분 뒤 " + HUNT[huntNow()] + "에 폭젠이 시작됩니다.", CH_NOTICE); }
+        }
+    }
+
+    /** 폭젠 중 스폰할 자리가 있는지 (스테이지 처치 수 제한 없이 상한까지 채운다) */
+    private boolean frenzyRoom() { return frenzy && !boss && mons.size() - onTheWay() < frenzyCap(); }
+
+    /** 한 번에 한 무리(4~8마리)씩 양쪽에서 몰려온다 */
+    private void spawnPack() {
+        int n = Math.min(4 + rnd.nextInt(5), frenzyCap() - mons.size());
+        for (int i = 0; i < n; i++) {
+            spawnOne();
+            Mon m = mons.get(mons.size() - 1);
+            m.swarm = true;
+            m.golden = false;
+            m.max = m.hp = monHpAt(stage) * swarmScale() * huntPow() * SWARM_HP;
+            if (!fieldLive) { m.entry = rnd.nextInt(4) == 0 ? 2 : 0; if (m.entry == 0) m.x = WX + m.side * (110 + rnd.nextInt(40)); }
+            m.tAtk = 0.6 + rnd.nextDouble() * 0.8;
+        }
+    }
+
+    /** 휩쓸기: 가까이 몰린 몬스터가 많으면 칼을 크게 돌려 한꺼번에 쓸어버린다 */
+    private void sweep() {
+        int near = 0;
+        for (Mon m : mons) if (time - m.born >= ENTRY_SEC && Math.abs(m.x - WX) <= REACH + 50) near++;
+        if (near < 5 || time < sweepAt + SWEEP_CD) return;
+        sweepAt = time; sweepN++;
+        atkAnim = time;
+        boolean crit = rnd.nextDouble() < critChance();
+        double dmg = atk() * 2.4 * (crit ? critMult() : 1) * (feverOn() ? 1.3 : 1);
+        fx("fx_whirl", WX, GROUND - 30, 150, 0.5, false, false);
+        fx("fx_slam", WX, GROUND - 12, 120, 0.4, false, false);
+        shakeAt = time; flashAt = time; hitStop = Math.max(hitStop, 0.09);
+        sfx |= SFX_SLAM | SFX_SKILL;
+        sweepKills = 0;
+        for (Mon m : new ArrayList<>(mons)) if (time - m.born >= ENTRY_SEC && Math.abs(m.x - WX) <= REACH + 50) hit(m, dmg * (m.boss ? 0.5 : 1), false, null, 4);
+        int k = sweepKills;
+        sweepKills = -1;
+        if (k >= 5) { pop(k + "마리 쓸어 담기!", 0xFFFFE14D, WX, true); mobPopAt = time; }
+    }
+
+    /** 경험치 구슬·금화: 처치 자리에서 튀어 올랐다가 전사에게 빨려 든다 (보상은 이미 받았고 보여 주기만 한다) */
+    public static class Orb { public float x, dy, vx, vy; public double born; public boolean coin; }
+    public transient ArrayList<Orb> orbs = new ArrayList<>();
+    public static final double ORB_POP = 0.45, ORB_FLY = 0.35;
+
+    private void orbBurst(Mon m) {
+        int coins = 1 + rnd.nextInt(2);
+        for (int i = 0; i <= coins; i++) {
+            Orb o = new Orb();
+            o.x = (float) m.x; o.dy = monDy(m); o.born = time + i * 0.03; o.coin = i > 0;
+            o.vx = m.side * (10 + rnd.nextInt(40)) * (rnd.nextInt(3) == 0 ? -1 : 1); o.vy = -(70 + rnd.nextInt(60));
+            orbs.add(o);
+        }
+        while (orbs.size() > 70) orbs.remove(0);
+    }
+
+    private void mobKill(Mon m) {
+        if (time - mobComboAt > MOB_GAP) mobCombo = 0;
+        mobCombo++; mobComboAt = time;
+        if (sweepKills >= 0) sweepKills++;
+        if (m.swarm) { frenzyRun++; frenzyKills++; orbBurst(m); }
+        if (mobCombo > mobBest && mobCombo >= 10) {
+            mobBest = mobCombo;
+        }
+        if (mobCombo == 50 || mobCombo == 100 || mobCombo % 200 == 0) { sfx |= SFX_FEVER; flashAt = time; }
     }
 }

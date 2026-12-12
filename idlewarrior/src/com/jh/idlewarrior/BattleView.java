@@ -88,7 +88,7 @@ public class BattleView extends View {
         double t = s.time;
         text.setTypeface(s.pixel ? Game.pixelFont(getContext(), true) : Typeface.DEFAULT_BOLD);
         // 나무 판자 틀 + 금 징, 안쪽은 어두운 바탕 (보스는 붉게, 피버는 주황빛)
-        int inner = s.boss ? 0xF2401A1A : s.feverOn() ? 0xF24A2A10 : 0xF21E150E;
+        int inner = s.boss ? 0xF2401A1A : s.frenzy ? 0xF2501810 : s.feverOn() ? 0xF24A2A10 : 0xF21E150E;
         plate(c, 0, 0, PILL_W, PILL_H, s.pixel);
         fill.setColor(inner);
         if (s.pixel) { c.drawRect(3, 3, PILL_W - 3, PILL_H - 3, fill); }
@@ -96,7 +96,7 @@ public class BattleView extends View {
         // 윗줄: 지역·스테이지·진행 (말하는 중이면 말)
         boolean talking = s.speech != null && t - s.speechAt < 3.2;
         String label = s.dead ? "쓰러짐… 곧 일어나요" : GameState.ZONE[s.zone()] + " " + s.stage
-                + (s.boss ? "  BOSS" : s.travel ? "  이동 중" : s.heroAway() ? "  출격!" : s.feverOn() ? "  FEVER" : "  " + s.kills + "/" + s.killsNeed());
+                + (s.boss ? "  BOSS" : s.travel ? "  이동 중" : s.heroAway() ? "  출격!" : s.frenzy ? "  폭젠 " + frenzyClock() : s.feverOn() ? "  FEVER" : "  " + s.kills + "/" + s.killsNeed());
         String bf = buffText(s, t);
         boolean ev = s.ev != null;
         float right = ev ? PILL_W - 30 : PILL_W - 6;
@@ -406,6 +406,7 @@ public class BattleView extends View {
 
         beams(c, s, t);
         loots(c, s, t);
+        orbs(c, s, t);
 
         // 동료: 흩어져 싸울 때는 전사 둘레 위·아래로 나뉘어 선다 (뒷줄 높이 17칸을 내려 땅에 붙인다)
         for (int i = 2; i >= 0; i--) if (s.allyLv(i) > 0) {
@@ -512,23 +513,25 @@ public class BattleView extends View {
         }
 
         // 연속 타격 수
-        if (s.combo >= 5 && t - s.comboAt < 2.5 && !s.dead) {
+        if (s.combo >= 5 && t - s.comboAt < 2.5 && !s.dead && !(s.mobCombo >= 8 && t - s.mobComboAt <= 1.6)) {
             float bump = pulse(t - s.comboAt, 0.18f);
             text.setTextAlign(Paint.Align.RIGHT);
             outlined(c, s.combo + " HIT", 196, 33, 9.5f + bump * 3 + Math.min(3, s.combo / 40f), s.combo >= 50 ? 0xFFFF6B4A : 0xFFFFC21F, 255);
             text.setTextAlign(Paint.Align.CENTER);
         }
 
+        mobHud(c, s, t);
+
         // 스테이지 표시 (전사가 말하는 동안에는 같은 자리에 말풍선)
         boolean talking = s.speech != null && t - s.speechAt < 3.2;
         if (field && !talking) { pops(c, s, t); return; }
         String label = talking ? s.speech
-                : GameState.ZONE[s.zone()] + " " + s.stage + (s.boss ? "  BOSS" : s.travel ? "  이동 중…" : s.holdAtk > 0 ? "  수련 중 " + s.kills + "/" + s.killsNeed() : s.feverOn() ? "  FEVER x2" : "  " + s.kills + "/" + s.killsNeed());
+                : GameState.ZONE[s.zone()] + " " + s.stage + (s.boss ? "  BOSS" : s.travel ? "  이동 중…" : s.holdAtk > 0 ? "  수련 중 " + s.kills + "/" + s.killsNeed() : s.frenzy ? "  폭젠! " + frenzyClock() : s.feverOn() ? "  FEVER x2" : "  " + s.kills + "/" + s.killsNeed());
         text.setTextSize(talking ? 9f : 9.5f);
         float half = text.measureText(label) / 2 + 6;
         float cx = talking ? Math.max(half + 2, Math.min(W - half - 2, WX)) : 100;
         r.set(cx - half, 4, cx + half, 18);
-        fill.setColor(talking ? 0xF2FFF6DE : s.boss ? 0xE6862020 : s.feverOn() ? 0xE6A85C00 : 0xE6301C10);
+        fill.setColor(talking ? 0xF2FFF6DE : s.boss ? 0xE6862020 : s.frenzy ? 0xE6B0281A : s.feverOn() ? 0xE6A85C00 : 0xE6301C10);
         c.drawRoundRect(r, 7, 7, fill);
         if (!talking) { stroke(0xCC9A6418, 1f); c.drawRoundRect(r, 7, 7, line); }   // 금빛 테두리 (메뉴와 같은 나무·금 느낌)
         if (talking) {
@@ -601,6 +604,63 @@ public class BattleView extends View {
                 outlined(c, "[" + GameState.RARITY[b.rar] + "] " + b.name + (b.sold ? " · 판매" : ""), Math.max(40, Math.min(160, x)), y - 66 - 6 * Math.min(1, k * 5), 7f, col, (int) (255 * a));
             }
         }
+    }
+
+    private static String frenzyClock() {
+        long l = GameState.frenzyLeft(GameState.wallNow()) / 1000;
+        return l / 60 + ":" + (l % 60 < 10 ? "0" : "") + l % 60;
+    }
+
+    /** 경험치 구슬(하늘빛)·금화: 튀어 올랐다 떨어진 뒤 전사에게 빨려 든다 */
+    private void orbs(Canvas c, GameState s, double t) {
+        for (GameState.Orb o : s.orbs) {
+            float age = (float) (t - o.born);
+            if (age < 0) continue;
+            float x, y, sz = o.coin ? 3.2f : 3.6f;
+            float lift = 22 + s.heroDy;
+            if (age < GameState.ORB_POP) {
+                x = o.x + o.vx * age;
+                y = GROUND - 8 + o.dy + o.vy * age + 360 * age * age;
+                y = Math.min(y, GROUND - 2 + o.dy);
+            } else {
+                float k = ease((float) ((age - GameState.ORB_POP) / GameState.ORB_FLY));
+                float x0 = o.x + o.vx * (float) GameState.ORB_POP, y0 = GROUND - 2 + o.dy;
+                x = x0 + (WX - x0) * k;
+                y = y0 + (GROUND - lift - y0) * k - (float) Math.sin(k * Math.PI) * 10;
+                sz *= 1 - 0.5f * k;
+            }
+            if (o.coin) {
+                fill.setColor(0xFF8A5A10);
+                c.drawCircle(x, y, sz + 0.7f, fill);
+                fill.setColor(0xFFFFD34D);
+                c.drawCircle(x, y, sz, fill);
+                fill.setColor(0xFFFFF4B0);
+                c.drawCircle(x - sz * 0.3f, y - sz * 0.3f, sz * 0.35f, fill);
+            } else {
+                fill.setColor(0x5566E0FF);
+                c.drawCircle(x, y, sz * 1.9f, fill);
+                fill.setColor(0xFF7CF2D8);
+                c.drawCircle(x, y, sz, fill);
+                fill.setColor(0xFFFFFFFF);
+                c.drawCircle(x - sz * 0.3f, y - sz * 0.3f, sz * 0.35f, fill);
+            }
+        }
+    }
+
+    /** 몰이 콤보 수 (크게, 화면 가운데 위) */
+    /** 배경화면판은 몰이 수를 화면 크기로 따로 그린다 (WallScene.mobBadge) */
+    boolean mobHudOff;
+
+    private void mobHud(Canvas c, GameState s, double t) {
+        if (mobHudOff || s.dead || s.mobCombo < 8 || t - s.mobComboAt > 1.6) return;
+        float bump = pulse(t - s.mobComboAt, 0.16f);
+        int n = s.mobCombo;
+        int col = n >= 100 ? 0xFFFF4A6A : n >= 50 ? 0xFFFF7A3C : n >= 25 ? 0xFFFFA23F : 0xFFFFD34D;
+        float size = 12 + Math.min(8, n / 12f) + bump * 4;
+        text.setTextAlign(Paint.Align.CENTER);
+        float y = 20 + size * 0.75f;
+        outlined(c, n + " 몰이!", WX, y, size, col, 255);
+        if (n >= s.mobBest && n >= 20) outlined(c, "최고 기록", WX + size * 2.6f, y - size * 0.55f, 6.5f, 0xFF7CE0FF, 255);
     }
 
     private static String buffText(GameState s, double t) {
@@ -1236,7 +1296,7 @@ public class BattleView extends View {
         // 맞을 때와 때릴 때는 그 자세의 그림으로 바꾼다 (없으면 기본 그림)
         Bitmap b = hitK > 0 ? sprite("m_" + m.key + "_h") : atkK > 0 ? sprite("m_" + m.key + "_a") : null;
         if (b == null) b = sprite("m_" + m.key);
-        float x = (float) m.x, size = m.fb ? 100 : m.boss ? 78 : m.golden ? 48 : 40;
+        float x = (float) m.x, size = m.fb ? 100 : m.boss ? 78 : m.golden ? 48 : m.swarm ? 34 : 40;
         // 도트 그림이 있는 몬스터는 그것으로 바꾸고, 공격은 프레임을 넘겨 가며 보여 준다
         // 보스로 크게 나올 때는 큰 판(px_mb_, 작은 판에서 도트를 쪼개 만든 것)을 써서 도트 칸 크기를 맞춘다 (지역 보스는 기본 그림이 이미 큰 판)
         String pk = s.pixel ? (m.boss && sprite("px_mb_" + m.key) != null ? "px_mb_" : "px_m_") + m.key : null;
