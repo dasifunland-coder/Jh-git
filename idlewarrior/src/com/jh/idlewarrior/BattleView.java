@@ -108,8 +108,7 @@ public class BattleView extends View {
             float age = (float) (t - k.born);
             if (age < 0 || age > 0.8f) continue;
             float cx = k.x + k.vx * age, cy = GROUND - k.size / 2 + k.y + k.vy * age + 420 * age * age;
-            Bitmap b = s.pixel ? sprite((k.size > 60 && sprite("px_mb_" + k.key) != null ? "px_mb_" : "px_m_") + k.key + "_h") : null;
-            if (b == null && s.pixel) b = sprite((k.size > 60 && sprite("px_mb_" + k.key) != null ? "px_mb_" : "px_m_") + k.key);
+            Bitmap b = s.pixel ? sprite("px_m_" + k.key) : null;
             boolean pixel = b != null;
             if (b == null) b = sprite("m_" + k.key + "_h");
             if (b == null) b = sprite("m_" + k.key);
@@ -319,31 +318,41 @@ public class BattleView extends View {
     }
 
     /** 도트 전사: 몸·무기를 따로 돌리는 대신 프레임을 넘겨 가며 그린다. */
-    private void pixelWarrior(Canvas c, GameState s, double t) {
-        float a = s.dead ? 9 : (float) ((t - s.atkAnim) / 0.3);
-        int na = frames("px_w_atk"), nw = frames("px_w_walk");
-        Bitmap b = null;
-        if (a >= 0 && a < 1 && na > 0) b = sprite("px_w_atk_" + Math.min(na - 1, (int) (a * na)));
-        else if (s.travel && !s.dead && nw > 0) b = sprite("px_w_walk_" + (int) (t * 10) % nw);
-        if (b == null) b = sprite("px_w_idle");
-        float hurtK = s.dead ? 0 : pulse(t - s.hurtAnim, 0.2f);
-        float br = s.dead || s.travel || (a >= 0 && a < 1) ? 0 : (float) Math.sin(t * 3.2) * 0.02f;
+    /** 픽셀랩으로 그린 캐릭터(몸·얼굴·무기가 한 장). who: -1 전사, 0~2 동료. 그림이 없으면 false. */
+    private boolean pixelChar(Canvas c, GameState s, double t, String look, int who) {
+        Bitmap idle = sprite("px_" + look + "_idle");
+        if (idle == null) return false;
+        boolean me = who < 0;
+        float k = me ? 0.62f : 0.46f, x = me ? WX : GameState.allyX(who), gy = me ? GROUND : GROUND - 17;
+        float a = me ? (s.dead ? 9 : (float) ((t - s.atkAnim) / 0.36)) : (float) ((t - s.allyAnim[who]) / 0.36);
+        boolean acting = a >= 0 && a < 1;
+        int n = frames("px_" + look + "_atk");
+        Bitmap b = acting && n > 1 ? sprite("px_" + look + "_atk_" + Math.min(n - 1, 1 + (int) (a * (n - 1)))) : null;
+        boolean framed = b != null;
+        if (b == null) b = idle;
+        float hurtK = me && !s.dead ? pulse(t - s.hurtAnim, 0.2f) : 0;
+        float step = (float) Math.sin(t * 11 + (me ? 0 : who));
+        float br = s.dead || s.travel || acting ? 0 : (float) Math.sin(t * 3.2 + (me ? 0 : who * 2)) * 0.02f;
         c.save();
-        if (s.dead) c.rotate(-80, WX, GROUND - 11);
-        else c.rotate(-hurtK * 8, WX, GROUND);
-        c.scale(1 - br, 1 + br, WX, GROUND + 2);
-        float w = b.getWidth() * PX, h = b.getHeight() * PX;
-        r.set(WX - w / 2, GROUND + 2 - h, WX + w / 2, GROUND + 2);
+        if (!me) c.scale(s.dead ? 1 : s.allyFace[who], 1, x, 0);
+        if (me && s.dead) c.rotate(-80, x, gy - 11);
+        else if (s.travel) { c.rotate(me ? 6 + step * 3 : 0, x, gy); c.translate(0, -Math.abs(step) * (me ? 3.5f : 2.5f)); }
+        else if (!framed) c.rotate(strike(a) * (me ? 9 : -6) - hurtK * 9, x, gy);   // 동작 그림이 없으면 몸을 기울여 대신한다
+        else c.rotate(-hurtK * 9, x, gy);
+        c.scale(1 - br, 1 + br, x, gy + 2);
+        float left = x - 45 * k, top = gy + 2 - 92 * k;
+        r.set(left, top, left + 100 * k, top + 100 * k);
         bmp.setFilterBitmap(false);
         bmp.setColorFilter(hurtK > 0.3f ? HURT : null);
         c.drawBitmap(b, null, r, bmp);
         bmp.setFilterBitmap(true);
         bmp.setColorFilter(null);
         c.restore();
+        return true;
     }
 
     private void warrior(Canvas c, GameState s, double t) {
-        if (s.pixel && "w".equals(s.look()) && sprite("px_w_idle") != null) { pixelWarrior(c, s, t); return; }
+        if (s.pixel && pixelChar(c, s, t, s.look(), -1)) return;
         if (s.pixel && sprite("px_" + s.look() + "_body") != null) { pixelized(c, WX, GROUND - 30, 100 * 0.62f / 64f, -1, s, t); return; }
         warriorLayers(c, s, t);
     }
@@ -464,6 +473,7 @@ public class BattleView extends View {
         final float k = 0.46f, x = GameState.allyX(i), gy = GROUND - 17;
         float left = x - 45 * k, top = gy + 2 - 92 * k;
         shadow(c, x, gy + 3, 11, 1);
+        if (s.pixel && pixelChar(c, s, t, "a" + i, i)) return;
         if (s.pixel && sprite("px_a" + i + "_body") != null) pixelized(c, x, gy - 22, 100 * k / 48f, i, s, t);
         else allyLayers(c, s, i, t);
     }
@@ -520,17 +530,14 @@ public class BattleView extends View {
         if (b == null) b = sprite("m_" + m.key);
         float x = (float) m.x, size = m.boss ? 78 : m.golden ? 48 : 40;
         // 도트 그림이 있는 몬스터는 그것으로 바꾸고, 공격은 프레임을 넘겨 가며 보여 준다
-        // 보스로 크게 나올 때는 큰 판(px_mb_)을 써서 도트 칸 크기를 맞춘다
-        String pk = s.pixel ? (m.boss && sprite("px_mb_" + m.key) != null ? "px_mb_" : "px_m_") + m.key : null;
+        String pk = s.pixel ? "px_m_" + m.key : null;
         Bitmap pb = pk != null ? sprite(pk) : null;
         boolean pixel = pb != null;
         if (pixel) {
-            int n = frames(pk + "_a");
+            int n = frames(pk + "_atk");
             float pa = (float) ((t - m.atkAt + 0.1) / 0.42);
-            b = n > 0 && pa >= 0 && pa < 1 ? sprite(pk + "_a_" + Math.min(n - 1, (int) (pa * n)))
-                    : hitK > 0 ? sprite(pk + "_h") : n == 0 && atkK > 0 ? sprite(pk + "_a") : null;
+            b = n > 1 && pa >= 0 && pa < 1 ? sprite(pk + "_atk_" + Math.min(n - 1, 1 + (int) (pa * (n - 1)))) : null;
             if (b == null) b = pb;
-            size = pb.getWidth() * PX * (m.boss ? 1 : m.golden ? 0.95f : 0.8f);   // 전사보다 커 보이지 않게
         }
         float in = (float) Math.min(1, (t - m.born) / 0.45);   // 등장 진행도
         // 때릴 때는 살짝 물러났다가 덮친다
