@@ -411,6 +411,9 @@ public class BattleView extends View {
             c.restore();
         }
 
+        // 혈맹원 (가끔 둘, 공성전에는 모두)
+        for (int i : Lin.CLAN_ORDER) if (s.clanHere(i)) clanMember(c, s, i, t);
+
         // 몬스터: 뒷줄부터 그려서 앞줄이 위에 오게 한다
         order.clear();
         order.addAll(s.mons);
@@ -684,12 +687,150 @@ public class BattleView extends View {
     }
 
     private void warrior(Canvas c, GameState s, double t) {
+        if (s.polyKey() != null && polyBody(c, s, t)) return;
         boolean glow = s.enhW >= 4 && s.wRar >= 0 && !s.dead;
         if (glow) weaponGlow(c, s, t, true);
         if (s.pixel && pixelChar(c, s, t, s.look(), -1)) { }
         else if (s.pixel && sprite("px_" + s.look() + "_body") != null) pixelized(c, WX, GROUND - 30, 100 * 0.62f / 64f, -1, s, t);
         else warriorLayers(c, s, t);
         if (glow) weaponGlow(c, s, t, false);
+    }
+
+    private final java.util.HashMap<Integer, android.graphics.ColorFilter> solid = new java.util.HashMap<>();
+
+    /** 그림을 한 가지 색 실루엣으로 칠하는 필터 */
+    private android.graphics.ColorFilter solid(int col) {
+        android.graphics.ColorFilter f = solid.get(col);
+        if (f == null) { f = new android.graphics.PorterDuffColorFilter(col | 0xFF000000, android.graphics.PorterDuff.Mode.SRC_IN); solid.put(col, f); }
+        return f;
+    }
+
+    /** 인형은 몬스터 그림을 파스텔빛으로 밝혀 장난감처럼 보이게 한다 */
+    private static final android.graphics.ColorFilter PASTEL = new android.graphics.ColorMatrixColorFilter(new float[]{
+            0.62f, 0.10f, 0.10f, 0, 92,
+            0.10f, 0.62f, 0.10f, 0, 86,
+            0.10f, 0.10f, 0.62f, 0, 98,
+            0, 0, 0, 1, 0});
+
+    /**
+     * 변신: 전사 대신 카드의 몬스터 모습으로 싸운다. 그림은 몬스터 그림을 그대로 쓰고,
+     * 카드 등급 빛깔로 실루엣 테두리를 둘러 '변신한 나'임을 알 수 있게 한다. 그림이 없으면 false.
+     */
+    private boolean polyBody(Canvas c, GameState s, double t) {
+        String key = s.polyKey();
+        String pk = s.pixel ? "px_m_" + key : null;
+        Bitmap b = pk != null ? sprite(pk) : null;
+        boolean pixel = b != null;
+        float a = s.dead ? 9 : (float) ((t - s.atkAnim) / 0.4);
+        if (pixel) {
+            int n = frames(pk + "_atk");
+            if (n > 1 && a >= 0 && a < 1) { Bitmap f = sprite(pk + "_atk_" + atkFrame(a, n)); if (f != null) b = f; }
+        } else {
+            b = a >= 0 && a < 1 ? sprite("m_" + key + "_a") : null;
+            if (b == null) b = sprite("m_" + key);
+        }
+        if (b == null) return false;
+        int rar = Lin.POLY_RAR[s.poly];
+        float size = 50 + 3 * rar;
+        float hurtK = s.dead ? 0 : pulse(t - s.hurtAnim, 0.2f);
+        float step = (float) Math.sin(t * (s.travel ? 19 : 11));
+        float br = s.dead || s.travel ? 0 : (float) Math.sin(t * 3.2) * 0.025f;
+        c.save();
+        if (s.dead) c.rotate(-80, WX, GROUND - 11);
+        else if (s.travel) { c.rotate(10 + step * 3, WX, GROUND); c.translate(0, -Math.abs(step) * 4); }
+        else c.rotate(strike(a) * 8 - hurtK * 9, WX, GROUND);
+        c.scale(1 - br, 1 + br, WX, GROUND + 2);
+        if (!facesRight(pixel, key)) c.scale(-1, 1, WX, 0);   // 몬스터 그림은 왼쪽을 보므로 싸우는 쪽(오른쪽)으로 뒤집는다
+        r.set(WX - size / 2, GROUND + 3 - size, WX + size / 2, GROUND + 3);
+        bmp.setFilterBitmap(!pixel);
+        if (!s.dead) {
+            float glow = 0.55f + 0.3f * (float) Math.sin(t * 4);
+            bmp.setColorFilter(solid(GameState.RARITY_COLOR[rar]));
+            bmp.setAlpha((int) (255 * glow));
+            for (int i = 0; i < 4; i++) {
+                c.save();
+                c.translate(i == 0 ? 1.4f : i == 1 ? -1.4f : 0, i == 2 ? 1.4f : i == 3 ? -1.4f : 0);
+                c.drawBitmap(b, null, r, bmp);
+                c.restore();
+            }
+            bmp.setAlpha(255);
+        }
+        bmp.setColorFilter(hurtK > 0.3f ? HURT : null);
+        c.drawBitmap(b, null, r, bmp);
+        bmp.setColorFilter(null);
+        bmp.setFilterBitmap(true);
+        c.restore();
+        return true;
+    }
+
+    /** 꺼내 둔 인형: 전사 어깨 뒤에 둥실 떠서 따라다닌다. 발밑에 작은 마법진, 둘레에 반짝이. 전사가 오른쪽을 보는 좌표 */
+    private void dollAt(Canvas c, GameState s, double t, float x, float y) {
+        String key = s.dollKey();
+        if (key == null) return;
+        Bitmap b = s.pixel ? sprite("px_m_" + key) : null;
+        boolean pixel = b != null;
+        if (b == null) b = sprite("m_" + key);
+        if (b == null) return;
+        float bob = (float) Math.sin(t * 2.6) * 2.2f, sz = 19;
+        int col = GameState.RARITY_COLOR[Lin.DOLL_RAR[s.doll]];
+        // 마법진
+        fill.setColor((70 << 24) | (col & 0xFFFFFF));
+        r.set(x - 9, y + 1, x + 9, y + 5);
+        c.drawOval(r, fill);
+        c.save();
+        if (!facesRight(pixel, key)) c.scale(-1, 1, x, 0);
+        c.rotate((float) Math.sin(t * 1.9) * 6, x, y);
+        r.set(x - sz / 2, y - sz + bob, x + sz / 2, y + bob);
+        bmp.setFilterBitmap(!pixel);
+        bmp.setColorFilter(solid(0xFFFFFF));
+        bmp.setAlpha(200);
+        for (int i = 0; i < 4; i++) { c.save(); c.translate(i == 0 ? 0.8f : i == 1 ? -0.8f : 0, i == 2 ? 0.8f : i == 3 ? -0.8f : 0); c.drawBitmap(b, null, r, bmp); c.restore(); }
+        bmp.setAlpha(255);
+        bmp.setColorFilter(PASTEL);
+        c.drawBitmap(b, null, r, bmp);
+        bmp.setColorFilter(null);
+        bmp.setFilterBitmap(true);
+        c.restore();
+        for (int i = 0; i < 3; i++) {
+            double a = t * 2.2 + i * 2.09;
+            float sx = x + (float) Math.cos(a) * 11, sy = y - 9 + bob + (float) Math.sin(a) * 4;
+            fill.setColor(((Math.sin(a) > 0 ? 230 : 120) << 24) | (col & 0xFFFFFF));
+            c.drawCircle(sx, sy, 1.1f, fill);
+        }
+    }
+
+    /** 혈맹원: 전직 그림을 빌려 입고 뒷줄에서 거든다. 머리 위에 초록 이름 */
+    private void clanMember(Canvas c, GameState s, int i, double t) {
+        double left = s.clanUntil[i] - t;
+        if (left <= 0) return;
+        float x = WX + Lin.CLAN_DX[i], gy = GROUND - 12 + Lin.CLAN_DY[i] + s.spread * Lin.CLAN_DY[i] * 3, k = 0.42f;
+        int face = Lin.CLAN_DX[i] < 0 ? 1 : -1;
+        float fade = (float) Math.min(1, left / 0.5);
+        String look = s.clanLook(i);
+        shadow(c, x, gy + 3, 10, 1);
+        float a = (float) ((t - s.clanAnim[i]) / 0.4);
+        boolean acting = a >= 0 && a < 1;
+        Bitmap b = null;
+        if (s.pixel) {
+            int n = frames("px_" + look + "_atk");
+            if (acting && n > 1) b = sprite("px_" + look + "_atk_" + atkFrame(a, n));
+            if (b == null) b = sprite("px_" + look + "_idle");
+        }
+        float br = (float) Math.sin(t * 3 + i) * 0.02f;
+        c.save();
+        c.scale(face, 1, x, 0);
+        if (b != null && PX_LOOK_LEFT.contains(look)) c.scale(-1, 1, x, 0);
+        if (b == null) c.rotate(strike(a) * 8, x, gy);
+        c.scale(1 - br, 1 + br, x, gy + 2);
+        float l = x - 45 * k, top = gy + 2 - 92 * k;
+        r.set(l, top, l + 100 * k, top + 100 * k);
+        bmp.setAlpha((int) (255 * fade));
+        bmp.setColorFilter(null);
+        if (b != null) { bmp.setFilterBitmap(false); c.drawBitmap(b, null, r, bmp); bmp.setFilterBitmap(true); }
+        else { draw(c, look + "_body"); draw(c, look + "_face_normal"); draw(c, look + "_weapon"); }
+        bmp.setAlpha(255);
+        c.restore();
+        outlined(c, Lin.CLAN[i], x, top + 8, 5f, 0xFF8CF08C, (int) (230 * fade));
     }
 
     /**
@@ -785,9 +926,12 @@ public class BattleView extends View {
             draw(c, pk);
             if (petFlip) c.restore();
         }
+        if (!s.dead) dollAt(c, s, t, WX - 26, GROUND - 40);
         c.translate(lunge - hurt * 4, 0);
         warrior(c, s, t);
         c.restore();
+        // 이름표: 성향 빛깔 (라우풀 파랑 · 중립 하양 · 카오틱 빨강)
+        outlined(c, s.polyKey() != null ? Lin.POLY[s.poly] : s.jobTitle(), WX, GROUND - 64, 6f, s.alignColor(), 235);
         bar(c, WX, GROUND - 60, 36, (float) (s.hp / s.maxHp()), 0xFF4CD080);
         // 피버 게이지: 때릴수록 차고, 가득 차면 피버가 터진다
         float fk = s.feverOn() ? (float) ((s.feverUntil - t) / 8) : s.fever / (float) GameState.FEVER_HITS;
@@ -1161,7 +1305,7 @@ public class BattleView extends View {
         // 필드 보스는 덩치가 커서 막대·이름이 화면 위로 나가지 않게 내려 단다
         float by = m.fb ? Math.max(top - 12, 34) : top - (m.boss ? 12 : 5);
         if (in >= 1 && (m.boss || m.golden || t - m.hitAt < 1.2)) bar(c, x, by, m.fb ? 70 : m.boss ? 50 : 20, (float) (m.hp / m.max), m.golden ? 0xFFFFC21F : m.fb ? 0xFFFF7A2E : 0xFFFF5470);
-        if (m.fb && m.title != null && in >= 1) outlined(c, "필드 보스 " + m.title, x, by - 4, 7.5f, 0xFFFFB070, 255);
+        if (m.fb && m.title != null && in >= 1) outlined(c, (m.siege ? "공성 " : "필드 보스 ") + m.title, x, by - 4, 7.5f, 0xFFFFB070, 255);
         c.restore();
     }
 

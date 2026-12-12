@@ -40,7 +40,15 @@ final class MenuActs {
             case MenuPanel.POT_KEEP: return s.cyclePot(0);
             case MenuPanel.POT_AT: return s.cyclePot(1);
             case MenuPanel.BACK_AT: return s.cyclePot(2);
+            case MenuPanel.POLY_DRAW: return s.drawPoly();
+            case MenuPanel.DOLL_DRAW: return s.drawDoll();
+            case MenuPanel.SIEGE: return s.startSiege();
+            case MenuPanel.WAY: return s.toggleWay();
+            case MenuPanel.RES_BUY: return s.buyRes();
             default:
+                if (id >= MenuPanel.POLY0 && id < MenuPanel.POLY0 + Lin.POLY.length) return s.setPoly(id - MenuPanel.POLY0);
+                if (id >= MenuPanel.DOLL0 && id < MenuPanel.DOLL0 + Lin.DOLL.length) return s.setDoll(id - MenuPanel.DOLL0);
+                if (id >= MenuPanel.INS0 && id < MenuPanel.INS0 + 3) return s.reroll(id - MenuPanel.INS0);
                 if (id >= MenuPanel.HUNT0 && id < MenuPanel.HUNT0 + GameState.HUNT.length) return s.setHunt(id - MenuPanel.HUNT0);
                 if (id >= MenuPanel.ENH0 && id < MenuPanel.ENH0 + 3) return s.enhance(id - MenuPanel.ENH0);
                 if (id >= MenuPanel.ALLY0 && id < MenuPanel.ALLY0 + 3) return s.allyUp(id - MenuPanel.ALLY0);

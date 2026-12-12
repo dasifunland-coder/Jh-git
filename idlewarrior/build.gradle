@@ -10,7 +10,7 @@ android {
         applicationId 'com.jh.idlewarrior'
         minSdk 26
         targetSdk 34
-        versionCode 26
+        versionCode 27
         versionName '2.0'
         // 함께하기(랭킹·혈맹) 서버: Firebase 웹 API 키와 프로젝트 ID를 환경 변수(또는 -P)로 넣어 빌드한다. 비우면 연습 모드
         buildConfigField 'String', 'FB_KEY', '"' + (System.getenv('IW_FB_KEY') ?: (project.findProperty('iwFbKey') ?: '')) + '"'

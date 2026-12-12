@@ -23,8 +23,11 @@ public class MenuPanel extends LinearLayout {
     public static final int FEED = 0, CHEER = 1, UP_ATK = 2, UP_HP = 3, UP_CRIT = 4, REBIRTH = 5, UP_SPD = 6, ROAM = 7, SOUND = 8, EVT = 9, PIXEL = 34, FIELD = 35, SCOUT = 36, PHONE = 37, NOTI = 38, UP_CDMG = 30, UP_GOLD = 31, UP_REGEN = 32, BUYN = 33, ENH0 = 40, JOB0 = 10, ALLY0 = 20,
             RELIC_FIND = 59, RELIC0 = 60, TREE0 = 80, TREE_RESET = 95,
             HUNT0 = 100, POT_BUY = 110, POT_KEEP = 111, POT_AT = 112, BACK_AT = 113,
-            NET_B0 = 120, NET_NICK = 123, NET_A = 124, NET_B = 125, NET_C = 126;
-    static final int TABS = 7, NET_TAB = 6;
+            NET_B0 = 120, NET_NICK = 123, NET_A = 124, NET_B = 125, NET_C = 126,
+            POLY0 = 160, POLY_DRAW = 170, DOLL0 = 180, DOLL_DRAW = 190, SIEGE = 191, WAY = 192, RES_BUY = 193, INS0 = 194;
+    static final int TABS = 8, NET_TAB = 6, LIN_TAB = 7;
+    private final TextView[] polyBtn = new TextView[Lin.POLY.length], dollBtn = new TextView[Lin.DOLL.length], insBtn = new TextView[3];
+    private TextView polyHead, dollHead, polyDrawBtn, dollDrawBtn, clanInfo, siegeInfo, siegeBtn, logList, alignInfo, wayBtn, resInfo, resBtn, setInfo;
 
     private final Host host;
     private final float d;
@@ -103,12 +106,12 @@ public class MenuPanel extends LinearLayout {
         // 내용이 많아서 세 쪽으로 나눈다
         LinearLayout tb = row();
         tb.setBackground(new Ui.Frame(Ui.RULE, 0, dp(2)));
-        final String[] tn = {"성장", "전직·파티", "장비·환생", "사냥", "유물·수련", "목표", "랭킹·혈맹"};
+        final String[] tn = {"성장", "전직·파티", "장비·환생", "사냥", "유물·수련", "목표", "랭킹·혈맹", "변신·공성"};
         for (int i = 0; i < TABS; i++) {
             final int n = i;
             page[i] = new LinearLayout(c);
             page[i].setOrientation(VERTICAL);
-            tab[i] = label(12, Ui.INK, true);
+            tab[i] = label(11, Ui.INK, true);
             tab[i].setText(tn[i]);
             tab[i].setGravity(Gravity.CENTER);
             tab[i].setPadding(dp(2), dp(9), dp(2), dp(8));
@@ -237,6 +240,18 @@ public class MenuPanel extends LinearLayout {
             holdRepeat(enhBtn[i], ENH0 + i);
             pg.addView(ir, top(3));
         }
+        // 세트·각인: 희귀 이상 같은 등급 2·3개면 세트 효과, 희귀 이상에는 무작위 각인
+        pg.addView(section("세트 · 각인 (희귀 이상 장비에 무작위 옵션이 붙고, 골드로 다시 새길 수 있어요)"), top(10));
+        setInfo = infoBox();
+        setInfo.setMinLines(2);
+        pg.addView(setInfo, top(4));
+        LinearLayout rins = row();
+        for (int i = 0; i < 3; i++) {
+            insBtn[i] = button(rins, INS0 + i, Ui.BTN_ARCANE);
+            insBtn[i].setTextSize(11);
+            insBtn[i].setPadding(dp(2), dp(6), dp(2), dp(6));
+        }
+        pg.addView(rins, top(4));
         LinearLayout rsnd = row();
         TextView sl = label(12, Ui.MUTED, true);
         sl.setText("효과음 · 이벤트");
@@ -307,6 +322,23 @@ public class MenuPanel extends LinearLayout {
         potInfo = label(11, Ui.INK2, false);
         potInfo.setMinLines(2);
         pg.addView(potInfo, top(4));
+        pg.addView(section("성향 (사냥할수록 기울어요 · 이름표 빛깔이 바뀌어요)"), top(10));
+        LinearLayout ral = row();
+        alignInfo = infoBox();
+        ral.addView(alignInfo, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 3f));
+        wayBtn = button(ral, WAY, Ui.BTN);
+        wayBtn.setTextSize(11);
+        wayBtn.setPadding(dp(2), dp(8), dp(2), dp(8));
+        pg.addView(ral, top(4));
+        pg.addView(section("쓰러지면 (경험치를 조금 잃어요 · 부활 주문서가 있으면 막아 줘요)"), top(10));
+        LinearLayout rrs = row();
+        resInfo = label(11, Ui.INK2, false);
+        resInfo.setMinLines(2);
+        rrs.addView(resInfo, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 3f));
+        resBtn = button(rrs, RES_BUY, Ui.BTN_GOLD);
+        resBtn.setTextSize(11);
+        resBtn.setPadding(dp(2), dp(7), dp(2), dp(7));
+        pg.addView(rrs, top(4));
 
         // 유물: 환생으로 모은 영혼석으로 찾고(무작위) 키운다. 영혼석을 써도 영구 보너스(+5%씩)는 줄지 않는다
         pg = page[4];
@@ -392,6 +424,47 @@ public class MenuPanel extends LinearLayout {
         achList.setLineSpacing(dp(2), 1f);
         pg.addView(achList, top(2));
         buildNet(c);
+
+        // 변신·인형 수집, 혈맹원·공성전, 사냥 일지
+        pg = page[LIN_TAB];
+        polyHead = section("");
+        pg.addView(polyHead, top(2));
+        cardGrid(pg, polyBtn, POLY0, Lin.POLY_KEY);
+        LinearLayout rpd = row();
+        TextView pdl = label(11, Ui.MUTED, false);
+        pdl.setText("칸을 누르면 변신 · 다시 누르면 풀어요");
+        rpd.addView(pdl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.6f));
+        polyDrawBtn = button(rpd, POLY_DRAW, Ui.BTN_EMBER);
+        polyDrawBtn.setTextSize(11);
+        polyDrawBtn.setPadding(dp(2), dp(6), dp(2), dp(6));
+        pg.addView(rpd, top(4));
+        dollHead = section("");
+        pg.addView(dollHead, top(10));
+        cardGrid(pg, dollBtn, DOLL0, Lin.DOLL_KEY);
+        LinearLayout rdd = row();
+        TextView ddl = label(11, Ui.MUTED, false);
+        ddl.setText("하나만 꺼내 둘 수 있어요 · 어깨 위에 떠다녀요");
+        rdd.addView(ddl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.6f));
+        dollDrawBtn = button(rdd, DOLL_DRAW, Ui.BTN_SKY);
+        dollDrawBtn.setTextSize(11);
+        dollDrawBtn.setPadding(dp(2), dp(6), dp(2), dp(6));
+        pg.addView(rdd, top(4));
+        pg.addView(section("혈맹원 · 공성전 (NPC 혈맹원이 사냥을 거들고, 주 1회 성주를 함께 쳐요)"), top(10));
+        clanInfo = infoBox();
+        pg.addView(clanInfo, top(4));
+        LinearLayout rsg = row();
+        siegeInfo = infoBox();
+        rsg.addView(siegeInfo, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 3f));
+        siegeBtn = button(rsg, SIEGE, Ui.BTN_EMBER);
+        siegeBtn.setTextSize(11);
+        siegeBtn.setPadding(dp(2), dp(8), dp(2), dp(8));
+        pg.addView(rsg, top(4));
+        pg.addView(section("사냥 일지 (자는 동안 있었던 일도 남아요 · 💤은 방치 중)"), top(10));
+        logList = label(11, Ui.INK2, false);
+        logList.setBackground(new Ui.Frame(Ui.CARD, Ui.PARCH_LT, dp(2)));
+        logList.setPadding(dp(10), dp(8), dp(10), dp(8));
+        logList.setLineSpacing(dp(2), 1f);
+        pg.addView(logList, top(4));
         show(0);
     }
 
@@ -459,6 +532,7 @@ public class MenuPanel extends LinearLayout {
         backAtBtn.setText("귀환\n" + (s.backAt == 0 ? "끔" : "체력 " + s.backAt + "%"));
         potInfo.setText("가진 물약 " + s.potions + "개 (한 번에 체력 " + Math.round(GameState.POT_HEAL * 100) + "% · 하나 " + GameState.fmt(s.potCost()) + "G)"
                 + "\n마신 물약 " + s.potUsed + "개 · 귀환 " + s.recalls + "번 · 귀환은 쓰러짐으로 치지 않아요");
+        refreshLin(s);
         goal.setText("다음 목표 · " + s.nextGoal());
         refreshNet(s);
         fieldBtn.setText(s.field ? "전장 켬" : "전장 끔");
@@ -599,9 +673,66 @@ public class MenuPanel extends LinearLayout {
     /** 렌더 확인용: 설명 창에 띄울 칸을 고른다 */
     void pick(int skillI, int relicI, int nodeI) { selSkill = skillI; selRelic = relicI; selNode = nodeI; info(); }
 
+    private void refreshLin(GameState s) {
+        for (int i = 0; i < 3; i++) {
+            boolean ok = s.itemRarity(i) >= GameState.RARE;
+            insBtn[i].setText(GameState.SLOT[i] + " 각인\n" + (ok ? GameState.fmt(s.insCost(i)) + " G" : "희귀부터"));
+            insBtn[i].setAlpha(ok && s.gold >= s.insCost(i) ? 1f : 0.45f);
+        }
+        setInfo.setText(s.setInfo());
+        alignInfo.setText(s.alignInfo());
+        alignInfo.setTextColor(s.align >= Lin.ALIGN_TAG ? 0xFF1F5FA8 : s.align <= -Lin.ALIGN_TAG ? 0xFF9A2418 : Ui.INK);
+        wayBtn.setText(s.chaoticWay ? "라우풀의\n길로" : "카오틱의\n길로");
+        resInfo.setText("부활 주문서 " + s.resScrolls + "/" + GameState.RES_MAX + "장 · 쓰러짐 " + s.deaths + "번 · 주문서로 막음 " + s.resUsed + "번"
+                + "\n지역 보스·필드 보스·공성전에서 얻어요. 필드 보스·공성전·질주 중엔 잃는 게 없어요");
+        resBtn.setText("주문서 1장\n" + GameState.fmt(s.resCost()) + " G");
+        resBtn.setAlpha(s.gold >= s.resCost() && s.resScrolls < GameState.RES_MAX ? 1f : 0.45f);
+        int pn = s.polyOwned(), dn = s.dollOwned();
+        polyHead.setText("변신 카드 " + pn + "/" + Lin.POLY.length + " (모은 종류마다 공격 +1% · 같은 카드가 겹치면 단계 ↑ · 지금 " + (s.polyKey() != null ? Lin.POLY[s.poly] : "변신 안 함") + ")");
+        dollHead.setText("인형 " + dn + "/" + Lin.DOLL.length + " (모은 종류마다 체력 +1% · 지금 " + (s.dollKey() != null ? Lin.DOLL[s.doll] : "없음") + ")");
+        for (int i = 0; i < Lin.POLY.length; i++) {
+            int n = s.polyCount(i);
+            polyBtn[i].setText(n == 0 ? "???\n" + GameState.RARITY[Lin.POLY_RAR[i]] : (s.poly == i ? "✓ " : "") + Lin.POLY[i] + "\n" + s.polyLv(i) + "단계 · " + s.polyInfo(i));
+            polyBtn[i].setTextColor(n == 0 ? Ui.MUTED : GameState.RARITY_COLOR[Lin.POLY_RAR[i]] == GameState.RARITY_COLOR[0] ? Ui.INK : Ui.mix(GameState.RARITY_COLOR[Lin.POLY_RAR[i]], 0xFF000000, 0.35f));
+            polyBtn[i].setAlpha(n == 0 ? 0.45f : s.poly == i ? 1f : 0.8f);
+        }
+        for (int i = 0; i < Lin.DOLL.length; i++) {
+            int n = s.dollCount(i);
+            dollBtn[i].setText(n == 0 ? "???\n" + GameState.RARITY[Lin.DOLL_RAR[i]] : (s.doll == i ? "✓ " : "") + Lin.DOLL[i] + "\n" + s.dollLv(i) + "단계 · " + s.dollInfo(i));
+            dollBtn[i].setTextColor(n == 0 ? Ui.MUTED : GameState.RARITY_COLOR[Lin.DOLL_RAR[i]] == GameState.RARITY_COLOR[0] ? Ui.INK : Ui.mix(GameState.RARITY_COLOR[Lin.DOLL_RAR[i]], 0xFF000000, 0.35f));
+            dollBtn[i].setAlpha(n == 0 ? 0.45f : s.doll == i ? 1f : 0.8f);
+        }
+        polyDrawBtn.setText("변신 카드 뽑기\n" + GameState.fmt(s.polyCost()) + " G");
+        polyDrawBtn.setAlpha(s.gold >= s.polyCost() ? 1f : 0.45f);
+        dollDrawBtn.setText("인형 뽑기\n" + GameState.fmt(s.dollCost()) + " G");
+        dollDrawBtn.setAlpha(s.gold >= s.dollCost() ? 1f : 0.45f);
+        clanInfo.setText(s.clanInfo());
+        siegeInfo.setText(s.siegeInfo());
+        siegeBtn.setText(s.siegeMon != null ? "공성 중!" : s.siegeOpen() ? "공성전\n도전" : "이번 주\n함락");
+        siegeBtn.setAlpha(s.siegeOpen() && s.siegeMon == null ? 1f : 0.45f);
+        java.util.List<String> lg = s.logRecent(14);
+        logList.setText(lg.isEmpty() ? "아직 기록이 없어요. 희귀 득템·강화·보스·자는 동안 있었던 일이 여기 쌓여요" : android.text.TextUtils.join("\n", lg));
+    }
+
     /** 지금 고른 칸을 올리는 동작 번호 (없으면 -1) */
     private int pickAct() {
         return selRelic >= 0 ? RELIC0 + selRelic : selNode >= 0 ? TREE0 + selNode : -1;
+    }
+
+    /** 변신·인형 칸 8개 (4칸 두 줄). 몬스터 그림을 아이콘으로 */
+    private void cardGrid(LinearLayout pg, TextView[] bs, int id0, String[] keys) {
+        for (int r = 0; r < 2; r++) {
+            LinearLayout rr = row();
+            for (int k = 0; k < 4; k++) {
+                int i = r * 4 + k;
+                bs[i] = button(rr, id0 + i, RELIC_COL);
+                bs[i].setTextSize(10);
+                bs[i].setPadding(dp(2), dp(4), dp(2), dp(5));
+                bs[i].setMinLines(2);
+                iconTop(bs[i], "m_" + keys[i], 30);
+            }
+            pg.addView(rr, top(3));
+        }
     }
 
     private TextView infoBox() {

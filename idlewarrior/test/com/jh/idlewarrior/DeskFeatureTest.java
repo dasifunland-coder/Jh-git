@@ -67,7 +67,8 @@ public class DeskFeatureTest {
         for (int i = 0; i < 5; i++) b.dun("x" + i, 0).st = 1;
         a.catchUp(1000 + 3600_000L);
         b.catchUp(1000 + 3600_000L);
-        assertTrue("영토가 있으면 방치 골드가 더 많다", b.gold > a.gold * 1.14);
+        // 사냥 수입(pendGold)으로 비교한다: 장비 판 값·물약 구매는 영토와 상관없이 같다
+        assertTrue("영토가 있으면 방치 골드가 더 많다", b.pendGold > a.pendGold * 1.14);
         // 습격: 시간이 흐르면 깃발 하나에 금이 가고, 그 아이콘의 몬스터를 잡으면 되찾는다
         boolean cracked = false, retaken = false;
         for (double t = 0; t < 1500 && !retaken; t += 0.05) {
