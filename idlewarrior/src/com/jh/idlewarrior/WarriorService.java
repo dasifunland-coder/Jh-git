@@ -310,7 +310,6 @@ public class WarriorService extends Service implements MenuPanel.Host {
         int ev = s.events;
         s.events = 0;
         if ((ev & (GameState.EV_ITEM | GameState.EV_STAGE)) != 0) Game.vibrate(this, 30);
-        if ((ev & GameState.EV_HUNGRY) != 0) Game.notifyCare(this, "전사가 배고파서 힘을 못 써요! 고기를 먹여 주세요 🍖");
 
         if (now - lastSave > 10000) {
             lastSave = now;

@@ -79,14 +79,13 @@ public final class Game {
         int ev = s.events & (GameState.EV_HUNGRY | GameState.EV_BANK_FULL);
         s.events &= ~(GameState.EV_HUNGRY | GameState.EV_BANK_FULL);
         save(c);
-        if ((ev & GameState.EV_HUNGRY) != 0) notifyCare(c, "전사가 배고파서 힘을 못 써요! 고기를 먹여 주세요 🍖");
-        else if ((ev & GameState.EV_BANK_FULL) != 0) notifyCare(c, "방치 보상이 8시간치 가득 찼어요! 들어와서 받아 가세요 💰");
+        if ((ev & GameState.EV_BANK_FULL) != 0) notifyCare(c, "방치 보상이 8시간치 가득 찼어요! 들어와서 받아 가세요 💰");
     }
 
     static void channels(Context c) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         NotificationChannel care = new NotificationChannel(CH_CARE, "전사 알림", NotificationManager.IMPORTANCE_HIGH);
-        care.setDescription("전사가 배고프거나 방치 보상이 가득 찼을 때 알려줘요");
+        care.setDescription("방치 보상이 가득 찼을 때 알려줘요");
         care.enableVibration(true);
         care.setVibrationPattern(new long[]{0, 120, 80, 120});
         nm.createNotificationChannel(care);
@@ -116,7 +115,7 @@ public final class Game {
     }
 
     static void clearIfFine(Context c) {
-        if (state(c).hunger > 0) c.getSystemService(NotificationManager.class).cancel(NOTI_CARE);
+        c.getSystemService(NotificationManager.class).cancel(NOTI_CARE);
     }
 
     static void vibrate(Context c, long ms) {

@@ -21,6 +21,12 @@ public class BalanceSimTest {
         GameState.ATK_B = Double.parseDouble(env.getOrDefault("ATK_B", "" + GameState.ATK_B));
         if (env.containsKey("UPB")) { GameState.UP_BASE[0] = GameState.UP_BASE[1] = Double.parseDouble(env.get("UPB")); }
         if (env.containsKey("UPG")) { GameState.UP_GROW[0] = GameState.UP_GROW[1] = Double.parseDouble(env.get("UPG")); }
+        GameState.SOUL_PCT = Double.parseDouble(env.getOrDefault("SOUL_PCT", "" + GameState.SOUL_PCT));
+        GameState.DASH_LV = Double.parseDouble(env.getOrDefault("DASH_LV", "" + GameState.DASH_LV));
+        GameState.DASH_FRAC = Double.parseDouble(env.getOrDefault("DASH_FRAC", "" + GameState.DASH_FRAC));
+        GameState.DASH_ATK = Double.parseDouble(env.getOrDefault("DASH_ATK", "" + GameState.DASH_ATK));
+        GameState.DASH_TAKEN = Double.parseDouble(env.getOrDefault("DASH_TAKEN", "" + GameState.DASH_TAKEN));
+        GameState.DASH_LOOT = Double.parseDouble(env.getOrDefault("DASH_LOOT", "" + GameState.DASH_LOOT));
         if (env.containsKey("KPS")) GameState.KILLS_PER_STAGE = Integer.parseInt(env.get("KPS"));
         GameState s = new GameState();
         s.rnd = new Random(5);
@@ -28,11 +34,16 @@ public class BalanceSimTest {
         int lastBest = 0; long deaths = 0; boolean wasDead = false;
         double next = 0, bestAt = 0;
         int stuckFails = 0, failsAtBest = 0;
+        boolean wasDash = false; double dashAt = 0; int recAt = 0;
         for (double t = 0; t < hours * 3600; t += 0.1) {
             s.update(0.1);
             if (s.travel) s.endTravel();
             if (s.dead && !wasDead) deaths++;
             wasDead = s.dead;
+            if (s.dashOn() && !wasDash) dashAt = t;
+            if (!s.dashOn() && wasDash) sb.append(String.format("    질주 끝 %.1f분 걸림 stage=%d lv=%d deaths=%d%n", (t - dashAt) / 60, s.stage, s.level, deaths));
+            wasDash = s.dashOn();
+            if (s.recordHit && recAt != s.rebirths) { recAt = s.rebirths; sb.append(String.format("    신기록 돌파 t=%.0fmin stage=%d (환생 뒤 %.0f분)%n", t / 60, s.stage, (t - dashAt) / 60)); }
             if (t >= next) {
                 next = t + 30;
                 s.hunger = 100; s.mood = 100;

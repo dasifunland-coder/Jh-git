@@ -608,7 +608,6 @@ public class BattleView extends View {
         boolean framed = b != null, walking = false;
         if (b == null && s.dead) b = sprite("px_" + look + (me ? "_dead" : "_sad"));
         else if (b == null && s.travel && nw > 1) { b = sprite("px_" + look + "_walk_" + (1 + (int) (t * 19 + (me ? 0 : who * 2)) % (nw - 1))); walking = b != null; }   // 이동은 달리기: 걷기 그림을 두 배 빠르게 넘긴다
-        else if (b == null && me && (s.hunger <= 0 || s.mood <= 0)) b = sprite("px_" + look + "_sad");
         if (b == null) b = idle;
         float hurtK = me && !s.dead ? pulse(t - s.hurtAnim, 0.2f) : 0;
         float step = (float) Math.sin(t * (s.travel ? 19 : 11) + (me ? 0 : who));
@@ -769,8 +768,7 @@ public class BattleView extends View {
         bmp.setColorFilter(hurtK > 0.3f ? HURT : null);
         String look = s.look();
         draw(c, look + "_body");
-        boolean sad = s.hunger <= 0 || s.mood <= 0;
-        draw(c, look + (s.dead ? "_face_dead" : sad ? "_face_sad" : "_face_normal"));
+        draw(c, look + (s.dead ? "_face_dead" : "_face_normal"));
         float swing = s.dead ? 40 : swingAngle(a) * (slam ? 1.25f : 1);
         float hx = left + 64 * k, hy = top + 66 * k;
         c.rotate(swing, hx, hy);

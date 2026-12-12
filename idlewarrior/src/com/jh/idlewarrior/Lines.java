@@ -159,6 +159,13 @@ public final class Lines {
             "이거 엄청 귀한 거 아냐?",
             "선물 받은 기분이야!",
     };
+    public static final String[] RECORD = {
+            "여기까진 처음 와 봐!",
+            "신기록이다! 더 가 보자!",
+            "지난번보다 멀리 왔어!",
+            "이 길은 처음이야. 두근두근!",
+    };
+
     public static final String[] WELCOME_BACK = {
             "왔구나! 기다렸어!",
             "어디 갔었어? 보고 싶었어.",

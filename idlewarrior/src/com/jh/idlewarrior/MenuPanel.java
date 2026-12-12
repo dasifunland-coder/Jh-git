@@ -376,8 +376,8 @@ public class MenuPanel extends LinearLayout {
         stats.setText("공격력 " + GameState.fmt(s.atk()) + "  ·  체력 " + GameState.fmt(s.maxHp())
                 + "  ·  치명타 " + Math.round(s.critChance() * 100) + "%"
                 + "  ·  공격속도 " + String.format(java.util.Locale.US, "%.2f", s.atkSpeed()) + "회/초");
-        care.setText("포만감 " + Math.round(s.hunger) + "%" + (s.hungerMult() < 1 ? " (공격력 감소!)" : "")
-                + "  ·  사기 " + Math.round(s.mood) + "%" + (s.moodMult() > 1 ? " (보상 +20%)" : s.moodMult() < 1 ? " (보상 감소!)" : ""));
+        care.setText("포만감 " + Math.round(s.hunger) + "%" + (s.hungerMult() > 1 ? " (공격력 +20%)" : " (먹이면 공격력 +20%)")
+                + "  ·  사기 " + Math.round(s.mood) + "%" + (s.moodMult() > 1 ? " (보상 +20%)" : " (응원하면 보상 +20%)"));
         String m = message != null ? message : s.need();
         msg.setText(m != null ? m : "열심히 싸우는 중이에요 ⚔️");
         feedBtn.setText("먹이기\n" + GameState.fmt(s.feedCost()) + " G");
@@ -464,7 +464,7 @@ public class MenuPanel extends LinearLayout {
         }
         allyInfo.setText(ad);
         int gain = s.rebirthGain();
-        rebirthInfo.setText("모은 영혼석 " + s.soulsTotal + "개 (능력치·골드 +" + (s.soulsTotal * 5) + "%) · 남은 " + s.souls + "개는 유물에\n동료 펫 " + s.pets() + "/" + GameState.PET.length
+        rebirthInfo.setText((gain > 0 ? s.rebirthPreview() + "\n" : "") + "모은 영혼석 " + s.soulsTotal + "개 (능력치·골드 +" + Math.round(s.soulsTotal * GameState.SOUL_PCT * 100) + "%) · 남은 " + s.souls + "개는 유물에\n동료 펫 " + s.pets() + "/" + GameState.PET.length
                 + (s.pets() > 0 ? " · " + GameState.PET[s.pets() - 1] + " " + s.petStage() + "단계" : "")
                 + (s.petStage() < 3 ? "\n영혼석 " + (s.petStage() == 1 ? 20 : 60) + "개에 펫이 자라요" : ""));
         rebirthBtn.setText(gain > 0 ? "환생하기\n영혼석 +" + gain : "환생\n스테이지 " + GameState.REBIRTH_STAGE + "부터");
