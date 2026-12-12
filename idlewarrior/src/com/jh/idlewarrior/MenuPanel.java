@@ -46,6 +46,8 @@ public class MenuPanel extends LinearLayout {
     private GameState last;
     // 아이콘 칸(기술·장비·환생 문장) 바탕: 어두운 청동 소켓, 유물 칸: 빛바랜 양피지
     private static final int SLOT_COL = 0xFF3B2B1E, RELIC_COL = 0xFFEAD7AE;
+    private final boolean[] relicIcon = new boolean[GameState.RELIC.length];
+    private int pickIcon = -2;
 
     public MenuPanel(Context c, Host h) {
         super(c);
@@ -295,7 +297,7 @@ public class MenuPanel extends LinearLayout {
                 relicBtn[i] = button(rr4, RELIC0 + i, RELIC_COL);
                 relicBtn[i].setTextSize(10);
                 relicBtn[i].setPadding(dp(2), dp(5), dp(2), dp(5));
-                relicBtn[i].setMinLines(3);
+                relicBtn[i].setMinLines(2);
                 final int ri = i;
                 relicBtn[i].setOnClickListener(new OnClickListener() {
                     @Override public void onClick(View v) { selRelic = ri; selNode = -1; info(); }
@@ -468,6 +470,10 @@ public class MenuPanel extends LinearLayout {
         relicFindBtn.setAlpha(found < GameState.RELIC.length && s.souls >= s.relicFindCost() ? 1f : 0.45f);
         for (int i = 0; i < relicBtn.length; i++) {
             int lv = s.relic(i);
+            if (relicIcon[i] != lv > 0) {   // 찾은 유물만 그림을 보여 준다
+                relicIcon[i] = lv > 0;
+                if (lv > 0) iconTop(relicBtn[i], "r_" + i, 28); else relicBtn[i].setCompoundDrawables(null, null, null, null);
+            }
             if (lv == 0) { relicBtn[i].setText("?\n아직 못 찾음"); relicBtn[i].setAlpha(0.35f); continue; }
             relicBtn[i].setText(GameState.RELIC[i] + "\nLv." + lv + (s.relicMaxed(i) ? " (끝)" : "  ◆" + s.relicUpCost(i)));
             relicBtn[i].setAlpha(!s.relicMaxed(i) && s.souls >= s.relicUpCost(i) ? 1f : 0.7f);
@@ -494,17 +500,27 @@ public class MenuPanel extends LinearLayout {
         mark(nodeBtn, selNode);
         if (selRelic >= 0) {
             pickInfo.setText(s.relicInfo(selRelic));
+            int want = s.relic(selRelic) > 0 ? selRelic : -1;
+            if (pickIcon != want) {
+                pickIcon = want;
+                Drawable dr = want >= 0 ? art("r_" + want) : null;
+                if (dr != null) dr.setBounds(0, 0, dp(40), dp(40));
+                pickInfo.setCompoundDrawables(dr, null, null, null);
+                pickInfo.setCompoundDrawablePadding(dp(8));
+            }
             boolean can = s.relic(selRelic) > 0 && !s.relicMaxed(selRelic);
             pickBtn.setVisibility(can ? VISIBLE : INVISIBLE);
             pickBtn.setText("올리기\n◆" + s.relicUpCost(selRelic));
             pickBtn.setAlpha(s.souls >= s.relicUpCost(selRelic) ? 1f : 0.45f);
         } else if (selNode >= 0) {
+            if (pickIcon != -1) { pickIcon = -1; pickInfo.setCompoundDrawables(null, null, null, null); }
             pickInfo.setText(s.nodeInfo(selNode));
             boolean can = s.nodeOpen(selNode) && s.node(selNode) < GameState.NODE_MAX;
             pickBtn.setVisibility(can ? VISIBLE : INVISIBLE);
             pickBtn.setText("찍기\n1점");
             pickBtn.setAlpha(s.treeLeft() > 0 ? 1f : 0.45f);
         } else {
+            if (pickIcon != -1) { pickIcon = -1; pickInfo.setCompoundDrawables(null, null, null, null); }
             pickInfo.setText("유물이나 수련 칸을 누르면 하는 일, 지금 효과, 다음 단계, 비용이 여기 나와요. 올리기는 옆 단추로 해요.");
             pickBtn.setVisibility(INVISIBLE);
         }
