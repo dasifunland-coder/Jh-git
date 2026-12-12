@@ -98,19 +98,29 @@ public class RenderTest {
         }
         save(wkB, "walk.png");
 
-        // 작게 접은 아이콘: 평소·공격 순간·쓰러졌을 때
-        Bitmap mnB = Bitmap.createBitmap(180 * 3, 180, Bitmap.Config.ARGB_8888);
+        // 작게 접은 아이콘: 싸우는 중(칼바람)·체력 낮음·보스 등장(!)·레벨 업(UP)·졸기(Zzz)·쓰러짐(별)
+        String[] mnL = {"싸우는 중", "체력 낮음", "보스 등장", "레벨 업", "쉬는 중", "쓰러짐"};
+        Bitmap mnB = Bitmap.createBitmap(180 * 6, 205, Bitmap.Config.ARGB_8888);
         Canvas mnC = new Canvas(mnB);
         mnC.drawColor(0xFFDCE8F2);
-        for (int i = 0; i < 3; i++) {
-            GameState ms = make(i == 1 ? 30 : 3, false, 3.0);
-            if (i == 1) ms.atkAnim = ms.time - 0.12;
-            if (i == 2) { ms.hp = 0; ms.dead = true; } else ms.hp = ms.maxHp() * 0.7;
+        android.graphics.Paint lb = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        lb.setTextSize(22); lb.setColor(0xFF2B2540); lb.setTextAlign(android.graphics.Paint.Align.CENTER);
+        for (int i = 0; i < 6; i++) {
+            GameState ms = make(i == 2 ? 10 : 3, i == 2, i == 2 ? 6.0 : 3.0);
+            ms.hp = ms.maxHp() * (i == 1 ? 0.2 : 0.7);
             BattleView v = new BattleView(ctx);
             v.state = ms; v.mini = true;
             v.measure(View.MeasureSpec.makeMeasureSpec(160, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(160, View.MeasureSpec.EXACTLY));
             v.layout(0, 0, 160, 160);
+            Canvas scratch = new Canvas(Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888));
+            if (i == 3) { ms.level--; v.draw(scratch); ms.level++; }
+            if (i == 2 || i == 3) { v.draw(scratch); ms.time += 0.4; }   // 배지가 톡 튀어나온 직후 모습
+            if (i == 2 && ms.mons.isEmpty()) throw new AssertionError("보스가 안 나왔다");
+            if (i <= 3) ms.atkAnim = ms.time - 0.1;
+            if (i == 4) { ms.mons.clear(); ms.atkAnim = ms.time - 4; }
+            if (i == 5) { ms.hp = 0; ms.dead = true; }
             mnC.save(); mnC.translate(i * 180 + 10, 10); v.draw(mnC); mnC.restore();
+            mnC.drawText(mnL[i], i * 180 + 90, 195, lb);
         }
         save(mnB, "mini.png");
 
