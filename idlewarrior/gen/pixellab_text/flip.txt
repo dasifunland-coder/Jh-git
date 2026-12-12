@@ -1,0 +1,12 @@
+m_crow
+m_griffin
+m_ice_spirit
+m_z18_m2
+m_z20_boss
+m_z27_boss
+c01
+c02
+c04
+c12
+c13
+c14

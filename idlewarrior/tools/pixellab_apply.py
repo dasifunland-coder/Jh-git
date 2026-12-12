@@ -34,9 +34,10 @@ def overlay():
         stale = [k[:-5] + '_sad', k[:-5] + '_dead'] if k.endswith('_idle') else ['mb_' + k[2:]] if k.startswith('m_') else []
         for o in stale:
             if o not in have and os.path.exists(R + 'px_' + o + '.png'): os.remove(R + 'px_' + o + '.png')
-    for f in glob.glob(R + 'px_*_atk_*.png') + glob.glob(R + 'px_*_walk_*.png'):   # 프레임 수가 줄었으면 남는 뒤쪽 프레임을 지운다
-        k = os.path.basename(f)[3:-4]; base = re.sub(r'_\d+$', '', k)
-        if base + '_0' in have and k not in have: os.remove(f)
+    # 새 그림으로 바뀐 대상에 남아 있는 예전 동작 프레임(다른 생김새)은 지운다
+    for f in glob.glob(R + 'px_*_atk_*.png') + glob.glob(R + 'px_*_walk_*.png'):
+        k = os.path.basename(f)[3:-4]; base = re.sub(r'_(atk|walk)_\d+$', '', k)
+        if (base + '_idle' in have or base in have) and k not in have: os.remove(f)
     return len(have)
 
 # ----- 이펙트 프레임: 한 장짜리 그림을 키우고·번쩍이고·흩어지게 해서 6장으로 만든다 -----
