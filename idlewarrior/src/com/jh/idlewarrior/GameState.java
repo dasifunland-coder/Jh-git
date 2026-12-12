@@ -942,6 +942,13 @@ public class GameState {
     }
 
     public void update(double dt) {
+        double g0 = gold;
+        update0(dt);
+        if (gold > g0) huntAcc += gold - g0;
+        mkTick(dt);
+    }
+
+    private void update0(double dt) {
         if (!ready) { ready = true; hp = maxHp(); resetBattle(); wT = 0.4; }
         // 흩어져 싸우기: 전사가 지금 치는 몬스터 쪽(위·아래)으로 발을 옮긴다
         if (spread > 0) { Mon tg = target; float goal = tg != null && mons.contains(tg) ? monDy(tg) * 0.8f : 0; heroDy += (goal - heroDy) * (float) Math.min(1, dt * 4); }
@@ -1430,11 +1437,16 @@ public class GameState {
         int curLv = slot == 0 ? wLv : slot == 1 ? aLv : cLv, curRar = slot == 0 ? wRar : slot == 1 ? aRar : cRar;
         boolean better = itemBonus(stage, rar) > itemBonus(curLv, curRar);
         if (show && rar >= RARE) beam(x, rar, Items.NAME[slot][rar][stage % 8], !better);
+        // 희귀 이상인데 지금 것보다 못하면 가방에 넣어 거래소에 팔 수 있게 한다 (가방이 차면 예전처럼 골드로)
+        boolean keep = !better && rar >= RARE && bagAdd(new Trade.Item(slot, rar, stage, 0, rollIns(rar)));
         if (show) {
             lootDrop(x, slot, rar);
-            chat(Items.NAME[slot][rar][stage % 8] + "을(를) 얻었습니다." + (better ? "" : " (팔아서 골드로)"), rar >= RARE ? RARITY_COLOR[rar] : CH_INFO);
+            chat(Items.NAME[slot][rar][stage % 8] + "을(를) 얻었습니다." + (better ? "" : keep ? " (가방에 · 거래소에 팔 수 있어요)" : " (팔아서 골드로)"), rar >= RARE ? RARITY_COLOR[rar] : CH_INFO);
         }
+        if (keep) return false;
         if (better) {
+            // 벗은 희귀 이상 장비도 가방으로 (강화 수치는 부위에 남는다)
+            if (curRar >= RARE) bagAdd(new Trade.Item(slot, curRar, curLv, 0, ins(slot)));
             if (slot == 0) { wLv = stage; wRar = rar; } else if (slot == 1) { aLv = stage; aRar = rar; } else { cLv = stage; cRar = rar; }
             setIns(slot, rollIns(rar));
             if (rar >= RARE) log((show ? "" : "💤 ") + RARITY[rar] + " " + Items.NAME[slot][rar][stage % 8] + " 득템!" + (insText(slot) != null ? " (" + insText(slot) + ")" : ""));
@@ -1504,6 +1516,7 @@ public class GameState {
         lastSeen = now;
         offTop = -1;
         fbCatchUp(prev, now);
+        mkSettle(now, gap >= 10);
         if (gap < 10) return;
         double m0 = hungerMult();
         decay(gap);
@@ -1554,6 +1567,7 @@ public class GameState {
         }
         if (n <= 0) return;
         if (stage > startStage) { kills = 0; boss = false; record(); pendStages += stage - startStage; }
+        ledgerAdd(Trade.L_IDLE, g);
         gold += g; pendGold += g; pendExp += e; pendKills += n; totalKills += n; bossKills += bossN;
         int rolls = (int) Math.min(40, Math.round(n * 0.08 * 0.6 * huntDrop() * linDrop() + bossN * 0.35));
         for (int i = 0; i < rolls; i++) if (drop(false, false)) pendItems++;
@@ -1676,12 +1690,15 @@ public class GameState {
         if (time >= goalT) { goalT = time + 1; goals(now); }
     }
 
-    public boolean hasPending() { return pendKills > 0; }
+    public boolean hasPending() { return pendKills > 0 || pendSold > 0; }
 
     public String takePending() {
         String s = "자리 비운 동안 " + pendKills + "마리 처치! +" + fmt(pendGold) + "G"
                 + (pendItems > 0 ? ", 새 장비 " + pendItems + "개" : "") + (pendStages > 0 ? ", 스테이지 +" + pendStages : "")
-                + (pendWards > 0 ? ", 수호 주문서 +" + pendWards : "") + (pendFb > 0 ? ", 필드 보스 원정 " + pendFb + "번" : "");
+                + (pendWards > 0 ? ", 수호 주문서 +" + pendWards : "") + (pendFb > 0 ? ", 필드 보스 원정 " + pendFb + "번" : "")
+                + (pendSold > 0 ? "\n💰 거래소에서 " + pendSold + "개 팔림 +" + fmt(pendSoldGold) + "G" : "");
+        if (pendKills <= 0 && pendSold > 0) s = "💰 자리 비운 동안 거래소에서 " + pendSold + "개 팔렸어요! +" + fmt(pendSoldGold) + "G";
+        pendSold = 0; pendSoldGold = 0;
         pendWards = 0; pendFb = 0;
         pendKills = 0; pendItems = 0; pendStages = 0; pendGold = 0; pendExp = 0;
         say(Lines.WELCOME_BACK);
@@ -1760,9 +1777,9 @@ public class GameState {
     // ---------- 첫 5분 안내: 메뉴 탭이 진행에 따라 하나씩 열린다 ----------
 
     /** 메뉴 탭 이름 (MenuPanel 탭 순서와 같다) */
-    public static final String[] TAB = {"성장", "전직·파티", "장비·환생", "사냥", "유물·수련", "목표", "랭킹·혈맹", "변신·공성"};
+    public static final String[] TAB = {"성장", "전직·파티", "장비·환생", "사냥", "유물·수련", "목표", "랭킹·혈맹", "변신·공성", "거래소"};
     /** 탭이 열리는 차례 (앞에서부터) */
-    public static final int[] TAB_ORDER = {0, 5, 2, 3, 4, 1, 7, 6};
+    public static final int[] TAB_ORDER = {0, 5, 2, 3, 8, 4, 1, 7, 6};
     /** 탭이 열릴 때 한 줄 안내 */
     public static final String[] TAB_HELP = {
             "골드가 모이면 훈련을 눌러 키워요. 누르고 있으면 계속 올라가요",
@@ -1772,7 +1789,8 @@ public class GameState {
             "15스테이지마다 수련 점수 1점. 환생해서 얻은 영혼석으로 유물을 찾아요",
             "오늘의 의뢰 셋을 끝내면 영혼석을 받아요. 업적도 여기서 봐요",
             "다른 사람과 기록을 겨루고, 혈맹에 들어가 주간 공성에 힘을 보태요",
-            "변신·인형 카드를 모으고, 주간 공성전에 직접 도전해요"};
+            "변신·인형 카드를 모으고, 주간 공성전에 직접 도전해요",
+            "희귀 이상 장비는 가방에 모여요. 시세 보고 팔고, 싸게 사서 강화해 되팔아요"};
     public static final int TABS_ALL = (1 << TAB.length) - 1;
     /** 열린 탭(비트), 열렸지만 아직 안 눌러 본 탭(비트). 옛 저장은 load에서 전부 연다 */
     public int tabsOpen = 1, tabsNew;
@@ -1788,6 +1806,7 @@ public class GameState {
             case 1: return topLevel >= 15 || bestStage >= 18 || job >= 0;
             case 7: return bestStage >= 25 || polyOwned() > 0;
             case 6: return bestStage >= 30 || rebirths > 0 || !nick.isEmpty();
+            case 8: return bestStage >= 12 || !bag.isEmpty();
         }
         return true;
     }
@@ -1802,6 +1821,7 @@ public class GameState {
             case 1: return "레벨 15 또는 스테이지 18";
             case 7: return "스테이지 25";
             case 6: return "스테이지 30";
+            case 8: return "스테이지 12 (또는 희귀 장비 줍기)";
         }
         return "";
     }
@@ -2661,7 +2681,7 @@ public class GameState {
     /** 처음부터 다시: 이 객체를 새로 만든 것과 같게 되돌린다 (설정은 남김).
      *  배경화면 엔진·떠 있는 창·메뉴가 모두 같은 객체를 들고 있으므로, 새 객체로 바꾸지 않고 그 자리에서 지운다. */
     public static final String[] KEEP_ON_RESET = {"roam", "sound", "haptic", "eventsOn", "pixel", "notiOn", "potKeep", "potAt", "backAt",
-            "chatOn", "scrollMode", "hardEnh", "autoHaste", "autoBrave", "dark",
+            "chatOn", "scrollMode", "hardEnh", "autoHaste", "autoBrave", "dark", "mkAsk",
             // 함께하기: 이름·혈맹과 이번 주 공성 기록은 서버에도 있으므로 처음부터 다시 해도 이어 간다
             "nick", "clan", "clanName", "netWeek", "netPts", "netSent", "netTier", "netPct"};
 
@@ -3582,4 +3602,288 @@ public class GameState {
         }
         if (mobCombo == 50 || mobCombo == 100 || mobCombo % 200 == 0) { sfx |= SFX_FEVER; flashAt = time; }
     }
+
+    // ---------- 거래소·수익 장부 (계산은 Trade, 시장은 Trade.market) ----------
+
+    /** 가방(거래용 장비), 내 판매 목록, 산 매물 번호, 상인 다시 부른 횟수, 장부 */
+    public String bag = "", mkList = "", mkBought = "", ledger = "";
+    public int mkRoll, mkAsk = 1;
+    /** 자리 비운 동안 팔린 물건 수와 골드 */
+    public int pendSold;
+    public double pendSoldGold;
+    /** 거래로 번 골드 합(판매-구입 원가), 판매 수 */
+    public double mkProfit;
+    public long mkSales;
+    /** 가방에서 고른 칸, 사려고 한 번 누른 매물(4초 안에 다시 누르면 산다) */
+    public transient int mkSel = -1;
+    transient long mkArm = -1, mkArmAt;
+    private transient double mkT, ledgerT;
+
+    boolean mkBoughtHas(long id) {
+        for (String p : mkBought.split(",")) if (p.equals(String.valueOf(id))) return true;
+        return false;
+    }
+
+    public java.util.List<Trade.Item> bagItems() { return Trade.items(bag); }
+    public java.util.List<Trade.Listing> myListings() { return Trade.listings(mkList); }
+
+    boolean bagAdd(Trade.Item it) {
+        java.util.List<Trade.Item> b = bagItems();
+        if (b.size() >= Trade.BAG_MAX) return false;
+        b.add(it);
+        bag = Trade.itemsEnc(b);
+        return true;
+    }
+
+    /** 오늘 장부에 골드를 적는다 */
+    void ledgerAdd(int k, double g) {
+        if (g == 0) return;
+        long d = Trade.day(wallNow());
+        java.util.List<Trade.Day> l = Trade.days(ledger);
+        Trade.Day t = l.isEmpty() ? null : l.get(l.size() - 1);
+        if (t == null || t.day != d) {
+            t = new Trade.Day(); t.day = d; l.add(t);
+            while (l.size() > 8) l.remove(0);
+        }
+        t.v[k] += g;
+        ledger = Trade.daysEnc(l);
+    }
+
+    /** 총자산: 골드 + 가방·판매 목록·입은 장비를 지금 시세로 */
+    public double worth() {
+        long now = wallNow();
+        double w = gold;
+        for (Trade.Item it : bagItems()) w += Trade.fair(it, now);
+        for (Trade.Listing l : myListings()) w += l.price * (1 - Trade.FEE);
+        for (int i = 0; i < 3; i++) if (itemRarity(i) >= 0) w += Trade.fair(new Trade.Item(i, itemRarity(i), itemLv(i), enh(i), ins(i)), now);
+        return w;
+    }
+
+    /** 매물 i를 산다 (한 번 누르면 확인, 4초 안에 또 누르면 구입) */
+    public String mkBuy(int i) {
+        long now = wallNow();
+        java.util.List<Trade.Listing> sh = Trade.market.shop(this, now);
+        if (i < 0 || i >= sh.size()) return "그 매물은 이미 팔렸어요";
+        Trade.Listing l = sh.get(i);
+        if (gold < l.price) return "골드가 부족해요 (" + fmt(l.price) + "G 필요)";
+        if (bagItems().size() >= Trade.BAG_MAX) return "가방이 가득 찼어요 (" + Trade.BAG_MAX + "칸). 먼저 팔아 주세요";
+        if (mkArm != l.id || System.currentTimeMillis() - mkArmAt > 4000) {
+            mkArm = l.id; mkArmAt = System.currentTimeMillis();
+            double f = Trade.fair(l.it, now);
+            return "「" + l.it.title() + "」 " + fmt(l.price) + "G · 시세 " + fmt(f) + "G (" + pct(l.price / f - 1) + ")\n한 번 더 누르면 사요";
+        }
+        mkArm = -1;
+        if (!Trade.market.take(this, l, now)) return "한발 늦었어요. 다른 사람이 먼저 샀어요";
+        gold -= l.price;
+        bagAdd(l.it);
+        String[] old = mkBought.isEmpty() ? new String[0] : mkBought.split(",");
+        StringBuilder b = new StringBuilder();
+        for (int k = Math.max(0, old.length - 23); k < old.length; k++) b.append(old[k]).append(',');
+        mkBought = b.append(l.id).toString();
+        ledgerAdd(Trade.L_BUY, l.price);
+        mkProfit -= l.price;
+        mkSel = bagItems().size() - 1;
+        sfx |= SFX_COIN;
+        chat("[거래] " + l.who + "님에게서 " + l.it.title() + "을(를) " + fmt(l.price) + "G에 샀습니다.", CH_NOTICE);
+        return "샀어요! 가방에 넣었어요. 강화해서 비싸게 되팔 수도 있어요";
+    }
+
+    static String pct(double r) {
+        long p = Math.round(r * 100);
+        return p == 0 ? "시세 그대로" : p > 0 ? "시세보다 +" + p + "%" : "시세보다 " + p + "%";
+    }
+
+    public String mkPick(int i) {
+        java.util.List<Trade.Item> b = bagItems();
+        if (i < 0 || i >= b.size()) return null;
+        mkSel = mkSel == i ? -1 : i;
+        if (mkSel < 0) return "고르기를 풀었어요";
+        Trade.Item it = b.get(i);
+        long now = wallNow();
+        return RARITY[it.rar] + " 「" + it.title() + "」 시세 " + fmt(Trade.fair(it, now)) + "G · 상인 " + fmt(Trade.npcPrice(it, now)) + "G";
+    }
+
+    private Trade.Item selItem() {
+        java.util.List<Trade.Item> b = bagItems();
+        return mkSel >= 0 && mkSel < b.size() ? b.get(mkSel) : null;
+    }
+
+    private void bagSet(Trade.Item it) {
+        java.util.List<Trade.Item> b = bagItems();
+        if (mkSel < 0 || mkSel >= b.size()) return;
+        if (it == null) { b.remove(mkSel); mkSel = -1; } else b.set(mkSel, it);
+        bag = Trade.itemsEnc(b);
+    }
+
+    public static double mkEnhCost(Trade.Item it) { return Math.ceil(it.base() * Trade.RAR_PREM[it.rar] * 0.03 * (it.enh + 1)); }
+    public static double mkEnhRate(Trade.Item it) { return it.enh < SAFE_ENH ? 1 : Math.max(0.2, 0.75 - 0.08 * (it.enh - SAFE_ENH)); }
+
+    /** 가방에서 고른 물건을 강화한다 (되팔기용). 안전선 위에서 실패하면 수호 주문서가 막고, 없으면 반반 +7로 떨어진다 */
+    public String mkEnhance() {
+        Trade.Item it = selItem();
+        if (it == null) return "가방에서 강화할 물건을 먼저 골라 주세요";
+        if (it.enh >= 15) return "+15가 끝이에요";
+        double c = mkEnhCost(it);
+        if (gold < c) return "골드가 부족해요 (" + fmt(c) + "G 필요)";
+        gold -= c;
+        mkProfit -= c;
+        double before = Trade.fair(it, wallNow());
+        if (rnd.nextDouble() < mkEnhRate(it)) {
+            it.enh++;
+            bagSet(it);
+            sfx |= it.enh > SAFE_ENH ? SFX_ENH_BIG : SFX_ENH_OK;
+            if (it.enh >= 8) chat("[거래] +" + it.enh + " " + it.name() + " 강화 성공! 값이 뛰었습니다.", CH_NOTICE);
+            return "강화 성공! +" + it.enh + " · 시세 " + fmt(before) + " → " + fmt(Trade.fair(it, wallNow())) + "G";
+        }
+        if (wards > 0) { wards--; sfx |= SFX_WARD; return "강화 실패… 수호 주문서가 막아 줬어요 (+" + it.enh + " 그대로, " + wards + "장 남음)"; }
+        sfx |= SFX_ENH_FAIL;
+        if (rnd.nextBoolean()) return "강화 실패… 다행히 +" + it.enh + " 그대로예요";
+        it.enh = SAFE_ENH;
+        bagSet(it);
+        sfx |= SFX_ENH_BREAK;
+        return "강화 실패! +" + SAFE_ENH + "로 떨어졌어요";
+    }
+
+    public String mkAskCycle() {
+        mkAsk = (mkAsk + 1) % Trade.ASK.length;
+        return "올릴 값: " + Trade.ASK_NAME[mkAsk] + (mkAsk == 0 ? " (금방 팔려요)" : mkAsk >= 3 ? " (오래 걸릴 수 있어요)" : "");
+    }
+
+    /** 고른 물건을 거래소에 올린다 */
+    public String mkSell() {
+        Trade.Item it = selItem();
+        if (it == null) return "가방에서 팔 물건을 먼저 골라 주세요";
+        java.util.List<Trade.Listing> ls = myListings();
+        if (ls.size() >= Trade.LIST_MAX) return "한 번에 " + Trade.LIST_MAX + "개까지 올릴 수 있어요";
+        long now = wallNow();
+        Trade.Listing l = new Trade.Listing();
+        l.it = it;
+        l.price = Math.ceil(Trade.fair(it, now) * Trade.ASK[mkAsk]);
+        l.id = now;
+        l.saleAt = Trade.market.saleAt(this, l, now);
+        ls.add(l);
+        mkList = Trade.listingsEnc(ls);
+        bagSet(null);
+        return "「" + it.title() + "」을(를) " + fmt(l.price) + "G에 올렸어요. 사는 사람이 나타나면 알려 줄게요 (수수료 " + Math.round(Trade.FEE * 100) + "%)";
+    }
+
+    /** 고른 물건을 상인에게 바로 판다 */
+    public String mkNpc() {
+        Trade.Item it = selItem();
+        if (it == null) return "가방에서 팔 물건을 먼저 골라 주세요";
+        double g = Trade.npcPrice(it, wallNow());
+        gold += g;
+        mkProfit += g;
+        ledgerAdd(Trade.L_SELL, g);
+        bagSet(null);
+        sfx |= SFX_COIN;
+        return "상인에게 바로 팔았어요 +" + fmt(g) + "G (거래소에 올리면 더 받을 수 있어요)";
+    }
+
+    /** 내 판매 목록 i를 내린다 (가방으로) */
+    public String mkCancel(int i) {
+        java.util.List<Trade.Listing> ls = myListings();
+        if (i < 0 || i >= ls.size()) return null;
+        if (bagItems().size() >= Trade.BAG_MAX) return "가방이 가득 차서 내릴 수 없어요";
+        Trade.Listing l = ls.remove(i);
+        mkList = Trade.listingsEnc(ls);
+        bagAdd(l.it);
+        return "「" + l.it.title() + "」을(를) 내려서 가방에 넣었어요";
+    }
+
+    public double mkRollCost() { return Math.ceil(goldAt(Math.max(1, bestStage)) * 15); }
+
+    /** 상인을 다시 불러 매물을 바꾼다 */
+    public String mkRefresh() {
+        double c = mkRollCost();
+        if (gold < c) return "골드가 부족해요 (" + fmt(c) + "G 필요)";
+        gold -= c;
+        mkRoll++;
+        return "새 매물이 올라왔어요! (15분마다 저절로도 바뀌어요)";
+    }
+
+    /** 올려 둔 물건 가운데 살 사람이 나타난 것을 판다. away면 방치 중 (켤 때 요약에 모은다) */
+    public int mkSettle(long now, boolean away) {
+        if (mkList.isEmpty()) return 0;
+        java.util.List<Trade.Listing> ls = myListings();
+        int n = 0;
+        for (int i = ls.size() - 1; i >= 0; i--) {
+            Trade.Listing l = ls.get(i);
+            if (l.saleAt > now) continue;
+            ls.remove(i);
+            double g = l.price * (1 - Trade.FEE);
+            gold += g; mkProfit += g; mkSales++;
+            ledgerAdd(Trade.L_SELL, g);
+            String who = Trade.market.buyer(l);
+            log((away ? "💤 " : "") + "💰 " + l.it.title() + " 판매 +" + fmt(g) + "G (" + who + ")");
+            if (away) { pendSold++; pendSoldGold += g; }
+            else {
+                chat("[거래] " + who + "님이 " + l.it.title() + "을(를) " + fmt(l.price) + "G에 사 갔습니다!", CH_NOTICE);
+                if (ready) pop("💰 판매 완료 +" + fmt(g) + "G", 0xFFFFE14D, WX, true);
+                sfx |= l.it.rar >= EPIC ? SFX_EPIC : SFX_COIN;
+            }
+            n++;
+        }
+        if (n > 0) mkList = Trade.listingsEnc(ls);
+        return n;
+    }
+
+    /** 1초마다: 팔린 물건 정리, 장부의 오늘 총자산 기록 */
+    void mkTick(double dt) {
+        mkT -= dt;
+        if (mkT <= 0) { mkT = 1; mkSettle(wallNow(), false); }
+        ledgerT -= dt;
+        if (ledgerT <= 0) { ledgerT = 20; ledgerFlush(); ledgerWorth(); }
+    }
+
+    /** 사냥으로 번 골드는 프레임마다 모았다가 가끔 장부에 옮긴다 */
+    private transient double huntAcc;
+
+    void ledgerFlush() { double h = huntAcc; huntAcc = 0; ledgerAdd(Trade.L_HUNT, h); }
+
+    void ledgerWorth() {
+        ledgerAdd(Trade.L_HUNT, 1e-9);   // 오늘 줄이 없으면 만든다
+        java.util.List<Trade.Day> l = Trade.days(ledger);
+        if (l.isEmpty()) return;
+        l.get(l.size() - 1).v[Trade.L_WORTH] = worth();
+        ledger = Trade.daysEnc(l);
+    }
+
+    /** 장부 몇 줄 (오늘부터 거꾸로) */
+    public String ledgerText(int max) {
+        ledgerFlush();
+        java.util.List<Trade.Day> l = Trade.days(ledger);
+        if (l.isEmpty()) return "아직 적힌 게 없어요. 사냥하고 팔면 날마다 적혀요";
+        long today = Trade.day(wallNow());
+        StringBuilder b = new StringBuilder();
+        for (int i = l.size() - 1, k = 0; i >= 0 && k < max; i--, k++) {
+            Trade.Day d = l.get(i);
+            long ago = today - d.day;
+            String when = ago == 0 ? "오늘" : ago == 1 ? "어제" : ago + "일 전";
+            double in = d.v[Trade.L_HUNT] + d.v[Trade.L_IDLE] + d.v[Trade.L_SELL];
+            if (b.length() > 0) b.append('\n');
+            b.append(when).append("  수입 ").append(fmt(in)).append(" G")
+                    .append("  (사냥 ").append(fmt(d.v[Trade.L_HUNT])).append(" · 방치 ").append(fmt(d.v[Trade.L_IDLE]))
+                    .append(" · 판매 ").append(fmt(d.v[Trade.L_SELL])).append(")")
+                    .append(d.v[Trade.L_BUY] > 0 ? "  구입 -" + fmt(d.v[Trade.L_BUY]) : "");
+        }
+        return b.toString();
+    }
+
+    /** 총자산 한 줄: 어제 마지막보다 얼마나 늘었는지 */
+    public String worthText() {
+        double w = worth();
+        java.util.List<Trade.Day> l = Trade.days(ledger);
+        long today = Trade.day(wallNow());
+        Trade.Day y = null;
+        for (Trade.Day d : l) if (d.day < today && d.v[Trade.L_WORTH] > 0) y = d;
+        String s = "총자산 " + fmt(w) + " G";
+        if (y != null) {
+            double r = w / y.v[Trade.L_WORTH] - 1;
+            s += r >= 0 ? "  ▲ " + Math.round(r * 100) + "%" : "  ▼ " + Math.round(-r * 100) + "%";
+            s += " (어제보다)";
+        }
+        return s + "\n거래 손익 " + (mkProfit >= 0 ? "+" : "") + fmt(mkProfit) + " G · 판매 " + mkSales + "번";
+    }
 }
+

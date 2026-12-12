@@ -42,7 +42,7 @@ public class OnboardTest {
     @Test
     public void opensInOrderWithNotice() {
         GameState s = fresh();
-        int[] st = {2, 6, 10, 15, 18, 25, 30};
+        int[] st = {2, 6, 10, 12, 15, 18, 25, 30};
         for (int k = 0; k < st.length; k++) {
             s.bestStage = st[k];
             s.pops.clear();
