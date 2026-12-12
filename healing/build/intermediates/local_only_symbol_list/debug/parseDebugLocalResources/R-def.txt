@@ -1,0 +1,17 @@
+R_DEF: Internal format may change without notice
+local
+color icon_bg
+drawable ic_fg
+drawable widget_bg
+drawable yard_thumb
+id w_line
+id w_root
+id w_sub
+layout widget_yard
+mipmap ic_launcher
+string app_name
+string wall_desc
+string widget_desc
+string widget_label
+xml yard_wall
+xml yard_widget

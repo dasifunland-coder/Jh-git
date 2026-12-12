@@ -1,0 +1,26 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.jh.yard-mergeDebugResources-2:/values/values.xml",
+            "map": [
+                {
+                    "source": "/home/user/jh-git/healing/res/values/strings.xml",
+                    "from": {
+                        "startLines": "3,2,4,5,6",
+                        "startColumns": "4,4,4,4,4",
+                        "startOffsets": "99,55,143,236,301",
+                        "endColumns": "43,43,92,64,46",
+                        "endOffsets": "138,94,231,296,343"
+                    },
+                    "to": {
+                        "startLines": "2,3,4,5,6",
+                        "startColumns": "4,4,4,4,4",
+                        "startOffsets": "55,99,143,236,301",
+                        "endColumns": "43,43,92,64,46",
+                        "endOffsets": "94,138,231,296,343"
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,101 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /home/user/jh-git/healing/AndroidManifest.xml:3:1-48:12
+INJECTED from /home/user/jh-git/healing/AndroidManifest.xml:3:1-48:12
+INJECTED from /home/user/jh-git/healing/AndroidManifest.xml:3:1-48:12
+INJECTED from /home/user/jh-git/healing/AndroidManifest.xml:3:1-48:12
+	package
+		INJECTED from /home/user/jh-git/healing/AndroidManifest.xml
+	android:versionName
+		INJECTED from /home/user/jh-git/healing/AndroidManifest.xml
+	android:versionCode
+		INJECTED from /home/user/jh-git/healing/AndroidManifest.xml
+	xmlns:android
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:3:11-69
+uses-feature#android.software.live_wallpaper
+ADDED from /home/user/jh-git/healing/AndroidManifest.xml:5:5-92
+	android:required
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:5:66-89
+	android:name
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:5:19-65
+application
+ADDED from /home/user/jh-git/healing/AndroidManifest.xml:7:5-47:19
+INJECTED from /home/user/jh-git/healing/AndroidManifest.xml:7:5-47:19
+	android:extractNativeLibs
+		INJECTED from /home/user/jh-git/healing/AndroidManifest.xml
+	android:label
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:10:9-41
+	android:icon
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:9:9-43
+	android:allowBackup
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:8:9-35
+	android:theme
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:11:9-72
+activity#com.jh.yard.MainActivity
+ADDED from /home/user/jh-git/healing/AndroidManifest.xml:13:9-21:20
+	android:screenOrientation
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:16:13-49
+	android:exported
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:15:13-36
+	android:name
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:14:13-41
+intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
+ADDED from /home/user/jh-git/healing/AndroidManifest.xml:17:13-20:29
+action#android.intent.action.MAIN
+ADDED from /home/user/jh-git/healing/AndroidManifest.xml:18:17-69
+	android:name
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:18:25-66
+category#android.intent.category.LAUNCHER
+ADDED from /home/user/jh-git/healing/AndroidManifest.xml:19:17-77
+	android:name
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:19:27-74
+service#com.jh.yard.YardWall
+ADDED from /home/user/jh-git/healing/AndroidManifest.xml:23:9-34:19
+	android:label
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:26:13-45
+	android:exported
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:25:13-36
+	android:permission
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:27:13-67
+	android:name
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:24:13-37
+intent-filter#action:name:android.service.wallpaper.WallpaperService
+ADDED from /home/user/jh-git/healing/AndroidManifest.xml:28:13-30:29
+action#android.service.wallpaper.WallpaperService
+ADDED from /home/user/jh-git/healing/AndroidManifest.xml:29:17-85
+	android:name
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:29:25-82
+meta-data#android.service.wallpaper
+ADDED from /home/user/jh-git/healing/AndroidManifest.xml:31:13-33:53
+	android:resource
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:33:17-50
+	android:name
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:32:17-57
+receiver#com.jh.yard.YardWidget
+ADDED from /home/user/jh-git/healing/AndroidManifest.xml:36:9-46:20
+	android:label
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:39:13-49
+	android:exported
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:38:13-36
+	android:name
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:37:13-39
+intent-filter#action:name:android.appwidget.action.APPWIDGET_UPDATE
+ADDED from /home/user/jh-git/healing/AndroidManifest.xml:40:13-42:29
+action#android.appwidget.action.APPWIDGET_UPDATE
+ADDED from /home/user/jh-git/healing/AndroidManifest.xml:41:17-84
+	android:name
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:41:25-81
+meta-data#android.appwidget.provider
+ADDED from /home/user/jh-git/healing/AndroidManifest.xml:43:13-45:55
+	android:resource
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:45:17-52
+	android:name
+		ADDED from /home/user/jh-git/healing/AndroidManifest.xml:44:17-58
+uses-sdk
+INJECTED from /home/user/jh-git/healing/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /home/user/jh-git/healing/AndroidManifest.xml
+INJECTED from /home/user/jh-git/healing/AndroidManifest.xml
+	android:targetSdkVersion
+		INJECTED from /home/user/jh-git/healing/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /home/user/jh-git/healing/AndroidManifest.xml

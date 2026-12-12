@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 아이콘: 새싹 두 잎과 밀짚모자 띠 (코드 그림) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FF8A5A3B" android:pathData="M30,70h48v10h-48z" />
+    <path android:fillColor="#FF7CC35E" android:pathData="M54,68 C40,64 34,52 36,42 C48,44 54,54 54,68z" />
+    <path android:fillColor="#FF58A84A" android:pathData="M54,68 C68,64 74,50 72,40 C60,42 54,54 54,68z" />
+    <path android:fillColor="#FFF6E3A1" android:pathData="M52,56h4v14h-4z" />
+</vector>

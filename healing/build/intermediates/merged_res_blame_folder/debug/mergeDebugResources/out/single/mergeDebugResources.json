@@ -1,0 +1,34 @@
+[
+    {
+        "merged": "/root/.gradle/daemon/8.14.3/com.jh.yard-debug-4:/xml_yard_wall.xml.flat",
+        "source": "/root/.gradle/daemon/8.14.3/com.jh.yard-healing-5:/xml/yard_wall.xml"
+    },
+    {
+        "merged": "com.jh.yard-debug-4:/xml_yard_wall.xml.flat",
+        "source": "com.jh.yard-healing-5:/xml/yard_wall.xml"
+    },
+    {
+        "merged": "com.jh.yard-debug-4:/drawable-nodpi_yard_thumb.png.flat",
+        "source": "com.jh.yard-healing-5:/drawable-nodpi/yard_thumb.png"
+    },
+    {
+        "merged": "/root/.gradle/daemon/8.14.3/com.jh.yard-debug-4:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "/root/.gradle/daemon/8.14.3/com.jh.yard-healing-5:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "/root/.gradle/daemon/8.14.3/com.jh.yard-debug-4:/drawable_ic_fg.xml.flat",
+        "source": "/root/.gradle/daemon/8.14.3/com.jh.yard-healing-5:/drawable/ic_fg.xml"
+    },
+    {
+        "merged": "/root/.gradle/daemon/8.14.3/com.jh.yard-debug-4:/layout_widget_yard.xml.flat",
+        "source": "/root/.gradle/daemon/8.14.3/com.jh.yard-healing-5:/layout/widget_yard.xml"
+    },
+    {
+        "merged": "/root/.gradle/daemon/8.14.3/com.jh.yard-debug-4:/drawable_widget_bg.xml.flat",
+        "source": "/root/.gradle/daemon/8.14.3/com.jh.yard-healing-5:/drawable/widget_bg.xml"
+    },
+    {
+        "merged": "/root/.gradle/daemon/8.14.3/com.jh.yard-debug-4:/xml_yard_widget.xml.flat",
+        "source": "/root/.gradle/daemon/8.14.3/com.jh.yard-healing-5:/xml/yard_widget.xml"
+    }
+]

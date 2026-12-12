@@ -1,0 +1,15 @@
+com.jh.yard:xml/yard_widget = 0x7f070001
+com.jh.yard:xml/yard_wall = 0x7f070000
+com.jh.yard:string/app_name = 0x7f060000
+com.jh.yard:layout/widget_yard = 0x7f040000
+com.jh.yard:string/widget_desc = 0x7f060002
+com.jh.yard:string/wall_desc = 0x7f060001
+com.jh.yard:string/widget_label = 0x7f060003
+com.jh.yard:color/icon_bg = 0x7f010000
+com.jh.yard:mipmap/ic_launcher = 0x7f050000
+com.jh.yard:id/w_root = 0x7f030001
+com.jh.yard:drawable/widget_bg = 0x7f020001
+com.jh.yard:drawable/yard_thumb = 0x7f020002
+com.jh.yard:id/w_sub = 0x7f030002
+com.jh.yard:drawable/ic_fg = 0x7f020000
+com.jh.yard:id/w_line = 0x7f030000

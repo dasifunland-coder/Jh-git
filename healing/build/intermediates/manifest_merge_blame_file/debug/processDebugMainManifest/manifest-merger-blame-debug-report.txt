@@ -1,0 +1,100 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<!-- 힐링판 시제품: 라이브 배경화면 + 앱 화면 + 위젯. 특별한 권한 없음 -->
+3<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+4    package="com.jh.yard"
+5    android:versionCode="1"
+6    android:versionName="0.1" >
+7
+8    <uses-sdk
+9        android:minSdkVersion="26"
+10        android:targetSdkVersion="34" />
+11
+12    <uses-feature
+12-->/home/user/jh-git/healing/AndroidManifest.xml:5:5-92
+13        android:name="android.software.live_wallpaper"
+13-->/home/user/jh-git/healing/AndroidManifest.xml:5:19-65
+14        android:required="true" />
+14-->/home/user/jh-git/healing/AndroidManifest.xml:5:66-89
+15
+16    <application
+16-->/home/user/jh-git/healing/AndroidManifest.xml:7:5-47:19
+17        android:allowBackup="true"
+17-->/home/user/jh-git/healing/AndroidManifest.xml:8:9-35
+18        android:debuggable="true"
+19        android:extractNativeLibs="false"
+20        android:icon="@mipmap/ic_launcher"
+20-->/home/user/jh-git/healing/AndroidManifest.xml:9:9-43
+21        android:label="@string/app_name"
+21-->/home/user/jh-git/healing/AndroidManifest.xml:10:9-41
+22        android:theme="@android:style/Theme.Material.Light.NoActionBar" >
+22-->/home/user/jh-git/healing/AndroidManifest.xml:11:9-72
+23        <activity
+23-->/home/user/jh-git/healing/AndroidManifest.xml:13:9-21:20
+24            android:name="com.jh.yard.MainActivity"
+24-->/home/user/jh-git/healing/AndroidManifest.xml:14:13-41
+25            android:exported="true"
+25-->/home/user/jh-git/healing/AndroidManifest.xml:15:13-36
+26            android:screenOrientation="portrait" >
+26-->/home/user/jh-git/healing/AndroidManifest.xml:16:13-49
+27            <intent-filter>
+27-->/home/user/jh-git/healing/AndroidManifest.xml:17:13-20:29
+28                <action android:name="android.intent.action.MAIN" />
+28-->/home/user/jh-git/healing/AndroidManifest.xml:18:17-69
+28-->/home/user/jh-git/healing/AndroidManifest.xml:18:25-66
+29
+30                <category android:name="android.intent.category.LAUNCHER" />
+30-->/home/user/jh-git/healing/AndroidManifest.xml:19:17-77
+30-->/home/user/jh-git/healing/AndroidManifest.xml:19:27-74
+31            </intent-filter>
+32        </activity>
+33
+34        <service
+34-->/home/user/jh-git/healing/AndroidManifest.xml:23:9-34:19
+35            android:name="com.jh.yard.YardWall"
+35-->/home/user/jh-git/healing/AndroidManifest.xml:24:13-37
+36            android:exported="true"
+36-->/home/user/jh-git/healing/AndroidManifest.xml:25:13-36
+37            android:label="@string/app_name"
+37-->/home/user/jh-git/healing/AndroidManifest.xml:26:13-45
+38            android:permission="android.permission.BIND_WALLPAPER" >
+38-->/home/user/jh-git/healing/AndroidManifest.xml:27:13-67
+39            <intent-filter>
+39-->/home/user/jh-git/healing/AndroidManifest.xml:28:13-30:29
+40                <action android:name="android.service.wallpaper.WallpaperService" />
+40-->/home/user/jh-git/healing/AndroidManifest.xml:29:17-85
+40-->/home/user/jh-git/healing/AndroidManifest.xml:29:25-82
+41            </intent-filter>
+42
+43            <meta-data
+43-->/home/user/jh-git/healing/AndroidManifest.xml:31:13-33:53
+44                android:name="android.service.wallpaper"
+44-->/home/user/jh-git/healing/AndroidManifest.xml:32:17-57
+45                android:resource="@xml/yard_wall" />
+45-->/home/user/jh-git/healing/AndroidManifest.xml:33:17-50
+46        </service>
+47
+48        <receiver
+48-->/home/user/jh-git/healing/AndroidManifest.xml:36:9-46:20
+49            android:name="com.jh.yard.YardWidget"
+49-->/home/user/jh-git/healing/AndroidManifest.xml:37:13-39
+50            android:exported="true"
+50-->/home/user/jh-git/healing/AndroidManifest.xml:38:13-36
+51            android:label="@string/widget_label" >
+51-->/home/user/jh-git/healing/AndroidManifest.xml:39:13-49
+52            <intent-filter>
+52-->/home/user/jh-git/healing/AndroidManifest.xml:40:13-42:29
+53                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+53-->/home/user/jh-git/healing/AndroidManifest.xml:41:17-84
+53-->/home/user/jh-git/healing/AndroidManifest.xml:41:25-81
+54            </intent-filter>
+55
+56            <meta-data
+56-->/home/user/jh-git/healing/AndroidManifest.xml:43:13-45:55
+57                android:name="android.appwidget.provider"
+57-->/home/user/jh-git/healing/AndroidManifest.xml:44:17-58
+58                android:resource="@xml/yard_widget" />
+58-->/home/user/jh-git/healing/AndroidManifest.xml:45:17-52
+59        </receiver>
+60    </application>
+61
+62</manifest>

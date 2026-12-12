@@ -1,0 +1,7 @@
+#Sat Dec 12 16:21:09 UTC 2026
+base.0=/home/user/jh-git/healing/build/intermediates/dex/debug/mergeProjectDexDebug/0/classes.dex
+base.1=/home/user/jh-git/healing/build/intermediates/dex/debug/mergeProjectDexDebug/8/classes.dex
+path.0=0/classes.dex
+path.1=8/classes.dex
+renamed.0=classes.dex
+renamed.1=classes2.dex
