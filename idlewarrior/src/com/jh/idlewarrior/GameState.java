@@ -83,6 +83,10 @@ public class GameState {
     public double holdAtk;        // 연달아 쓰러져 물러난 스테이지에서, 이만큼 강해질 때까지 보스에 도전하지 않는다   // 싸우는 사이사이 화면 안을 돌아다닌다
     // 환생해도 남는 값
     public int souls, rebirths, bestStage = 1;
+    /** 지금까지 얻은 영혼석 전부 (유물에 써도 줄지 않는다). 영구 보너스와 펫 성장은 이것으로 정한다. */
+    public int soulsTotal;
+    /** 유물 단계(0이면 아직 못 찾음)와 수련 단계. 저장하기 쉽게 쉼표로 이은 글자로 둔다 */
+    public String relics = "", tree = "";
     // 자리를 비운 동안 쌓인 보상 (메뉴에서 보여주고 비운다)
     public int bankSec, pendKills, pendItems, pendStages;
     public double pendGold, pendExp;
@@ -169,20 +173,21 @@ public class GameState {
     static double itemBonus(int lv, int rar) { return rar < 0 ? 0 : (0.10 + 0.03 * lv) * RARITY_MULT[rar]; }
 
     /** 영혼석 하나당 공격력·체력·골드가 5%씩 영구히 오른다. */
-    public double soulMult() { return 1 + 0.05 * souls; }
+    public double soulMult() { return 1 + 0.03 * soulsTotal; }
 
     /** 환생할 때마다 동료 펫이 하나씩 합류하고, 한 마리당 공격력이 3% 오른다. */
     public int pets() { return Math.min(rebirths, PET.length); }
 
     /** 지금 환생하면 받는 영혼석. 스테이지 30부터 가능하다. */
-    public int rebirthGain() { return stage >= REBIRTH_STAGE ? (stage - 20) / 2 : 0; }
+    /** 깊이 갈수록 크게 늘어난다 (30에서 5개, 60에서 약 14개, 100에서 약 55개). 영혼 그릇 유물이 더 늘려 준다 */
+    public int rebirthGain() { return stage >= REBIRTH_STAGE ? (int) Math.floor(5 * Math.pow(1.035, stage - REBIRTH_STAGE) * (1 + 0.05 * relic(9))) : 0; }
 
     public String rebirth() {
         int gain = rebirthGain();
         if (gain == 0) return "스테이지 " + REBIRTH_STAGE + "부터 환생할 수 있어요";
-        souls += gain;
+        addSouls(gain);
         rebirths++;
-        level = 1; stage = 1; kills = 0; atkUp = 0; hpUp = 0; critUp = 0; spdUp = 0; critDmgUp = 0; goldUp = 0; regenUp = 0; enhW = enhA = enhC = 0; holdAtk = 0;
+        level = 1; stage = startStage(); kills = 0; atkUp = 0; hpUp = 0; critUp = 0; spdUp = 0; critDmgUp = 0; goldUp = 0; regenUp = 0; enhW = enhA = enhC = 0; holdAtk = 0;
         wLv = aLv = cLv = 0; wRar = aRar = cRar = -1;
         gold = 0; exp = 0; boss = false; dead = false;
         hp = maxHp();
@@ -282,7 +287,7 @@ public class GameState {
             gold += g;
             sfx |= SFX_GOAL;
             pop("의뢰 완료! +" + fmt(g) + "G", 0xFF7CE0FF, WX, true);
-            if (qDone == 7) { souls++; pop("오늘의 의뢰 완수! 영혼석 +1", 0xFFFFE14D, WX, true); }
+            if (qDone == 7) { addSouls(1); pop("오늘의 의뢰 완수! 영혼석 +1", 0xFFFFE14D, WX, true); }
         }
         long[] n = csv(achN, Goals.ACH_GOAL.length);
         boolean changed = false;
@@ -309,8 +314,8 @@ public class GameState {
     // ---------- 펫 진화 ----------
 
     /** 영혼석을 모을수록 펫이 자란다: 20개에 2단계, 60개에 3단계. 단계마다 펫의 공격력 보너스가 커진다. */
-    public int petStage() { return souls >= 60 ? 3 : souls >= 20 ? 2 : 1; }
-    double petBonus() { return (petStage() == 3 ? 0.08 : petStage() == 2 ? 0.05 : 0.03) * pets(); }
+    public int petStage() { return soulsTotal >= 60 ? 3 : soulsTotal >= 20 ? 2 : 1; }
+    double petBonus() { return (petStage() == 3 ? 0.08 : petStage() == 2 ? 0.05 : 0.03) * pets() * (1 + 0.1 * relic(12)); }
 
     // ---------- 전직 ----------
 
@@ -373,7 +378,7 @@ public class GameState {
     public int allyLv(int i) { return i == 0 ? ally0 : i == 1 ? ally1 : ally2; }
     private void setAlly(int i, int v) { if (i == 0) ally0 = v; else if (i == 1) ally1 = v; else ally2 = v; }
     public double allyCost(int i) { return ALLY_COST[i] * Math.pow(1.16, allyLv(i)); }
-    double allyPow(int i) { return 1 + 0.1 * (allyLv(i) - 1); }
+    double allyPow(int i) { return (1 + 0.1 * (allyLv(i) - 1)) * (1 + 0.1 * relic(13)); }
 
     /** 동료는 차례대로 풀린다: 궁수 → 마법사(궁수 Lv.5) → 사제(마법사 Lv.5). 조건이 되면 골드를 내고 영입한다. */
     public boolean allyOpen(int i) { return bestStage >= ALLY_STAGE[i] && (i == 0 || allyLv(i - 1) >= 5); }
@@ -473,19 +478,19 @@ public class GameState {
 
     public double atk() {
         return (10 + 3 * (level - 1) + 4 * atkUp) * milestone(atkUp) * levelMult() * (1 + gear(0)) * (1 + 0.5 * gear(2)) * hungerMult()
-                * soulMult() * (1 + petBonus()) * jobAtk() * (time < berserkUntil ? 1.8 : 1) * (time < buffAtkUntil ? 2 : 1);
+                * soulMult() * permAtk() * (1 + petBonus()) * jobAtk() * (time < berserkUntil ? 1.8 : 1) * (time < buffAtkUntil ? 2 : 1);
     }
 
     public double maxHp() {
-        return (120 + 20 * (level - 1) + 30 * hpUp) * milestone(hpUp) * levelMult() * (1 + gear(1)) * (1 + 0.5 * gear(2)) * soulMult() * jobHp();
+        return (120 + 20 * (level - 1) + 30 * hpUp) * milestone(hpUp) * levelMult() * (1 + gear(1)) * (1 + 0.5 * gear(2)) * soulMult() * jobHp() * permHp();
     }
 
-    public double critChance() { return 0.05 + 0.01 * critUp + (job == 3 ? 0.02 * tier() : 0); }
+    public double critChance() { return 0.05 + 0.01 * critUp + (job == 3 ? 0.02 * tier() : 0) + 0.01 * node(1); }
 
     public static final int SPD_MAX = 30;
 
     /** 한 번 휘두르는 데 걸리는 시간(초). 공격속도 훈련 한 번에 3%씩 빨라진다. */
-    public double atkInterval() { return 0.5 / (1 + 0.03 * spdUp) / jobSpeed(); }
+    public double atkInterval() { return 0.5 / (1 + 0.03 * spdUp) / jobSpeed() / (1 + 0.02 * relic(4)); }
 
     /** 1초에 휘두르는 횟수. */
     public double atkSpeed() { return 1 / atkInterval(); }
@@ -527,8 +532,8 @@ public class GameState {
         }
     }
 
-    public double critMult() { return 2 + 0.02 * critDmgUp; }
-    public double goldMult() { return 1 + 0.02 * goldUp; }
+    public double critMult() { return 2 + 0.02 * critDmgUp + 0.1 * relic(3); }
+    public double goldMult() { return (1 + 0.02 * goldUp) * (1 + 0.08 * relic(2)) * (1 + 0.08 * node(9)); }
 
     // ---------- 장비 강화 ----------
     // 칸(무기·갑옷·장신구)에 붙는 강화라서 더 좋은 장비로 바뀌어도 강화는 남는다. 실패하면 골드만 사라지고 단계는 내려가지 않는다.
@@ -630,7 +635,7 @@ public class GameState {
     private int onTheWay() { int n = 0; for (Mon m : mons) if (time < m.born) n++; return Math.min(n, 3); }
 
     private int maxAlive() { return boss ? 1 : Math.min(14, 3 + stage / 5); }
-    public int killsNeed() { return killsNeed(stage); }
+    public int killsNeed() { return Math.max(5, killsNeed(stage) - relic(11)); }
     static int killsNeed(int st) { return KILLS_PER_STAGE + Math.min(40, st / 2); }
 
     /** 수가 늘어나는 만큼 한 마리의 체력과 보상은 조금씩 줄인다. */
@@ -667,7 +672,7 @@ public class GameState {
                     duel = m; duelAt = time; duelHits = 0; duelDied = -99; duelDmg = null;
                     m.lead = DUEL_LEAD; m.born = time + DUEL_LEAD;
                     duelHome = m.born - 0.05;
-                    nextDuel = time + 7 + rnd.nextDouble() * 8;
+                    nextDuel = time + (7 + rnd.nextDouble() * 8) / (1 + 0.1 * node(11));
                     fx("fx_poof", WX, GROUND - 16, 44, 0.35, false, false);
                     pop("출격!", 0xFF7CE0FF, WX, true);
                 }
@@ -684,7 +689,7 @@ public class GameState {
         m.tAtk = 0.7 + rnd.nextDouble() * 0.6;
         see(m.key);
         mons.add(m);
-        if (boss) { bossLimit = bossSec(stage); bossUntil = m.born + bossLimit; }
+        if (boss) { bossLimit = bossSec(stage) + relic(6); bossUntil = m.born + bossLimit; }
         if (boss) { sfx |= SFX_BOSS; say(Lines.BOSS_START); fx("fx_warning", WX, 46, 40, 1.1, false, false); }
     }
 
@@ -733,7 +738,7 @@ public class GameState {
             return;
         }
         if (time - comboAt > 2.5) combo = 0;
-        if (regenUp > 0) hp = Math.min(maxHp(), hp + maxHp() * 0.0005 * regenUp * dt);
+        if (regenUp > 0 || node(4) > 0) hp = Math.min(maxHp(), hp + maxHp() * (0.0005 * regenUp + 0.001 * node(4)) * dt);
 
         tickEvent(dt);
         if (boss && hasBoss() && time >= bossUntil) {
@@ -785,14 +790,14 @@ public class GameState {
             }
             m.swings++;
             m.tAtk = m.rage ? 0.9 : 1.4;
-            double dmg = monAtkAt(stage) * (m.boss ? 1.8 : 0.75) * (heavy ? 2.5 : 1) * (0.9 + 0.2 * rnd.nextDouble()) * jobTaken()
+            double dmg = monAtkAt(stage) * (m.boss ? 1.8 : 0.75) * (heavy ? 2.5 : 1) * (0.9 + 0.2 * rnd.nextDouble()) * jobTaken() * (1 - 0.02 * relic(14))
                     * (time < guardUntil ? 0.4 : 1);
             if (heavy) { shakeAt = time; flashAt = time; fx("fx_slam", WX, GROUND - 14, 80, 0.4, false, false); sfx |= SFX_SLAM; }
             hp -= dmg;
             m.atkAt = time; hurtAnim = time + 0.12;
             pop(fmt(dmg), 0xFFFF6B6B, WX, false);
             if (hp <= 0) {
-                hp = 0; dead = true; reviveT = 4; combo = 0; travelWanted = false; travel = false; fever = 0; feverUntil = -1;
+                hp = 0; dead = true; reviveT = Math.max(1.5, 4 - 0.5 * node(5)); combo = 0; travelWanted = false; travel = false; fever = 0; feverUntil = -1;
                 if (boss) { boss = false; kills = 0; }
                 sfx |= SFX_DOWN;
                 if (++deathStreak >= 3 && stage > 1) {
@@ -830,7 +835,7 @@ public class GameState {
                 // 세 번째는 내려찍기: 양쪽 앞줄을 한꺼번에 날린다
                 fx("fx_slam", WX + face * 22, GROUND - 14, 72, 0.4, false, face < 0);
                 shakeAt = time; hitStop = Math.max(hitStop, 0.05);
-                for (Mon m : new ArrayList<>(mons)) if (inReach(m) || Math.abs(m.x - WX) < REACH + 14) hit(m, dmg * 1.5, crit, null, 16);
+                for (Mon m : new ArrayList<>(mons)) if (inReach(m) || Math.abs(m.x - WX) < REACH + 14) hit(m, dmg * 1.5 * (1 + 0.2 * node(2)), crit, null, 16);
             } else {
                 fx(swing % 3 == 1 ? "fx_slash" : "fx_slash2", WX + face * 26, GROUND - 28, 46, 0.22, false, face < 0);
                 // 칼이 닿는 같은 쪽 몬스터는 함께 베인다
@@ -852,7 +857,7 @@ public class GameState {
         double k = time - duelAt;
         if (m.hp > 0 && duelHits < DUEL_HIT.length && k >= DUEL_HIT[duelHits]) {
             boolean crit = rnd.nextDouble() < critChance(), slam = duelHits == DUEL_HIT.length - 1;
-            double dmg = atk() * (0.9 + 0.2 * rnd.nextDouble()) * (crit ? critMult() : 1) * (slam ? 1.6 : 1) * (feverOn() ? 1.3 : 1);
+            double dmg = atk() * (0.9 + 0.2 * rnd.nextDouble()) * (crit ? critMult() : 1) * (slam ? 1.6 : 1) * (feverOn() ? 1.3 : 1) * (1 + 0.3 * node(11));
             duelHits++; duelSwing++; duelAtk = time;
             duelDmg = fmt(dmg) + (crit ? "!" : ""); duelCrit = crit;
             if (slam) sfx |= SFX_SLAM;
@@ -946,7 +951,7 @@ public class GameState {
         jobSkillT = JOB_SKILL_CD[job] * jobSkillCd();
         castSkill = 7; castAt = time; atkAnim = time;
         hitStop = Math.max(hitStop, 0.1); flashAt = time; sfx |= SFX_SKILL;
-        double dmg = atk() * jobSkillDmg() * (0.9 + 0.2 * rnd.nextDouble());
+        double dmg = atk() * jobSkillDmg() * skillMult() * (0.9 + 0.2 * rnd.nextDouble());
         pop(JOB_SKILL[job] + "!", 0xFF7CE0FF, WX, true);
         if (job == 0) {
             guardUntil = time + 8;
@@ -978,7 +983,7 @@ public class GameState {
             if (cast || skillT[i] > 0) continue;
             if (i == HEAL && hp > maxHp() * 0.6) continue;   // 치유는 체력이 깎였을 때만
             if (i != HEAL && i != BERSERK && (t == null || t.hp <= 0)) continue;
-            skillT[i] = SKILL_CD[i] * jobSkillCd();
+            skillT[i] = SKILL_CD[i] * jobSkillCd() * (1 - 0.04 * node(6));
             cast = true;
             castSkill = i; castAt = time;
             if (i == HEAL) {
@@ -991,7 +996,7 @@ public class GameState {
                 fx("fx_rage", WX, GROUND - 24, 70, 0.7, false, false);
                 pop("광폭화!", 0xFFFF6B6B, WX, true);
             } else {
-                double dmg = atk() * SKILL_DMG[i] * jobSkillDmg() * (0.9 + 0.2 * rnd.nextDouble());
+                double dmg = atk() * SKILL_DMG[i] * jobSkillDmg() * skillMult() * (i == METEOR || i == BOLT ? 1 + 0.25 * node(8) : 1) * (0.9 + 0.2 * rnd.nextDouble());
                 atkAnim = time;
                 hitStop = Math.max(hitStop, 0.08);
                 sfx |= SFX_SKILL;
@@ -1063,7 +1068,7 @@ public class GameState {
         gold += g;
         if (m.boss || m.golden || mons.size() < 6 || rnd.nextInt(3) == 0) pop("+" + fmt(g) + "G", 0xFFFFD34D, (float) m.x, m.golden);
         gainExp(e);
-        if (rnd.nextDouble() < (m.boss ? 0.35 : 0.08)) drop(m.boss, true);
+        if (rnd.nextDouble() < (m.boss ? 0.35 : 0.08) * (1 + 0.05 * relic(10))) drop(m.boss, true);
         hp = Math.min(maxHp(), hp + maxHp() * (m.boss ? 1 : 0.08 * sw * jobHeal()));
         if (m.boss) {
             if (!boss) return;   // 쓰러졌다 일어난 뒤에 남아 있던 보스
@@ -1206,7 +1211,7 @@ public class GameState {
                 ee = expAt(stage) * (swarmScale(stage) * need + 8);
                 stage++; stageUps++;
             }
-            g += ge * mm * soulMult() * goldMult(); e += ee * mm;
+            g += ge * mm * soulMult() * goldMult() * (1 + 0.1 * relic(8)); e += ee * mm;
             gainExp(ee * mm);
         }
         if (n <= 0) return;
@@ -1227,7 +1232,7 @@ public class GameState {
             }
             if (time >= ev.until) {
                 if (ev.kind == EV_GOBLIN) pop("고블린이 달아났다…", 0xFFB0B0C0, ev.x, false);
-                ev = null; evT = 75 + rnd.nextInt(90);
+                ev = null; evT = (75 + rnd.nextInt(90)) / (1 + 0.1 * node(10));
             }
             return;
         }
@@ -1287,7 +1292,7 @@ public class GameState {
             fx("fx_glitter", e.x, e.y, 70, 0.7, false, false);
         }
         evCaught++;
-        evT = 75 + rnd.nextInt(90);
+        evT = (75 + rnd.nextInt(90)) / (1 + 0.1 * node(10));
         flashAt = time;
         sfx |= SFX_COIN | SFX_LEVEL;
         return true;
@@ -1416,6 +1421,151 @@ public class GameState {
 
     public interface Sink { void put(String k, String v); }
 
+    // ---------- 유물 (환생으로 얻은 영혼석으로 찾고 키우는 영구 보물) ----------
+
+    public static final String[] RELIC = {"낡은 숫돌", "거인의 심장", "황금 주머니", "사냥꾼의 눈", "바람 깃털", "별똥별 조각", "모래시계", "지름길 지도",
+            "꿈 베개", "영혼 그릇", "행운 동전", "사냥 나팔", "펫 간식통", "동료의 깃발", "무쇠 방패", "오래된 왕관"};
+    /** 유물마다 올릴 수 있는 끝 단계 (0이면 끝이 없다) */
+    static final int[] RELIC_MAX = {0, 0, 0, 0, 25, 0, 20, 50, 0, 0, 20, 5, 0, 0, 20, 0};
+    private transient int[] relicA, treeA;
+
+    private int[] arr(String str, int n) {
+        int[] a = new int[n];
+        if (str != null && !str.isEmpty()) {
+            String[] p = str.split(",");
+            for (int i = 0; i < n && i < p.length; i++) try { a[i] = Integer.parseInt(p[i].trim()); } catch (NumberFormatException ignored) { }
+        }
+        return a;
+    }
+
+    private static String join(int[] a) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < a.length; i++) b.append(i > 0 ? "," : "").append(a[i]);
+        return b.toString();
+    }
+
+    /** 유물 단계. 못 찾았으면 0. */
+    public int relic(int i) {
+        if (relicA == null) relicA = arr(relics, RELIC.length);
+        return relicA[i];
+    }
+
+    private void setRelic(int i, int v) { relic(0); relicA[i] = v; relics = join(relicA); }
+
+    public int relicsFound() { int n = 0; for (int i = 0; i < RELIC.length; i++) if (relic(i) > 0) n++; return n; }
+    /** 다음 유물을 찾는 값: 찾을수록 비싸진다 */
+    public int relicFindCost() { return (int) Math.ceil(3 * Math.pow(1.6, relicsFound())); }
+    /** 유물 한 단계 올리는 값 */
+    public int relicUpCost(int i) { return (int) Math.ceil(2 * Math.pow(1.2, relic(i) - 1)); }
+    public boolean relicMaxed(int i) { return RELIC_MAX[i] > 0 && relic(i) >= RELIC_MAX[i]; }
+
+    void addSouls(int n) { souls += n; soulsTotal += n; }
+
+    /** 영혼석으로 아직 못 찾은 유물 하나를 무작위로 찾는다. */
+    public String relicFind() {
+        int found = relicsFound();
+        if (found >= RELIC.length) return "유물을 모두 찾았어요";
+        int c = relicFindCost();
+        if (souls < c) return "영혼석이 부족해요 (" + c + "개 필요 · 환생하면 모여요)";
+        souls -= c;
+        int k = rnd.nextInt(RELIC.length - found), pick = -1;
+        for (int i = 0; i < RELIC.length; i++) if (relic(i) == 0 && k-- == 0) { pick = i; break; }
+        setRelic(pick, 1);
+        if (ready) { fx("fx_glitter", WX, GROUND - 40, 70, 0.8, false, false); sfx |= SFX_GOAL; }
+        return "유물 발견! 「" + RELIC[pick] + "」 " + relicDesc(pick);
+    }
+
+    public String relicUp(int i) {
+        if (relic(i) == 0) return "아직 못 찾은 유물이에요";
+        if (relicMaxed(i)) return RELIC[i] + "은(는) 끝까지 키웠어요";
+        int c = relicUpCost(i);
+        if (souls < c) return "영혼석이 부족해요 (" + c + "개 필요)";
+        souls -= c;
+        setRelic(i, relic(i) + 1);
+        return RELIC[i] + " Lv." + relic(i) + " · " + relicDesc(i);
+    }
+
+    /** 지금 단계의 효과 한 줄 */
+    public String relicDesc(int i) {
+        int l = relic(i);
+        switch (i) {
+            case 0: return "공격력 +" + 10 * l + "%";
+            case 1: return "체력 +" + 12 * l + "%";
+            case 2: return "골드 +" + 8 * l + "%";
+            case 3: return "치명타 피해 +" + 10 * l + "%";
+            case 4: return "공격 속도 +" + 2 * l + "%";
+            case 5: return "기술 피해 +" + 12 * l + "%";
+            case 6: return "보스 제한 시간 +" + l + "초";
+            case 7: return "환생하면 스테이지 " + (1 + l) + "부터 (최고 기록의 절반까지)";
+            case 8: return "방치 보상 골드 +" + 10 * l + "%";
+            case 9: return "환생 영혼석 +" + 5 * l + "%";
+            case 10: return "장비 나올 확률 +" + 5 * l + "%";
+            case 11: return "스테이지마다 잡을 수 -" + l;
+            case 12: return "펫 보너스 +" + 10 * l + "%";
+            case 13: return "동료 피해·회복 +" + 10 * l + "%";
+            case 14: return "받는 피해 -" + 2 * l + "%";
+            default: return "공격력·체력 +" + 3 * l + "%";
+        }
+    }
+
+    /** 환생하면 시작하는 스테이지 (지름길 지도) */
+    int startStage() { return Math.max(1, Math.min(1 + relic(7), bestStage / 2)); }
+
+    double permAtk() { return (1 + 0.10 * relic(0)) * (1 + 0.03 * relic(15)) * (1 + 0.08 * node(0)); }
+    double permHp() { return (1 + 0.12 * relic(1)) * (1 + 0.03 * relic(15)) * (1 + 0.10 * node(3)); }
+    double skillMult() { return (1 + 0.12 * relic(5)) * (1 + 0.15 * node(7)); }
+
+    // ---------- 수련 (스테이지 기록과 환생으로 얻는 포인트를 나눠 찍는 네 갈래) ----------
+
+    public static final String[] BRANCH = {"검술", "수호", "기술", "모험"};
+    public static final String[] NODE = {"날 세우기", "급소 찌르기", "내려찍기", "단련", "숨 고르기", "오뚝이", "빠른 시전", "주문 증폭", "하늘의 분노", "보물 사냥", "호기심", "출격 대장"};
+    public static final int NODE_MAX = 5;
+
+    public int node(int i) {
+        if (treeA == null) treeA = arr(tree, NODE.length);
+        return treeA[i];
+    }
+
+    /** 수련 포인트: 최고 스테이지 15마다 1, 환생할 때마다 1 */
+    public int treePoints() { return bestStage / 15 + rebirths; }
+    public int treeSpent() { int n = 0; for (int i = 0; i < NODE.length; i++) n += node(i); return n; }
+    public int treeLeft() { return treePoints() - treeSpent(); }
+    /** 갈래 안에서는 위 칸을 1단계 이상 찍어야 다음 칸이 열린다 */
+    public boolean nodeOpen(int i) { return i % 3 == 0 || node(i - 1) > 0; }
+
+    public String treeUp(int i) {
+        if (!nodeOpen(i)) return NODE[i - 1] + "을(를) 먼저 찍어야 열려요";
+        if (node(i) >= NODE_MAX) return NODE[i] + "은(는) 끝까지 찍었어요";
+        if (treeLeft() <= 0) return "수련 포인트가 없어요 (최고 스테이지 15마다, 환생마다 1점)";
+        node(0); treeA[i]++; tree = join(treeA);
+        return NODE[i] + " Lv." + node(i) + " · " + nodeDesc(i);
+    }
+
+    /** 찍은 포인트를 모두 돌려받는다 (공짜) */
+    public String treeReset() {
+        if (treeSpent() == 0) return "찍은 수련이 없어요";
+        treeA = new int[NODE.length]; tree = join(treeA);
+        return "수련을 모두 되돌렸어요. 포인트 " + treePoints() + "점";
+    }
+
+    public String nodeDesc(int i) {
+        int l = node(i);
+        switch (i) {
+            case 0: return "공격력 +" + 8 * l + "%";
+            case 1: return "치명타 확률 +" + l + "%";
+            case 2: return "세 번째 내려찍기 피해 +" + 20 * l + "%";
+            case 3: return "체력 +" + 10 * l + "%";
+            case 4: return "1초마다 체력 " + String.format(java.util.Locale.US, "%.1f", 0.1 * l) + "% 회복";
+            case 5: return "쓰러진 뒤 " + String.format(java.util.Locale.US, "%.1f", Math.max(1.5, 4 - 0.5 * l)) + "초 만에 일어남";
+            case 6: return "기술 대기 시간 -" + 4 * l + "%";
+            case 7: return "기술 피해 +" + 15 * l + "%";
+            case 8: return "번개·운석 피해 +" + 25 * l + "%";
+            case 9: return "골드 +" + 8 * l + "%";
+            case 10: return "깜짝 이벤트 " + 10 * l + "% 더 자주";
+            default: return "출격 피해 +" + 30 * l + "%, 더 자주 출격";
+        }
+    }
+
     public void save(Sink out) {
         try {
             for (Field f : GameState.class.getDeclaredFields()) {
@@ -1444,6 +1594,8 @@ public class GameState {
                 else if (t == float.class) f.setFloat(this, Float.parseFloat(s));
                 else if (t == String.class) f.set(this, s);
             }
+            if (soulsTotal < souls) soulsTotal = souls;   // 유물이 생기기 전 저장: 그때까지 모은 영혼석이 곧 전부
+            relicA = null; treeA = null;
         } catch (IllegalAccessException e) {
             throw new RuntimeException(e);
         }

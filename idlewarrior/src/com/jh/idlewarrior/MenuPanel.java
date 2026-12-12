@@ -20,7 +20,8 @@ public class MenuPanel extends LinearLayout {
         void close();
     }
 
-    public static final int FEED = 0, CHEER = 1, UP_ATK = 2, UP_HP = 3, UP_CRIT = 4, REBIRTH = 5, UP_SPD = 6, ROAM = 7, SOUND = 8, EVT = 9, PIXEL = 34, FIELD = 35, SCOUT = 36, UP_CDMG = 30, UP_GOLD = 31, UP_REGEN = 32, BUYN = 33, ENH0 = 40, JOB0 = 10, ALLY0 = 20;
+    public static final int FEED = 0, CHEER = 1, UP_ATK = 2, UP_HP = 3, UP_CRIT = 4, REBIRTH = 5, UP_SPD = 6, ROAM = 7, SOUND = 8, EVT = 9, PIXEL = 34, FIELD = 35, SCOUT = 36, UP_CDMG = 30, UP_GOLD = 31, UP_REGEN = 32, BUYN = 33, ENH0 = 40, JOB0 = 10, ALLY0 = 20,
+            RELIC_FIND = 59, RELIC0 = 60, TREE0 = 80, TREE_RESET = 95;
 
     private final Host host;
     private final float d;
@@ -28,8 +29,10 @@ public class MenuPanel extends LinearLayout {
     private final TextView feedBtn, cheerBtn, rebirthBtn, rebirthInfo, roamBtn;
     private final TextView[] upBtn = new TextView[7], enhBtn = new TextView[3], item = new TextView[3];
     private final ImageView[] icon = new ImageView[3], skill = new ImageView[GameState.SKILL.length];
-    private final LinearLayout[] page = new LinearLayout[4];
-    private final TextView[] tab = new TextView[4], jobBtn = new TextView[4], allyBtn = new TextView[3];
+    private final LinearLayout[] page = new LinearLayout[5];
+    private final TextView[] relicBtn = new TextView[GameState.RELIC.length], nodeBtn = new TextView[GameState.NODE.length];
+    private TextView relicHead, relicFindBtn, treeHead, treeResetBtn;
+    private final TextView[] tab = new TextView[5], jobBtn = new TextView[4], allyBtn = new TextView[3];
     private static final int[] UP_ID = {UP_ATK, UP_HP, UP_CRIT, UP_SPD, UP_CDMG, UP_GOLD, UP_REGEN};
     private TextView buyBtn, upInfo;
     private int lastUp;
@@ -83,8 +86,8 @@ public class MenuPanel extends LinearLayout {
 
         // 내용이 많아서 세 쪽으로 나눈다
         LinearLayout tb = row();
-        final String[] tn = {"성장", "전직·파티", "장비·환생", "목표"};
-        for (int i = 0; i < 4; i++) {
+        final String[] tn = {"성장", "전직·파티", "장비·환생", "유물·수련", "목표"};
+        for (int i = 0; i < 5; i++) {
             final int n = i;
             page[i] = new LinearLayout(c);
             page[i].setOrientation(VERTICAL);
@@ -100,7 +103,7 @@ public class MenuPanel extends LinearLayout {
             tb.addView(tab[i], tl);
         }
         addView(tb, top(2));
-        for (int i = 0; i < 4; i++) addView(page[i], top(6));
+        for (int i = 0; i < 5; i++) addView(page[i], top(6));
         LinearLayout pg = page[0];
 
         pg.addView(section("돌봄"), top(2));
@@ -230,7 +233,60 @@ public class MenuPanel extends LinearLayout {
         if (!IconScout.available(c)) scoutBtn.setVisibility(GONE);
         page[2].addView(rfd, top(6));
 
+        // 유물: 환생으로 모은 영혼석으로 찾고(무작위) 키운다. 영혼석을 써도 영구 보너스(+5%씩)는 줄지 않는다
         pg = page[3];
+        relicHead = section("");
+        pg.addView(relicHead, top(2));
+        LinearLayout rf = row();
+        TextView rfl = label(11, 0xFF8A8399, false);
+        rfl.setText("유물을 누르면 한 단계 올려요");
+        rf.addView(rfl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.4f));
+        relicFindBtn = button(rf, RELIC_FIND, 0xFFFFE0B8);
+        relicFindBtn.setTextSize(12);
+        relicFindBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
+        pg.addView(rf, top(4));
+        for (int r = 0; r < 4; r++) {
+            LinearLayout rr4 = row();
+            for (int k = 0; k < 4; k++) {
+                int i = r * 4 + k;
+                relicBtn[i] = button(rr4, RELIC0 + i, 0xFFF6EBD9);
+                relicBtn[i].setTextSize(10);
+                relicBtn[i].setPadding(dp(2), dp(5), dp(2), dp(5));
+                relicBtn[i].setMinLines(3);
+                holdRepeat(relicBtn[i], RELIC0 + i);
+            }
+            pg.addView(rr4, top(3));
+        }
+        // 수련: 네 갈래, 갈래마다 위에서 아래로 연다
+        LinearLayout th = row();
+        treeHead = section("");
+        th.addView(treeHead, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 3f));
+        treeResetBtn = button(th, TREE_RESET, 0xFFECE8F4);
+        treeResetBtn.setTextSize(11);
+        treeResetBtn.setText("되돌리기");
+        treeResetBtn.setPadding(dp(2), dp(4), dp(2), dp(4));
+        pg.addView(th, top(10));
+        LinearLayout bh = row();
+        for (int b = 0; b < 4; b++) {
+            TextView bt = label(12, 0xFF2B2540, true);
+            bt.setText(GameState.BRANCH[b]);
+            bt.setGravity(Gravity.CENTER);
+            bh.addView(bt, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
+        }
+        pg.addView(bh, top(4));
+        final int[] branchCol = {0xFFFFE3DC, 0xFFDFF3E4, 0xFFE3E0FF, 0xFFFFF0C2};
+        for (int n = 0; n < 3; n++) {
+            LinearLayout tr = row();
+            for (int b = 0; b < 4; b++) {
+                int i = b * 3 + n;
+                nodeBtn[i] = button(tr, TREE0 + i, branchCol[b]);
+                nodeBtn[i].setTextSize(10);
+                nodeBtn[i].setPadding(dp(2), dp(5), dp(2), dp(5));
+            }
+            pg.addView(tr, top(3));
+        }
+
+        pg = page[4];
         pg.addView(section("오늘의 의뢰 (셋 다 끝내면 영혼석 +1 · 자정에 새로 받아요)"), top(2));
         for (int i = 0; i < 3; i++) {
             quest[i] = label(12, 0xFF2B2540, false);
@@ -247,7 +303,7 @@ public class MenuPanel extends LinearLayout {
     }
 
     public void show(int n) {
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 5; i++) {
             page[i].setVisibility(i == n ? VISIBLE : GONE);
             tab[i].setBackground(new Box(i == n ? 0xFF2B2540 : 0xFFECE8F4, 12, 0, 0, false));
             tab[i].setTextColor(i == n ? 0xFFFFFFFF : 0xFF4A4460);
@@ -336,11 +392,28 @@ public class MenuPanel extends LinearLayout {
         }
         allyInfo.setText(ad);
         int gain = s.rebirthGain();
-        rebirthInfo.setText("영혼석 " + s.souls + "개 (능력치·골드 +" + (s.souls * 5) + "%)\n동료 펫 " + s.pets() + "/" + GameState.PET.length
+        rebirthInfo.setText("모은 영혼석 " + s.soulsTotal + "개 (능력치·골드 +" + (s.soulsTotal * 5) + "%) · 남은 " + s.souls + "개는 유물에\n동료 펫 " + s.pets() + "/" + GameState.PET.length
                 + (s.pets() > 0 ? " · " + GameState.PET[s.pets() - 1] + " " + s.petStage() + "단계" : "")
                 + (s.petStage() < 3 ? "\n영혼석 " + (s.petStage() == 1 ? 20 : 60) + "개에 펫이 자라요" : ""));
         rebirthBtn.setText(gain > 0 ? "환생하기\n영혼석 +" + gain : "환생\n스테이지 " + GameState.REBIRTH_STAGE + "부터");
         rebirthBtn.setAlpha(gain > 0 ? 1f : 0.45f);
+        // 유물
+        int found = s.relicsFound();
+        relicHead.setText("유물 " + found + "/" + GameState.RELIC.length + " · 영혼석 " + s.souls + "개");
+        relicFindBtn.setText(found >= GameState.RELIC.length ? "모두 찾음" : "유물 찾기\n영혼석 " + s.relicFindCost());
+        relicFindBtn.setAlpha(found < GameState.RELIC.length && s.souls >= s.relicFindCost() ? 1f : 0.45f);
+        for (int i = 0; i < relicBtn.length; i++) {
+            int lv = s.relic(i);
+            if (lv == 0) { relicBtn[i].setText("?\n아직 못 찾음"); relicBtn[i].setAlpha(0.35f); continue; }
+            relicBtn[i].setText(GameState.RELIC[i] + "\nLv." + lv + (s.relicMaxed(i) ? " (끝)" : "  ◆" + s.relicUpCost(i)));
+            relicBtn[i].setAlpha(!s.relicMaxed(i) && s.souls >= s.relicUpCost(i) ? 1f : 0.7f);
+        }
+        // 수련
+        treeHead.setText("수련 포인트 " + s.treeLeft() + "/" + s.treePoints() + " (최고 스테이지 15마다 · 환생마다 1점)");
+        for (int i = 0; i < nodeBtn.length; i++) {
+            nodeBtn[i].setText(GameState.NODE[i] + "\n" + s.node(i) + "/" + GameState.NODE_MAX);
+            nodeBtn[i].setAlpha(!s.nodeOpen(i) ? 0.3f : s.node(i) >= GameState.NODE_MAX ? 0.75f : s.treeLeft() > 0 ? 1f : 0.6f);
+        }
     }
 
     // ---------- 누르고 있으면 반복 ----------

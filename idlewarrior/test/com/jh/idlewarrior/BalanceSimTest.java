@@ -44,8 +44,20 @@ public class BalanceSimTest {
                     s.upgrade(best);
                 }
                 for (int k = 0; k < 3; k++) if (s.itemRarity(k) >= 0 && s.enhCost(k) < s.gold * 0.3) s.enhance(k);
+                // 영혼석: 유물을 먼저 찾고, 남으면 가장 싼 유물을 올린다
+                for (int n = 0; n < 200; n++) {
+                    if (s.relicsFound() < GameState.RELIC.length && s.souls >= s.relicFindCost()) { s.relicFind(); continue; }
+                    int best = -1; int bc = Integer.MAX_VALUE;
+                    for (int k = 0; k < GameState.RELIC.length; k++) if (s.relic(k) > 0 && !s.relicMaxed(k) && s.relicUpCost(k) < bc) { bc = s.relicUpCost(k); best = k; }
+                    if (best < 0 || s.souls < bc) break;
+                    s.relicUp(best);
+                }
+                // 수련: 검술 → 수호 → 기술 → 모험 차례로
+                int[] order = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
+                for (int k : order) while (s.treeLeft() > 0 && s.nodeOpen(k) && s.node(k) < 3) s.treeUp(k);
+                for (int k : order) while (s.treeLeft() > 0 && s.nodeOpen(k) && s.node(k) < GameState.NODE_MAX) s.treeUp(k);
                 if (s.stage >= GameState.REBIRTH_STAGE && t - bestAt > 20 * 60) {
-                    sb.append(String.format("  환생 t=%.0fmin stage=%d +%d영혼석%n", t / 60, s.stage, s.rebirthGain()));
+                    sb.append(String.format("  환생 t=%.0fmin stage=%d +%d영혼석 유물%d개 수련%d%n", t / 60, s.stage, s.rebirthGain(), s.relicsFound(), s.treeSpent()));
                     s.rebirth();
                     bestAt = t;
                 }

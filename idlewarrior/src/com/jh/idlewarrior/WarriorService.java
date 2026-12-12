@@ -580,6 +580,8 @@ public class WarriorService extends Service implements MenuPanel.Host {
                     m = null;
                 } catch (RuntimeException e) { m = "설정 > 접근성에서 '떠돌이 전사 · 아이콘 연동'을 켜 주세요"; }
                 break;
+            case MenuPanel.RELIC_FIND: m = s.relicFind(); break;
+            case MenuPanel.TREE_RESET: m = s.treeReset(); break;
             case MenuPanel.PIXEL:
                 s.pixel = !s.pixel;
                 m = s.pixel ? "도트 그래픽을 켰어요" : "원래 그림으로 돌아왔어요";
@@ -613,6 +615,8 @@ public class WarriorService extends Service implements MenuPanel.Host {
                 if (id >= MenuPanel.ENH0 && id < MenuPanel.ENH0 + 3) m = s.enhance(id - MenuPanel.ENH0);
                 else if (id >= MenuPanel.ALLY0 && id < MenuPanel.ALLY0 + 3) m = s.allyUp(id - MenuPanel.ALLY0);
                 else if (id >= MenuPanel.JOB0 && id < MenuPanel.JOB0 + 4) m = s.setJob(id - MenuPanel.JOB0);
+                else if (id >= MenuPanel.RELIC0 && id < MenuPanel.RELIC0 + GameState.RELIC.length) m = s.relicUp(id - MenuPanel.RELIC0);
+                else if (id >= MenuPanel.TREE0 && id < MenuPanel.TREE0 + GameState.NODE.length) m = s.treeUp(id - MenuPanel.TREE0);
                 else return;
         }
         // 누르고 있어서 반복되는 훈련은 처음 한 번만 진동한다

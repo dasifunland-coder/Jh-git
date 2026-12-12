@@ -181,7 +181,10 @@ public class RenderTest {
         });
         GameState s = make(32, false, 1);
         s.touch(1796980000000L); s.totalKills = 4321; s.touch(1796980001000L);
-        s.rebirths = 2; s.souls = 9;
+        s.rebirths = 2; s.souls = 9; s.soulsTotal = 60;
+        java.util.HashMap<String, Object> sv = new java.util.HashMap<>();
+        sv.put("relics", "3,2,0,1,0,0,4,2,0,1,0,0,0,0,0,1"); sv.put("tree", "2,1,0,1,0,0,0,0,0,0,0,0");
+        s.load(sv);
         s.gold = 15300; s.wLv = 11; s.wRar = 2; s.aLv = 9; s.aRar = 1; s.cLv = 12; s.cRar = 3;
         m.refresh(s, null);
         m.measure(View.MeasureSpec.makeMeasureSpec(680, View.MeasureSpec.EXACTLY),
@@ -192,7 +195,7 @@ public class RenderTest {
         mc.drawColor(0xFFDCE8F2);
         m.draw(mc);
         save(mb, "menu.png");
-        for (int pgN = 1; pgN <= 3; pgN++) {
+        for (int pgN = 1; pgN <= 4; pgN++) {
             m.show(pgN);
             m.refresh(s, null);
             m.measure(View.MeasureSpec.makeMeasureSpec(680, View.MeasureSpec.EXACTLY),
