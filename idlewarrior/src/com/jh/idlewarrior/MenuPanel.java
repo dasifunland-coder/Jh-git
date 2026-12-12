@@ -40,6 +40,10 @@ public class MenuPanel extends LinearLayout {
     private final TextView[] quest = new TextView[3];
     private TextView phoneBtn, notiBtn, deskInfo;
     private final TextView[] skillLabel = new TextView[GameState.SKILL.length];
+    // 설명 창: 유물·수련 칸이나 기술을 누르면 무엇인지 보여 주고, 올리기는 설명 창의 단추로만 한다
+    private TextView skillInfo, pickInfo, pickBtn;
+    private int selSkill = -1, selRelic = -1, selNode = -1;
+    private GameState last;
 
     public MenuPanel(Context c, Host h) {
         super(c);
@@ -138,6 +142,10 @@ public class MenuPanel extends LinearLayout {
             col.setGravity(Gravity.CENTER_HORIZONTAL);
             skill[i] = new ImageView(c);
             skill[i].setImageDrawable(art("s_" + i));
+            final int si = i;
+            col.setOnClickListener(new OnClickListener() {
+                @Override public void onClick(View v) { selSkill = selSkill == si ? -1 : si; info(); }
+            });
             col.addView(skill[i], new LayoutParams(dp(36), dp(36)));
             skillLabel[i] = label(10, 0xFF4A4460, true);
             skillLabel[i].setGravity(Gravity.CENTER);
@@ -145,6 +153,8 @@ public class MenuPanel extends LinearLayout {
             rs.addView(col, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
         }
         pg.addView(rs, top(4));
+        skillInfo = infoBox();
+        pg.addView(skillInfo, top(4));
 
         pg = page[1];
         pg.addView(section("전직 (레벨 " + GameState.JOB_LV + "부터 · 언제든 바꿀 수 있어요)"), top(2));
@@ -251,12 +261,22 @@ public class MenuPanel extends LinearLayout {
         pg.addView(relicHead, top(2));
         LinearLayout rf = row();
         TextView rfl = label(11, 0xFF8A8399, false);
-        rfl.setText("유물을 누르면 한 단계 올려요");
+        rfl.setText("유물·수련 칸을 누르면 설명이 나와요");
         rf.addView(rfl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.4f));
         relicFindBtn = button(rf, RELIC_FIND, 0xFFFFE0B8);
         relicFindBtn.setTextSize(12);
         relicFindBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
         pg.addView(rf, top(4));
+        // 고른 칸의 설명과 올리기 단추
+        LinearLayout pr = row();
+        pr.setGravity(Gravity.CENTER_VERTICAL);
+        pickInfo = infoBox();
+        pr.addView(pickInfo, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 3f));
+        pickBtn = button(pr, -1, 0xFFFFE0B8);
+        pickBtn.setTextSize(12);
+        pickBtn.setPadding(dp(2), dp(8), dp(2), dp(8));
+        holdRepeat(pickBtn, -1);
+        pg.addView(pr, top(4));
         for (int r = 0; r < 4; r++) {
             LinearLayout rr4 = row();
             for (int k = 0; k < 4; k++) {
@@ -265,7 +285,10 @@ public class MenuPanel extends LinearLayout {
                 relicBtn[i].setTextSize(10);
                 relicBtn[i].setPadding(dp(2), dp(5), dp(2), dp(5));
                 relicBtn[i].setMinLines(3);
-                holdRepeat(relicBtn[i], RELIC0 + i);
+                final int ri = i;
+                relicBtn[i].setOnClickListener(new OnClickListener() {
+                    @Override public void onClick(View v) { selRelic = ri; selNode = -1; info(); }
+                });
             }
             pg.addView(rr4, top(3));
         }
@@ -294,6 +317,10 @@ public class MenuPanel extends LinearLayout {
                 nodeBtn[i] = button(tr, TREE0 + i, branchCol[b]);
                 nodeBtn[i].setTextSize(10);
                 nodeBtn[i].setPadding(dp(2), dp(5), dp(2), dp(5));
+                final int ni = i;
+                nodeBtn[i].setOnClickListener(new OnClickListener() {
+                    @Override public void onClick(View v) { selNode = ni; selRelic = -1; info(); }
+                });
             }
             pg.addView(tr, top(3));
         }
@@ -323,6 +350,7 @@ public class MenuPanel extends LinearLayout {
     }
 
     public void refresh(GameState s, String message) {
+        last = s;
         if (pixel != s.pixel) { pixel = s.pixel; redraw(this); }
         title.setText("Lv." + s.level + " " + s.jobTitle() + " · " + GameState.ZONE[s.zone()] + " " + s.stage);
         gold.setText(GameState.fmt(s.gold) + " G     경험치 " + (int) (100 * s.exp / s.expNeed()) + "%");
@@ -436,6 +464,55 @@ public class MenuPanel extends LinearLayout {
             nodeBtn[i].setText(GameState.NODE[i] + "\n" + s.node(i) + "/" + GameState.NODE_MAX);
             nodeBtn[i].setAlpha(!s.nodeOpen(i) ? 0.3f : s.node(i) >= GameState.NODE_MAX ? 0.75f : s.treeLeft() > 0 ? 1f : 0.6f);
         }
+        info();
+    }
+
+    /** 고른 기술·유물·수련 칸의 설명을 채운다. 고른 칸은 테두리로 표시한다. */
+    private void info() {
+        GameState s = last;
+        if (s == null) return;
+        skillInfo.setText(selSkill < 0 ? "기술 그림을 누르면 무슨 기술인지 나와요" : s.skillInfo(selSkill));
+        for (int i = 0; i < skill.length; i++) skill[i].setBackground(i == selSkill ? new Box(0x00000000, 10, 2, 0xFF2B2540, false) : null);
+        mark(relicBtn, selRelic, 0xFFF6EBD9);
+        final int[] branchCol = {0xFFFFE3DC, 0xFFDFF3E4, 0xFFE3E0FF, 0xFFFFF0C2};
+        for (int i = 0; i < nodeBtn.length; i++) nodeBtn[i].setBackground(new Box(branchCol[i / 3], 14, i == selNode ? 3 : 1, i == selNode ? 0xFF2B2540 : mix(branchCol[i / 3], 0xFF2B2540, 0.16f), true));
+        if (selRelic >= 0) {
+            pickInfo.setText(s.relicInfo(selRelic));
+            boolean can = s.relic(selRelic) > 0 && !s.relicMaxed(selRelic);
+            pickBtn.setVisibility(can ? VISIBLE : INVISIBLE);
+            pickBtn.setText("올리기\n◆" + s.relicUpCost(selRelic));
+            pickBtn.setAlpha(s.souls >= s.relicUpCost(selRelic) ? 1f : 0.45f);
+        } else if (selNode >= 0) {
+            pickInfo.setText(s.nodeInfo(selNode));
+            boolean can = s.nodeOpen(selNode) && s.node(selNode) < GameState.NODE_MAX;
+            pickBtn.setVisibility(can ? VISIBLE : INVISIBLE);
+            pickBtn.setText("찍기\n1점");
+            pickBtn.setAlpha(s.treeLeft() > 0 ? 1f : 0.45f);
+        } else {
+            pickInfo.setText("유물이나 수련 칸을 누르면 하는 일, 지금 효과, 다음 단계, 비용이 여기 나와요. 올리기는 옆 단추로 해요.");
+            pickBtn.setVisibility(INVISIBLE);
+        }
+    }
+
+    private void mark(TextView[] bs, int sel, int color) {
+        for (int i = 0; i < bs.length; i++) bs[i].setBackground(new Box(color, 14, i == sel ? 3 : 1, i == sel ? 0xFF2B2540 : mix(color, 0xFF2B2540, 0.16f), true));
+    }
+
+    /** 렌더 확인용: 설명 창에 띄울 칸을 고른다 */
+    void pick(int skillI, int relicI, int nodeI) { selSkill = skillI; selRelic = relicI; selNode = nodeI; info(); }
+
+    /** 지금 고른 칸을 올리는 동작 번호 (없으면 -1) */
+    private int pickAct() {
+        return selRelic >= 0 ? RELIC0 + selRelic : selNode >= 0 ? TREE0 + selNode : -1;
+    }
+
+    private TextView infoBox() {
+        TextView t = label(11, 0xFF2B2540, false);
+        t.setBackground(new Box(0xFFF3EEFF, 10, 0, 0, false));
+        t.setPadding(dp(8), dp(6), dp(8), dp(6));
+        t.setLineSpacing(dp(1), 1f);
+        t.setMinLines(3);
+        return t;
     }
 
     // ---------- 누르고 있으면 반복 ----------
@@ -449,12 +526,14 @@ public class MenuPanel extends LinearLayout {
     public boolean repeating() { return repeating; }
 
     /** 누르면 한 번, 계속 누르고 있으면 0.4초 뒤부터 빠르게 반복한다. 손을 떼면 멈춘다. */
-    private void holdRepeat(final View b, final int id) {
+    private void holdRepeat(final View b, final int id0) {
         b.setOnClickListener(null);
         b.setClickable(true);
         b.setOnTouchListener(new OnTouchListener() {
             @Override public boolean onTouch(View v, MotionEvent e) {
                 int a = e.getActionMasked();
+                final int id = id0 >= 0 ? id0 : pickAct();
+                if (a == MotionEvent.ACTION_DOWN && id < 0) return true;
                 if (a == MotionEvent.ACTION_DOWN) {
                     stopHold();
                     for (int k = 0; k < UP_ID.length; k++) if (UP_ID[k] == id) lastUp = k;

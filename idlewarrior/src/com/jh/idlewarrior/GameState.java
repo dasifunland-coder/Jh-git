@@ -1506,8 +1506,25 @@ public class GameState {
     }
 
     /** 지금 단계의 효과 한 줄 */
-    public String relicDesc(int i) {
+    public String relicDesc(int i) { return relicEffect(i, relic(i)); }
+
+    /** 유물마다 무엇을 하는지 한 줄 (단계와 상관없이) */
+    static final String[] RELIC_ABOUT = {"단계마다 공격력 +10%", "단계마다 체력 +12%", "단계마다 얻는 골드 +8%", "단계마다 치명타 피해 +10%",
+            "단계마다 공격 속도 +2% (25단계까지)", "단계마다 기술 피해 +12%", "단계마다 보스 제한 시간 +1초 (20단계까지)", "환생 뒤 시작 스테이지가 단계만큼 앞당겨짐 (50단계까지, 최고 기록의 절반까지)",
+            "단계마다 자리를 비운 동안 모이는 골드 +10%", "단계마다 환생할 때 받는 영혼석 +5%", "단계마다 장비가 떨어질 확률 +5% (20단계까지)", "단계마다 스테이지를 넘기는 데 필요한 처치 수 -1 (5단계까지)",
+            "단계마다 펫 보너스 +10%", "단계마다 동료의 피해와 회복 +10%", "단계마다 받는 피해 -2% (20단계까지)", "단계마다 공격력과 체력 +3%"};
+
+    /** 유물 설명 창: 하는 일, 지금 효과, 다음 단계 효과, 비용 */
+    public String relicInfo(int i) {
         int l = relic(i);
+        if (l == 0) return "? 아직 못 찾은 유물\n「유물 찾기」로 영혼석 " + relicFindCost() + "개를 쓰면 못 찾은 유물 중 하나가 무작위로 나와요. 영혼석은 환생하면 모여요.";
+        String max = RELIC_MAX[i] > 0 ? " / " + RELIC_MAX[i] : "";
+        return RELIC[i] + "  Lv." + l + max + "\n" + RELIC_ABOUT[i]
+                + "\n지금: " + relicEffect(i, l)
+                + (relicMaxed(i) ? "\n끝까지 키웠어요" : "\n다음: " + relicEffect(i, l + 1) + "\n비용: 영혼석 " + relicUpCost(i) + "개 (가진 것 " + souls + "개)");
+    }
+
+    String relicEffect(int i, int l) {
         switch (i) {
             case 0: return "공격력 +" + 10 * l + "%";
             case 1: return "체력 +" + 12 * l + "%";
@@ -1568,8 +1585,39 @@ public class GameState {
         return "수련을 모두 되돌렸어요. 포인트 " + treePoints() + "점";
     }
 
-    public String nodeDesc(int i) {
+    public String nodeDesc(int i) { return nodeEffect(i, node(i)); }
+
+    /** 수련 칸 설명 창: 지금 효과, 다음 단계, 해금 조건, 포인트 */
+    public String nodeInfo(int i) {
         int l = node(i);
+        StringBuilder b = new StringBuilder(BRANCH[i / 3] + " · " + NODE[i] + "  " + l + "/" + NODE_MAX);
+        b.append("\n지금: ").append(l == 0 ? "아직 안 찍음" : nodeEffect(i, l));
+        if (l < NODE_MAX) b.append("\n다음: ").append(nodeEffect(i, l + 1));
+        else b.append("\n끝까지 찍었어요");
+        if (!nodeOpen(i)) b.append("\n잠김: 위 칸 「").append(NODE[i - 1]).append("」을(를) 1단계 이상 찍으면 열려요");
+        else if (l < NODE_MAX) b.append("\n비용: 수련 포인트 1점 (남은 ").append(treeLeft()).append("점)");
+        return b.toString();
+    }
+
+    /** 기술 설명 */
+    public String skillInfo(int i) {
+        String what;
+        switch (i) {
+            case 0: what = "눈앞의 몬스터 하나를 세게 벤다 (공격력의 " + fmtX(SKILL_DMG[0]) + "배)"; break;
+            case 1: what = "방패로 쳐서 피해(" + fmtX(SKILL_DMG[1]) + "배)를 주고 2.5초 동안 기절시킨다"; break;
+            case 2: what = "빙글 돌며 가까운 몬스터 전부를 벤다 (" + fmtX(SKILL_DMG[2]) + "배)"; break;
+            case 3: what = "체력이 60% 아래일 때 최대 체력의 35%를 회복한다"; break;
+            case 4: what = "8초 동안 공격이 거세진다"; break;
+            case 5: what = "번개로 한 마리를 내리친다 (" + fmtX(SKILL_DMG[5]) + "배)"; break;
+            default: what = "운석을 떨어뜨려 화면의 몬스터 전부를 친다 (" + fmtX(SKILL_DMG[6]) + "배)"; break;
+        }
+        String cd = "대기 " + Math.round(SKILL_CD[i] * jobSkillCd() * (1 - 0.04 * node(6))) + "초 · 알아서 써요";
+        return SKILL[i] + (hasSkill(i) ? "" : "  (레벨 " + SKILL_LV[i] + "에 배움, 지금 Lv." + level + ")") + "\n" + what + "\n" + cd;
+    }
+
+    private static String fmtX(double v) { return v == Math.floor(v) ? String.valueOf((int) v) : String.valueOf(v); }
+
+    String nodeEffect(int i, int l) {
         switch (i) {
             case 0: return "공격력 +" + 8 * l + "%";
             case 1: return "치명타 확률 +" + l + "%";

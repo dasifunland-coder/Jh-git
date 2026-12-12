@@ -225,6 +225,7 @@ public class RenderTest {
         s.load(sv);
         s.gold = 15300; s.wLv = 11; s.wRar = 2; s.aLv = 9; s.aRar = 1; s.cLv = 12; s.cRar = 3;
         m.refresh(s, null);
+        m.pick(2, -1, -1);
         m.measure(View.MeasureSpec.makeMeasureSpec(680, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         m.layout(0, 0, m.getMeasuredWidth(), m.getMeasuredHeight());
@@ -233,9 +234,11 @@ public class RenderTest {
         mc.drawColor(0xFFDCE8F2);
         m.draw(mc);
         save(mb, "menu.png");
-        for (int pgN = 1; pgN <= 4; pgN++) {
-            m.show(pgN);
+        for (int pgN = 1; pgN <= 5; pgN++) {
+            m.show(Math.min(4, pgN));
             m.refresh(s, null);
+            if (pgN == 3) m.pick(-1, 0, -1);
+            if (pgN == 5) { m.show(3); m.pick(-1, -1, 5); }
             m.measure(View.MeasureSpec.makeMeasureSpec(680, View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
             m.layout(0, 0, m.getMeasuredWidth(), m.getMeasuredHeight());
