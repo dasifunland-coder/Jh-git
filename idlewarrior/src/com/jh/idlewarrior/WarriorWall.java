@@ -96,7 +96,7 @@ public class WarriorWall extends WallpaperService {
         @Override
         public void onSurfaceChanged(SurfaceHolder holder, int format, int width, int height) {
             super.onSurfaceChanged(holder, format, width, height);
-            scene.setBand(Game.prefs(WarriorWall.this).getInt("wallBand", 0));
+            scene.setBand(Game.prefs(WarriorWall.this).getInt("wallBand", 1));
             scene.size(width, height);
             scene.layout();
             draw();
@@ -184,7 +184,7 @@ public class WarriorWall extends WallpaperService {
             s.recapMake(System.currentTimeMillis());
             if (!s.ready) s.update(0);
             phoneAt = 0;
-            scene.setBand(Game.prefs(WarriorWall.this).getInt("wallBand", 0));
+            scene.setBand(Game.prefs(WarriorWall.this).getInt("wallBand", 1));
             running = true;
             lastFrame = SystemClock.uptimeMillis();
             h.post(loop);
@@ -205,7 +205,7 @@ public class WarriorWall extends WallpaperService {
             long now = SystemClock.uptimeMillis();
             double dt = Math.min(0.2, (now - lastFrame) / 1000.0);
             lastFrame = now;
-            if (seenGen != photoGen) { seenGen = photoGen; scene.photoChanged(); scene.setBand(Game.prefs(WarriorWall.this).getInt("wallBand", 0)); }
+            if (seenGen != photoGen) { seenGen = photoGen; scene.photoChanged(); scene.setBand(Game.prefs(WarriorWall.this).getInt("wallBand", 1)); }
             if (active == this) {
                 phone(now);
                 scene.step(dt);

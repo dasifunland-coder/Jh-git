@@ -64,14 +64,15 @@ public class WallTest {
         assertTrue("톡 베기가 먹어야 한다: " + hits, hits >= 10);
         // 위쪽 상태 막대를 치면 메뉴
         assertTrue(w.tap(W / 2f, Math.max(H * 0.045f, 30) + 10) == WallScene.TAP_MENU);
-        // 기본 전장은 위쪽(아이콘이 적은 자리)
-        assertTrue("기본 전장은 화면 위쪽 절반 안", w.spY < H * 0.45f);
+        // 기본 전장은 가운데: 장면(발에서 위로 104칸)의 한가운데가 화면 가운데 근처
+        float mid = w.spY - GameState.GROUND * w.su / 2;
+        assertTrue("기본 전장은 화면 가운데: " + mid / H, mid > H * 0.38f && mid < H * 0.62f);
     }
 
     @Test
     public void render() throws Exception {
         Context ctx = RuntimeEnvironment.getApplication();
-        String[] cap = {"기본 들판 (낮)", "페이지 넘김: 왼쪽 끝", "페이지 넘김: 오른쪽 끝", "밤 · 전장 가운데", "내 사진 배경"};
+        String[] cap = {"기본 들판 (낮)", "페이지 넘김: 왼쪽 끝", "페이지 넘김: 오른쪽 끝", "밤 · 전장 위쪽", "내 사진 배경"};
         Bitmap out = Bitmap.createBitmap(W / 2 * cap.length, H / 2 + 30, Bitmap.Config.ARGB_8888);
         Canvas oc = new Canvas(out);
         oc.drawColor(0xFF101018);
@@ -86,7 +87,7 @@ public class WallTest {
             if (i == 4) fakePhoto(photo);
             WallScene w = new WallScene(ctx, s);
             w.size(W, H);
-            if (i == 3) w.setBand(1);
+            if (i == 3) w.setBand(0);
             w.offsets(i == 1 ? 0 : i == 2 ? 1 : 0.5f, i == 1 || i == 2 ? 0.25f : 0);
             for (int n = 0; n < 60; n++) w.step(0.05);
             if (i == 2) { w.spX = w.worldW * 0.15f; w.layout(); }   // 전사가 다른 페이지에 있다 → 가장자리 표시

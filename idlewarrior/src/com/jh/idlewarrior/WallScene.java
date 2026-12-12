@@ -51,10 +51,10 @@ final class WallScene {
     private final Path far = new Path(), near = new Path();
     private final RectF r = new RectF();
     private float pillX, pillY, pillU;
-    /** 전장 높이: 0 위쪽(아이콘이 적은 하늘 자리, 기본), 1 가운데, 2 아래쪽. 앱에서 고른다 */
-    int band;
+    /** 전장 높이: 0 위쪽, 1 가운데(기본, 장면이 화면 한가운데에 오게), 2 아래쪽. 앱에서 고른다 */
+    int band = 1;
     static final String[] BAND_NAME = {"위쪽", "가운데", "아래쪽"};
-    private static final float[] BAND_LO = {0.27f, 0.45f, 0.62f}, BAND_HI = {0.40f, 0.62f, 0.86f}, HORIZON = {0.20f, 0.37f, 0.44f};
+    private static final float[] BAND_LO = {0.27f, 0.52f, 0.66f}, BAND_HI = {0.40f, 0.62f, 0.86f}, HORIZON = {0.20f, 0.36f, 0.46f};
     float lo() { return h * BAND_LO[band]; }
     float hi() { return h * BAND_HI[band]; }
     private float hz() { return h * HORIZON[band]; }

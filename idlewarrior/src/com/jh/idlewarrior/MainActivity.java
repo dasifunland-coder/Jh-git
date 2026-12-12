@@ -107,7 +107,7 @@ public class MainActivity extends Activity {
             bandBtn.setTextSize(14);
             bandBtn.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
-                    int b = (Game.prefs(MainActivity.this).getInt("wallBand", 0) + 1) % 3;
+                    int b = (Game.prefs(MainActivity.this).getInt("wallBand", 1) + 1) % 3;
                     Game.prefs(MainActivity.this).edit().putInt("wallBand", b).apply();
                     WarriorWall.photoGen++;
                     refresh();
@@ -304,7 +304,7 @@ public class MainActivity extends Activity {
         photoBtn.setText(has ? "배경 사진 바꾸기" : "배경 사진 고르기 (지금은 기본 들판)");
         plainBtn.setVisibility(has ? View.VISIBLE : View.GONE);
         plainBtn.setText("사진 빼고 기본 들판으로");
-        bandBtn.setText("전장 높이: 화면 " + WallScene.BAND_NAME[Game.prefs(this).getInt("wallBand", 0)] + " (누르면 바꾸기)");
+        bandBtn.setText("전장 높이: 화면 " + WallScene.BAND_NAME[Game.prefs(this).getInt("wallBand", 1)] + " (누르면 바꾸기)");
         pixelBtn.setText(s.pixel ? "도트 그래픽: 켜짐 (누르면 원래 그림)" : "도트 그래픽: 꺼짐 (누르면 도트로)");
         Ui.pixel = s.pixel;
         if (pixel == null || pixel != s.pixel) { pixel = s.pixel; redraw(root); }
