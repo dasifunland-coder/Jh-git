@@ -166,7 +166,6 @@ final class WallScene {
         s.update(dt);
         s.touch(System.currentTimeMillis());
         roam((float) dt);
-        brawl((float) dt);
         layout();
     }
 
@@ -221,23 +220,6 @@ final class WallScene {
         } else {
             spX += dx / dist * step; spY += dy / dist * step;
         }
-    }
-
-    private float bwX = -1, bwY;
-    private double bwAt;
-
-    /** 싸우는 동안에도 한자리에 박혀 있지 않고, 싸움판 전체가 화면 안을 천천히 옮겨 다닌다 (초당 약 20dp) */
-    private void brawl(float dt) {
-        if (s.travel || s.mons.isEmpty() || s.duel != null || s.dead) { bwX = -1; return; }
-        float cx = camX();
-        if (bwX < 0 || anim - bwAt > 6 || Math.hypot(bwX - spX, bwY - spY) < 4 * d) {
-            bwX = cx + w * (0.25f + rnd.nextFloat() * 0.5f);
-            bwY = lo() + rnd.nextFloat() * (hi() - lo());
-            bwAt = anim;
-        }
-        float dx = bwX - spX, dy = bwY - spY, dist = (float) Math.hypot(dx, dy), step = 20 * d * dt;
-        if (dist > step) { spX += dx / dist * step; spY += dy / dist * step; }
-        clampSpot();
     }
 
     // ---------- 터치 ----------
