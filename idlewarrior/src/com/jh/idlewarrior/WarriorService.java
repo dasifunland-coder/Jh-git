@@ -615,19 +615,6 @@ public class WarriorService extends Service implements MenuPanel.Host {
     public void act(int id) {
         String m;
         switch (id) {
-            case MenuPanel.FEED: m = s.feed(); break;
-            case MenuPanel.CHEER: m = s.cheer(); break;
-            case MenuPanel.UP_ATK: m = s.upgrade(0); break;
-            case MenuPanel.UP_HP: m = s.upgrade(1); break;
-            case MenuPanel.UP_CRIT: m = s.upgrade(2); break;
-            case MenuPanel.UP_SPD: m = s.upgrade(3); break;
-            case MenuPanel.UP_CDMG: m = s.upgrade(4); break;
-            case MenuPanel.UP_GOLD: m = s.upgrade(5); break;
-            case MenuPanel.UP_REGEN: m = s.upgrade(6); break;
-            case MenuPanel.BUYN:
-                s.buyN = s.buyN == 1 ? 10 : s.buyN == 10 ? 100 : s.buyN == 100 ? 0 : 1;
-                m = "훈련을 한 번에 " + (s.buyN == 0 ? "살 수 있는 만큼" : s.buyN + "단계씩") + " 올려요";
-                break;
             case MenuPanel.FIELD:
                 s.field = !s.field;
                 m = s.field ? "몬스터가 아이콘에서 튀어나오고, 전사가 가끔 뛰쳐나가 맞붙어요" : "바탕화면 전장을 껐어요";
@@ -640,16 +627,6 @@ public class WarriorService extends Service implements MenuPanel.Host {
                     m = null;
                 } catch (RuntimeException e) { m = "설정 > 접근성에서 '떠돌이 전사 · 아이콘 연동'을 켜 주세요"; }
                 break;
-            case MenuPanel.RELIC_FIND: m = s.relicFind(); break;
-            case MenuPanel.TREE_RESET: m = s.treeReset(); break;
-            case MenuPanel.PIXEL:
-                s.pixel = !s.pixel;
-                m = s.pixel ? "도트 그래픽을 켰어요" : "원래 그림으로 돌아왔어요";
-                break;
-            case MenuPanel.PHONE:
-                s.phoneSky = !s.phoneSky;
-                m = s.phoneSky ? "폰 상태가 날씨가 돼요: 배터리가 적으면 밤, 충전 중엔 모닥불 휴식" : "폰 상태 날씨를 껐어요";
-                break;
             case MenuPanel.NOTI:
                 if (!NotiScout.available(this)) { m = "알림 상자는 아이콘 연동판에서만 쓸 수 있어요"; break; }
                 if (NotiScout.on) { s.notiOn = !s.notiOn; m = s.notiOn ? "알림이 오면 보물 상자가 떨어져요" : "알림 상자를 껐어요"; break; }
@@ -658,11 +635,6 @@ public class WarriorService extends Service implements MenuPanel.Host {
                     close();
                     m = null;
                 } catch (RuntimeException e) { m = "설정 > 알림 > 기기 및 앱 알림에서 '떠돌이 전사'를 허용해 주세요"; }
-                break;
-            case MenuPanel.EVT:
-                s.eventsOn = !s.eventsOn;
-                if (!s.eventsOn) s.ev = null;
-                m = s.eventsOn ? "깜짝 이벤트가 가끔 나타나요. 톡 건드리면 보상!" : "깜짝 이벤트를 껐어요";
                 break;
             case MenuPanel.SOUND:
                 s.sound = !s.sound;
@@ -685,12 +657,8 @@ public class WarriorService extends Service implements MenuPanel.Host {
                 }
                 break;
             default:
-                if (id >= MenuPanel.ENH0 && id < MenuPanel.ENH0 + 3) m = s.enhance(id - MenuPanel.ENH0);
-                else if (id >= MenuPanel.ALLY0 && id < MenuPanel.ALLY0 + 3) m = s.allyUp(id - MenuPanel.ALLY0);
-                else if (id >= MenuPanel.JOB0 && id < MenuPanel.JOB0 + 4) m = s.setJob(id - MenuPanel.JOB0);
-                else if (id >= MenuPanel.RELIC0 && id < MenuPanel.RELIC0 + GameState.RELIC.length) m = s.relicUp(id - MenuPanel.RELIC0);
-                else if (id >= MenuPanel.TREE0 && id < MenuPanel.TREE0 + GameState.NODE.length) m = s.treeUp(id - MenuPanel.TREE0);
-                else return;
+                m = MenuActs.common(s, id);
+                if (m == MenuActs.NONE) return;
         }
         // 누르고 있어서 반복되는 훈련은 처음 한 번만 진동한다
         if (!menu.repeating()) Game.vibrate(this, 20);

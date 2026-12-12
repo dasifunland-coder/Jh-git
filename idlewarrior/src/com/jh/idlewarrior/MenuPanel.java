@@ -256,6 +256,9 @@ public class MenuPanel extends LinearLayout {
         scoutBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
         if (!IconScout.available(c)) scoutBtn.setVisibility(GONE);
         page[2].addView(rfd, top(6));
+        // 배경화면판: 늘 바탕화면 전체가 전장이고 소리·알림 연동이 없다
+        boolean wall = WarriorWall.available(c);
+        if (wall) rfd.setVisibility(GONE);
         LinearLayout rph = row();
         TextView phl = label(12, Ui.MUTED, true);
         phl.setText("폰 상태 날씨 · 알림 상자");
@@ -265,6 +268,7 @@ public class MenuPanel extends LinearLayout {
         notiBtn = button(rph, NOTI, Ui.BTN);
         notiBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
         page[2].addView(rph, top(6));
+        if (wall) { notiBtn.setVisibility(GONE); soundBtn.setVisibility(GONE); }
         deskInfo = label(11, Ui.MUTED, false);
         page[2].addView(deskInfo, top(4));
 
@@ -412,10 +416,12 @@ public class MenuPanel extends LinearLayout {
         notiBtn.setAlpha(na && NotiScout.on && s.notiOn ? 1f : 0.55f);
         GameState.Dun top = s.topDun();
         int sky = s.sky();
-        deskInfo.setText("영토 " + s.territory() + "곳 (방치 수익 +" + Math.round((s.terrMult() - 1) * 100) + "%) · 아이콘 던전 " + s.dungeonCount() + "곳"
-                + (top != null ? "\n가장 큰 던전: " + GameState.THEME_DUN[top.theme] + " Lv." + GameState.dunLv(top) : "")
+        boolean wallBuild = WarriorWall.available(getContext());
+        deskInfo.setText((wallBuild ? "배경화면판: 몬스터는 보랏빛 균열에서 나와요. 빈 곳을 톡 치면 베기!"
+                : "영토 " + s.territory() + "곳 (방치 수익 +" + Math.round((s.terrMult() - 1) * 100) + "%) · 아이콘 던전 " + s.dungeonCount() + "곳")
+                + (top != null && !wallBuild ? "\n가장 큰 던전: " + GameState.THEME_DUN[top.theme] + " Lv." + GameState.dunLv(top) : "")
                 + (s.phoneSky ? "\n지금 날씨: " + (s.resting() ? "모닥불 휴식 (충전 중)" : sky == GameState.SKY_NIGHT ? (s.lowBattery() ? "밤 (배터리 " + s.battery + "%)" : "밤") : sky == GameState.SKY_DUSK ? "저녁" : sky == GameState.SKY_DAWN ? "새벽" : "낮") : "")
-                + (IconScout.available(getContext()) ? "" : "\n기본판은 아이콘 자리를 어림해 던전을 만들어요. 연동판은 앱 종류별 던전과 앱 연 횟수로 던전이 자라요"));
+                + (IconScout.available(getContext()) || WarriorWall.available(getContext()) ? "" : "\n기본판은 아이콘 자리를 어림해 던전을 만들어요. 연동판은 앱 종류별 던전과 앱 연 횟수로 던전이 자라요"));
         pixBtn.setText(s.pixel ? "도트 켬" : "도트 끔");
         pixBtn.setAlpha(s.pixel ? 1f : 0.55f);
         evtBtn.setText(s.eventsOn ? "깜짝 이벤트 켬" : "깜짝 이벤트 끔");

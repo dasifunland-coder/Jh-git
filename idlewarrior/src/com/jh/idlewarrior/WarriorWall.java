@@ -1,0 +1,224 @@
+package com.jh.idlewarrior;
+
+import android.app.WallpaperManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageManager;
+import android.graphics.Canvas;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.service.wallpaper.WallpaperService;
+import android.view.SurfaceHolder;
+
+/**
+ * 라이브 배경화면판: 게임 자체가 움직이는 배경화면이 된다. 다른 앱 위에 그리는 권한·접근성 권한이 필요 없다.
+ * 아이콘 뒤에 그려지고, 홈 화면이 가려지면 안드로이드가 보이지 않음을 알려 주므로 그때는 멈추고 저장한다(방치 보상은 다시 보일 때 계산).
+ * 빈 곳을 톡 치면 공격·깜짝 이벤트 받기·전사 부르기, 위쪽 상태 막대를 치면 메뉴가 열린다.
+ * 매니페스트는 wall/AndroidManifest.xml (gradle assembleWall) 에만 있다.
+ */
+public class WarriorWall extends WallpaperService {
+    /** 지금 게임을 진행시키는 화면 (미리보기와 실제 배경화면이 겹칠 때 두 번 진행하지 않게) */
+    private static Engine active;
+
+    public static boolean available(Context c) {
+        try {
+            c.getPackageManager().getServiceInfo(new ComponentName(c, WarriorWall.class), 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
+    /** 지금 이 앱이 배경화면으로 설정돼 있는지 */
+    public static boolean isSet(Context c) {
+        try {
+            android.app.WallpaperInfo wi = WallpaperManager.getInstance(c).getWallpaperInfo();
+            return wi != null && c.getPackageName().equals(wi.getPackageName());
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** 배경화면 고르기 화면을 이 앱으로 바로 연다 (안 되면 배경화면 목록) */
+    public static void pick(Context c) {
+        Intent i = new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
+                .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, new ComponentName(c, WarriorWall.class))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            c.startActivity(i);
+        } catch (RuntimeException e) {
+            c.startActivity(new Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        }
+    }
+
+    /** 사진을 바꿨을 때 지금 그리고 있는 화면에 알린다 */
+    static volatile int photoGen;
+
+    @Override
+    public Engine onCreateEngine() {
+        return new WallEngine();
+    }
+
+    private final class WallEngine extends Engine {
+        private final Handler h = new Handler(Looper.getMainLooper());
+        private WallScene scene;
+        private GameState s;
+        private boolean visible, running;
+        private long lastFrame, lastSave, phoneAt;
+        private int seenGen;
+        private final Runnable loop = new Runnable() {
+            @Override public void run() {
+                if (!running) return;
+                frame();
+                // 움직이는 게 없으면 느긋하게, 배터리가 적으면 더 느긋하게 그린다
+                boolean lively = scene.lively();
+                h.postDelayed(this, !lively ? 120 : s.lowBattery() ? 70 : 50);
+            }
+        };
+
+        @Override
+        public void onCreate(SurfaceHolder holder) {
+            super.onCreate(holder);
+            s = Game.state(WarriorWall.this);
+            scene = new WallScene(WarriorWall.this, s);
+            setTouchEventsEnabled(false);   // 톡은 런처가 onCommand로 알려 준다 (끌기·넘기기는 런처 몫)
+            setOffsetNotificationsEnabled(true);
+            Game.channels(WarriorWall.this);
+            Game.schedule(WarriorWall.this);
+        }
+
+        @Override
+        public void onSurfaceChanged(SurfaceHolder holder, int format, int width, int height) {
+            super.onSurfaceChanged(holder, format, width, height);
+            scene.size(width, height);
+            scene.layout();
+            draw();
+        }
+
+        @Override
+        public void onOffsetsChanged(float xOffset, float yOffset, float xStep, float yStep, int xPixels, int yPixels) {
+            scene.offsets(xOffset, xStep);
+            if (visible && !running) draw();
+        }
+
+        @Override
+        public void onVisibilityChanged(boolean v) {
+            visible = v;
+            if (v) start(); else stop();
+        }
+
+        @Override
+        public void onSurfaceDestroyed(SurfaceHolder holder) {
+            stop();
+            super.onSurfaceDestroyed(holder);
+        }
+
+        @Override
+        public void onDestroy() {
+            stop();
+            if (active == this) active = null;
+            super.onDestroy();
+        }
+
+        @Override
+        public Bundle onCommand(String action, int x, int y, int z, Bundle extras, boolean resultRequested) {
+            if (WallpaperManager.COMMAND_TAP.equals(action) && running) {
+                int r = scene.tap(x, y);
+                if (r == WallScene.TAP_MENU) openMenu();
+                else if (r == WallScene.TAP_EVENT) Game.vibrate(WarriorWall.this, 30);
+                else if (r == WallScene.TAP_HIT) Game.vibrate(WarriorWall.this, 12);
+                if (r != WallScene.TAP_NONE) draw();
+            }
+            return null;
+        }
+
+        private void openMenu() {
+            try {
+                startActivity(new Intent(WarriorWall.this, WallMenuActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
+            } catch (RuntimeException ignored) { }
+        }
+
+        private void start() {
+            if (running) return;
+            active = this;
+            // 보이지 않던 동안의 방치 보상을 먼저 계산하고, 5분 넘게 떠나 있었으면 요약을 띄운다
+            Game.catchUp(WarriorWall.this);
+            s.recapMake(System.currentTimeMillis());
+            if (!s.ready) s.update(0);
+            phoneAt = 0;
+            running = true;
+            lastFrame = SystemClock.uptimeMillis();
+            h.post(loop);
+        }
+
+        private void stop() {
+            if (!running) return;
+            running = false;
+            h.removeCallbacks(loop);
+            s.fieldLive = false;
+            if (s.duel != null) s.update(0);   // 출격 중이면 곧장 돌아오게
+            s.recapMark(System.currentTimeMillis());
+            s.lastSeen = System.currentTimeMillis();
+            Game.save(WarriorWall.this);
+        }
+
+        private void frame() {
+            long now = SystemClock.uptimeMillis();
+            double dt = Math.min(0.2, (now - lastFrame) / 1000.0);
+            lastFrame = now;
+            if (seenGen != photoGen) { seenGen = photoGen; scene.photoChanged(); }
+            if (active == this) {
+                phone(now);
+                scene.step(dt);
+                int ev = s.events;
+                s.events = 0;
+                if ((ev & GameState.EV_HUNGRY) != 0) Game.notifyCare(WarriorWall.this, "전사가 배고파서 힘을 못 써요! 고기를 먹여 주세요 🍖");
+                if (now - lastSave > 10000) { lastSave = now; Game.save(WarriorWall.this); }
+            } else scene.layout();
+            draw();
+        }
+
+        /** 폰 상태 날씨(배터리·충전·시각)와 화면을 켠 뒤의 요약 시작 */
+        private void phone(long now) {
+            if (now - phoneAt > 60000 || phoneAt == 0) {
+                phoneAt = now;
+                try {
+                    Intent b = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                    int lv = 100;
+                    boolean ch = false;
+                    if (b != null) {
+                        int l = b.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1), sc = b.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100);
+                        if (l >= 0 && sc > 0) lv = l * 100 / sc;
+                        int st = b.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1);
+                        ch = st == android.os.BatteryManager.BATTERY_STATUS_CHARGING || st == android.os.BatteryManager.BATTERY_STATUS_FULL;
+                    }
+                    s.setPhone(lv, ch, java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY));
+                } catch (RuntimeException ignored) { }
+            }
+            GameState.Recap r = s.recap;
+            if (r != null && r.startAt < 0) {
+                android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+                if (km == null || !km.isKeyguardLocked()) r.startAt = s.time + 0.4;
+            }
+        }
+
+        private void draw() {
+            if (scene.w == 0) return;
+            SurfaceHolder sh = getSurfaceHolder();
+            Canvas c = null;
+            try {
+                c = android.os.Build.VERSION.SDK_INT >= 26 ? sh.lockHardwareCanvas() : sh.lockCanvas();
+                if (c != null) scene.draw(c);
+            } catch (RuntimeException ignored) {
+            } finally {
+                if (c != null) {
+                    try { sh.unlockCanvasAndPost(c); } catch (RuntimeException ignored) { }
+                }
+            }
+        }
+    }
+}

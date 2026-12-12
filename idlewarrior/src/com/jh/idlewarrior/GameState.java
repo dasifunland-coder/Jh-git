@@ -2012,4 +2012,32 @@ public class GameState {
             throw new RuntimeException(e);
         }
     }
+
+    // ---------- 배경화면판: 톡 쳐서 베기 ----------
+
+    private transient double tapAt = -9;
+    /** 톡 베기로 낸 횟수 (보여 주기·테스트용) */
+    public transient int tapHits;
+
+    /**
+     * 배경화면판에서 화면을 톡 쳤을 때: 그 자리 가까이 있는 몬스터에게 칼바람이 날아간다 (공격력의 60%, 치명타 가능).
+     * 좌표는 200x120 장면 기준. 맞힌 몬스터가 있으면 true. 너무 빨리 연타하면 0.25초에 한 번만 먹힌다.
+     */
+    public boolean tapStrike(float x, float y) {
+        if (dead || !ready || time - tapAt < 0.25 || y < GROUND - 90 || y > GROUND + 30) return false;
+        Mon best = null;
+        double bd = 34;
+        for (Mon m : mons) {
+            if (m.hp <= 0 || time < m.born) continue;
+            double dd = Math.abs(m.x - x);
+            if (dd < bd) { bd = dd; best = m; }
+        }
+        if (best == null) return false;
+        tapAt = time;
+        tapHits++;
+        boolean crit = rnd.nextDouble() < critChance();
+        fx("fx_slash", (float) best.x, GROUND - 20, 40, 0.3, false, false);
+        hit(best, atk() * 0.6 * (crit ? critMult() : 1), crit, null, 6);
+        return true;
+    }
 }

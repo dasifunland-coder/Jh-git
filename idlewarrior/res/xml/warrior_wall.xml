@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 라이브 배경화면판(WarriorWall) 설명. 배경화면 고르기 화면에 나온다 -->
+<wallpaper xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/wall_desc"
+    android:settingsActivity="com.jh.idlewarrior.MainActivity"
+    android:thumbnail="@drawable/wall_thumb" />

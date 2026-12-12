@@ -10,7 +10,7 @@ android {
         applicationId 'com.jh.idlewarrior'
         minSdk 26
         targetSdk 34
-        versionCode 12
+        versionCode 13
         versionName '2.0'
     }
 
@@ -27,6 +27,10 @@ android {
         // 아이콘 연동(접근성 서비스)이 든 APK: gradle assembleScout
         scout {
             manifest.srcFile 'scout/AndroidManifest.xml'
+        }
+        // 라이브 배경화면판(출시용, 권한 없음): gradle assembleWall
+        wall {
+            manifest.srcFile 'wall/AndroidManifest.xml'
         }
     }
 
@@ -45,6 +49,11 @@ android {
         }
         // debug와 같지만 아이콘 연동(접근성 서비스)을 넣는다. 설치할 때 Play 프로텍트를 잠시 꺼야 함
         scout {
+            initWith debug
+            signingConfig signingConfigs.shared
+        }
+        // debug와 같지만 떠 있는 창 대신 라이브 배경화면으로 돈다. 같은 패키지라 저장 데이터가 이어진다
+        wall {
             initWith debug
             signingConfig signingConfigs.shared
         }

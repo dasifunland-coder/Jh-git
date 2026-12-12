@@ -27,11 +27,16 @@ public class MainActivity extends Activity {
     private TextView dexHead, resetBtn;
     private long resetAskedAt;
     private float d;
+    // 라이브 배경화면판이면 '다른 앱 위에 표시' 대신 배경화면 설정·사진 고르기·메뉴 단추를 보여 준다
+    private boolean wall;
+    private TextView photoBtn, plainBtn;
+    private static final int PICK_PHOTO = 7;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         d = getResources().getDisplayMetrics().density;
+        wall = WarriorWall.available(this);
         Game.channels(this);
         Game.schedule(this);
 
@@ -65,6 +70,7 @@ public class MainActivity extends Activity {
         overlayBtn = button(root, Ui.BTN_GOLD);
         overlayBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
+                if (wall) { WarriorWall.pick(MainActivity.this); return; }
                 startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
             }
         });
@@ -82,8 +88,32 @@ public class MainActivity extends Activity {
         });
         toggleBtn = button(root, Ui.BTN_SKY);
         toggleBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { toggle(); }
+            @Override public void onClick(View v) {
+                if (wall) startActivity(new Intent(MainActivity.this, WallMenuActivity.class));
+                else toggle();
+            }
         });
+        if (wall) {
+            photoBtn = button(root, Ui.BTN_MOSS);
+            photoBtn.setTextSize(14);
+            photoBtn.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    try {
+                        startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), PICK_PHOTO);
+                    } catch (RuntimeException e) { status.setText("사진을 고를 앱을 찾지 못했어요"); }
+                }
+            });
+            plainBtn = button(root, Ui.BTN_MOSS);
+            plainBtn.setTextSize(13);
+            plainBtn.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    new java.io.File(getFilesDir(), WallScene.PHOTO).delete();
+                    WarriorWall.photoGen++;
+                    refresh();
+                    status.setText("기본 들판 배경으로 돌아왔어요");
+                }
+            });
+        }
 
         pixelBtn = button(root, Ui.BTN_ARCANE);
         pixelBtn.setTextSize(14);
@@ -97,7 +127,9 @@ public class MainActivity extends Activity {
             }
         });
 
-        TextView tip = text("전사는 화면 위에서 알아서 몬스터와 싸워요. 전사를 누르면 먹이기·훈련·장비 메뉴가 나오고, 끌어서 옮길 수도 있어요.\n"
+        TextView tip = text(wall ? "게임이 움직이는 배경화면이 돼요. 권한은 필요 없어요.\n"
+                + "전사는 배경화면 위에서 알아서 몬스터와 싸워요. 빈 곳을 톡 치면 가까운 몬스터를 베고, 싸움이 없을 땐 그쪽으로 달려가요. 위쪽 상태 막대를 누르면 메뉴가 열려요.\n"
+                + "홈 화면 페이지를 넘기면 전장도 옆으로 이어져요. 다른 앱을 쓰는 동안엔 멈추고, 돌아오면 그동안의 보상이 쌓여 있어요(최대 8시간)." : "전사는 화면 위에서 알아서 몬스터와 싸워요. 전사를 누르면 먹이기·훈련·장비 메뉴가 나오고, 끌어서 옮길 수도 있어요.\n"
                 + "몬스터 무리를 잡으면 보스가 나오고, 보스를 이기면 다음 스테이지로 가요. 화면을 꺼 둬도 최대 8시간치 보상이 쌓이고 스테이지도 올라가요.", 13, Ui.INK2, false);
         tip.setGravity(Gravity.CENTER);
         tip.setBackground(new Ui.Frame(Ui.PLAQUE, Ui.PARCH, dp(2)));
@@ -161,6 +193,7 @@ public class MainActivity extends Activity {
         String need = s.need();
         status.setText("Lv." + s.level + " · STAGE " + s.stage + " · " + GameState.fmt(s.gold) + "G\n"
                 + (s.hasPending() ? s.takePending() : need != null ? need : "열심히 싸우는 중이에요 ⚔️"));
+        if (wall) { wallRefresh(s); fillDex(s); return; }
         overlayBtn.setText(overlay ? "① 다른 앱 위에 표시: 허용됨 ✓" : "① 다른 앱 위에 표시 허용하기");
         overlayBtn.setAlpha(overlay ? 0.5f : 1f);
         notiBtn.setText(notiOk() ? "② 알림: 허용됨 ✓" : "② 알림 허용하기");
@@ -247,6 +280,61 @@ public class MainActivity extends Activity {
     }
 
     // ---------- 뷰 만들기 ----------
+
+    /** 배경화면판의 단추 글자 */
+    private void wallRefresh(GameState s) {
+        boolean set = WarriorWall.isSet(this);
+        overlayBtn.setText(set ? "① 배경화면: 설정됨 ✓ (다시 고르기)" : "① 배경화면으로 설정하기");
+        overlayBtn.setAlpha(set ? 0.6f : 1f);
+        notiBtn.setText(notiOk() ? "② 알림: 허용됨 ✓" : "② 알림 허용하기");
+        notiBtn.setAlpha(notiOk() ? 0.5f : 1f);
+        toggleBtn.setText("메뉴 열기 (훈련·장비·유물)");
+        boolean has = new java.io.File(getFilesDir(), WallScene.PHOTO).exists();
+        photoBtn.setText(has ? "배경 사진 바꾸기" : "배경 사진 고르기 (지금은 기본 들판)");
+        plainBtn.setVisibility(has ? View.VISIBLE : View.GONE);
+        plainBtn.setText("사진 빼고 기본 들판으로");
+        pixelBtn.setText(s.pixel ? "도트 그래픽: 켜짐 (누르면 원래 그림)" : "도트 그래픽: 꺼짐 (누르면 도트로)");
+        Ui.pixel = s.pixel;
+        if (pixel == null || pixel != s.pixel) { pixel = s.pixel; redraw(root); }
+        if (resetAskedAt == 0 || android.os.SystemClock.uptimeMillis() - resetAskedAt > 5000) resetBtn.setText("처음부터 다시 하기 (테스트용 초기화)");
+    }
+
+    @Override
+    protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code != PICK_PHOTO || result != RESULT_OK || data == null || data.getData() == null) return;
+        // 고른 사진을 앱 안에 줄여서 복사해 둔다 (원본 접근 권한이 사라져도 계속 쓰게)
+        try (java.io.InputStream in = getContentResolver().openInputStream(data.getData())) {
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+            byte[] buf = readAll(in);
+            o.inJustDecodeBounds = true;
+            android.graphics.BitmapFactory.decodeByteArray(buf, 0, buf.length, o);
+            int sample = 1;
+            while (Math.max(o.outWidth, o.outHeight) / (sample * 2) >= 2400) sample *= 2;
+            o = new android.graphics.BitmapFactory.Options();
+            o.inSampleSize = sample;
+            android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeByteArray(buf, 0, buf.length, o);
+            if (b == null) throw new java.io.IOException("not an image");
+            try (java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(getFilesDir(), WallScene.PHOTO))) {
+                b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, out);
+            }
+            b.recycle();
+            WarriorWall.photoGen++;
+            refresh();
+            status.setText("배경 사진을 바꿨어요!");
+        } catch (Exception e) {
+            refresh();
+            status.setText("사진을 읽지 못했어요");
+        }
+    }
+
+    private static byte[] readAll(java.io.InputStream in) throws java.io.IOException {
+        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+        byte[] b = new byte[16384];
+        int n;
+        while ((n = in.read(b)) > 0) bo.write(b, 0, n);
+        return bo.toByteArray();
+    }
 
     private void font(TextView t) {
         boolean bold = Boolean.TRUE.equals(t.getTag());

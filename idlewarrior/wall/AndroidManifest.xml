@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- assembleWall 로 만드는 "라이브 배경화면" APK (출시용).
+     다른 앱 위에 표시(오버레이)·포그라운드 서비스를 빼고, 게임을 움직이는 배경화면(WarriorWall)으로 띄운다. 특별한 권한이 필요 없다.
+     패키지·서명 키가 기본판·연동판과 같아서 덮어 설치하면 저장 데이터(레벨·골드 등)가 그대로 이어진다. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" tools:node="remove" />
+
+    <uses-feature android:name="android.software.live_wallpaper" android:required="true" />
+
+    <application>
+        <service android:name=".WarriorService" tools:node="remove" />
+
+        <service
+            android:name=".WarriorWall"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/warrior_wall" />
+        </service>
+
+        <activity
+            android:name=".WallMenuActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:screenOrientation="portrait"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Material.Wallpaper.NoTitleBar" />
+    </application>
+</manifest>
