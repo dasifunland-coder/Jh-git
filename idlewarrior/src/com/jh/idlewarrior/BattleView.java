@@ -107,9 +107,12 @@ public class BattleView extends View {
             float age = (float) (t - k.born);
             if (age < 0 || age > 0.8f) continue;
             float cx = k.x + k.vx * age, cy = GROUND - k.size / 2 + k.y + k.vy * age + 420 * age * age;
-            Bitmap b = sprite("m_" + k.key + "_h");
+            Bitmap b = s.pixel ? sprite("px_m_" + k.key) : null;
+            boolean pixel = b != null;
+            if (b == null) b = sprite("m_" + k.key + "_h");
             if (b == null) b = sprite("m_" + k.key);
             if (b == null) continue;
+            bmp.setFilterBitmap(!pixel);
             c.save();
             c.rotate(k.side * age * 900, cx, cy);
             c.scale(k.side < 0 ? -1 : 1, 1, cx, cy);
@@ -117,6 +120,7 @@ public class BattleView extends View {
             bmp.setColorFilter(k.golden ? GOLD : null);
             bmp.setAlpha((int) (255 * Math.min(1, (0.8f - age) * 4)));
             c.drawBitmap(b, null, r, bmp);
+            bmp.setFilterBitmap(true);
             bmp.setAlpha(255);
             bmp.setColorFilter(null);
             c.restore();
@@ -294,7 +298,46 @@ public class BattleView extends View {
 
     // ---------- 전사 ----------
 
+    static final float PX = 0.95f;   // 도트 한 칸의 크기 (200x120 좌표 기준)
+    private final java.util.HashMap<String, Integer> frameN = new java.util.HashMap<>();
+
+    /** base_0, base_1 … 로 이어지는 프레임 그림의 수. */
+    private int frames(String base) {
+        Integer n = frameN.get(base);
+        if (n == null) {
+            int k = 0;
+            while (getResources().getIdentifier(base + "_" + k, "drawable", getContext().getPackageName()) != 0) k++;
+            frameN.put(base, n = k);
+        }
+        return n;
+    }
+
+    /** 도트 전사: 몸·무기를 따로 돌리는 대신 프레임을 넘겨 가며 그린다. */
+    private void pixelWarrior(Canvas c, GameState s, double t) {
+        float a = s.dead ? 9 : (float) ((t - s.atkAnim) / 0.3);
+        int na = frames("px_w_atk"), nw = frames("px_w_walk");
+        Bitmap b = null;
+        if (a >= 0 && a < 1 && na > 0) b = sprite("px_w_atk_" + Math.min(na - 1, (int) (a * na)));
+        else if (s.travel && !s.dead && nw > 0) b = sprite("px_w_walk_" + (int) (t * 10) % nw);
+        if (b == null) b = sprite("px_w_idle");
+        float hurtK = s.dead ? 0 : pulse(t - s.hurtAnim, 0.2f);
+        float br = s.dead || s.travel || (a >= 0 && a < 1) ? 0 : (float) Math.sin(t * 3.2) * 0.02f;
+        c.save();
+        if (s.dead) c.rotate(-80, WX, GROUND - 11);
+        else c.rotate(-hurtK * 8, WX, GROUND);
+        c.scale(1 - br, 1 + br, WX, GROUND + 2);
+        float w = b.getWidth() * PX, h = b.getHeight() * PX;
+        r.set(WX - w / 2, GROUND + 2 - h, WX + w / 2, GROUND + 2);
+        bmp.setFilterBitmap(false);
+        bmp.setColorFilter(hurtK > 0.3f ? HURT : null);
+        c.drawBitmap(b, null, r, bmp);
+        bmp.setFilterBitmap(true);
+        bmp.setColorFilter(null);
+        c.restore();
+    }
+
     private void warrior(Canvas c, GameState s, double t) {
+        if (s.pixel && "w".equals(s.look()) && sprite("px_w_idle") != null) { pixelWarrior(c, s, t); return; }
         // 그림은 100x100 좌표계로 그려져 있고, 발이 y=92, 몸 중심이 x=45, 검 손잡이가 (64,66)이다
         final float k = 0.62f;
         float left = WX - 45 * k, top = GROUND + 2 - 92 * k;
@@ -416,6 +459,15 @@ public class BattleView extends View {
         Bitmap b = hitK > 0 ? sprite("m_" + m.key + "_h") : atkK > 0 ? sprite("m_" + m.key + "_a") : null;
         if (b == null) b = sprite("m_" + m.key);
         float x = (float) m.x, size = m.boss ? 78 : m.golden ? 48 : 40;
+        // 도트 그림이 있는 몬스터는 그것으로 바꾸고, 공격은 프레임을 넘겨 가며 보여 준다
+        Bitmap pb = s.pixel ? sprite("px_m_" + m.key) : null;
+        boolean pixel = pb != null;
+        if (pixel) {
+            int n = frames("px_m_" + m.key + "_a");
+            float pa = (float) ((t - m.atkAt + 0.1) / 0.42);
+            b = n > 0 && pa >= 0 && pa < 1 ? sprite("px_m_" + m.key + "_a_" + Math.min(n - 1, (int) (pa * n))) : pb;
+            size = pb.getWidth() * PX * (m.golden ? 1.2f : 1);
+        }
         float in = (float) Math.min(1, (t - m.born) / 0.45);   // 등장 진행도
         // 때릴 때는 살짝 물러났다가 덮친다
         float aa = (float) ((t - m.atkAt) / 0.32);
@@ -431,7 +483,7 @@ public class BattleView extends View {
                 + Math.max(0, strike(aa)) * 0.1f;
         float drop = m.entry == 1 ? (1 - in * in) * -90 : 0;
         float rise = m.entry == 2 ? in : 1;
-        float size0 = m.boss ? 78 : m.golden ? 48 : 40;
+        float size0 = size;
         if (rise > 0.3f) shadow(c, x + bite, GROUND + 2 + m.lane * 4, size0 * 0.36f, 1 - Math.min(0.7f, (hop * 4 - drop) / 60f));
         c.save();
         c.translate(bite + hit * 3 * m.side, drop + m.lane * 4);
@@ -451,7 +503,9 @@ public class BattleView extends View {
         boolean charging = m.chargeAt >= 0 && Math.sin((t - m.chargeAt) * 30) > 0;
         bmp.setColorFilter(hit > 0.25f ? FLASH : charging ? CHARGE : m.rage ? RAGE : m.golden ? GOLD : null);
         if (t < m.stunUntil) bmp.setColorFilter(STUN);
+        bmp.setFilterBitmap(!pixel);
         if (b != null) c.drawBitmap(b, null, r, bmp);
+        bmp.setFilterBitmap(true);
         bmp.setColorFilter(null);
         c.restore();
         float top = GROUND + 3 - size + bob;

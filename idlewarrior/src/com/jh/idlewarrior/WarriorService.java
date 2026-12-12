@@ -362,6 +362,10 @@ public class WarriorService extends Service implements MenuPanel.Host {
                 s.buyN = s.buyN == 1 ? 10 : s.buyN == 10 ? 100 : s.buyN == 100 ? 0 : 1;
                 m = "훈련을 한 번에 " + (s.buyN == 0 ? "살 수 있는 만큼" : s.buyN + "단계씩") + " 올려요";
                 break;
+            case MenuPanel.PIXEL:
+                s.pixel = !s.pixel;
+                m = s.pixel ? "도트 그래픽 시범을 켰어요 (전사 기본 모습·햇살 초원)" : "원래 그림으로 돌아왔어요";
+                break;
             case MenuPanel.EVT:
                 s.eventsOn = !s.eventsOn;
                 if (!s.eventsOn) s.ev = null;

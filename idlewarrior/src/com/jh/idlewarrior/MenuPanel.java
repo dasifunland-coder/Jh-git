@@ -20,7 +20,7 @@ public class MenuPanel extends LinearLayout {
         void close();
     }
 
-    public static final int FEED = 0, CHEER = 1, UP_ATK = 2, UP_HP = 3, UP_CRIT = 4, REBIRTH = 5, UP_SPD = 6, ROAM = 7, SOUND = 8, EVT = 9, UP_CDMG = 30, UP_GOLD = 31, UP_REGEN = 32, BUYN = 33, ENH0 = 40, JOB0 = 10, ALLY0 = 20;
+    public static final int FEED = 0, CHEER = 1, UP_ATK = 2, UP_HP = 3, UP_CRIT = 4, REBIRTH = 5, UP_SPD = 6, ROAM = 7, SOUND = 8, EVT = 9, PIXEL = 34, UP_CDMG = 30, UP_GOLD = 31, UP_REGEN = 32, BUYN = 33, ENH0 = 40, JOB0 = 10, ALLY0 = 20;
 
     private final Host host;
     private final float d;
@@ -33,7 +33,7 @@ public class MenuPanel extends LinearLayout {
     private static final int[] UP_ID = {UP_ATK, UP_HP, UP_CRIT, UP_SPD, UP_CDMG, UP_GOLD, UP_REGEN};
     private TextView buyBtn, upInfo;
     private int lastUp;
-    private TextView jobInfo, allyInfo, soundBtn, evtBtn, goal, achHead, achList;
+    private TextView jobInfo, allyInfo, soundBtn, evtBtn, pixBtn, goal, achHead, achList;
     private final TextView[] quest = new TextView[3];
     private final TextView[] skillLabel = new TextView[GameState.SKILL.length];
 
@@ -220,6 +220,13 @@ public class MenuPanel extends LinearLayout {
         evtBtn = button(rsnd, EVT, 0xFFFFF0C2);
         evtBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
         page[2].addView(rsnd, top(6));
+        LinearLayout rpx = row();
+        TextView pl = label(12, 0xFF8A8399, true);
+        pl.setText("도트 그래픽 시범 (전사 기본 모습과 햇살 초원만)");
+        rpx.addView(pl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 2.2f));
+        pixBtn = button(rpx, PIXEL, 0xFFE3E0FF);
+        pixBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
+        page[2].addView(rpx, top(6));
 
         pg = page[3];
         pg.addView(section("오늘의 의뢰 (셋 다 끝내면 영혼석 +1 · 자정에 새로 받아요)"), top(2));
@@ -285,6 +292,8 @@ public class MenuPanel extends LinearLayout {
         }
         feedBtn.setAlpha(s.gold >= s.feedCost() ? 1f : 0.45f);
         goal.setText("다음 목표 · " + s.nextGoal());
+        pixBtn.setText(s.pixel ? "도트 켬" : "도트 끔");
+        pixBtn.setAlpha(s.pixel ? 1f : 0.55f);
         evtBtn.setText(s.eventsOn ? "깜짝 이벤트 켬" : "깜짝 이벤트 끔");
         evtBtn.setAlpha(s.eventsOn ? 1f : 0.55f);
         soundBtn.setText(s.sound ? "효과음 켬" : "효과음 끔");
