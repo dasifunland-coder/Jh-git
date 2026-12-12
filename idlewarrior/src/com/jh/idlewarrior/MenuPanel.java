@@ -214,7 +214,7 @@ public class MenuPanel extends LinearLayout {
         page[2].addView(rsnd, top(6));
         LinearLayout rpx = row();
         TextView pl = label(12, 0xFF8A8399, true);
-        pl.setText("도트 그래픽 (전투 화면과 메뉴)");
+        pl.setText("도트 그래픽 (전투 화면·메뉴·글자)");
         rpx.addView(pl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 2.2f));
         pixBtn = button(rpx, PIXEL, 0xFFE3E0FF);
         pixBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
@@ -479,7 +479,11 @@ public class MenuPanel extends LinearLayout {
         @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
     }
 
-    private static void redraw(View v) {
+    private void redraw(View v) {
+        if (v instanceof TextView) {
+            boolean bold = Boolean.TRUE.equals(v.getTag());
+            ((TextView) v).setTypeface(pixel ? Game.pixelFont(getContext(), bold) : bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        }
         v.invalidate();
         v.invalidateOutline();
         if (v instanceof android.view.ViewGroup) {
@@ -505,6 +509,7 @@ public class MenuPanel extends LinearLayout {
         TextView t = new TextView(getContext());
         t.setTextSize(sp);
         t.setTextColor(color);
+        t.setTag(bold);   // 도트 글꼴과 기본 글꼴을 오갈 때 굵기를 기억해 둔다
         if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
         return t;
     }

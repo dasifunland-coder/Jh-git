@@ -13,6 +13,24 @@ import android.os.Vibrator;
 
 /** 상태 저장, 방치 보상 계산, 알림, 진동을 한곳에서 처리한다. */
 public final class Game {
+    private static android.graphics.Typeface[] pixelFont;
+
+    /** 도트 글꼴 (갈무리11, OFL). 불러오지 못하면 기본 글꼴을 돌려준다. */
+    public static android.graphics.Typeface pixelFont(Context c, boolean bold) {
+        if (pixelFont == null) {
+            pixelFont = new android.graphics.Typeface[2];
+            for (int i = 0; i < 2; i++) {
+                try {
+                    int id = c.getResources().getIdentifier(i == 0 ? "galmuri11" : "galmuri11_bold", "font", c.getPackageName());
+                    pixelFont[i] = c.getResources().getFont(id);
+                } catch (RuntimeException e) {
+                    pixelFont[i] = i == 0 ? android.graphics.Typeface.DEFAULT : android.graphics.Typeface.DEFAULT_BOLD;
+                }
+            }
+        }
+        return pixelFont[bold ? 1 : 0];
+    }
+
     static final String CH_CARE = "care", CH_SERVICE = "service";
     static final int NOTI_CARE = 2, NOTI_SERVICE = 1;
     private static GameState state;

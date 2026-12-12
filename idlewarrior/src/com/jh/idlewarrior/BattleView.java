@@ -60,6 +60,7 @@ public class BattleView extends View {
 
     private void draw(Canvas c, GameState s) {
         double t = s.time;
+        text.setTypeface(s.pixel ? Game.pixelFont(getContext(), true) : Typeface.DEFAULT_BOLD);
         // 치명타나 기술이 꽂히면 화면이 잠깐 흔들린다
         float sh = pulse(t - s.shakeAt, 0.22f);
         c.save();
