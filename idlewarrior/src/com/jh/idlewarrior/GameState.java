@@ -592,6 +592,9 @@ public class GameState {
         int swings;
         double tAtk;
         public boolean moving;   // 걸어오는 중 (그릴 때 통통 뛰게 한다)
+        /** 나온 아이콘 던전(없으면 null), 던전 테마 몬스터인지, 밤에 섞여 나왔는지, 알림 습격대인지 */
+        public Dun dun;
+        public boolean themed, night, raid;
     }
 
     /** 잠깐 떴다 사라지는 이펙트 그림. */
@@ -620,6 +623,7 @@ public class GameState {
     public void endTravel() {
         travel = false; travelWanted = false;
         lastTravel = time;
+        dunShown = null;
         spawnT = 0.2;
     }
 
@@ -657,6 +661,9 @@ public class GameState {
         m.entry = boss ? 0 : rnd.nextInt(3);
         m.x = m.entry == 0 ? WX + m.side * (124 + rnd.nextInt(20)) : WX + m.side * (40 + rnd.nextInt(56));
         m.born = time;
+        if (!boss && !m.golden && sky() == SKY_NIGHT && rnd.nextDouble() < 0.3) { m.key = NIGHT_MON[rnd.nextInt(NIGHT_MON.length)]; m.night = true; }
+        boolean raid = !boss && raidN > 0;
+        if (raid) { raidN--; m.raid = true; }
         if (fieldLive) {
             // 화면 어딘가(아이콘 자리나 가장자리)에서 튀어나와 달려온 뒤에 전투에 낀다
             m.lead = boss ? 1.5 : 0.8 + rnd.nextDouble() * 0.5;
@@ -664,9 +671,13 @@ public class GameState {
             m.entry = 0;
             m.x = WX + m.side * (124 + rnd.nextInt(20));
             float[] p = fieldPts;
-            if (p != null && p.length >= 2 && rnd.nextDouble() < 0.75) {
-                int i = rnd.nextInt(p.length / 2);
+            if (raid) {
+                // 알림 습격대는 상단바(화면 맨 위)에서 뛰어내린다
+                m.fromX = 0.1f + rnd.nextFloat() * 0.8f; m.fromY = 0.01f;
+            } else if (p != null && p.length >= 2 && rnd.nextDouble() < 0.75) {
+                int i = pickIcon(p.length / 2);
                 m.fromX = p[i * 2]; m.fromY = p[i * 2 + 1]; m.fromIcon = true;
+                dunSpawn(m, i);
                 // 창이 비어 있으면 가끔 전사가 직접 그 아이콘까지 뛰쳐나가 맞붙는다
                 if (!boss && duel == null && mons.isEmpty() && !dead && !travelWanted && time >= nextDuel) {
                     duel = m; duelAt = time; duelHits = 0; duelDied = -99; duelDmg = null;
@@ -740,7 +751,12 @@ public class GameState {
         if (time - comboAt > 2.5) combo = 0;
         if (regenUp > 0 || node(4) > 0) hp = Math.min(maxHp(), hp + maxHp() * (0.0005 * regenUp + 0.001 * node(4)) * dt);
 
+        // 충전 중에는 모닥불 곁에서 쉬며 싸우지 않는 동안 빠르게 회복한다
+        if (resting() && target == null) hp = Math.min(maxHp(), hp + maxHp() * 0.04 * dt);
         tickEvent(dt);
+        tickDesk(dt);
+        tickChests();
+        tickRecap();
         if (boss && hasBoss() && time >= bossUntil) {
             // 제한 시간 안에 못 잡으면 보스가 물러난다. 사냥하며 힘을 길러 다시 도전한다.
             for (Mon o : new ArrayList<>(mons)) fx("fx_poof", (float) o.x, GROUND - 24, o.boss ? 70 : 40, 0.4, false, false);
@@ -808,6 +824,7 @@ public class GameState {
                     pop("한 걸음 물러나 수련!", 0xFF7CE0FF, WX, true);
                 }
                 events |= EV_DOWN;
+                if (fieldLive && rnd.nextBoolean()) crackFlag("쓰러진 틈에 영토가 습격당했다!");
                 pop("쓰러졌다…", 0xFFFF6B6B, WX, true);
                 say(Lines.DEFEATED);
                 return;
@@ -1064,7 +1081,10 @@ public class GameState {
         if (m.minion) { gold += goldAt(stage) * swarmScale(); return; }
         double mm = moodMult() * (feverOn() ? 2 : 1) * (time < buffGoldUntil ? 3 : 1);
         double sw = m.boss ? 1 : swarmScale();
-        double g = goldAt(stage) * (m.zoneBoss && boss ? 40 : m.boss ? 10 : m.golden ? 12 : 1) * sw * mm * soulMult() * goldMult(), e = expAt(stage) * (m.boss ? 8 : 1) * sw * moodMult();
+        double dm = m.dun != null ? 1 + 0.05 * (dunLv(m.dun) - 1) : 1;
+        double g = goldAt(stage) * (m.zoneBoss && boss ? 40 : m.boss ? 10 : m.golden ? 12 : 1) * sw * mm * soulMult() * goldMult() * dm * (m.raid ? 3 : 1),
+                e = expAt(stage) * (m.boss ? 8 : 1) * sw * moodMult() * dm * skyExp(m);
+        dunKill(m);
         gold += g;
         if (m.boss || m.golden || mons.size() < 6 || rnd.nextInt(3) == 0) pop("+" + fmt(g) + "G", 0xFFFFD34D, (float) m.x, m.golden);
         gainExp(e);
@@ -1211,7 +1231,7 @@ public class GameState {
                 ee = expAt(stage) * (swarmScale(stage) * need + 8);
                 stage++; stageUps++;
             }
-            g += ge * mm * soulMult() * goldMult() * (1 + 0.1 * relic(8)); e += ee * mm;
+            g += ge * mm * soulMult() * goldMult() * (1 + 0.1 * relic(8)) * terrMult(); e += ee * mm;
             gainExp(ee * mm);
         }
         if (n <= 0) return;
@@ -1566,7 +1586,341 @@ public class GameState {
         }
     }
 
+    // ---------- 바탕화면 특화: 아이콘 던전·영토·폰 날씨·알림 상자·잠깐 요약 ----------
+
+    /** 아이콘 던전의 테마. 앱 이름을 쓰지 않고 쓰임새(범주)로만 나눈다. */
+    public static final String[] THEME = {"수다", "사진", "영상", "음악", "놀이", "길찾기", "소식", "업무"};
+    public static final String[] THEME_DUN = {"수다쟁이 박쥐 굴", "눈알 괴물 둥지", "밤샘 유령 저택", "노래새 둥지", "뽑기 미믹 창고", "길잃은 두더지 굴", "소문 까마귀 탑", "야근 갑옷 성"};
+    public static final String[] THEME_MON = {"mine_bat", "eyeball_monster", "ghost", "thunder_bird", "mimic_chest", "mole", "crow", "living_armor"};
+    public static final int[] THEME_COLOR = {0xFFFFC21F, 0xFF4FC3F7, 0xFFB388FF, 0xFFFF80AB, 0xFF69F0AE, 0xFFFFAB40, 0xFF90A4AE, 0xFFEF5350};
+    /** 밤에 섞여 나오는 몬스터 */
+    static final String[] NIGHT_MON = {"ghost", "wraith", "mine_bat", "crow", "eyeball_monster"};
+    /** 깃발을 꽂는 데 필요한 처치 수, 금 간 영토를 되찾는 데 필요한 처치 수, 되찾을 시간(초, 바탕화면이 보이는 동안만 흐른다) */
+    public static final int FLAG_KILLS = 12, RETAKE_KILLS = 5, TERR_MAX = 20;
+    public static final double RAID_SEC = 600;
+
+    /** 아이콘 하나에 딸린 던전. st: 0 깃발 없음, 1 깃발(영토), 2 금 감(습격당함) */
+    public static class Dun {
+        public String id;
+        public int theme, kills, opens, cp, st, retake;
+        public transient double raidLeft = RAID_SEC, flagAt = -9;
+    }
+
+    /** 저장: id,테마,처치,앱 연 횟수,깃발 진행,상태,되찾기;... */
+    public String dungeons = "";
+    private transient java.util.LinkedHashMap<String, Dun> dunA;
+    /** 바탕화면 전장의 아이콘 자리(fieldPts)마다 던전 id와 테마 힌트(-1이면 id로 정한다). 서비스가 채운다. */
+    public transient String[] fieldIds;
+    public transient int[] fieldHint;
+    private transient boolean dunDirty;
+    private transient double raidT = 240, dunSaveT;
+    private transient String dunShown;
+
+    private java.util.LinkedHashMap<String, Dun> dunMap() {
+        if (dunA == null) {
+            dunA = new java.util.LinkedHashMap<>();
+            if (dungeons != null && !dungeons.isEmpty()) for (String e : dungeons.split(";")) {
+                String[] f = e.split(",");
+                if (f.length < 6) continue;
+                try {
+                    Dun d = new Dun();
+                    d.id = f[0]; d.theme = Integer.parseInt(f[1]) & 7; d.kills = Integer.parseInt(f[2]); d.opens = Integer.parseInt(f[3]);
+                    d.cp = Integer.parseInt(f[4]); d.st = Integer.parseInt(f[5]); d.retake = f.length > 6 ? Integer.parseInt(f[6]) : 0;
+                    dunA.put(d.id, d);
+                } catch (NumberFormatException ignored) { }
+            }
+        }
+        return dunA;
+    }
+
+    private void dunSave() {
+        java.util.LinkedHashMap<String, Dun> m = dunMap();
+        // 너무 많아지면 가장 덜 싸운 던전부터 잊는다 (깃발이 있는 곳은 남긴다)
+        while (m.size() > 60) {
+            Dun low = null;
+            for (Dun d : m.values()) if (d.st == 0 && (low == null || d.kills + d.opens * 4 < low.kills + low.opens * 4)) low = d;
+            if (low == null) break;
+            m.remove(low.id);
+        }
+        StringBuilder b = new StringBuilder();
+        for (Dun d : m.values()) {
+            if (b.length() > 0) b.append(';');
+            b.append(d.id).append(',').append(d.theme).append(',').append(d.kills).append(',').append(d.opens).append(',')
+                    .append(d.cp).append(',').append(d.st).append(',').append(d.retake);
+        }
+        dungeons = b.toString();
+        dunDirty = false;
+    }
+
+    static String cleanId(String id) { return id.replace(',', '_').replace(';', '_'); }
+
+    /** id로 정하는 테마 (범주를 모를 때). 같은 아이콘은 늘 같은 테마다. */
+    static int themeOf(String id) { int h = id.hashCode(); h ^= h >>> 16; return (h & 0x7FFFFFFF) % THEME.length; }
+
+    public Dun dun(String id, int hint) {
+        id = cleanId(id);
+        Dun d = dunMap().get(id);
+        if (d == null) {
+            d = new Dun();
+            d.id = id;
+            d.theme = hint >= 0 ? hint % THEME.length : themeOf(id);
+            dunMap().put(id, d);
+            dunDirty = true;
+        } else if (hint >= 0 && d.theme != hint % THEME.length && d.kills == 0) { d.theme = hint % THEME.length; dunDirty = true; }
+        return d;
+    }
+
+    /** 이미 있는 던전만 찾는다 (그릴 때 쓴다). */
+    public Dun dunIf(String id) { return id == null ? null : dunMap().get(cleanId(id)); }
+
+    /** 던전 레벨: 그 아이콘에서 나온 몬스터를 많이 잡을수록, (연동판) 그 앱을 많이 열수록 오른다. */
+    public static int dunLv(Dun d) { return d == null ? 1 : Math.min(30, 1 + (int) Math.sqrt((d.kills + d.opens * 4) / 6.0)); }
+
+    /** 앱을 한 번 열었다 (아이콘 연동판에서만 알 수 있다). */
+    public void dunOpen(String id, int hint, int n) {
+        Dun d = dun(id, hint);
+        int before = dunLv(d);
+        d.opens += n;
+        dunDirty = true;
+        if (dunLv(d) > before && ready) pop(THEME_DUN[d.theme] + " Lv." + dunLv(d) + "!", THEME_COLOR[d.theme], WX, false);
+    }
+
+    public int territory() { int n = 0; for (Dun d : dunMap().values()) if (d.st == 1) n++; return n; }
+    public int dungeonCount() { return dunMap().size(); }
+    public Dun topDun() { Dun b = null; for (Dun d : dunMap().values()) if (b == null || dunLv(d) > dunLv(b)) b = d; return b; }
+    /** 영토 보너스: 깃발 하나에 방치 수익 +3% (최대 20곳) */
+    public double terrMult() { return 1 + 0.03 * Math.min(TERR_MAX, territory()); }
+
+    /** 몬스터가 나올 아이콘을 고른다: 금 간 영토(되찾기)와 레벨 높은 던전에서 더 자주 나온다. */
+    private int pickIcon(int n) {
+        String[] ids = fieldIds;
+        if (ids == null || ids.length < n) return rnd.nextInt(n);
+        if (rnd.nextDouble() < 0.5) {
+            int cnt = 0, pick = -1;
+            for (int i = 0; i < n; i++) { Dun d = dunIf(ids[i]); if (d != null && d.st == 2 && rnd.nextInt(++cnt) == 0) pick = i; }
+            if (pick >= 0) return pick;
+        }
+        double tot = 0;
+        double[] w = new double[n];
+        for (int i = 0; i < n; i++) { w[i] = 1 + 0.4 * (dunLv(dunIf(ids[i])) - 1); tot += w[i]; }
+        double r = rnd.nextDouble() * tot;
+        for (int i = 0; i < n; i++) { r -= w[i]; if (r <= 0) return i; }
+        return n - 1;
+    }
+
+    /** 아이콘에서 나온 몬스터에 그 던전의 테마와 레벨을 입힌다. */
+    private void dunSpawn(Mon m, int i) {
+        String[] ids = fieldIds;
+        if (ids == null || i >= ids.length || ids[i] == null) return;
+        int[] hint = fieldHint;
+        Dun d = dun(ids[i], hint != null && i < hint.length ? hint[i] : -1);
+        m.dun = d;
+        int lv = dunLv(d);
+        if (!m.boss && !m.golden && rnd.nextDouble() < 0.6) {
+            m.key = THEME_MON[d.theme]; m.themed = true; m.night = false;
+            if (!d.id.equals(dunShown)) { dunShown = d.id; pop(THEME_DUN[d.theme] + " Lv." + lv, THEME_COLOR[d.theme], WX, false); }
+        }
+        m.max = m.hp = m.hp * (1 + 0.03 * (lv - 1));
+    }
+
+    /** 던전 몬스터를 잡았을 때: 던전이 자라고, 깃발을 꽂거나 금 간 영토를 되찾는다. */
+    private void dunKill(Mon m) {
+        Dun d = m.dun;
+        if (d == null) return;
+        int before = dunLv(d);
+        d.kills++;
+        dunDirty = true;
+        if (dunLv(d) > before) pop(THEME_DUN[d.theme] + " Lv." + dunLv(d) + "!", THEME_COLOR[d.theme], (float) m.x, false);
+        if (d.st == 0 && ++d.cp >= FLAG_KILLS) {
+            d.st = 1; d.cp = 0; d.flagAt = time;
+            pop("깃발을 꽂았다! 영토 " + territory() + "곳", 0xFF7CF29C, WX, true);
+            fx("fx_glitter", WX, GROUND - 40, 60, 0.7, true, false);
+        } else if (d.st == 2 && ++d.retake >= RETAKE_KILLS) {
+            d.st = 1; d.retake = 0; d.flagAt = time; d.raidLeft = RAID_SEC;
+            pop("영토를 되찾았다!", 0xFF7CF29C, WX, true);
+        }
+    }
+
+    /** 깃발 하나에 금이 간다 (습격). 보이는 아이콘의 영토를 먼저 고른다. */
+    private void crackFlag(String why) {
+        ArrayList<Dun> c = new ArrayList<>();
+        String[] ids = fieldIds;
+        if (ids != null) for (String id : ids) { Dun d = dunIf(id); if (d != null && d.st == 1 && !c.contains(d)) c.add(d); }
+        if (c.isEmpty()) return;
+        Dun d = c.get(rnd.nextInt(c.size()));
+        d.st = 2; d.retake = 0; d.raidLeft = RAID_SEC;
+        dunDirty = true;
+        pop(why, 0xFFFF9C6B, WX, true);
+        sfx |= SFX_BOSS;
+    }
+
+    /** 영토 습격과 되찾기 시간, 던전 저장. update()에서 부른다. */
+    private void tickDesk(double dt) {
+        if (fieldLive && fieldIds != null) {
+            boolean any = false;
+            for (Dun d : dunMap().values()) {
+                if (d.st != 2) continue;
+                any = true;
+                d.raidLeft -= dt;
+                if (d.raidLeft <= 0) {
+                    d.st = 0; d.cp = 0; d.retake = 0; dunDirty = true;
+                    pop(THEME_DUN[d.theme] + " 영토를 빼앗겼다…", 0xFFB0B0C0, WX, true);
+                }
+            }
+            raidT -= dt;
+            if (raidT <= 0) {
+                raidT = 240 + rnd.nextDouble() * 300;
+                if (!any && territory() > 0 && !boss) crackFlag("영토 습격! 아이콘에 금이 갔다");
+            }
+        }
+        dunSaveT -= dt;
+        if (dunDirty && dunSaveT <= 0) { dunSaveT = 5; dunSave(); }
+    }
+
+    // ----- 폰 상태가 곧 날씨 -----
+
+    public boolean phoneSky = true;
+    /** 배터리(%), 충전 중인지, 지금 시각(0~23). 서비스가 1분마다 알려 준다. */
+    public transient int battery = 100, hour = 12;
+    public transient boolean charging;
+    private transient boolean phoneKnown;
+    public static final int SKY_DAY = 0, SKY_DUSK = 1, SKY_NIGHT = 2, SKY_DAWN = 3;
+
+    public void setPhone(int battery, boolean charging, int hour) {
+        int sky0 = sky();
+        boolean ch0 = resting();
+        this.battery = battery; this.charging = charging; this.hour = hour;
+        if (phoneKnown && ready) {
+            if (resting() && !ch0) pop("충전 중: 모닥불에서 쉬어 가요 (경험치 +25%)", 0xFFFFB74D, WX, true);
+            else if (sky() != sky0) {
+                int k = sky();
+                pop(k == SKY_NIGHT ? (lowBattery() ? "배터리가 적어 밤이 됐다 (경험치 +25%)" : "밤이 됐다 (경험치 +25%)") : k == SKY_DUSK ? "해가 진다" : k == SKY_DAWN ? "날이 밝는다" : "아침이다!",
+                        k == SKY_NIGHT ? 0xFFB39DDB : 0xFFFFE082, WX, false);
+            }
+        }
+        phoneKnown = true;
+    }
+
+    public boolean lowBattery() { return battery <= 20 && !charging; }
+    public boolean resting() { return phoneSky && charging; }
+
+    public int sky() {
+        if (!phoneSky) return SKY_DAY;
+        if (lowBattery()) return SKY_NIGHT;
+        if (hour >= 20 || hour < 5) return SKY_NIGHT;
+        if (hour < 7) return SKY_DAWN;
+        if (hour >= 17) return SKY_DUSK;
+        return SKY_DAY;
+    }
+
+    /** 밤과 모닥불 휴식은 경험치를 더 준다 */
+    double skyExp(Mon m) { return (m.night || sky() == SKY_NIGHT ? 1.25 : 1) * (resting() ? 1.25 : 1); }
+
+    // ----- 알림이 오면 보물 상자 -----
+
+    public boolean notiOn = true;
+    public static class NChest { public int key; public double born, openAt = -1; public float x; public String gold; }
+    public transient ArrayList<NChest> nchests = new ArrayList<>();
+    /** 알림 습격대: 이만큼은 상단바(화면 위)에서 몰려 내려온다 */
+    public transient int raidN;
+    /** 전투 장면 좌표로 본 화면 맨 위 (상자가 여기서 떨어진다). 서비스가 채운다. */
+    public transient float sceneTop = -30;
+    private transient double lastNoti = -99;
+    public long notiOpened;
+
+    /** 다른 앱의 알림이 왔다. 상자가 떨어지거나(알림을 확인하면 열린다) 습격대가 몰려온다. */
+    public void notiPosted(int key) {
+        if (!notiOn || !ready) return;
+        for (NChest c : nchests) if (c.key == key) return;
+        if (time - lastNoti < 45) return;
+        lastNoti = time;
+        if (rnd.nextDouble() < 0.25 && !boss) {
+            raidN = Math.min(6, raidN + 3);
+            pop("알림 습격대가 몰려온다!", 0xFFFF8A65, WX, true);
+            sfx |= SFX_BOSS;
+            return;
+        }
+        if (nchests.size() >= 3) return;
+        NChest c = new NChest();
+        c.key = key; c.born = time;
+        float[] xs = {WX + 62, WX - 62, WX + 82};
+        boolean[] used = new boolean[3];
+        for (NChest o : nchests) for (int i = 0; i < 3; i++) if (o.x == xs[i]) used[i] = true;
+        c.x = xs[0];
+        for (int i = 0; i < 3; i++) if (!used[i]) { c.x = xs[i]; break; }
+        nchests.add(c);
+        sfx |= SFX_COIN;
+        pop("알림 상자! 알림을 보면 열려요", 0xFFFFE14D, c.x, false);
+    }
+
+    /** 그 알림을 확인했다(누르거나 지웠다). 상자가 열린다. */
+    public void notiRemoved(int key) {
+        for (NChest c : nchests) {
+            if (c.key != key || c.openAt >= 0) continue;
+            c.openAt = time;
+            double g = goldAt(stage) * swarmScale() * (6 + Math.min(30, stage / 4)) * goldMult() * soulMult();
+            gold += g;
+            c.gold = "+" + fmt(g) + "G";
+            notiOpened++;
+            sfx |= SFX_COIN;
+            fx("fx_coins", c.x, GROUND - 24, 44, 0.8, true, false);
+            pop("알림 상자 열림! " + c.gold, 0xFFFFD34D, c.x, true);
+            return;
+        }
+    }
+
+    private void tickChests() {
+        for (int i = nchests.size() - 1; i >= 0; i--) {
+            NChest c = nchests.get(i);
+            if ((c.openAt >= 0 && time - c.openAt > 1.4) || (c.openAt < 0 && time - c.born > 1800)) nchests.remove(i);
+        }
+    }
+
+    // ----- 화면을 켜면 자는 동안 있었던 일 -----
+
+    /** 화면을 다시 켰을 때 보여 줄 3초짜리 요약. startAt이 0 이상이면 그때부터 그린다. */
+    public static class Recap {
+        public long awaySec, kills;
+        public double gold;
+        public int stage0, stage1, lv0, lv1, items;
+        public double startAt = -1, madeAt;
+    }
+    public transient Recap recap;
+    public static final double RECAP_SEC = 3.4;
+    private transient long rcKills, rcAt;
+    private transient double rcGold;
+    private transient int rcStage, rcLv, rcItems;
+
+    /** 화면이 꺼질 때 부른다: 지금 상태를 적어 둔다. */
+    public void recapMark(long now) {
+        rcAt = now; rcKills = totalKills; rcGold = gold; rcStage = stage; rcLv = level; rcItems = pendItems;
+    }
+
+    /** 화면이 켜진 뒤(방치 보상 계산 다음) 부른다: 5분 넘게 꺼져 있었고 잡은 게 있으면 요약을 만든다. */
+    public void recapMake(long now) {
+        if (rcAt <= 0) return;
+        long away = (now - rcAt) / 1000;
+        long k = totalKills - rcKills;
+        rcAt = 0;
+        if (away < 300 || k <= 0) return;
+        Recap r = new Recap();
+        r.awaySec = away; r.kills = k; r.gold = Math.max(0, gold - rcGold);
+        r.stage0 = rcStage; r.stage1 = stage; r.lv0 = rcLv; r.lv1 = level; r.items = Math.max(0, pendItems - rcItems);
+        r.madeAt = time;
+        recap = r;
+    }
+
+    /** 요약이 보이는 중인지 (서비스가 화면이 풀린 걸 확인하고 startAt을 정한다) */
+    public boolean recapOn() { return recap != null && recap.startAt >= 0 && time - recap.startAt < RECAP_SEC; }
+
+    private void tickRecap() {
+        Recap r = recap;
+        if (r == null) return;
+        if (r.startAt >= 0 ? time - r.startAt >= RECAP_SEC : time - r.madeAt > 120) recap = null;
+    }
+
     public void save(Sink out) {
+        if (dunA != null) dunSave();
         try {
             for (Field f : GameState.class.getDeclaredFields()) {
                 int m = f.getModifiers();
@@ -1595,7 +1949,7 @@ public class GameState {
                 else if (t == String.class) f.set(this, s);
             }
             if (soulsTotal < souls) soulsTotal = souls;   // 유물이 생기기 전 저장: 그때까지 모은 영혼석이 곧 전부
-            relicA = null; treeA = null;
+            relicA = null; treeA = null; dunA = null;
         } catch (IllegalAccessException e) {
             throw new RuntimeException(e);
         }

@@ -331,6 +331,106 @@ public class RenderTest {
         save(out, "field_duel.png");
     }
 
+    /** 바탕화면 특화 기능: 아이콘 던전·깃발·습격 / 밤(배터리 부족) / 충전 중 모닥불·알림 상자 / 화면 켤 때 요약 */
+    @Test
+    public void deskFeatures() throws Exception {
+        Context ctx = RuntimeEnvironment.getApplication();
+        final int FW = 540, FH = 960;
+        float[] grid = new float[40];
+        String[] ids = new String[20];
+        int[] hint = new int[20];
+        for (int i = 0; i < 20; i++) { grid[i * 2] = (i % 4 + 0.5f) / 4f; grid[i * 2 + 1] = 0.14f + (i / 4) * 0.155f; ids[i] = "app" + i; hint[i] = i % 8; }
+        int[] cols = {0xFF4CAF50, 0xFFE53935, 0xFF1E88E5, 0xFFFFB300, 0xFF8E24AA};
+        Bitmap wall = Bitmap.createBitmap(FW, FH, Bitmap.Config.ARGB_8888);
+        Canvas wc = new Canvas(wall);
+        android.graphics.Paint wp = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        wp.setShader(new android.graphics.LinearGradient(0, 0, FW, FH, 0xFF2F6F8F, 0xFF6A8F5E, android.graphics.Shader.TileMode.CLAMP));
+        wc.drawRect(0, 0, FW, FH, wp);
+        wp.setShader(null);
+        for (int i = 0; i < 20; i++) {
+            float cx = grid[i * 2] * FW, cy = grid[i * 2 + 1] * FH;
+            wp.setColor(cols[i % cols.length]);
+            wc.drawRoundRect(cx - 30, cy - 30, cx + 30, cy + 30, 16, 16, wp);
+            wp.setColor(0xFFFFFFFF);
+            wc.drawCircle(cx, cy, 11, wp);
+            wp.setTextSize(14); wp.setTextAlign(android.graphics.Paint.Align.CENTER);
+            wc.drawText("앱" + (i + 1), cx, cy + 50, wp);
+        }
+        String[] cap = {"아이콘 던전 · 깃발 · 습격", "밤 (배터리 15%)", "충전 중 모닥불 · 알림 상자", "화면 켤 때 요약"};
+        int PW = FW / 2, PH = FH / 2;
+        Bitmap out = Bitmap.createBitmap(PW * 4, PH + 30, Bitmap.Config.ARGB_8888);
+        Canvas oc = new Canvas(out);
+        oc.drawColor(0xFF101018);
+        android.graphics.Paint lb = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        lb.setColor(0xFFFFFFFF); lb.setTextSize(16); lb.setTextAlign(android.graphics.Paint.Align.CENTER);
+        for (int i = 0; i < 4; i++) {
+            GameState fs = make(33, false, 2.0);
+            fs.fieldLive = true;
+            fs.fieldPts = grid; fs.fieldIds = ids; fs.fieldHint = hint;
+            fs.setPhone(80, false, 13);
+            // 던전: 몇 곳은 레벨이 오르고 깃발, 한 곳은 습격당함
+            for (int k = 0; k < 20; k++) {
+                GameState.Dun d = fs.dun(ids[k], hint[k]);
+                d.kills = (k * 37) % 90;
+                if (k % 3 == 0) d.st = 1;
+                if (k == 6) { d.st = 2; d.retake = 2; }
+            }
+            if (i == 1) fs.setPhone(15, false, 13);
+            if (i == 2) {
+                fs.setPhone(60, true, 13);
+                fs.mons.clear();
+                for (int n = 0; n < 3; n++) {
+                    java.lang.reflect.Field lt = GameState.class.getDeclaredField("lastNoti");
+                    lt.setAccessible(true);
+                    lt.setDouble(fs, -99);
+                    fs.rnd = new Random(40 + n * 3);
+                    fs.notiPosted(500 + n);
+                }
+                for (int n = 0; n < 30; n++) { fs.update(0.05); fs.mons.clear(); }
+                if (fs.nchests.size() > 1) fs.notiRemoved(fs.nchests.get(1).key);
+                for (int n = 0; n < 6; n++) { fs.update(0.05); fs.mons.clear(); }
+            }
+            if (i == 3) {
+                GameState.Recap r = new GameState.Recap();
+                r.awaySec = 3 * 3600 + 25 * 60; r.kills = 1840; r.gold = 2.4e6; r.stage0 = 31; r.stage1 = 33; r.lv0 = 60; r.lv1 = 64; r.items = 3;
+                r.startAt = fs.time - 2.0;
+                fs.recap = r;
+            }
+            Bitmap fb = Bitmap.createBitmap(FW, FH, Bitmap.Config.ARGB_8888);
+            Canvas fc = new Canvas(fb);
+            fc.drawBitmap(wall, 0, 0, null);
+            BattleView bv = new BattleView(ctx);
+            bv.state = fs;
+            int bw = 420, bh = 252, bx = 60, by = 600;
+            bv.measure(View.MeasureSpec.makeMeasureSpec(bw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(bh, View.MeasureSpec.EXACTLY));
+            bv.layout(0, 0, bw, bh);
+            fs.sceneTop = -by / (bw / BattleView.W);
+            FieldView fv = new FieldView(ctx);
+            fv.state = fs; fv.battle = bv; fv.winX = bx; fv.winY = by; fv.unit = bw / BattleView.W; fv.tint = 0xFF5868C8; fv.darkWall = false; fv.scene = true;
+            fv.measure(View.MeasureSpec.makeMeasureSpec(FW, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(FH, View.MeasureSpec.EXACTLY));
+            fv.layout(0, 0, FW, FH);
+            fc.saveLayerAlpha(0, 0, FW, FH, 204);
+            fv.draw(fc);
+            fc.restore();
+            pill(fc, ctx, fs, FW);
+            oc.drawBitmap(fb, null, new android.graphics.RectF(i * PW, 0, (i + 1) * PW, PH), null);
+            oc.drawText(cap[i], i * PW + PW / 2f, PH + 20, lb);
+        }
+        save(out, "desk_features.png");
+        // 창 안 전투일 때의 요약과 모닥불
+        GameState ws = make(20, false, 2.0);
+        ws.setPhone(60, true, 22);
+        GameState.Recap r = new GameState.Recap();
+        r.awaySec = 50 * 60; r.kills = 230; r.gold = 52000; r.stage0 = 20; r.stage1 = 20; r.lv0 = 40; r.lv1 = 41;
+        r.startAt = ws.time - 1.9;
+        ws.recap = r;
+        Bitmap wb = Bitmap.createBitmap(CW, CH, Bitmap.Config.ARGB_8888);
+        Canvas wcv = new Canvas(wb);
+        wcv.drawColor(0xFF3A5A40);
+        cell(wcv, ctx, ws, 0, 0);
+        save(wb, "window_recap.png");
+    }
+
     /** 바탕화면 전장일 때 위쪽에 뜨는 상태 막대 */
     private void pill(Canvas c, Context ctx, GameState s, int fw) {
         BattleView pv = new BattleView(ctx);

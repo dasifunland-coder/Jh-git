@@ -71,6 +71,7 @@ public class FieldView extends View {
             float ts = (float) (t - (m.born - m.lead));
             if (ts >= 0 && ts < SHAKE_SEC) iconShake(c, m, m.fromX * w - offX, m.fromY * h - offY, ts, u, m.boss);
         }
+        if (scene) dungeons(c, s, w, h, u);
         GameState.Mon d = s.duel;
         // 바탕화면 전장: 전사·동료·몬스터가 싸우는 장면을 지금 자리에 그린다 (아이콘 들썩임보다 위, 달려오는 몬스터보다 아래)
         if (scene) battle.scene(c, s, winX, winY, u);
@@ -95,7 +96,104 @@ public class FieldView extends View {
             runner(c, s, m, x, y, size, e, hop, 0, tx > ox, 1 - ease(e * 1.4f));
         }
         if (d != null) duel(c, s, d, w, h, u);
+        // 화면을 켰을 때: 자는 동안 있었던 일을 화면 위쪽에 크게 보여 준다
+        if (scene && s.recapOn()) {
+            float ru = Math.min(u * 1.25f, w * 0.94f / 200);
+            battle.recap(c, s, (w - 200 * ru) / 2 - offX, h * 0.1f - offY, ru);
+        }
         // 스스로 다시 그리지 않는다: 움직이는 것이 있을 때만 서비스의 매 프레임 처리가 다시 그리게 한다 (배터리)
+    }
+
+    /**
+     * 아이콘 던전과 영토: 레벨이 오른 던전에는 레벨 배지를, 깃발을 꽂은 아이콘에는 테마 색 깃발을 그린다.
+     * 습격당한 영토는 아이콘에 금이 가고 깃발이 기울며, 되찾기까지 남은 처치 수가 뜬다.
+     */
+    private void dungeons(Canvas c, GameState s, float w, float h, float u) {
+        float[] p = s.fieldPts;
+        String[] ids = s.fieldIds;
+        if (p == null || ids == null) return;
+        double t = s.time;
+        int n = Math.min(ids.length, p.length / 2);
+        for (int i = 0; i < n; i++) {
+            GameState.Dun d = s.dunIf(ids[i]);
+            if (d == null) continue;
+            int lv = GameState.dunLv(d);
+            if (d.st == 0 && lv < 2) continue;
+            float ox = p[i * 2] * w - offX, oy = p[i * 2 + 1] * h - offY;
+            float side = IconScout.icons != null ? IconScout.iconSide : 52 * u;
+            int col = GameState.THEME_COLOR[d.theme];
+            if (d.st == 2) cracks(c, ox, oy, side, u, d.id.hashCode());
+            if (d.st != 0) {
+                // 깃대는 아이콘 오른쪽 위에 꽂힌다. 막 꽂았으면 쑥 솟아오른다
+                float grow = clamp01((float) (t - d.flagAt) / 0.5f);
+                if (d.flagAt < 0) grow = 1;
+                float bx = ox + side * 0.38f, by = oy - side * 0.18f, len = 24 * u * ease(grow);
+                c.save();
+                if (d.st == 2) c.rotate(32, bx, by);
+                ring.setStrokeWidth(2 * u);
+                ring.setColor(0xFF5D4037);
+                ring.setAlpha(255);
+                c.drawLine(bx, by, bx, by - len, ring);
+                if (len > 8 * u) {
+                    float wave = (float) Math.sin(t * 4 + i) * 2 * u;
+                    path.rewind();
+                    path.moveTo(bx, by - len);
+                    path.quadTo(bx + 7 * u, by - len - 2 * u + wave, bx + 15 * u, by - len + 3 * u + wave);
+                    path.quadTo(bx + 8 * u, by - len + 6 * u - wave * 0.5f, bx, by - len + 10 * u);
+                    path.close();
+                    fill.setColor(d.st == 2 ? 0xFF8A8399 : col);
+                    fill.setAlpha(255);
+                    c.drawPath(path, fill);
+                    ring.setStrokeWidth(1 * u);
+                    ring.setColor(0xFF2B2540);
+                    c.drawPath(path, ring);
+                }
+                c.restore();
+                if (d.st == 2) {
+                    c.save();
+                    c.translate(ox, oy - side * 0.62f);
+                    c.scale(u, u);
+                    battle.label(c, "되찾기 " + d.retake + "/" + GameState.RETAKE_KILLS, 0, 0, 7.5f, 0xFFFF8A65, 255);
+                    c.restore();
+                }
+            }
+            if (lv >= 2) {
+                // 던전 레벨 배지: 아이콘 왼쪽 위
+                float bx = ox - side * 0.42f, by = oy - side * 0.42f;
+                fill.setColor(0xFF2B2540);
+                fill.setAlpha(220);
+                r.set(bx - 11 * u, by - 6 * u, bx + 11 * u, by + 5 * u);
+                c.drawRoundRect(r, 5 * u, 5 * u, fill);
+                ring.setStrokeWidth(1.2f * u);
+                ring.setColor(col);
+                ring.setAlpha(255);
+                c.drawRoundRect(r, 5 * u, 5 * u, ring);
+                c.save();
+                c.translate(bx, by + 3 * u);
+                c.scale(u, u);
+                battle.label(c, "Lv" + lv, 0, 0, 7, col, 255);
+                c.restore();
+            }
+        }
+    }
+
+    /** 습격당한 아이콘 위의 금 */
+    private void cracks(Canvas c, float ox, float oy, float side, float u, int seed) {
+        ring.setStrokeWidth(1.5f * u);
+        ring.setColor(darkWall ? 0xFFFFFFFF : 0xFF1A1E2A);
+        ring.setAlpha(210);
+        for (int j = 0; j < 3; j++) {
+            float sd = seed * 0.001f + j * 2.1f;
+            float x = ox + (float) Math.sin(sd) * side * 0.15f, y = oy - side * 0.3f;
+            path.rewind();
+            path.moveTo(x, y);
+            for (int k = 1; k <= 4; k++) {
+                x += (float) Math.sin(sd * 3 + k * 1.7f) * side * 0.09f;
+                y += side * 0.14f;
+                path.lineTo(x, y);
+            }
+            c.drawPath(path, ring);
+        }
     }
 
     /** 몬스터 한 마리를 (x, y) 발 위치에 그린다. e는 튀어나오는 진행도, hop은 뛰는 높이, lean은 기울기. */

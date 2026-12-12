@@ -20,7 +20,7 @@ public class MenuPanel extends LinearLayout {
         void close();
     }
 
-    public static final int FEED = 0, CHEER = 1, UP_ATK = 2, UP_HP = 3, UP_CRIT = 4, REBIRTH = 5, UP_SPD = 6, ROAM = 7, SOUND = 8, EVT = 9, PIXEL = 34, FIELD = 35, SCOUT = 36, UP_CDMG = 30, UP_GOLD = 31, UP_REGEN = 32, BUYN = 33, ENH0 = 40, JOB0 = 10, ALLY0 = 20,
+    public static final int FEED = 0, CHEER = 1, UP_ATK = 2, UP_HP = 3, UP_CRIT = 4, REBIRTH = 5, UP_SPD = 6, ROAM = 7, SOUND = 8, EVT = 9, PIXEL = 34, FIELD = 35, SCOUT = 36, PHONE = 37, NOTI = 38, UP_CDMG = 30, UP_GOLD = 31, UP_REGEN = 32, BUYN = 33, ENH0 = 40, JOB0 = 10, ALLY0 = 20,
             RELIC_FIND = 59, RELIC0 = 60, TREE0 = 80, TREE_RESET = 95;
 
     private final Host host;
@@ -38,6 +38,7 @@ public class MenuPanel extends LinearLayout {
     private int lastUp;
     private TextView jobInfo, allyInfo, soundBtn, evtBtn, pixBtn, fieldBtn, scoutBtn, goal, achHead, achList;
     private final TextView[] quest = new TextView[3];
+    private TextView phoneBtn, notiBtn, deskInfo;
     private final TextView[] skillLabel = new TextView[GameState.SKILL.length];
 
     public MenuPanel(Context c, Host h) {
@@ -232,6 +233,17 @@ public class MenuPanel extends LinearLayout {
         scoutBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
         if (!IconScout.available(c)) scoutBtn.setVisibility(GONE);
         page[2].addView(rfd, top(6));
+        LinearLayout rph = row();
+        TextView phl = label(12, 0xFF8A8399, true);
+        phl.setText("폰 상태 날씨 · 알림 상자");
+        rph.addView(phl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.2f));
+        phoneBtn = button(rph, PHONE, 0xFFE8F5E9);
+        phoneBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
+        notiBtn = button(rph, NOTI, 0xFFFFF0C2);
+        notiBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
+        page[2].addView(rph, top(6));
+        deskInfo = label(11, 0xFF6A6480, false);
+        page[2].addView(deskInfo, top(4));
 
         // 유물: 환생으로 모은 영혼석으로 찾고(무작위) 키운다. 영혼석을 써도 영구 보너스(+5%씩)는 줄지 않는다
         pg = page[3];
@@ -350,7 +362,17 @@ public class MenuPanel extends LinearLayout {
         fieldBtn.setAlpha(s.field ? 1f : 0.55f);
         scoutBtn.setText(IconScout.on ? "아이콘 연동 켬" : "아이콘 연동 설정");
         scoutBtn.setAlpha(IconScout.on ? 1f : 0.7f);
-        pixBtn.setText(s.pixel ? "도트 켬" : "도트 끔");
+        phoneBtn.setText(s.phoneSky ? "폰 날씨 켬" : "폰 날씨 끔");
+        phoneBtn.setAlpha(s.phoneSky ? 1f : 0.55f);
+        boolean na = NotiScout.available(getContext());
+        notiBtn.setText(!na ? "알림 상자\n연동판 전용" : !NotiScout.on ? "알림 상자 설정" : s.notiOn ? "알림 상자 켬" : "알림 상자 끔");
+        notiBtn.setAlpha(na && NotiScout.on && s.notiOn ? 1f : 0.55f);
+        GameState.Dun top = s.topDun();
+        int sky = s.sky();
+        deskInfo.setText("영토 " + s.territory() + "곳 (방치 수익 +" + Math.round((s.terrMult() - 1) * 100) + "%) · 아이콘 던전 " + s.dungeonCount() + "곳"
+                + (top != null ? "\n가장 큰 던전: " + GameState.THEME_DUN[top.theme] + " Lv." + GameState.dunLv(top) : "")
+                + (s.phoneSky ? "\n지금 날씨: " + (s.resting() ? "모닥불 휴식 (충전 중)" : sky == GameState.SKY_NIGHT ? (s.lowBattery() ? "밤 (배터리 " + s.battery + "%)" : "밤") : sky == GameState.SKY_DUSK ? "저녁" : sky == GameState.SKY_DAWN ? "새벽" : "낮") : "")
+                + (IconScout.available(getContext()) ? "" : "\n기본판은 아이콘 자리를 어림해 던전을 만들어요. 연동판은 앱 종류별 던전과 앱 연 횟수로 던전이 자라요"));
         pixBtn.setAlpha(s.pixel ? 1f : 0.55f);
         evtBtn.setText(s.eventsOn ? "깜짝 이벤트 켬" : "깜짝 이벤트 끔");
         evtBtn.setAlpha(s.eventsOn ? 1f : 0.55f);
