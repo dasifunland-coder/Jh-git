@@ -271,6 +271,7 @@ public class RenderTest {
                 GameState.Mon dm = fs.duel;
                 fs.fieldPts = grid;   // 뒤이어 나오는 몬스터는 다른 아이콘들에서
                 if (i < 4) dm.max = dm.hp = 1e30;   // 앞 칸들은 끝까지 버티게
+                else dm.max = dm.hp = 1;          // 마지막 칸은 첫 칼에 쓰러지게
                 double end = fs.duelAt + at[i];
                 if (i == 4) {   // 쓰러뜨린 뒤 돌아오는 길 한가운데
                     while (fs.duelDied < 0 && fs.duel != null) fs.update(0.02);

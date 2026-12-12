@@ -9,7 +9,7 @@ import java.util.Random;
 /** 전사의 상태와 전투·성장 규칙. 안드로이드 API에 의존하지 않는다. */
 public class GameState {
     public static final int EV_LEVEL = 1, EV_STAGE = 2, EV_ITEM = 4, EV_DOWN = 8, EV_HUNGRY = 16, EV_BANK_FULL = 32;
-    public static final int KILLS_PER_STAGE = 10;
+    public static int KILLS_PER_STAGE = 15;
     public static final int OFFLINE_CAP_SEC = 8 * 3600;
     public static final String[] RARITY = {"일반", "희귀", "영웅", "전설"};
     public static final int[] RARITY_COLOR = {0xFF8A8399, 0xFF3F8CFF, 0xFFA05BF0, 0xFFFF9A1F};
@@ -24,7 +24,7 @@ public class GameState {
     static final double[] SKILL_DMG = {3, 2, 4.5, 0, 0, 8, 20};
     static final int HEAL = 3, BERSERK = 4, BASH = 1, WHIRL = 2, BOLT = 5, METEOR = 6;
     public static final String[] PET = {"말랑이", "여우", "부엉이", "아기 용", "요정", "마법사 고양이", "시바", "펭귄", "아기 불사조", "꼬마 골렘", "유령 강아지", "토끼 기사", "고슴도치", "아기 유니콘", "마법책", "보물 두더지"};
-    public static final String[] ZONE = {"햇살 초원", "속삭이는 숲", "고블린 소굴", "안개 늪지", "고대 묘지", "오크 전초기지", "타는 사막", "잊힌 피라미드", "산호 해안", "버려진 광산", "서리 고원", "저주받은 왕도", "불꽃 화산", "부유섬 군도", "마계 변경", "그림자 계곡", "용들의 무덤", "핏빛 대성당", "수정 미궁", "금단의 마도탑", "부유섬 군도", "천공의 성", "그림자 계곡", "혼돈의 균열", "마계 변경", "지옥 성채", "용들의 무덤", "세계수의 뿌리", "신들의 전장", "종말의 왕좌"};
+    public static final String[] ZONE = {"햇살 초원", "속삭이는 숲", "고블린 소굴", "안개 늪지", "고대 묘지", "오크 전초기지", "타는 사막", "잊힌 피라미드", "산호 해안", "버려진 광산", "서리 고원", "저주받은 왕도", "불꽃 화산", "부유섬 군도", "마계 변경", "그림자 계곡", "용들의 무덤", "핏빛 대성당", "수정 미궁", "금단의 마도탑", "하늘 해적 항로", "천공의 성", "그림자 길드", "혼돈의 균열", "붉은 마왕령", "지옥 성채", "용의 둥지", "세계수의 뿌리", "신들의 전장", "종말의 왕좌"};
     static final String[][] ZONE_MON = {
             {"mushroom", "bee", "boar"},
             {"wolf_pup", "spider", "snake"},
@@ -133,7 +133,7 @@ public class GameState {
     public boolean pixel = true;   // 도트 그래픽 (끄면 원래 그림)
     public int evCaught;
     public transient double buffAtkUntil = -1, buffGoldUntil = -1, bossUntil = -1, bossLimit = 30;
-    public transient int deathStreak;
+    public transient int deathStreak, bossStreak;
     public int bossFails;
     public transient double holdUntil, goalT, guardUntil = -1, jobSkillT = 8;
     public transient boolean travelWanted, travel;
@@ -157,8 +157,11 @@ public class GameState {
 
     // ---------- 수치 ----------
 
-    public static double monHpAt(int st) { return 48 * Math.pow(1.19, st - 1); }
-    public static double monAtkAt(int st) { return 5 * Math.pow(1.16, st - 1); }
+    // 몬스터 체력·공격력 = 기본값 × 증가율^(스테이지-1). 기본값은 첫 바퀴가 너무 빨리 끝나지 않게(60스테이지까지 약 20분) 맞췄다 (BalanceSimTest로 확인).
+    // final이 아닌 것은 밸런스 시뮬레이션에서 바꿔 보기 위해서다
+    static double HP_G = 1.19, ATK_G = 1.16, HP_B = 200, ATK_B = 10;
+    public static double monHpAt(int st) { return HP_B * Math.pow(HP_G, st - 1); }
+    public static double monAtkAt(int st) { return ATK_B * Math.pow(ATK_G, st - 1); }
     public static double goldAt(int st) { return 5 * Math.pow(1.16, st - 1); }
     public static double expAt(int st) { return 6 * Math.pow(1.13, st - 1); }
     public double expNeed() { return 30 * Math.pow(1.17, level - 1); }
@@ -738,8 +741,13 @@ public class GameState {
             for (Mon o : new ArrayList<>(mons)) fx("fx_poof", (float) o.x, GROUND - 24, o.boss ? 70 : 40, 0.4, false, false);
             mons.clear(); target = null;
             boss = false; kills = 0; bossFails++;
-            pop("시간 초과! 더 강해져서 재도전", 0xFFFF9C6B, WX, true);
             say(Lines.DEFEATED);
+            if (++bossStreak >= 3) {
+                // 같은 보스에게 연달아 지면 잠깐 수련한다: 15% 강해지거나 3분이 지날 때까지 보스를 부르지 않는다
+                bossStreak = 0;
+                holdAtk = baseAtk(); holdUntil = time + 180;
+                pop(stage >= REBIRTH_STAGE ? "막혔다면 환생으로 더 강해질 수 있어요" : "보스가 너무 세다! 수련 3분", 0xFF7CE0FF, WX, true);
+            } else pop("시간 초과! 더 강해져서 재도전", 0xFFFF9C6B, WX, true);
             spawnT = 0.8;
         }
 
@@ -1024,7 +1032,8 @@ public class GameState {
 
     private boolean rush() {
         double base = atk() / (time < berserkUntil ? 1.8 : 1);
-        return stage % STAGES_PER_ZONE != 0 && base * 2 >= monHpAt(stage) * swarmScale();
+        // 처음 오르는 길은 차근차근 잡게 하고, 환생·후퇴로 이미 가 본 스테이지만 빨리 지나간다
+        return stage < bestStage && stage % STAGES_PER_ZONE != 0 && base * 2 >= monHpAt(stage) * swarmScale();
     }
 
     private void onKill(Mon m) {
@@ -1059,7 +1068,7 @@ public class GameState {
         if (m.boss) {
             if (!boss) return;   // 쓰러졌다 일어난 뒤에 남아 있던 보스
             boss = false; kills = 0; stage++;
-            stageUps++; deathStreak = 0;
+            stageUps++; deathStreak = 0; bossStreak = 0;
             for (Mon o : mons) o.hp = 0;   // 남은 부하는 함께 사라진다
             for (Mon o : new ArrayList<>(mons)) { fx("fx_poof", (float) o.x, GROUND - 20, 40, 0.35, false, false); }
             mons.clear(); target = null;
