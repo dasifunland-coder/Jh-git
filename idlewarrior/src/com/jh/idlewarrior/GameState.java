@@ -855,12 +855,13 @@ public class GameState {
 
         // 몬스터가 화면 곳곳에서 나온다
         spawnT -= dt;
-        if (roam && !boss && !travelWanted && duel == null && time - lastTravel > (fieldLive ? 9 : 40)) travelWanted = true;   // 바탕화면에서는 자주 자리를 옮겨 다닌다
+        if (roam && !camping && !boss && !travelWanted && duel == null && time - lastTravel > (fieldLive ? 9 : 40)) travelWanted = true;   // 바탕화면에서는 자주 자리를 옮겨 다닌다
         if (travelWanted && mons.isEmpty() && duel == null) {
             travel = true;   // 서비스가 도착하면 endTravel()을 부른다
             return;
         }
         boolean room = travelWanted ? false : boss ? !hasBoss() && mons.isEmpty() : mons.size() - onTheWay() < maxAlive() && kills + mons.size() < killsNeed();
+        if (camping) room = false;   // 밤 쉼터: 새 몬스터가 오지 않는다
         if (spawnT <= 0 && room) { spawnOne(); spawnT = boss ? 0.5 : (0.1 + rnd.nextDouble() * 0.3) * (mons.size() < maxAlive() / 2 ? 0.5 : 1); }
 
         // 다가와서 맨 앞줄이 되면 때린다
@@ -1939,7 +1940,7 @@ public class GameState {
     }
 
     public boolean lowBattery() { return battery <= 20 && !charging; }
-    public boolean resting() { return phoneSky && charging; }
+    public boolean resting() { return (phoneSky && charging) || camping; }
 
     public int sky() {
         if (!phoneSky) return SKY_DAY;
@@ -2211,5 +2212,58 @@ public class GameState {
         if (awaySec < 7200) return;
         buffAtkUntil = Math.max(buffAtkUntil, time + 300);
         pop("푹 쉬고 왔다! 5분간 공격 ×2", 0xFFFF8A6B, WX, true);
+    }
+
+    // ---------- 힐링 (배경화면판) ----------
+
+    /** 밤 쉼터: 늦은 밤(0~6시)에는 새 몬스터가 오지 않고 일행이 모닥불 곁에서 쉰다. 배경화면판이 정한다 */
+    public transient boolean camping;
+    private transient double petAt = -9;
+    /** 쓰다듬은 횟수 (보여 주기·테스트용) */
+    public transient int petted;
+
+    static final String[] PETTED = {"헤헤, 간지러워!", "고마워, 힘이 난다!", "나 잘하고 있지?", "너도 오늘 수고했어.", "같이 있어서 좋아!", "쓰담쓰담 최고야!"};
+    static final String[] GREET_MORNING = {"좋은 아침! 오늘도 같이 힘내자.", "잘 잤어? 아침 꼭 챙겨 먹어!", "새 아침이다! 기지개 쭉~"};
+    static final String[] GREET_NOON = {"점심 맛있게 먹었어?", "잠깐 하늘 한 번 보고 가.", "오후도 천천히, 할 수 있어."};
+    static final String[] GREET_EVENING = {"오늘 하루도 수고 많았어.", "저녁노을 예쁘다. 너도 쉬어.", "오늘 잘 버텼어, 정말로."};
+    static final String[] GREET_NIGHT = {"늦었어. 폰 내려놓고 푹 자.", "내가 지키고 있을게. 잘 자!", "오늘은 여기까지. 좋은 꿈 꿔."};
+    static final String[] WATER = {"물 한 잔 마시고 와!", "어깨 한 번 쭉 펴 볼까?", "눈 잠깐 감고 쉬어 가자."};
+
+    /** 전사를 톡 쓰다듬었을 때: 사기가 오르고 하트가 뜬다 (0.6초에 한 번) */
+    public boolean petHero() {
+        if (dead || time - petAt < 0.6) return false;
+        petAt = time;
+        petted++;
+        mood = Math.min(100, mood + 12);
+        speech = Lines.pick(PETTED, rnd);
+        speechAt = time;
+        pop("♥", 0xFFFF7A9C, WX, true);
+        return true;
+    }
+
+    /** 화면을 켤 때 시각에 맞는 다정한 한마디. 2시간 넘게 지났으면 가끔 물 마시기·스트레칭을 권한다 */
+    public void greet(int hour, long awaySec) {
+        String[] set = hour >= 5 && hour < 11 ? GREET_MORNING : hour < 16 ? GREET_NOON : hour < 21 ? GREET_EVENING : GREET_NIGHT;
+        if (hour < 5) set = GREET_NIGHT;
+        if (awaySec > 7200 && rnd.nextInt(3) == 0 && hour >= 9 && hour < 22) set = WATER;
+        speech = Lines.pick(set, rnd);
+        speechAt = time;
+        nextIdle = time + 40;
+    }
+
+    /** 동물 손님을 쓰다듬었을 때: 조금의 골드와 하트 */
+    public void petCritter() {
+        double g = goldAt(stage) * 2 * goldMult();
+        gold += g;
+        mood = Math.min(100, mood + 4);
+        sfx |= SFX_COIN;
+    }
+
+    /** 별똥별에 소원을 빌었을 때: 5분 동안 골드 ×3 */
+    public void wish() {
+        buffGoldUntil = Math.max(buffGoldUntil, time + 300);
+        pop("☆ 소원을 빌었다! 5분간 골드 ×3", 0xFFFFF1A8, WX, true);
+        fx("fx_glitter", WX, GROUND - 40, 70, 0.8, false, false);
+        flashAt = time;
     }
 }
