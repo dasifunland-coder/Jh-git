@@ -17,7 +17,9 @@ import android.widget.TextView;
 
 /** 권한을 받고 전사를 화면에 불러내거나 숨기는 설정 화면. */
 public class MainActivity extends Activity {
-    private TextView status, overlayBtn, notiBtn, toggleBtn;
+    private TextView status, overlayBtn, notiBtn, toggleBtn, pixelBtn;
+    private LinearLayout root;
+    private Boolean pixel;   // 지금 화면에 적용된 그림 방식 (처음엔 아직 없음)
     private BattleView preview;
     private LinearLayout dex;
     private TextView dexHead, resetBtn;
@@ -31,7 +33,7 @@ public class MainActivity extends Activity {
         Game.channels(this);
         Game.schedule(this);
 
-        LinearLayout root = new LinearLayout(this);
+        root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
         root.setBackgroundColor(0xFFE6ECFA);
@@ -68,6 +70,18 @@ public class MainActivity extends Activity {
         toggleBtn = button(root, 0xFF9DB7F5);
         toggleBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { toggle(); }
+        });
+
+        pixelBtn = button(root, 0xFFD8F0D2);
+        pixelBtn.setTextSize(14);
+        pixelBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                GameState s = Game.state(MainActivity.this);
+                s.pixel = !s.pixel;
+                Game.save(MainActivity.this);
+                preview.invalidate();
+                refresh();
+            }
         });
 
         TextView tip = text("전사는 화면 위에서 알아서 몬스터와 싸워요. 전사를 누르면 먹이기·훈련·장비 메뉴가 나오고, 끌어서 옮길 수도 있어요.\n"
@@ -134,6 +148,8 @@ public class MainActivity extends Activity {
         notiBtn.setAlpha(notiOk() ? 0.5f : 1f);
         toggleBtn.setText(WarriorService.running ? "전사 숨기기" : "전사 화면에 불러내기");
         toggleBtn.setAlpha(overlay ? 1f : 0.5f);
+        pixelBtn.setText(s.pixel ? "도트 그래픽: 켜짐 (누르면 원래 그림)" : "도트 그래픽: 꺼짐 (누르면 도트로)");
+        if (pixel == null || pixel != s.pixel) { pixel = s.pixel; redraw(root); }
         if (resetAskedAt == 0 || android.os.SystemClock.uptimeMillis() - resetAskedAt > 5000) resetBtn.setText("처음부터 다시 하기 (테스트용 초기화)");
         fillDex(s);
     }
@@ -148,13 +164,17 @@ public class MainActivity extends Activity {
             boolean seen = s.hasSeen(Goals.DEX_KEY[i]);
             LinearLayout row = new LinearLayout(this);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            GradientDrawable g = new GradientDrawable();
-            g.setColor(seen ? 0xFFFFFFFF : 0xFFDDE3F2);
-            g.setCornerRadius(dp(14));
-            row.setBackground(g);
+            row.setBackground(new Box(seen ? 0xFFFFFFFF : 0xFFDDE3F2, 14, false));
             row.setPadding(dp(10), dp(8), dp(10), dp(8));
             android.widget.ImageView iv = new android.widget.ImageView(this);
-            iv.setImageResource(id);
+            int px = pixel ? getResources().getIdentifier("px_m_" + Goals.DEX_KEY[i], "drawable", getPackageName()) : 0;
+            if (px != 0) {
+                // 도트 그림은 흐리게 늘리지 않고 칸을 그대로 키운다
+                android.graphics.drawable.BitmapDrawable bd = (android.graphics.drawable.BitmapDrawable) getDrawable(px);
+                bd.setFilterBitmap(false);
+                bd.setAntiAlias(false);
+                iv.setImageDrawable(bd);
+            } else iv.setImageResource(id);
             if (!seen) { iv.setColorFilter(0xFF2B2540); iv.setAlpha(0.25f); }
             row.addView(iv, new LinearLayout.LayoutParams(dp(52), dp(52)));
             TextView t = text(seen ? Goals.DEX_NAME[i] + "\n" + Goals.DEX_DESC[i] + ("?".equals(Goals.DEX_WEAK[i]) ? "" : "\n약점: " + Goals.DEX_WEAK[i])
@@ -208,6 +228,65 @@ public class MainActivity extends Activity {
 
     // ---------- 뷰 만들기 ----------
 
+    private void font(TextView t) {
+        boolean bold = Boolean.TRUE.equals(t.getTag());
+        t.setTypeface(Boolean.TRUE.equals(pixel) ? Game.pixelFont(this, bold) : bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+    }
+
+    /** 도트 방식이 바뀌면 글꼴과 배경을 다시 그린다. 도감 그림은 fillDex 가 새로 만든다. */
+    private void redraw(View v) {
+        if (v instanceof TextView) font((TextView) v);
+        v.invalidate();
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) redraw(g.getChildAt(i));
+        }
+    }
+
+    /** 카드·버튼 배경. 보통은 둥근 모서리, 도트 모드에서는 모서리가 계단진 도트 테두리 (메뉴 창과 같은 모양). */
+    private final class Box extends android.graphics.drawable.Drawable {
+        private final int color;
+        private final boolean raised;
+        private final GradientDrawable soft = new GradientDrawable();
+        private final android.graphics.Paint p = new android.graphics.Paint();
+
+        Box(int color, float radiusDp, boolean raised) {
+            this.color = color; this.raised = raised;
+            soft.setColor(color);
+            soft.setCornerRadius(dp(radiusDp));
+        }
+
+        @Override protected void onBoundsChange(android.graphics.Rect b) { soft.setBounds(b); }
+
+        @Override public void draw(android.graphics.Canvas c) {
+            if (!Boolean.TRUE.equals(pixel)) { soft.draw(c); return; }
+            android.graphics.Rect b = getBounds();
+            int u = dp(2);   // 도트 한 칸
+            p.setColor(mix(color, 0xFF2B2540, 0.45f));
+            c.drawRect(b.left + u, b.top, b.right - u, b.bottom, p);
+            c.drawRect(b.left, b.top + u, b.right, b.bottom - u, p);
+            p.setColor(color);
+            c.drawRect(b.left + u, b.top + u, b.right - u, b.bottom - u, p);
+            if (raised) {
+                p.setColor(mix(color, 0xFFFFFFFF, 0.6f));
+                c.drawRect(b.left + u, b.top + u, b.right - u, b.top + 2 * u, p);
+                p.setColor(mix(color, 0xFF2B2540, 0.2f));
+                c.drawRect(b.left + u, b.bottom - 3 * u, b.right - u, b.bottom - u, p);
+            }
+        }
+
+        @Override public void setAlpha(int a) { soft.setAlpha(a); p.setAlpha(a); }
+        @Override public void setColorFilter(android.graphics.ColorFilter f) { }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+    }
+
+    private static int mix(int a, int b, float k) {
+        int r = (int) (((a >> 16) & 255) + ((((b >> 16) & 255) - ((a >> 16) & 255)) * k));
+        int g = (int) (((a >> 8) & 255) + ((((b >> 8) & 255) - ((a >> 8) & 255)) * k));
+        int bl = (int) ((a & 255) + (((b & 255) - (a & 255)) * k));
+        return 0xFF000000 | (r << 16) | (g << 8) | bl;
+    }
+
     private int dp(float v) { return Math.round(v * d); }
 
     private LinearLayout.LayoutParams lp(int w, int topDp) {
@@ -221,17 +300,15 @@ public class MainActivity extends Activity {
         t.setText(s);
         t.setTextSize(sp);
         t.setTextColor(color);
-        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTag(bold);   // 도트 글꼴과 기본 글꼴을 오갈 때 굵기를 기억해 둔다
+        font(t);
         return t;
     }
 
     private TextView button(LinearLayout root, int color) {
         TextView t = text("", 16, 0xFF2B2540, true);
         t.setGravity(Gravity.CENTER);
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(color);
-        g.setCornerRadius(dp(18));
-        t.setBackground(g);
+        t.setBackground(new Box(color, 18, true));
         t.setPadding(dp(12), dp(16), dp(12), dp(16));
         root.addView(t, lp(-1, 12));
         return t;
