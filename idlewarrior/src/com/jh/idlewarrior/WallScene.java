@@ -54,6 +54,17 @@ final class WallScene {
     boolean locked;
     private final java.util.ArrayList<float[]> rip = new java.util.ArrayList<>();
     private int lastRegion = -99;
+    private float firstOff = -1;
+    private boolean offMoved;
+    /** 런처가 페이지 위치를 안 알려 줄 때: 넘기는 손짓으로 센 페이지와, 거기로 서서히 바뀌는 지역 */
+    int vPage;
+    float regionNow;
+
+    /** 홈 화면을 옆으로 넘기는 손짓 (dir +1 다음 쪽, -1 앞쪽). 런처가 페이지 위치를 알려 주면 쓰지 않는다. */
+    void swipe(int dir) {
+        if (paged) return;
+        vPage += dir;
+    }
     private double regionAt = -9;
     private final Random rnd = new Random();
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG), q = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -112,7 +123,10 @@ final class WallScene {
     /** 홈 화면 페이지 위치. step이 0이거나 1이면 페이지가 하나뿐이다. */
     void offsets(float x, float step) {
         xOff = Math.max(0, Math.min(1, x));
-        boolean pg = step > 0 && step < 1;
+        // 페이지 위치가 실제로 바뀌는 걸 본 뒤에만 믿는다 (삼성 홈 화면처럼 늘 같은 값을 주는 런처가 있다)
+        if (firstOff < 0) firstOff = xOff;
+        else if (Math.abs(xOff - firstOff) > 0.01f) offMoved = true;
+        boolean pg = step > 0 && step < 1 && offMoved;
         int n = pg ? Math.round(1 / step) + 1 : 1;
         if (pg != paged || n != pages) { paged = pg; pages = n; world(); clampSpot(); }
     }
@@ -145,6 +159,9 @@ final class WallScene {
         s.fieldPts = spots;
         s.fieldIds = null;
         anim += dt;
+        // 손짓으로 센 페이지 쪽으로 지역이 0.4초쯤에 걸쳐 섞이며 바뀐다
+        float gap = vPage - regionNow, st = (float) dt * 2.5f;
+        regionNow = Math.abs(gap) <= st ? vPage : regionNow + Math.signum(gap) * st;
         s.update(dt);
         s.touch(System.currentTimeMillis());
         roam((float) dt);
@@ -258,7 +275,7 @@ final class WallScene {
     }
 
     /** 지금 보는 페이지의 지역 (페이지 사이면 소수점) */
-    float region() { return paged && !back.hasPhoto() ? xOff * (pages - 1) : 0; }
+    float region() { return back.hasPhoto() ? 0 : paged ? xOff * (pages - 1) : regionNow; }
 
     private void loadPhoto() {
         photoTried = true;

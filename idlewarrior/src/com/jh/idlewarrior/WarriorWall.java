@@ -144,6 +144,14 @@ public class WarriorWall extends WallpaperService {
                     break;
                 case android.view.MotionEvent.ACTION_UP:
                     if (downOk && SystemClock.uptimeMillis() - downAt < 400) tapAt(downX, downY);
+                    else {
+                        // 옆으로 넘기는 손짓: 런처가 페이지 위치를 안 알려 줄 때 지역을 바꾸는 데 쓴다
+                        float dx = e.getX() - downX, dy = e.getY() - downY;
+                        if (Math.abs(dx) > scene.w * 0.18f && Math.abs(dx) > Math.abs(dy) * 1.5f && SystemClock.uptimeMillis() - downAt < 900) {
+                            scene.swipe(dx < 0 ? 1 : -1);
+                            if (!running) draw();
+                        }
+                    }
                     downOk = false;
                     break;
                 case android.view.MotionEvent.ACTION_CANCEL:

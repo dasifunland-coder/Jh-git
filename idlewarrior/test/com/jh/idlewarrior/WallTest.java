@@ -41,7 +41,8 @@ public class WallTest {
         GameState s = make(14);
         WallScene w = new WallScene(ctx, s);
         w.size(W, H);
-        w.offsets(0.5f, 0.25f);   // 페이지 5장
+        w.offsets(0f, 0.25f);
+        w.offsets(0.5f, 0.25f);   // 페이지 5장 (위치가 실제로 바뀌어야 믿는다)
         assertTrue("페이지가 여러 장이면 전장이 화면보다 넓어야 한다", w.worldW > W);
         long k0 = s.totalKills;
         int moves = 0, hits = 0;
@@ -91,6 +92,7 @@ public class WallTest {
             WallScene w = new WallScene(ctx, s);
             w.back.hourOverride = hr[i];
             w.size(W, H);
+            w.offsets(xo[i] < 0.5f ? 0.9f : 0.1f, 0.25f);
             w.offsets(xo[i], 0.25f);   // 페이지 5장
             for (int n = 0; n < 60; n++) w.step(0.05);
             w.anim = 4.0 + i * 1.3;   // 새 떼가 하늘에 보이는 때
@@ -118,6 +120,24 @@ public class WallTest {
         }
         photo.delete();
         save(out, "wall.png");
+    }
+
+    /** 삼성 홈 화면처럼 페이지 위치를 늘 같은 값으로 주면: 전장은 화면 너비, 넘기는 손짓으로 지역이 바뀐다 */
+    @Test
+    public void swipeRegions() {
+        Context ctx = RuntimeEnvironment.getApplication();
+        GameState s = make(14);
+        WallScene w = new WallScene(ctx, s);
+        w.size(W, H);
+        for (int i = 0; i < 5; i++) w.offsets(0.5f, 0.25f);
+        assertTrue("위치가 안 바뀌면 페이지를 믿지 않는다", !w.paged && w.worldW == W);
+        assertTrue(w.region() == 0);
+        w.swipe(1); w.swipe(1);
+        for (int i = 0; i < 20; i++) w.step(0.05);
+        assertTrue("두 번 넘기면 세 번째 지역(사막): " + w.region(), Math.abs(w.region() - 2) < 0.01f);
+        w.swipe(-1);
+        for (int i = 0; i < 20; i++) w.step(0.05);
+        assertTrue("되돌아가면 숲: " + w.region(), Math.abs(w.region() - 1) < 0.01f);
     }
 
     /** 잠금화면: 상태 막대를 숨기고 톡을 받지 않는다. 그림은 wall_lock.png, 위젯은 widget.png */
