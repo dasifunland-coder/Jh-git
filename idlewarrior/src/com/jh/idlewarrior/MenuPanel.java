@@ -44,21 +44,27 @@ public class MenuPanel extends LinearLayout {
     private TextView skillInfo, pickInfo, pickBtn;
     private int selSkill = -1, selRelic = -1, selNode = -1;
     private GameState last;
+    // 아이콘 칸(기술·장비·환생 문장) 바탕: 어두운 청동 소켓, 유물 칸: 빛바랜 양피지
+    private static final int SLOT_COL = 0xFF3B2B1E, RELIC_COL = 0xFFEAD7AE;
 
     public MenuPanel(Context c, Host h) {
         super(c);
         host = h;
         d = c.getResources().getDisplayMetrics().density;
         setOrientation(VERTICAL);
-        int p = dp(16);
-        setPadding(p, p, p, p);
-        setBackground(new Box(0xFFFFFBF5, 24, 2, 0xFFD8DEF0, false));
+        int p = dp(18);
+        setPadding(p, dp(14), p, dp(20));   // 나무 테두리(10dp) 안쪽으로 여백
+        setBackground(new Ui.Frame(Ui.PANEL, Ui.PARCH, dp(2)));
         setElevation(dp(8));
 
         LinearLayout head = row();
-        title = label(17, 0xFF2B2540, true);
+        // 머리띠: 어두운 나무 띠 위에 금빛 제목
+        head.setBackground(new Ui.Frame(Ui.BANNER, Ui.WOOD_DK, dp(2)));
+        head.setPadding(dp(10), dp(6), dp(6), dp(8));
+        title = label(16, Ui.GOLD_LT, true);
+        title.setShadowLayer(0.01f, dp(1), dp(1), Ui.OUTLINE);
         head.addView(title, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
-        TextView x = label(18, 0xFF8A8399, true);
+        TextView x = label(18, Ui.CREAM, true);
         x.setText("✕");
         x.setPadding(dp(12), dp(4), dp(4), dp(4));
         x.setOnClickListener(new OnClickListener() {
@@ -67,44 +73,45 @@ public class MenuPanel extends LinearLayout {
         head.addView(x);
         addView(head);
 
-        gold = label(15, 0xFFB8791A, true);
-        addView(gold, top(4));
+        gold = label(15, Ui.GOLD_TXT, true);
+        addView(gold, top(6));
         Drawable coin = art("i_gold");
         coin.setBounds(0, 0, dp(22), dp(22));
         gold.setCompoundDrawables(coin, null, null, null);
         gold.setCompoundDrawablePadding(dp(6));
         gold.setGravity(Gravity.CENTER_VERTICAL);
-        stats = label(13, 0xFF4A4460, false);
+        stats = label(12, Ui.INK2, false);
         addView(stats, top(2));
-        care = label(13, 0xFF4A4460, false);
+        care = label(12, Ui.INK2, false);
         addView(care, top(2));
         // 다음 목표: 바로 다음 보상이 무엇이고 얼마나 남았는지 항상 보여 준다
-        goal = label(12, 0xFF7A4A00, true);
-        goal.setPadding(dp(10), dp(6), dp(10), dp(6));
-        goal.setBackground(new Box(0xFFFFF0C2, 10, 1, 0xFFF0CF7A, false));
+        goal = label(12, Ui.INK, true);
+        goal.setPadding(dp(20), dp(7), dp(20), dp(7));
+        goal.setBackground(new Ui.Frame(Ui.RIBBON, 0xFFF6DC93, dp(2)));
         addView(goal, top(6));
 
-        msg = label(13, 0xFF3F6BD9, true);
+        msg = label(13, 0xFF8A3F10, true);
         msg.setGravity(Gravity.CENTER);
         msg.setMinHeight(dp(36));
         addView(msg, top(6));
 
         // 내용이 많아서 세 쪽으로 나눈다
         LinearLayout tb = row();
+        tb.setBackground(new Ui.Frame(Ui.RULE, 0, dp(2)));
         final String[] tn = {"성장", "전직·파티", "장비·환생", "유물·수련", "목표"};
         for (int i = 0; i < 5; i++) {
             final int n = i;
             page[i] = new LinearLayout(c);
             page[i].setOrientation(VERTICAL);
-            tab[i] = label(12, 0xFF2B2540, true);
+            tab[i] = label(12, Ui.INK, true);
             tab[i].setText(tn[i]);
             tab[i].setGravity(Gravity.CENTER);
-            tab[i].setPadding(dp(4), dp(7), dp(4), dp(7));
+            tab[i].setPadding(dp(2), dp(9), dp(2), dp(8));
             tab[i].setOnClickListener(new OnClickListener() {
                 @Override public void onClick(View v) { show(n); }
             });
             LayoutParams tl = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1);
-            tl.leftMargin = tl.rightMargin = dp(2);
+            tl.leftMargin = tl.rightMargin = dp(1);
             tb.addView(tab[i], tl);
         }
         addView(tb, top(2));
@@ -113,8 +120,8 @@ public class MenuPanel extends LinearLayout {
 
         pg.addView(section("돌봄"), top(2));
         LinearLayout r1 = row();
-        feedBtn = button(r1, FEED, 0xFFFFE9B8);
-        cheerBtn = button(r1, CHEER, 0xFFFFE9B8);
+        feedBtn = button(r1, FEED, Ui.BTN_GOLD);
+        cheerBtn = button(r1, CHEER, Ui.BTN);
         iconTop(feedBtn, "i_meat");
         iconTop(cheerBtn, "i_cheer");
         pg.addView(r1, top(4));
@@ -123,14 +130,14 @@ public class MenuPanel extends LinearLayout {
         LinearLayout r2 = row(), r2b = row();
         String[] upIcon = {"i_atk", "i_hp", "i_crit", "i_spd", "fx_crit", "i_gold", "fx_heal"};
         for (int i = 0; i < 7; i++) {
-            upBtn[i] = button(i < 4 ? r2 : r2b, UP_ID[i], 0xFFE3ECFF);
+            upBtn[i] = button(i < 4 ? r2 : r2b, UP_ID[i], Ui.BTN_STEEL);
             iconTop(upBtn[i], upIcon[i]);
             holdRepeat(upBtn[i], UP_ID[i]);
         }
-        buyBtn = button(r2b, BUYN, 0xFFFFE9B8);
+        buyBtn = button(r2b, BUYN, Ui.BTN);
         pg.addView(r2, top(4));
         pg.addView(r2b, top(6));
-        upInfo = label(11, 0xFF4A4460, false);
+        upInfo = label(11, Ui.INK2, false);
         upInfo.setMinLines(2);
         pg.addView(upInfo, top(4));
 
@@ -142,12 +149,14 @@ public class MenuPanel extends LinearLayout {
             col.setGravity(Gravity.CENTER_HORIZONTAL);
             skill[i] = new ImageView(c);
             skill[i].setImageDrawable(art("s_" + i));
+            skill[i].setBackground(new Ui.Frame(Ui.SLOT, SLOT_COL, dp(2)));
+            skill[i].setPadding(dp(4), dp(4), dp(4), dp(4));
             final int si = i;
             col.setOnClickListener(new OnClickListener() {
                 @Override public void onClick(View v) { selSkill = selSkill == si ? -1 : si; info(); }
             });
-            col.addView(skill[i], new LayoutParams(dp(36), dp(36)));
-            skillLabel[i] = label(10, 0xFF4A4460, true);
+            col.addView(skill[i], new LayoutParams(dp(42), dp(42)));
+            skillLabel[i] = label(10, Ui.INK2, true);
             skillLabel[i].setGravity(Gravity.CENTER);
             col.addView(skillLabel[i]);
             rs.addView(col, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
@@ -160,23 +169,23 @@ public class MenuPanel extends LinearLayout {
         pg.addView(section("전직 (레벨 " + GameState.JOB_LV + "부터 · 언제든 바꿀 수 있어요)"), top(2));
         LinearLayout rj = row();
         for (int i = 0; i < 4; i++) {
-            jobBtn[i] = button(rj, JOB0 + i, 0xFFEDE6FF);
+            jobBtn[i] = button(rj, JOB0 + i, Ui.BTN_ARCANE);
             iconTop(jobBtn[i], "c" + i + "1_icon", 40);
         }
         pg.addView(rj, top(4));
-        jobInfo = label(12, 0xFF4A4460, false);
+        jobInfo = label(12, Ui.INK2, false);
         jobInfo.setMinLines(2);
         pg.addView(jobInfo, top(4));
 
         pg.addView(section("파티 (차례대로 영입 · 골드로 강화 · 누르고 있으면 계속)"), top(10));
         LinearLayout ra = row();
         for (int i = 0; i < 3; i++) {
-            allyBtn[i] = button(ra, ALLY0 + i, 0xFFDFF3E4);
+            allyBtn[i] = button(ra, ALLY0 + i, Ui.BTN_MOSS);
             iconTop(allyBtn[i], "a" + i + "_icon", 40);
             holdRepeat(allyBtn[i], ALLY0 + i);
         }
         pg.addView(ra, top(4));
-        allyInfo = label(12, 0xFF4A4460, false);
+        allyInfo = label(12, Ui.INK2, false);
         allyInfo.setMinLines(3);
         pg.addView(allyInfo, top(4));
 
@@ -185,74 +194,76 @@ public class MenuPanel extends LinearLayout {
         LinearLayout r3 = row();
         ImageView emblem = new ImageView(c);
         emblem.setImageDrawable(art("i_rebirth"));
-        r3.addView(emblem, new LayoutParams(dp(40), dp(40)));
-        rebirthInfo = label(12, 0xFF4A4460, false);
+        emblem.setBackground(new Ui.Frame(Ui.SLOT, SLOT_COL, dp(2)));
+        emblem.setPadding(dp(4), dp(4), dp(4), dp(4));
+        r3.addView(emblem, new LayoutParams(dp(46), dp(46)));
+        rebirthInfo = label(12, Ui.INK2, false);
         LayoutParams il = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.3f);
         il.leftMargin = dp(8);
         r3.addView(rebirthInfo, il);
-        rebirthBtn = button(r3, REBIRTH, 0xFFFFD9C7);
+        rebirthBtn = button(r3, REBIRTH, Ui.BTN_EMBER);
         pg.addView(r3, top(4));
 
         LinearLayout rr = row();
-        TextView rl = label(12, 0xFF8A8399, true);
+        TextView rl = label(12, Ui.MUTED, true);
         rl.setText("싸우는 사이사이 화면 안을 돌아다녀요");
         rr.addView(rl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 2.2f));
-        roamBtn = button(rr, ROAM, 0xFFDFF3E4);
+        roamBtn = button(rr, ROAM, Ui.BTN_MOSS);
         roamBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
         pg.addView(rr, top(10));
 
         pg.addView(section("장비 (자동으로 바꿔 껴요 · 강화는 칸에 남고 실패해도 안 깎여요)"), top(10));
         for (int i = 0; i < 3; i++) {
-            item[i] = label(13, 0xFF2B2540, true);
+            item[i] = label(13, Ui.INK, true);
             icon[i] = new ImageView(c);
             LinearLayout ir = row();
-            icon[i].setPadding(dp(3), dp(3), dp(3), dp(3));
-            ir.addView(icon[i], new LayoutParams(dp(42), dp(42)));
+            icon[i].setPadding(dp(5), dp(5), dp(5), dp(5));
+            ir.addView(icon[i], new LayoutParams(dp(46), dp(46)));
             LayoutParams tl = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 3.2f);
             tl.leftMargin = dp(8);
             ir.addView(item[i], tl);
-            enhBtn[i] = button(ir, ENH0 + i, 0xFFFFE9B8);
+            enhBtn[i] = button(ir, ENH0 + i, Ui.BTN_GOLD);
             enhBtn[i].setTextSize(11);
             enhBtn[i].setPadding(dp(2), dp(6), dp(2), dp(6));
             holdRepeat(enhBtn[i], ENH0 + i);
             pg.addView(ir, top(3));
         }
         LinearLayout rsnd = row();
-        TextView sl = label(12, 0xFF8A8399, true);
+        TextView sl = label(12, Ui.MUTED, true);
         sl.setText("효과음 · 이벤트");
         rsnd.addView(sl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.2f));
-        soundBtn = button(rsnd, SOUND, 0xFFDFF3E4);
+        soundBtn = button(rsnd, SOUND, Ui.BTN_MOSS);
         soundBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
-        evtBtn = button(rsnd, EVT, 0xFFFFF0C2);
+        evtBtn = button(rsnd, EVT, Ui.BTN);
         evtBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
         page[2].addView(rsnd, top(6));
         LinearLayout rpx = row();
-        TextView pl = label(12, 0xFF8A8399, true);
+        TextView pl = label(12, Ui.MUTED, true);
         pl.setText("도트 그래픽 (전투 화면·메뉴·글자)");
         rpx.addView(pl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 2.2f));
-        pixBtn = button(rpx, PIXEL, 0xFFE3E0FF);
+        pixBtn = button(rpx, PIXEL, Ui.BTN_ARCANE);
         pixBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
         page[2].addView(rpx, top(6));
         LinearLayout rfd = row();
-        TextView fl = label(12, 0xFF8A8399, true);
+        TextView fl = label(12, Ui.MUTED, true);
         fl.setText("바탕화면 전장");
         rfd.addView(fl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.2f));
-        fieldBtn = button(rfd, FIELD, 0xFFDDEBFF);
+        fieldBtn = button(rfd, FIELD, Ui.BTN_SKY);
         fieldBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
-        scoutBtn = button(rfd, SCOUT, 0xFFDDEBFF);
+        scoutBtn = button(rfd, SCOUT, Ui.BTN_SKY);
         scoutBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
         if (!IconScout.available(c)) scoutBtn.setVisibility(GONE);
         page[2].addView(rfd, top(6));
         LinearLayout rph = row();
-        TextView phl = label(12, 0xFF8A8399, true);
+        TextView phl = label(12, Ui.MUTED, true);
         phl.setText("폰 상태 날씨 · 알림 상자");
         rph.addView(phl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.2f));
-        phoneBtn = button(rph, PHONE, 0xFFE8F5E9);
+        phoneBtn = button(rph, PHONE, Ui.BTN_MOSS);
         phoneBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
-        notiBtn = button(rph, NOTI, 0xFFFFF0C2);
+        notiBtn = button(rph, NOTI, Ui.BTN);
         notiBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
         page[2].addView(rph, top(6));
-        deskInfo = label(11, 0xFF6A6480, false);
+        deskInfo = label(11, Ui.MUTED, false);
         page[2].addView(deskInfo, top(4));
 
         // 유물: 환생으로 모은 영혼석으로 찾고(무작위) 키운다. 영혼석을 써도 영구 보너스(+5%씩)는 줄지 않는다
@@ -260,10 +271,10 @@ public class MenuPanel extends LinearLayout {
         relicHead = section("");
         pg.addView(relicHead, top(2));
         LinearLayout rf = row();
-        TextView rfl = label(11, 0xFF8A8399, false);
+        TextView rfl = label(11, Ui.MUTED, false);
         rfl.setText("유물·수련 칸을 누르면 설명이 나와요");
         rf.addView(rfl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.4f));
-        relicFindBtn = button(rf, RELIC_FIND, 0xFFFFE0B8);
+        relicFindBtn = button(rf, RELIC_FIND, Ui.BTN_EMBER);
         relicFindBtn.setTextSize(12);
         relicFindBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
         pg.addView(rf, top(4));
@@ -272,7 +283,7 @@ public class MenuPanel extends LinearLayout {
         pr.setGravity(Gravity.CENTER_VERTICAL);
         pickInfo = infoBox();
         pr.addView(pickInfo, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 3f));
-        pickBtn = button(pr, -1, 0xFFFFE0B8);
+        pickBtn = button(pr, -1, Ui.BTN_GOLD);
         pickBtn.setTextSize(12);
         pickBtn.setPadding(dp(2), dp(8), dp(2), dp(8));
         holdRepeat(pickBtn, -1);
@@ -281,7 +292,7 @@ public class MenuPanel extends LinearLayout {
             LinearLayout rr4 = row();
             for (int k = 0; k < 4; k++) {
                 int i = r * 4 + k;
-                relicBtn[i] = button(rr4, RELIC0 + i, 0xFFF6EBD9);
+                relicBtn[i] = button(rr4, RELIC0 + i, RELIC_COL);
                 relicBtn[i].setTextSize(10);
                 relicBtn[i].setPadding(dp(2), dp(5), dp(2), dp(5));
                 relicBtn[i].setMinLines(3);
@@ -296,20 +307,20 @@ public class MenuPanel extends LinearLayout {
         LinearLayout th = row();
         treeHead = section("");
         th.addView(treeHead, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 3f));
-        treeResetBtn = button(th, TREE_RESET, 0xFFECE8F4);
+        treeResetBtn = button(th, TREE_RESET, Ui.BTN);
         treeResetBtn.setTextSize(11);
         treeResetBtn.setText("되돌리기");
         treeResetBtn.setPadding(dp(2), dp(4), dp(2), dp(4));
         pg.addView(th, top(10));
         LinearLayout bh = row();
         for (int b = 0; b < 4; b++) {
-            TextView bt = label(12, 0xFF2B2540, true);
+            TextView bt = label(12, Ui.INK, true);
             bt.setText(GameState.BRANCH[b]);
             bt.setGravity(Gravity.CENTER);
             bh.addView(bt, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
         }
         pg.addView(bh, top(4));
-        final int[] branchCol = {0xFFFFE3DC, 0xFFDFF3E4, 0xFFE3E0FF, 0xFFFFF0C2};
+        final int[] branchCol = Ui.BRANCH;
         for (int n = 0; n < 3; n++) {
             LinearLayout tr = row();
             for (int b = 0; b < 4; b++) {
@@ -328,14 +339,14 @@ public class MenuPanel extends LinearLayout {
         pg = page[4];
         pg.addView(section("오늘의 의뢰 (셋 다 끝내면 영혼석 +1 · 자정에 새로 받아요)"), top(2));
         for (int i = 0; i < 3; i++) {
-            quest[i] = label(12, 0xFF2B2540, false);
-            quest[i].setBackground(new Box(0xFFF3EEFF, 10, 0, 0, false));
-            quest[i].setPadding(dp(8), dp(6), dp(8), dp(6));
+            quest[i] = label(12, Ui.INK, false);
+            quest[i].setBackground(new Ui.Frame(Ui.CARD, Ui.PARCH_LT, dp(2)));
+            quest[i].setPadding(dp(10), dp(8), dp(10), dp(8));
             pg.addView(quest[i], top(4));
         }
         achHead = section("");
         pg.addView(achHead, top(10));
-        achList = label(11, 0xFF4A4460, false);
+        achList = label(11, Ui.INK2, false);
         achList.setLineSpacing(dp(2), 1f);
         pg.addView(achList, top(2));
         show(0);
@@ -344,13 +355,15 @@ public class MenuPanel extends LinearLayout {
     public void show(int n) {
         for (int i = 0; i < 5; i++) {
             page[i].setVisibility(i == n ? VISIBLE : GONE);
-            tab[i].setBackground(new Box(i == n ? 0xFF2B2540 : 0xFFECE8F4, 12, 0, 0, false));
-            tab[i].setTextColor(i == n ? 0xFFFFFFFF : 0xFF4A4460);
+            // 고른 탭은 양피지 색으로 아래 내용과 이어지고, 나머지는 나무 탭
+            tab[i].setBackground(new Ui.Frame(i == n ? Ui.TAB_ON : Ui.TAB_OFF, Ui.PARCH, dp(2)));
+            tab[i].setTextColor(i == n ? Ui.INK : Ui.CREAM);
         }
     }
 
     public void refresh(GameState s, String message) {
         last = s;
+        Ui.pixel = s.pixel;
         if (pixel != s.pixel) { pixel = s.pixel; redraw(this); }
         title.setText("Lv." + s.level + " " + s.jobTitle() + " · " + GameState.ZONE[s.zone()] + " " + s.stage);
         gold.setText(GameState.fmt(s.gold) + " G     경험치 " + (int) (100 * s.exp / s.expNeed()) + "%");
@@ -375,7 +388,7 @@ public class MenuPanel extends LinearLayout {
             String desc = s.itemDesc(i);
             item[i].setText(s.itemText(i) + (desc.isEmpty() ? "" : "\n" + desc));
             int rar = s.itemRarity(i);
-            item[i].setTextColor(rar < 0 ? 0xFF8A8399 : GameState.RARITY_COLOR[rar]);
+            item[i].setTextColor(rar < 0 ? Ui.MUTED : GameState.RARITY_COLOR[rar]);
             // 장비마다 따로 그린 아이콘이 있으면 그것을, 없으면 등급 공통 아이콘을 쓴다
             String in = rar < 0 ? null : "it_" + "wac".charAt(i) + rar + "_" + s.itemLv(i) % 8;
             if (in != null && res(in) == 0) in = "i_" + "wac".charAt(i) + rar;
@@ -401,6 +414,7 @@ public class MenuPanel extends LinearLayout {
                 + (top != null ? "\n가장 큰 던전: " + GameState.THEME_DUN[top.theme] + " Lv." + GameState.dunLv(top) : "")
                 + (s.phoneSky ? "\n지금 날씨: " + (s.resting() ? "모닥불 휴식 (충전 중)" : sky == GameState.SKY_NIGHT ? (s.lowBattery() ? "밤 (배터리 " + s.battery + "%)" : "밤") : sky == GameState.SKY_DUSK ? "저녁" : sky == GameState.SKY_DAWN ? "새벽" : "낮") : "")
                 + (IconScout.available(getContext()) ? "" : "\n기본판은 아이콘 자리를 어림해 던전을 만들어요. 연동판은 앱 종류별 던전과 앱 연 횟수로 던전이 자라요"));
+        pixBtn.setText(s.pixel ? "도트 켬" : "도트 끔");
         pixBtn.setAlpha(s.pixel ? 1f : 0.55f);
         evtBtn.setText(s.eventsOn ? "깜짝 이벤트 켬" : "깜짝 이벤트 끔");
         evtBtn.setAlpha(s.eventsOn ? 1f : 0.55f);
@@ -472,10 +486,12 @@ public class MenuPanel extends LinearLayout {
         GameState s = last;
         if (s == null) return;
         skillInfo.setText(selSkill < 0 ? "기술 그림을 누르면 무슨 기술인지 나와요" : s.skillInfo(selSkill));
-        for (int i = 0; i < skill.length; i++) skill[i].setBackground(i == selSkill ? new Box(0x00000000, 10, 2, 0xFF2B2540, false) : null);
-        mark(relicBtn, selRelic, 0xFFF6EBD9);
-        final int[] branchCol = {0xFFFFE3DC, 0xFFDFF3E4, 0xFFE3E0FF, 0xFFFFF0C2};
-        for (int i = 0; i < nodeBtn.length; i++) nodeBtn[i].setBackground(new Box(branchCol[i / 3], 14, i == selNode ? 3 : 1, i == selNode ? 0xFF2B2540 : mix(branchCol[i / 3], 0xFF2B2540, 0.16f), true));
+        for (int i = 0; i < skill.length; i++) {
+            Ui.Frame f = (Ui.Frame) skill[i].getBackground();
+            if (f.sel != (i == selSkill)) { f.sel = i == selSkill; skill[i].invalidate(); }
+        }
+        mark(relicBtn, selRelic);
+        mark(nodeBtn, selNode);
         if (selRelic >= 0) {
             pickInfo.setText(s.relicInfo(selRelic));
             boolean can = s.relic(selRelic) > 0 && !s.relicMaxed(selRelic);
@@ -494,8 +510,12 @@ public class MenuPanel extends LinearLayout {
         }
     }
 
-    private void mark(TextView[] bs, int sel, int color) {
-        for (int i = 0; i < bs.length; i++) bs[i].setBackground(new Box(color, 14, i == sel ? 3 : 1, i == sel ? 0xFF2B2540 : mix(color, 0xFF2B2540, 0.16f), true));
+    /** 고른 칸은 금테로 두른다 */
+    private void mark(TextView[] bs, int sel) {
+        for (int i = 0; i < bs.length; i++) {
+            Ui.Frame f = (Ui.Frame) bs[i].getBackground();
+            if (f.sel != (i == sel)) { f.sel = i == sel; bs[i].invalidate(); }
+        }
     }
 
     /** 렌더 확인용: 설명 창에 띄울 칸을 고른다 */
@@ -507,9 +527,9 @@ public class MenuPanel extends LinearLayout {
     }
 
     private TextView infoBox() {
-        TextView t = label(11, 0xFF2B2540, false);
-        t.setBackground(new Box(0xFFF3EEFF, 10, 0, 0, false));
-        t.setPadding(dp(8), dp(6), dp(8), dp(6));
+        TextView t = label(11, Ui.INK, false);
+        t.setBackground(new Ui.Frame(Ui.CARD, Ui.PARCH_LT, dp(2)));
+        t.setPadding(dp(10), dp(8), dp(10), dp(8));
         t.setLineSpacing(dp(1), 1f);
         t.setMinLines(3);
         return t;
@@ -625,48 +645,6 @@ public class MenuPanel extends LinearLayout {
         @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
     }
 
-    /** 카드·버튼 배경. 보통은 둥근 모서리, 도트 모드에서는 모서리가 계단진 도트 테두리로 그린다. */
-    private final class Box extends Drawable {
-        private final int color, strokeCol;
-        private final boolean raised;
-        private final GradientDrawable soft;
-        private final android.graphics.Paint p = new android.graphics.Paint();
-
-        Box(int color, float radiusDp, int strokeDp, int strokeCol, boolean raised) {
-            this.color = color; this.strokeCol = strokeCol; this.raised = raised;
-            if (raised) soft = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{mix(color, 0xFFFFFFFF, 0.45f), color, mix(color, 0xFF2B2540, 0.06f)});
-            else { soft = new GradientDrawable(); soft.setColor(color); }
-            soft.setCornerRadius(dp(radiusDp));
-            if (strokeDp > 0) soft.setStroke(dp(strokeDp), strokeCol);
-        }
-
-        @Override protected void onBoundsChange(android.graphics.Rect b) { soft.setBounds(b); }
-
-        @Override public void draw(android.graphics.Canvas c) {
-            if (!pixel) { soft.draw(c); return; }
-            android.graphics.Rect b = getBounds();
-            int u = dp(2);   // 도트 한 칸
-            p.setColor(strokeCol != 0 ? mix(strokeCol, 0xFF2B2540, 0.5f) : mix(color, 0xFF2B2540, 0.45f));
-            c.drawRect(b.left + u, b.top, b.right - u, b.bottom, p);
-            c.drawRect(b.left, b.top + u, b.right, b.bottom - u, p);
-            p.setColor(color);
-            c.drawRect(b.left + u, b.top + u, b.right - u, b.bottom - u, p);
-            if (raised) {
-                // 위는 밝게, 아래는 어둡게 한 줄씩 넣어 튀어나온 버튼처럼 보이게 한다
-                p.setColor(mix(color, 0xFFFFFFFF, 0.6f));
-                c.drawRect(b.left + u, b.top + u, b.right - u, b.top + 2 * u, p);
-                p.setColor(mix(color, 0xFF2B2540, 0.2f));
-                c.drawRect(b.left + u, b.bottom - 3 * u, b.right - u, b.bottom - u, p);
-            }
-        }
-
-        @Override public void getOutline(android.graphics.Outline o) { if (pixel) o.setRect(getBounds()); else soft.getOutline(o); }
-        @Override public void setAlpha(int a) { }
-        @Override public void setColorFilter(android.graphics.ColorFilter f) { }
-        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
-    }
-
     private void redraw(View v) {
         if (v instanceof TextView) {
             boolean bold = Boolean.TRUE.equals(v.getTag());
@@ -702,8 +680,29 @@ public class MenuPanel extends LinearLayout {
         return t;
     }
 
+    /**
+     * 칸 제목: 앞부분(이름)은 진한 잉크로 크게, 괄호 속 도움말은 옅고 작게. 아래에 가는 구분선.
+     * 나중에 setText 해도 같은 모양이 되도록 TextView를 감싼다.
+     */
     private TextView section(String s) {
-        TextView t = label(12, 0xFF8A8399, true);
+        TextView t = new TextView(getContext()) {
+            @Override public void setText(CharSequence text, BufferType type) {
+                String str = text == null ? "" : text.toString();
+                int cut = str.indexOf(" (");
+                android.text.SpannableString sp = new android.text.SpannableString(str);
+                if (cut > 0) {
+                    sp.setSpan(new android.text.style.ForegroundColorSpan(Ui.MUTED), cut, str.length(), 0);
+                    sp.setSpan(new android.text.style.RelativeSizeSpan(0.84f), cut, str.length(), 0);
+                }
+                super.setText(sp, BufferType.SPANNABLE);
+            }
+        };
+        t.setTextSize(13);
+        t.setTextColor(Ui.INK);
+        t.setTag(true);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setBackground(new Ui.Frame(Ui.RULE, 0, dp(1)));
+        t.setPadding(0, 0, 0, dp(5));
         t.setText(s);
         return t;
     }
@@ -721,16 +720,16 @@ public class MenuPanel extends LinearLayout {
     private void frame(int i, int rar) {
         if (frameRar[i] == rar) return;
         frameRar[i] = rar;
-        if (rar < 0) { icon[i].setBackground(null); return; }
+        if (rar < 0) { icon[i].setBackground(new Ui.Frame(Ui.SLOT, SLOT_COL, dp(2))); return; }
         int col = GameState.RARITY_COLOR[rar];
-        icon[i].setBackground(new Box(mix(col, 0xFFFFFFFF, 0.78f), 9, rar >= 2 ? 2 : 1, col, false));
+        icon[i].setBackground(new Ui.Frame(Ui.SLOT, Ui.mix(SLOT_COL, col, 0.22f), col, dp(2)));
     }
 
     private TextView button(LinearLayout parent, final int id, int color) {
-        TextView b = label(13, 0xFF2B2540, true);
+        TextView b = label(13, Ui.INK, true);
         b.setGravity(Gravity.CENTER);
-        // 위쪽이 살짝 밝은 그라데이션과 테두리로 눌러 보고 싶은 버튼 느낌을 낸다
-        b.setBackground(new Box(color, 14, 1, mix(color, 0xFF2B2540, 0.16f), true));
+        // 테두리·윗빛·아래 그림자로 도드라진 단추. 누르면 꺼져 들어간다
+        b.setBackground(new Ui.Frame(Ui.BUTTON, color, dp(2)));
         b.setPadding(dp(4), dp(10), dp(4), dp(10));
         b.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) { host.act(id); }

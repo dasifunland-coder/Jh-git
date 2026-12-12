@@ -86,11 +86,12 @@ public class BattleView extends View {
     private void pill(Canvas c, GameState s) {
         double t = s.time;
         text.setTypeface(s.pixel ? Game.pixelFont(getContext(), true) : Typeface.DEFAULT_BOLD);
-        r.set(1, 1, PILL_W - 1, PILL_H - 1);
-        fill.setColor(s.boss ? 0xEE4A2430 : s.feverOn() ? 0xEE5A3A1E : 0xEE283044);
-        c.drawRoundRect(r, 9, 9, fill);
-        stroke(0x50FFFFFF, 1.2f);
-        c.drawRoundRect(r, 9, 9, line);
+        // 나무 판자 틀 + 금 징, 안쪽은 어두운 바탕 (보스는 붉게, 피버는 주황빛)
+        int inner = s.boss ? 0xF2401A1A : s.feverOn() ? 0xF24A2A10 : 0xF21E150E;
+        plate(c, 0, 0, PILL_W, PILL_H, s.pixel);
+        fill.setColor(inner);
+        if (s.pixel) { c.drawRect(3, 3, PILL_W - 3, PILL_H - 3, fill); }
+        else { r.set(3, 3, PILL_W - 3, PILL_H - 3); c.drawRoundRect(r, 5, 5, fill); }
         // 윗줄: 지역·스테이지·진행 (말하는 중이면 말)
         boolean talking = s.speech != null && t - s.speechAt < 3.2;
         String label = s.dead ? "쓰러짐… 곧 일어나요" : GameState.ZONE[s.zone()] + " " + s.stage
@@ -102,26 +103,16 @@ public class BattleView extends View {
         text.setTextSize(8.5f);
         String shown = label;
         while (shown.length() > 4 && text.measureText(shown) > right - 8) shown = shown.substring(0, shown.length() - 1);
-        text.setColor(Color.WHITE);
+        text.setColor(s.boss ? 0xFFFFB3A0 : Ui.GOLD_LT);
         c.drawText(shown, 8, 12.5f, text);
         text.setTextAlign(Paint.Align.CENTER);
-        // 체력 막대
+        // 체력 막대: 금테 홈 안에 칸 나뉜 막대
         float hp = (float) Math.max(0, Math.min(1, s.hp / s.maxHp()));
-        fill.setColor(0xCC10141E);
-        r.set(8, 16, right, 20.5f);
-        c.drawRoundRect(r, 2, 2, fill);
-        fill.setColor(s.dead ? 0xFFE05050 : hp > 0.5f ? 0xFF4CD080 : hp > 0.25f ? 0xFFF2C440 : 0xFFFF5A4A);
-        r.set(8, 16, 8 + (right - 8) * hp, 20.5f);
-        c.drawRoundRect(r, 2, 2, fill);
+        gauge(c, 8, 15.5f, right, 21, hp, s.dead ? 0xFFE05050 : hp > 0.5f ? 0xFF5CC860 : hp > 0.25f ? 0xFFF2C440 : 0xFFFF5A4A, 10, s.pixel);
         // 아랫줄: 보스 제한 시간 또는 피버 게이지
         float bl = (float) s.bossLeft();
         float fk = bl >= 0 ? bl : s.feverOn() ? (float) ((s.feverUntil - t) / 8) : s.fever / (float) GameState.FEVER_HITS;
-        fill.setColor(0xCC10141E);
-        r.set(8, 22.5f, right, 25);
-        c.drawRoundRect(r, 1.2f, 1.2f, fill);
-        fill.setColor(bl >= 0 ? (bl < 0.3f ? 0xFFFF5470 : 0xFFFFD34D) : s.feverOn() ? 0xFFFF8A1F : 0xFFFFD34D);
-        r.set(8, 22.5f, 8 + (right - 8) * Math.max(0, Math.min(1, fk)), 25);
-        c.drawRoundRect(r, 1.2f, 1.2f, fill);
+        gauge(c, 8, 22.5f, right, 26, Math.max(0, Math.min(1, fk)), bl >= 0 ? (bl < 0.3f ? 0xFFFF5470 : 0xFFFFD34D) : s.feverOn() ? 0xFFFF8A1F : 0xFFE9B543, 0, s.pixel);
         if (bf != null && !talking) {
             text.setTextAlign(Paint.Align.RIGHT);
             outlined(c, bf, right, 12.5f, 6.5f, t < s.buffAtkUntil ? 0xFFFF8A6B : 0xFFFFD34D, 255);
@@ -130,11 +121,54 @@ public class BattleView extends View {
         // 깜짝 이벤트: 오른쪽 '톡!' 단추 (누르면 받는다)
         if (ev) {
             float g = 1 + 0.12f * (float) Math.abs(Math.sin(t * 6));
+            fill.setColor(Ui.GOLD_DK);
+            c.drawCircle(PILL_W - 15, PILL_H / 2, 10.5f * g, fill);
             fill.setColor(0xFFFFC21F);
-            c.drawCircle(PILL_W - 15, PILL_H / 2, 10 * g, fill);
-            stroke(INK, 1.2f);
-            c.drawCircle(PILL_W - 15, PILL_H / 2, 10 * g, line);
+            c.drawCircle(PILL_W - 15, PILL_H / 2, 9 * g, fill);
+            fill.setColor(Ui.GOLD_LT);
+            c.drawCircle(PILL_W - 17.5f, PILL_H / 2 - 3, 2.5f * g, fill);
+            stroke(Ui.OUTLINE, 1.2f);
+            c.drawCircle(PILL_W - 15, PILL_H / 2, 10.5f * g, line);
             outlined(c, "톡!", PILL_W - 15, PILL_H / 2 + 3.5f, 8.5f * g, 0xFFFFFFFF, 255);
+        }
+    }
+
+    /** 상태 막대의 나무 판자 틀: 검은 외곽선, 나무 띠, 윗빛·아랫그늘, 네 귀퉁이 금 징 */
+    private void plate(Canvas c, float l, float t, float rr, float b, boolean px) {
+        fill.setColor(Ui.OUTLINE);
+        if (px) { c.drawRect(l + 1, t, rr - 1, b, fill); c.drawRect(l, t + 1, rr, b - 1, fill); }
+        else { r.set(l, t, rr, b); c.drawRoundRect(r, 7, 7, fill); }
+        fill.setColor(Ui.WOOD);
+        if (px) c.drawRect(l + 1, t + 1, rr - 1, b - 1, fill); else { r.set(l + 1, t + 1, rr - 1, b - 1); c.drawRoundRect(r, 6, 6, fill); }
+        fill.setColor(Ui.WOOD_LT);
+        c.drawRect(l + 3, t + 1, rr - 3, t + 2, fill);
+        fill.setColor(Ui.WOOD_DK);
+        c.drawRect(l + 3, b - 2, rr - 3, b - 1, fill);
+        for (int k = 0; k < 4; k++) {
+            float x = k % 2 == 0 ? l + 1.5f : rr - 2.5f, y = k < 2 ? t + 1.5f : b - 2.5f;
+            fill.setColor(Ui.GOLD_DK); c.drawRect(x, y, x + 1, y + 1, fill);
+        }
+    }
+
+    /** 게이지: 어두운 홈에 금빛 테두리, 칸 나눔(seg>0)과 윗빛 한 줄 */
+    private void gauge(Canvas c, float l, float t, float rr, float b, float k, int col, int seg, boolean px) {
+        fill.setColor(Ui.GOLD_DK);
+        if (px) c.drawRect(l - 0.8f, t - 0.8f, rr + 0.8f, b + 0.8f, fill); else { r.set(l - 0.8f, t - 0.8f, rr + 0.8f, b + 0.8f); c.drawRoundRect(r, 2, 2, fill); }
+        fill.setColor(0xFF120C08);
+        c.drawRect(l, t, rr, b, fill);
+        float w = (rr - l) * k;
+        if (w > 0) {
+            fill.setColor(col);
+            c.drawRect(l, t, l + w, b, fill);
+            fill.setColor(mix(col, 0xFFFFFFFF, 0.45f));
+            c.drawRect(l, t, l + w, t + (b - t) * 0.3f, fill);
+            fill.setColor(mix(col, 0xFF000000, 0.25f));
+            c.drawRect(l, b - (b - t) * 0.22f, l + w, b, fill);
+        }
+        if (seg > 0) {
+            fill.setColor(0x88120C08);
+            float sw = (rr - l) / seg;
+            for (int i = 1; i < seg; i++) c.drawRect(l + i * sw - 0.35f, t, l + i * sw + 0.35f, b, fill);
         }
     }
 
@@ -473,8 +507,9 @@ public class BattleView extends View {
         float half = text.measureText(label) / 2 + 6;
         float cx = talking ? Math.max(half + 2, Math.min(W - half - 2, WX)) : 100;
         r.set(cx - half, 4, cx + half, 18);
-        fill.setColor(talking ? 0xF2FFFFFF : s.boss ? 0xE6B3243C : s.feverOn() ? 0xE6E08A00 : 0xCC2B2540);
+        fill.setColor(talking ? 0xF2FFF6DE : s.boss ? 0xE6862020 : s.feverOn() ? 0xE6A85C00 : 0xE6301C10);
         c.drawRoundRect(r, 7, 7, fill);
+        if (!talking) { stroke(0xCC9A6418, 1f); c.drawRoundRect(r, 7, 7, line); }   // 금빛 테두리 (메뉴와 같은 나무·금 느낌)
         if (talking) {
             stroke(INK, 1.2f);
             c.drawRoundRect(r, 7, 7, line);
@@ -490,7 +525,7 @@ public class BattleView extends View {
         // 보스전 제한 시간: 줄어들수록 붉어진다
         float bl = (float) s.bossLeft();
         if (bl >= 0 && !s.dead) {
-            fill.setColor(0xCC2B2540);
+            fill.setColor(0xE6301C10);
             float by = talking ? 26 : 20;   // 말풍선 꼬리와 겹치지 않게
             r.set(60, by, 140, by + 4);
             c.drawRoundRect(r, 2, 2, fill);

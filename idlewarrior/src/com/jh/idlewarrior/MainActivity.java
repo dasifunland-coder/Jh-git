@@ -17,6 +17,8 @@ import android.widget.TextView;
 
 /** 권한을 받고 전사를 화면에 불러내거나 숨기는 설정 화면. */
 public class MainActivity extends Activity {
+    /** 바탕: 밤의 선술집 같은 어두운 나무색 */
+    private static final int BG = 0xFF2A1C13;
     private TextView status, overlayBtn, notiBtn, toggleBtn, pixelBtn;
     private LinearLayout root;
     private Boolean pixel;   // 지금 화면에 적용된 그림 방식 (처음엔 아직 없음)
@@ -36,26 +38,37 @@ public class MainActivity extends Activity {
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
-        root.setBackgroundColor(0xFFE6ECFA);
+        root.setBackgroundColor(BG);
         root.setFitsSystemWindows(true);
         int p = dp(24);
         root.setPadding(p, p, p, p);
 
-        TextView title = text("떠돌이 전사", 28, 0xFF2B2540, true);
-        root.addView(title, lp(-2, 16));
+        // 제목: 금빛 글자에 검은 그림자, 아래에 금 장식 줄
+        TextView title = text("떠돌이 전사", 30, Ui.GOLD_LT, true);
+        title.setShadowLayer(0.01f, dp(2), dp(2), Ui.OUTLINE);
+        root.addView(title, lp(-2, 12));
+        TextView sub = text("◆ 바탕화면 방치형 RPG ◆", 12, Ui.GOLD, true);
+        root.addView(sub, lp(-2, 2));
+        // 전투 미리보기는 나무·금 테두리 액자 안에
+        android.widget.FrameLayout pic = new android.widget.FrameLayout(this);
+        pic.setBackground(new Ui.Frame(Ui.PLAQUE, 0xFF1B140E, Ui.GOLD_DK, dp(2)));
+        pic.setPadding(dp(6), dp(6), dp(6), dp(6));
         preview = new BattleView(this);
-        root.addView(preview, new LinearLayout.LayoutParams(dp(300), dp(180)));
-        status = text("", 16, 0xFF2B2540, false);
+        // 미리보기 바탕: 해 질 녘 하늘에서 풀밭으로
+        preview.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF3A4568, 0xFF6A7396, 0xFFB08C78, 0xFF5E7A44}));
+        pic.addView(preview, new android.widget.FrameLayout.LayoutParams(dp(300), dp(180)));
+        root.addView(pic, lp(-2, 14));
+        status = text("", 15, Ui.CREAM, false);
         status.setGravity(Gravity.CENTER);
         root.addView(status, lp(-1, 8));
 
-        overlayBtn = button(root, 0xFFFFE9B8);
+        overlayBtn = button(root, Ui.BTN_GOLD);
         overlayBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
             }
         });
-        notiBtn = button(root, 0xFFFFE9B8);
+        notiBtn = button(root, Ui.BTN_GOLD);
         notiBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 if (Build.VERSION.SDK_INT >= 33 && !isFinishing()
@@ -67,12 +80,12 @@ public class MainActivity extends Activity {
                 }
             }
         });
-        toggleBtn = button(root, 0xFF9DB7F5);
+        toggleBtn = button(root, Ui.BTN_SKY);
         toggleBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { toggle(); }
         });
 
-        pixelBtn = button(root, 0xFFD8F0D2);
+        pixelBtn = button(root, Ui.BTN_ARCANE);
         pixelBtn.setTextSize(14);
         pixelBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
@@ -85,24 +98,30 @@ public class MainActivity extends Activity {
         });
 
         TextView tip = text("전사는 화면 위에서 알아서 몬스터와 싸워요. 전사를 누르면 먹이기·훈련·장비 메뉴가 나오고, 끌어서 옮길 수도 있어요.\n"
-                + "몬스터 무리를 잡으면 보스가 나오고, 보스를 이기면 다음 스테이지로 가요. 화면을 꺼 둬도 최대 8시간치 보상이 쌓이고 스테이지도 올라가요.", 13, 0xFF6B6480, false);
+                + "몬스터 무리를 잡으면 보스가 나오고, 보스를 이기면 다음 스테이지로 가요. 화면을 꺼 둬도 최대 8시간치 보상이 쌓이고 스테이지도 올라가요.", 13, Ui.INK2, false);
         tip.setGravity(Gravity.CENTER);
+        tip.setBackground(new Ui.Frame(Ui.PLAQUE, Ui.PARCH, dp(2)));
+        tip.setPadding(dp(14), dp(12), dp(14), dp(12));
         root.addView(tip, lp(-1, 20));
 
-        resetBtn = button(root, 0xFFF3D6D6);
+        resetBtn = button(root, Ui.BTN_ROSE);
         resetBtn.setTextSize(13);
         resetBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { reset(); }
         });
 
-        dexHead = text("", 18, 0xFF2B2540, true);
+        dexHead = text("", 17, Ui.GOLD_LT, true);
+        dexHead.setShadowLayer(0.01f, dp(1), dp(1), Ui.OUTLINE);
+        dexHead.setBackground(new Ui.Frame(Ui.BANNER, Ui.WOOD_DK, dp(2)));
+        dexHead.setGravity(Gravity.CENTER);
+        dexHead.setPadding(dp(8), dp(8), dp(8), dp(10));
         root.addView(dexHead, lp(-1, 28));
         dex = new LinearLayout(this);
         dex.setOrientation(LinearLayout.VERTICAL);
         root.addView(dex, lp(-1, 8));
 
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
-        sv.setBackgroundColor(0xFFE6ECFA);
+        sv.setBackgroundColor(BG);
         sv.setFitsSystemWindows(true);
         root.setFitsSystemWindows(false);
         sv.addView(root);
@@ -149,6 +168,7 @@ public class MainActivity extends Activity {
         toggleBtn.setText(WarriorService.running ? "전사 숨기기" : "전사 화면에 불러내기");
         toggleBtn.setAlpha(overlay ? 1f : 0.5f);
         pixelBtn.setText(s.pixel ? "도트 그래픽: 켜짐 (누르면 원래 그림)" : "도트 그래픽: 꺼짐 (누르면 도트로)");
+        Ui.pixel = s.pixel;
         if (pixel == null || pixel != s.pixel) { pixel = s.pixel; redraw(root); }
         if (resetAskedAt == 0 || android.os.SystemClock.uptimeMillis() - resetAskedAt > 5000) resetBtn.setText("처음부터 다시 하기 (테스트용 초기화)");
         fillDex(s);
@@ -164,8 +184,8 @@ public class MainActivity extends Activity {
             boolean seen = s.hasSeen(Goals.DEX_KEY[i]);
             LinearLayout row = new LinearLayout(this);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setBackground(new Box(seen ? 0xFFFFFFFF : 0xFFDDE3F2, 14, false));
-            row.setPadding(dp(10), dp(8), dp(10), dp(8));
+            row.setBackground(new Ui.Frame(Ui.PLAQUE, seen ? Ui.PARCH : 0xFF4A3828, dp(2)));
+            row.setPadding(dp(12), dp(10), dp(12), dp(10));
             android.widget.ImageView iv = new android.widget.ImageView(this);
             int px = pixel ? getResources().getIdentifier("px_m_" + Goals.DEX_KEY[i], "drawable", getPackageName()) : 0;
             if (px != 0) {
@@ -175,10 +195,10 @@ public class MainActivity extends Activity {
                 bd.setAntiAlias(false);
                 iv.setImageDrawable(bd);
             } else iv.setImageResource(id);
-            if (!seen) { iv.setColorFilter(0xFF2B2540); iv.setAlpha(0.25f); }
+            if (!seen) { iv.setColorFilter(0xFF1C110A); iv.setAlpha(0.55f); }
             row.addView(iv, new LinearLayout.LayoutParams(dp(52), dp(52)));
             TextView t = text(seen ? Goals.DEX_NAME[i] + "\n" + Goals.DEX_DESC[i] + ("?".equals(Goals.DEX_WEAK[i]) ? "" : "\n약점: " + Goals.DEX_WEAK[i])
-                    : "???\n아직 만나지 못했어요", 13, seen ? 0xFF2B2540 : 0xFF8A8399, false);
+                    : "???\n아직 만나지 못했어요", 13, seen ? Ui.INK : 0xFFB89A74, false);
             LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -2, 1);
             tl.leftMargin = dp(10);
             row.addView(t, tl);
@@ -243,43 +263,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** 카드·버튼 배경. 보통은 둥근 모서리, 도트 모드에서는 모서리가 계단진 도트 테두리 (메뉴 창과 같은 모양). */
-    private final class Box extends android.graphics.drawable.Drawable {
-        private final int color;
-        private final boolean raised;
-        private final GradientDrawable soft = new GradientDrawable();
-        private final android.graphics.Paint p = new android.graphics.Paint();
-
-        Box(int color, float radiusDp, boolean raised) {
-            this.color = color; this.raised = raised;
-            soft.setColor(color);
-            soft.setCornerRadius(dp(radiusDp));
-        }
-
-        @Override protected void onBoundsChange(android.graphics.Rect b) { soft.setBounds(b); }
-
-        @Override public void draw(android.graphics.Canvas c) {
-            if (!Boolean.TRUE.equals(pixel)) { soft.draw(c); return; }
-            android.graphics.Rect b = getBounds();
-            int u = dp(2);   // 도트 한 칸
-            p.setColor(mix(color, 0xFF2B2540, 0.45f));
-            c.drawRect(b.left + u, b.top, b.right - u, b.bottom, p);
-            c.drawRect(b.left, b.top + u, b.right, b.bottom - u, p);
-            p.setColor(color);
-            c.drawRect(b.left + u, b.top + u, b.right - u, b.bottom - u, p);
-            if (raised) {
-                p.setColor(mix(color, 0xFFFFFFFF, 0.6f));
-                c.drawRect(b.left + u, b.top + u, b.right - u, b.top + 2 * u, p);
-                p.setColor(mix(color, 0xFF2B2540, 0.2f));
-                c.drawRect(b.left + u, b.bottom - 3 * u, b.right - u, b.bottom - u, p);
-            }
-        }
-
-        @Override public void setAlpha(int a) { soft.setAlpha(a); p.setAlpha(a); }
-        @Override public void setColorFilter(android.graphics.ColorFilter f) { }
-        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
-    }
-
     private static int mix(int a, int b, float k) {
         int r = (int) (((a >> 16) & 255) + ((((b >> 16) & 255) - ((a >> 16) & 255)) * k));
         int g = (int) (((a >> 8) & 255) + ((((b >> 8) & 255) - ((a >> 8) & 255)) * k));
@@ -306,9 +289,9 @@ public class MainActivity extends Activity {
     }
 
     private TextView button(LinearLayout root, int color) {
-        TextView t = text("", 16, 0xFF2B2540, true);
+        TextView t = text("", 16, Ui.INK, true);
         t.setGravity(Gravity.CENTER);
-        t.setBackground(new Box(color, 18, true));
+        t.setBackground(new Ui.Frame(Ui.BUTTON, color, dp(2)));
         t.setPadding(dp(12), dp(16), dp(12), dp(16));
         root.addView(t, lp(-1, 12));
         return t;

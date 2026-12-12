@@ -248,6 +248,33 @@ public class RenderTest {
             m.draw(pc);
             save(pb, "menu" + (pgN + 1) + ".png");
         }
+        // 도트 끈 모습 (같은 색 체계, 둥근 모서리)
+        s.pixel = false;
+        m.show(0); m.pick(2, -1, -1); m.refresh(s, null);
+        m.measure(View.MeasureSpec.makeMeasureSpec(680, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        m.layout(0, 0, m.getMeasuredWidth(), m.getMeasuredHeight());
+        Bitmap sb = Bitmap.createBitmap(m.getMeasuredWidth(), m.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
+        Canvas sc = new Canvas(sb);
+        sc.drawColor(0xFFDCE8F2);
+        m.draw(sc);
+        save(sb, "menu_soft.png");
+        s.pixel = true;
+
+        // 상태 막대 네 가지: 보통·보스·피버·이벤트
+        Bitmap pl = Bitmap.createBitmap(480, 300, Bitmap.Config.ARGB_8888);
+        Canvas plc = new Canvas(pl);
+        plc.drawColor(0xFF5A7A9A);
+        for (int k = 0; k < 4; k++) {
+            GameState ps = make(18, k == 1, 1);
+            if (k == 2) { ps.fever = GameState.FEVER_HITS; ps.feverUntil = ps.time + 5; }
+            if (k == 3) { ps.ev = new GameState.Ev(); }
+            ps.hp = ps.maxHp() * (k == 1 ? 0.3 : 0.8);
+            plc.save(); plc.translate(0, k * 70 - 30);
+            pill(plc, ctx, ps, 480);
+            plc.restore();
+        }
+        save(pl, "pill.png");
     }
 
     /**
