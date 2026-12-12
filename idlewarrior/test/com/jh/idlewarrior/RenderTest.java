@@ -114,6 +114,42 @@ public class RenderTest {
         }
         save(mnB, "mini.png");
 
+        // 바탕화면 전장: 어두운 배경화면 위에서 몬스터가 여기저기서 튀어나와 전투 창으로 달려오는 장면
+        int FW = 540, FH = 960;
+        Bitmap fdB = Bitmap.createBitmap(FW, FH, Bitmap.Config.ARGB_8888);
+        Canvas fdC = new Canvas(fdB);
+        android.graphics.Paint wp = new android.graphics.Paint();
+        wp.setShader(new android.graphics.LinearGradient(0, 0, FW, FH, 0xFF1F2A52, 0xFF4A2A5E, android.graphics.Shader.TileMode.CLAMP));
+        fdC.drawRect(0, 0, FW, FH, wp);
+        wp.setShader(null);
+        for (int i = 0; i < 20; i++) {   // 아이콘 흉내
+            wp.setColor(0xFF3C4A78 + i * 0x070503);
+            fdC.drawRoundRect((i % 4 + 0.5f) / 4f * FW - 38, (0.14f + (i / 4) * 0.155f) * FH - 38, (i % 4 + 0.5f) / 4f * FW + 38, (0.14f + (i / 4) * 0.155f) * FH + 38, 18, 18, wp);
+        }
+        GameState fs = make(33, false, 5.0);
+        float[] fp = {0.125f, 0.14f, 0.875f, 0.295f, 0.375f, 0.45f, 0.625f, 0.14f, 0.02f, 0.7f, 0.875f, 0.76f};
+        for (int i = 0; i < 6; i++) {
+            GameState.Mon fm = new GameState.Mon();
+            fm.key = GameState.ZONE_MON[6][i % 3]; fm.side = i % 2 == 0 ? -1 : 1; fm.lane = i % 3 - 1;
+            fm.max = fm.hp = 10; fm.x = GameState.WX + fm.side * 130;
+            fm.fromX = fp[i * 2]; fm.fromY = fp[i * 2 + 1]; fm.lead = 1.0; fm.born = fs.time + 1.0 - (0.06 + i * 0.17);
+            fs.mons.add(fm);
+        }
+        BattleView fb = new BattleView(ctx);
+        fb.state = fs;
+        int bw = 420, bh = 252, bx = 60, by = 600;
+        fb.measure(View.MeasureSpec.makeMeasureSpec(bw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(bh, View.MeasureSpec.EXACTLY));
+        fb.layout(0, 0, bw, bh);
+        FieldView fv = new FieldView(ctx);
+        fv.state = fs; fv.battle = fb; fv.winX = bx; fv.winY = by; fv.unit = bw / BattleView.W; fv.tint = 0xFF5868C8; fv.darkWall = true;
+        fv.measure(View.MeasureSpec.makeMeasureSpec(FW, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(FH, View.MeasureSpec.EXACTLY));
+        fv.layout(0, 0, FW, FH);
+        fdC.saveLayerAlpha(0, 0, FW, FH, 204);
+        fv.draw(fdC);
+        fdC.restore();
+        fdC.save(); fdC.translate(bx, by); fb.draw(fdC); fdC.restore();
+        save(fdB, "field.png");
+
         // 무기 아이콘을 손에 쥔 모습 점검: 등급 4 x 종류 8, 가만히 선 자세와 휘두르는 자세
         Bitmap wb = Bitmap.createBitmap(CW * 8, CH * 8, Bitmap.Config.ARGB_8888);
         Canvas wc = new Canvas(wb);

@@ -573,7 +573,35 @@ public class BattleView extends View {
 
     // ---------- 몬스터 ----------
 
+    private final android.graphics.PorterDuffColorFilter[] tintF = new android.graphics.PorterDuffColorFilter[1];
+    private int tintC;
+
+    /** 바탕화면 전장에서 달려오는 몬스터를 주어진 자리에 그린다. tintK만큼 배경화면 색 그림자로 덮는다. */
+    void runner(Canvas c, GameState s, GameState.Mon m, RectF at, boolean flip, int tint, float tintK) {
+        Bitmap b = s.pixel ? sprite((m.boss && sprite("px_mb_" + m.key) != null ? "px_mb_" : "px_m_") + m.key) : null;
+        boolean pixel = b != null;
+        if (b == null) b = sprite("m_" + m.key);
+        if (b == null) return;
+        c.save();
+        if (flip) c.scale(-1, 1, at.centerX(), 0);
+        bmp.setFilterBitmap(!pixel);
+        bmp.setAlpha(255);
+        bmp.setColorFilter(m.golden ? GOLD : null);
+        c.drawBitmap(b, null, at, bmp);
+        if (tintK > 0.02f) {
+            if (tintF[0] == null || tintC != tint) { tintC = tint; tintF[0] = new android.graphics.PorterDuffColorFilter(tint | 0xFF000000, android.graphics.PorterDuff.Mode.SRC_IN); }
+            bmp.setColorFilter(tintF[0]);
+            bmp.setAlpha((int) (255 * Math.min(1, tintK)));
+            c.drawBitmap(b, null, at, bmp);
+        }
+        bmp.setAlpha(255);
+        bmp.setColorFilter(null);
+        bmp.setFilterBitmap(true);
+        c.restore();
+    }
+
     private void monster(Canvas c, GameState s, GameState.Mon m, double t) {
+        if (t < m.born) return;   // 아직 화면 저편에서 달려오는 중
         float hitK = pulse(t - m.hitAt, 0.2f), atkK = pulse(t - m.atkAt, 0.3f);
         // 맞을 때와 때릴 때는 그 자세의 그림으로 바꾼다 (없으면 기본 그림)
         Bitmap b = hitK > 0 ? sprite("m_" + m.key + "_h") : atkK > 0 ? sprite("m_" + m.key + "_a") : null;

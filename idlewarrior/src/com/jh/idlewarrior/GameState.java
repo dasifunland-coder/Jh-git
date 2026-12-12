@@ -90,6 +90,10 @@ public class GameState {
     // 실시간 전투용 (저장하지 않음)
     public transient double hp, time, atkAnim = -9, hurtAnim = -9, comboAt = -9, shakeAt = -9;
     public transient ArrayList<Mon> mons = new ArrayList<>();
+    /** 바탕화면 전장(화면 전체에서 몬스터가 튀어나오는 연출)을 쓸지. fieldLive는 지금 실제로 보이는 중인지, fieldPts는 튀어나올 자리들. */
+    public boolean field = true;
+    public transient boolean fieldLive;
+    public transient float[] fieldPts;
     public transient ArrayList<Fx> fxs = new ArrayList<>();
     public transient ArrayList<Corpse> corpses = new ArrayList<>();
     public transient double feverUntil = -1, flashAt = -9, hitStop;
@@ -547,6 +551,9 @@ public class GameState {
     /** 화면에 나와 있는 몬스터 한 마리. */
     public static class Mon {
         public double x, hp, max, hitAt = -9, atkAt = -9, born, stunUntil;
+        /** 바탕화면 전장: 튀어나온 자리(화면 비율, 없으면 -1)와 전투 창까지 달려오는 데 걸리는 시간 */
+        public float fromX = -1, fromY;
+        public double lead;
         public int side;      // -1 왼쪽, +1 오른쪽
         public int entry;     // 0 화면 밖에서 걸어온다, 1 하늘에서 떨어진다, 2 땅에서 솟는다
         public boolean boss, zoneBoss, golden;
@@ -596,6 +603,9 @@ public class GameState {
 
     private boolean hasBoss() { for (Mon m : mons) if (m.boss) return true; return false; }
 
+    /** 바탕화면 전장에서 아직 달려오는 중인 몬스터 수. 이만큼은 자리를 차지하지 않는 것으로 쳐서, 달려오는 시간 때문에 사냥이 느려지지 않게 한다. */
+    private int onTheWay() { int n = 0; for (Mon m : mons) if (time < m.born) n++; return Math.min(n, 3); }
+
     private int maxAlive() { return boss ? 1 : Math.min(14, 3 + stage / 5); }
     public int killsNeed() { return killsNeed(stage); }
     static int killsNeed(int st) { return KILLS_PER_STAGE + Math.min(40, st / 2); }
@@ -619,10 +629,26 @@ public class GameState {
         m.entry = boss ? 0 : rnd.nextInt(3);
         m.x = m.entry == 0 ? WX + m.side * (124 + rnd.nextInt(20)) : WX + m.side * (40 + rnd.nextInt(56));
         m.born = time;
+        if (fieldLive) {
+            // 화면 어딘가(아이콘 자리나 가장자리)에서 튀어나와 달려온 뒤에 전투에 낀다
+            m.lead = boss ? 1.5 : 0.8 + rnd.nextDouble() * 0.5;
+            m.born = time + m.lead;
+            m.entry = 0;
+            m.x = WX + m.side * (124 + rnd.nextInt(20));
+            float[] p = fieldPts;
+            if (p != null && p.length >= 2 && rnd.nextDouble() < 0.75) {
+                int i = rnd.nextInt(p.length / 2);
+                m.fromX = p[i * 2]; m.fromY = p[i * 2 + 1];
+            } else if (rnd.nextBoolean()) {
+                m.fromX = rnd.nextBoolean() ? 0.02f : 0.98f; m.fromY = 0.1f + rnd.nextFloat() * 0.8f;
+            } else {
+                m.fromX = 0.08f + rnd.nextFloat() * 0.84f; m.fromY = rnd.nextBoolean() ? 0.06f : 0.95f;
+            }
+        }
         m.tAtk = 0.7 + rnd.nextDouble() * 0.6;
         see(m.key);
         mons.add(m);
-        if (boss) { bossLimit = bossSec(stage); bossUntil = time + bossLimit; }
+        if (boss) { bossLimit = bossSec(stage); bossUntil = m.born + bossLimit; }
         if (boss) { sfx |= SFX_BOSS; say(Lines.BOSS_START); fx("fx_warning", WX, 46, 40, 1.1, false, false); }
     }
 
@@ -691,7 +717,7 @@ public class GameState {
             travel = true;   // 서비스가 도착하면 endTravel()을 부른다
             return;
         }
-        boolean room = travelWanted ? false : boss ? !hasBoss() && mons.isEmpty() : mons.size() < maxAlive() && kills + mons.size() < killsNeed();
+        boolean room = travelWanted ? false : boss ? !hasBoss() && mons.isEmpty() : mons.size() - onTheWay() < maxAlive() && kills + mons.size() < killsNeed();
         if (spawnT <= 0 && room) { spawnOne(); spawnT = boss ? 0.5 : (0.1 + rnd.nextDouble() * 0.3) * (mons.size() < maxAlive() / 2 ? 0.5 : 1); }
 
         // 다가와서 맨 앞줄이 되면 때린다

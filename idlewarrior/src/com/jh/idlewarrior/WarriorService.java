@@ -34,6 +34,11 @@ public class WarriorService extends Service implements MenuPanel.Host {
     private long menuClosedAt, lastFrame, lastSave, lastMenuRefresh, rebirthAskedAt;
     private float px, py, downX, downY, startX, startY, goX, goY;
     private boolean roaming;
+    // 바탕화면 전장: 화면 전체를 덮는 투명 창 (터치는 통과)
+    private FieldView field;
+    private float[] gridPts;
+    private final int[] locA = new int[2], locB = new int[2];
+    private long wallReadAt;
     // 작게 접기: 꾹 누르면 작은 아이콘으로 줄어들고, 아이콘을 누르면 다시 펼쳐진다
     private boolean mini, longFired;
     private int fullW, fullH, miniSize;
@@ -108,6 +113,23 @@ public class WarriorService extends Service implements MenuPanel.Host {
         view.setOnTouchListener(new View.OnTouchListener() {
             @Override public boolean onTouch(View v, MotionEvent e) { return touch(e); }
         });
+        // 전장 창을 먼저 붙여 전투 창 아래에 깔리게 한다
+        field = new FieldView(this);
+        field.state = s;
+        field.battle = view;
+        field.setVisibility(View.GONE);
+        WindowManager.LayoutParams flp = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                PixelFormat.TRANSLUCENT);
+        flp.gravity = Gravity.TOP | Gravity.LEFT;
+        flp.alpha = 0.8f;   // 이보다 진하면 안드로이드 12부터 아래 화면으로 터치가 통과하지 않는다
+        if (Build.VERSION.SDK_INT >= 28) flp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        try { wm.addView(field, flp); } catch (RuntimeException e) { field = null; }
+        // 아이콘 자리를 모를 때 쓰는 어림 자리: 흔한 홈 화면 배치(가로 4칸)
+        gridPts = new float[4 * 5 * 2];
+        for (int i = 0; i < 20; i++) { gridPts[i * 2] = (i % 4 + 0.5f) / 4f; gridPts[i * 2 + 1] = 0.14f + (i / 4) * 0.155f; }
         try {
             wm.addView(view, lp);
         } catch (RuntimeException e) {
@@ -148,6 +170,8 @@ public class WarriorService extends Service implements MenuPanel.Host {
         try { unregisterReceiver(screen); } catch (RuntimeException ignored) { }
         if (menuShown) try { wm.removeView(menu); } catch (RuntimeException ignored) { }
         if (view != null) try { wm.removeView(view); } catch (RuntimeException ignored) { }
+        if (field != null) try { wm.removeView(field); } catch (RuntimeException ignored) { }
+        s.fieldLive = false;
         if (pool != null) { pool.release(); pool = null; }
         Game.prefs(this).edit().putFloat("px", px).putFloat("py", py).apply();
         super.onDestroy();
@@ -223,6 +247,7 @@ public class WarriorService extends Service implements MenuPanel.Host {
         s.touch(System.currentTimeMillis());
 
         roam((float) dt);
+        updateField(now);
         playSounds(now);
 
         int ev = s.events;
@@ -237,6 +262,39 @@ public class WarriorService extends Service implements MenuPanel.Host {
         if (menuShown && now - lastMenuRefresh > 1000) {
             lastMenuRefresh = now;
             menu.refresh(s, null);
+        }
+    }
+
+    /** 바탕화면 전장을 보일지 정하고, 전투 창 위치와 배경화면 색을 알려 준다. */
+    private void updateField(long now) {
+        if (field == null) { s.fieldLive = false; return; }
+        // 아이콘 연동이 켜져 있으면 홈 화면에서만, 아니면 접혀 있지 않은 동안 늘 보인다
+        boolean show = s.field && !mini && (!IconScout.on || IconScout.home);
+        if (show != (field.getVisibility() == View.VISIBLE)) {
+            field.setVisibility(show ? View.VISIBLE : View.GONE);
+            if (show) field.invalidate();
+        }
+        s.fieldLive = show;
+        if (!show) return;
+        float[] p = IconScout.on ? IconScout.pts : null;
+        s.fieldPts = p != null ? p : gridPts;
+        view.getLocationOnScreen(locA);
+        field.getLocationOnScreen(locB);
+        field.winX = locA[0] - locB[0];
+        field.winY = locA[1] - locB[1];
+        field.unit = Math.min(view.getWidth() / BattleView.W, view.getHeight() / BattleView.H);
+        if (now - wallReadAt > 30000 || wallReadAt == 0) {
+            wallReadAt = now;
+            if (Build.VERSION.SDK_INT >= 27) {
+                try {
+                    android.app.WallpaperColors wc = android.app.WallpaperManager.getInstance(this).getWallpaperColors(android.app.WallpaperManager.FLAG_SYSTEM);
+                    if (wc != null) {
+                        int col = wc.getPrimaryColor().toArgb();
+                        field.tint = col | 0xFF000000;
+                        field.darkWall = (0.299 * ((col >> 16) & 255) + 0.587 * ((col >> 8) & 255) + 0.114 * (col & 255)) < 110;
+                    }
+                } catch (RuntimeException ignored) { }
+            }
         }
     }
 
@@ -405,6 +463,18 @@ public class WarriorService extends Service implements MenuPanel.Host {
             case MenuPanel.BUYN:
                 s.buyN = s.buyN == 1 ? 10 : s.buyN == 10 ? 100 : s.buyN == 100 ? 0 : 1;
                 m = "훈련을 한 번에 " + (s.buyN == 0 ? "살 수 있는 만큼" : s.buyN + "단계씩") + " 올려요";
+                break;
+            case MenuPanel.FIELD:
+                s.field = !s.field;
+                m = s.field ? "몬스터가 화면 여기저기에서 튀어나와 달려와요" : "바탕화면 전장을 껐어요";
+                break;
+            case MenuPanel.SCOUT:
+                if (IconScout.on) { m = "아이콘 연동이 켜져 있어요. 끄려면 설정 > 접근성에서 꺼 주세요"; break; }
+                try {
+                    startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    close();
+                    m = null;
+                } catch (RuntimeException e) { m = "설정 > 접근성에서 '떠돌이 전사 · 아이콘 연동'을 켜 주세요"; }
                 break;
             case MenuPanel.PIXEL:
                 s.pixel = !s.pixel;

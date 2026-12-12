@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">떠돌이 전사</string>
     <color name="icon_bg">#FF4AA8FF</color>
+    <string name="scout_label">떠돌이 전사 · 아이콘 연동</string>
+    <string name="scout_desc">홈 화면이 떠 있는지와 앱 아이콘이 놓인 자리만 확인해서, 몬스터가 아이콘에서 튀어나오게 하고 다른 앱을 쓰는 동안에는 숨깁니다. 화면의 글자나 입력 내용은 읽거나 저장하지 않습니다.</string>
 </resources>
