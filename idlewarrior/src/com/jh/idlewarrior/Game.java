@@ -51,17 +51,26 @@ public final class Game {
         return state;
     }
 
-    /** 테스트용: 모든 진행을 지우고 처음부터 다시 시작한다. 창 위치와 권한 관련 설정은 남긴다. */
+    /** 생긴 순서대로 1씩 오르는 초기화 번호 (테스트·화면 갱신용) */
+    static int resetGen;
+
+    /**
+     * 모든 진행을 지우고 처음부터 다시 시작한다.
+     * 지금 메모리의 GameState를 그 자리에서 비우므로, 실행 중인 배경화면·떠 있는 창·메뉴도 곧바로 새 게임을 본다
+     * (예전에는 새 객체를 만들어 배경화면 엔진이 옛 객체로 계속 싸웠다).
+     * 창 위치·배경화면 띠·권한 관련 설정과 사진 배경, 도트/소리 같은 설정은 남긴다.
+     */
     public static synchronized void reset(Context c) {
         SharedPreferences p = prefs(c);
-        float px = p.getFloat("px", -1), py = p.getFloat("py", -1);
-        boolean enabled = p.getBoolean("enabled", false), asked = p.getBoolean("askedNoti", false);
-        SharedPreferences.Editor e = p.edit().clear();
-        if (px >= 0) e.putFloat("px", px).putFloat("py", py);
-        e.putBoolean("enabled", enabled).putBoolean("askedNoti", asked).apply();
-        state = new GameState();
+        SharedPreferences.Editor e = p.edit();
+        for (String k : p.getAll().keySet()) if (GameState.isStateKey(k)) e.remove(k);
+        e.commit();
+        if (state == null) state = new GameState();
+        state.resetProgress();
         state.lastSeen = System.currentTimeMillis();
+        resetGen++;
         save(c);
+        try { WarriorWidget.update(c); } catch (RuntimeException ignored) { }
     }
 
     public static synchronized void save(Context c) {

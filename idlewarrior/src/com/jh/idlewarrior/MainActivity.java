@@ -318,7 +318,7 @@ public class MainActivity extends Activity {
         long now = android.os.SystemClock.uptimeMillis();
         if (now - resetAskedAt > 5000) {
             resetAskedAt = now;
-            resetBtn.setText("정말 처음부터 다시 할까요? 레벨·영혼석·업적·도감이 모두 지워져요.\n한 번 더 누르면 초기화합니다");
+            resetBtn.setText("정말 처음부터 다시 할까요? 레벨·영혼석·유물·수련·업적·도감이 모두 지워져요(설정·사진 배경은 남아요).\n한 번 더 누르면 초기화합니다");
             return;
         }
         resetAskedAt = 0;

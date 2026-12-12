@@ -2069,6 +2069,34 @@ public class GameState {
         }
     }
 
+    /** 처음부터 다시: 이 객체를 새로 만든 것과 같게 되돌린다 (설정은 남김).
+     *  배경화면 엔진·떠 있는 창·메뉴가 모두 같은 객체를 들고 있으므로, 새 객체로 바꾸지 않고 그 자리에서 지운다. */
+    public static final String[] KEEP_ON_RESET = {"roam", "sound", "eventsOn", "pixel", "notiOn"};
+
+    public void resetProgress() {
+        GameState fresh = new GameState();
+        java.util.List<String> keep = java.util.Arrays.asList(KEEP_ON_RESET);
+        try {
+            for (Field f : GameState.class.getDeclaredFields()) {
+                int m = f.getModifiers();
+                if (Modifier.isStatic(m) || Modifier.isFinal(m) || keep.contains(f.getName())) continue;
+                f.setAccessible(true);
+                f.set(this, f.get(fresh));
+            }
+        } catch (IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /** 저장 키 중 게임 진행에 쓰이는 것인지 (초기화 때 이것만 지운다) */
+    public static boolean isStateKey(String k) {
+        for (Field f : GameState.class.getDeclaredFields()) {
+            int m = f.getModifiers();
+            if (!Modifier.isStatic(m) && !Modifier.isTransient(m) && f.getName().equals(k)) return true;
+        }
+        return false;
+    }
+
     public void load(Map<String, ?> in) {
         try {
             for (Field f : GameState.class.getDeclaredFields()) {
