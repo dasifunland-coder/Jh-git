@@ -7,7 +7,7 @@
 
 ## 글꼴
 
-- **Galmuri11** (갈무리11) — Lee Minseo (quiple), SIL Open Font License 1.1. 도트 모드의 글자에 쓴다.
-  게임에 나오는 글자만 남긴 판을 `res/font/`에 넣었다 (`tools/subset_font.py`). 라이선스 전문: `licenses/Galmuri-OFL.md`
+- **Jua** (주아체) — The BM JUA Project Authors (배달의민족), SIL Open Font License 1.1. 게임의 모든 글자에 쓴다(Paper World 공통 글꼴).
+  게임에 나오는 글자만 남긴 판을 `assets/idlewarrior/font/jua.ttf`에 넣었다 (`tools/subset_jua.py`). 라이선스 전문: `licenses/Jua-OFL.md`
 
 - 손맛 효과음(`res/raw/s_enh_*.ogg`, `s_ward`, `s_drop_*`, `s_boss_win`): `tools/make_sfx.py`로 코드에서 직접 합성. 외부 소리 파일 없음.

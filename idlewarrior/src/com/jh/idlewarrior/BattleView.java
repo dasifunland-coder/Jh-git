@@ -46,7 +46,7 @@ public class BattleView extends View {
         line.setStrokeCap(Paint.Cap.ROUND);
         line.setStrokeJoin(Paint.Join.ROUND);
         text.setTextAlign(Paint.Align.CENTER);
-        text.setTypeface(Typeface.DEFAULT_BOLD);
+        text.setTypeface(Game.pixelFont(getContext(), true));
     }
 
     @Override
@@ -77,7 +77,7 @@ public class BattleView extends View {
 
     private void pill(Canvas c, GameState s) {
         double t = s.time;
-        text.setTypeface(s.pixel ? Game.pixelFont(getContext(), true) : Typeface.DEFAULT_BOLD);
+        text.setTypeface(Game.pixelFont(getContext(), true));
         // 나무 판자 틀 + 금 징, 안쪽은 어두운 바탕 (보스는 붉게, 피버는 주황빛)
         int inner = s.boss ? 0xF2401A1A : s.frenzy ? 0xF2501810 : 0xF21E150E;
         plate(c, 0, 0, PILL_W, PILL_H, s.pixel);
@@ -170,7 +170,7 @@ public class BattleView extends View {
 
     private void draw(Canvas c, GameState s, boolean field) {
         double t = s.time;
-        text.setTypeface(s.pixel ? Game.pixelFont(getContext(), true) : Typeface.DEFAULT_BOLD);
+        text.setTypeface(Game.pixelFont(getContext(), true));
         // 치명타나 기술이 꽂히면 화면이 잠깐 흔들린다
         float sh = pulse(t - s.shakeAt, 0.22f);
         c.save();

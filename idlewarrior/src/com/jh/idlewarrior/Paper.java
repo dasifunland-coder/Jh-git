@@ -117,8 +117,30 @@ final class Paper {
             {0xFF9FB3CE, 0xFFC9D6E6, 0xFFE2EAF4, 0xFFF4F8FC},
             {0xFF4A2A2A, 0xFF3A2224, 0xFF2C1A1C, 0xFF201214}};
 
+    /**
+     * Paper World 공용 종이 붓(paperkit). 배경 캐시를 그리는 동안만 쓴다(물감 번짐·종이 섬유·흰 단면·번지는 그림자).
+     * 캐시는 크기·지역이 바뀔 때만 다시 그리므로 매 프레임 비용은 없다.
+     */
+    private static com.jh.paperkit.PaperKit.Brush brush;
+    private static final com.jh.paperkit.PaperKit.Focus focus = new com.jh.paperkit.PaperKit.Focus();
+    private static int fw, fh;
+
+    private static void useBrush(float d) {
+        if (brush == null || brush.d != d) { brush = new com.jh.paperkit.PaperKit.Brush(d); brush.fiberAlpha(120); }
+        brush.reset();
+    }
+
+    /** 가장 먼 층: 작게 그려 늘려 붙이는 초점 흐림(섬유는 빼야 안 뭉개진다) */
+    private static void far(Canvas c, Paint p, Path path, int col, float sh, float top, float bot) {
+        Canvas fc = focus.begin(fw, fh, 0.16f);
+        brush.fiber(false);
+        sheet(fc, p, path, col, sh, top, bot);
+        brush.fiber(true);
+        focus.draw(c, 0, 0, 1);
+    }
+
     /** 먼 배경 한 장(픽셀랩 bg_N 대신). bw×bh, 아래끝이 땅과 맞닿는다. */
-    static Bitmap scape(int reg, int bw, int bh) {
+    static synchronized Bitmap scape(int reg, int bw, int bh) {
         Bitmap b = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -126,12 +148,20 @@ final class Paper {
         java.util.Random g = new java.util.Random(77 + reg);
         int[] sky = SKY[reg], L = LAYER[reg];
         float u = bh / 240f;   // 높이 240 기준 한 칸
-        p.setShader(new LinearGradient(0, 0, 0, bh, sky[0], sky[1], Shader.TileMode.CLAMP));
+        useBrush(u);
+        fw = bw; fh = bh;
+        com.jh.paperkit.PaperKit.sky(c, p, bw, bh, com.jh.paperkit.PaperKit.dream(sky[0], 1), com.jh.paperkit.PaperKit.dream(sky[1], 1));
+        // 은은한 빛: 해 쪽은 크림빛, 반대쪽은 분홍·라벤더 노을
+        float sunX = bw * (0.22f + 0.5f * g.nextFloat());
+        p.setShader(new android.graphics.RadialGradient(sunX, bh * 0.2f, bh * 0.75f, 0x55FFF1D6, 0x00FFF1D6, Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, bw, bh, p);
+        float glowX = sunX < bw / 2f ? bw * 0.9f : bw * 0.1f;
+        p.setShader(new android.graphics.RadialGradient(glowX, bh * 0.45f, bh * 0.6f, 0x33F2B8D8, 0x00C9B8F0, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, bw, bh, p);
         p.setShader(null);
         // 해(달): 동그란 종이 한 장
         path.rewind();
-        path.addCircle(bw * (0.22f + 0.5f * g.nextFloat()), bh * 0.2f, 17 * u, Path.Direction.CW);
+        path.addCircle(sunX, bh * 0.2f, 17 * u, Path.Direction.CW);
         sheet(c, p, path, sky[2], 2.5f * u, 0, bh);
         // 구름 종이 (화산은 연기)
         for (int i = 0; i < 4; i++) {
@@ -145,7 +175,7 @@ final class Paper {
         }
         switch (reg) {
             case 0: {   // 초원: 먼 산 → 성이 선 언덕 → 들판 두 겹
-                ridge(path, bw, bh, 0.52f, 0.16f, 3, g, true); sheet(c, p, path, L[0], 3 * u, bh * 0.3f, bh);
+                ridge(path, bw, bh, 0.52f, 0.16f, 3, g, true); far(c, p, path, L[0], 3 * u, bh * 0.3f, bh);
                 ridge(path, bw, bh, 0.66f, 0.07f, 2, g, false);
                 castle(path, bw * 0.68f, bh * 0.6f, u);
                 sheet(c, p, path, L[1], 3.5f * u, bh * 0.4f, bh);
@@ -154,7 +184,7 @@ final class Paper {
                 break;
             }
             case 1: {   // 숲: 먼 능선 → 전나무 세 겹 (성탑 하나)
-                ridge(path, bw, bh, 0.5f, 0.1f, 2, g, false); sheet(c, p, path, L[0], 3 * u, bh * 0.4f, bh);
+                ridge(path, bw, bh, 0.5f, 0.1f, 2, g, false); far(c, p, path, L[0], 3 * u, bh * 0.4f, bh);
                 ridge(path, bw, bh, 0.68f, 0.03f, 2, g, false); pines(path, bw, bh * 0.68f, 18 * u, 46 * u, g); tower(path, bw * 0.86f, bh * 0.66f, u);
                 sheet(c, p, path, L[1], 3.5f * u, bh * 0.45f, bh);
                 ridge(path, bw, bh, 0.8f, 0.03f, 3, g, false); pines(path, bw, bh * 0.8f, 24 * u, 54 * u, g); sheet(c, p, path, L[2], 4 * u, bh * 0.6f, bh);
@@ -163,21 +193,21 @@ final class Paper {
             }
             case 2: {   // 사막: 탁자 바위 → 모래 언덕 두 겹
                 ridge(path, bw, bh, 0.72f, 0.02f, 2, g, false); mesa(path, bw * 0.62f, bh * 0.72f, 120 * u, 70 * u); mesa(path, bw * 0.2f, bh * 0.72f, 60 * u, 34 * u);
-                sheet(c, p, path, L[0], 3 * u, bh * 0.4f, bh);
+                far(c, p, path, L[0], 3 * u, bh * 0.4f, bh);
                 ridge(path, bw, bh, 0.78f, 0.05f, 2, g, false); sheet(c, p, path, L[1], 3.5f * u, bh * 0.7f, bh);
                 ridge(path, bw, bh, 0.86f, 0.06f, 2, g, false); sheet(c, p, path, L[2], 4 * u, bh * 0.78f, bh);
                 ridge(path, bw, bh, 0.95f, 0.04f, 3, g, false); sheet(c, p, path, L[3], 4.5f * u, bh * 0.88f, bh);
                 break;
             }
             case 3: {   // 설원: 뾰족 봉우리(흰 눈 모자) → 눈 언덕
-                ridge(path, bw, bh, 0.55f, 0.3f, 2, g, true); sheet(c, p, path, L[0], 3 * u, bh * 0.2f, bh);
+                ridge(path, bw, bh, 0.55f, 0.3f, 2, g, true); far(c, p, path, L[0], 3 * u, bh * 0.2f, bh);
                 ridge(path, bw, bh, 0.7f, 0.06f, 2, g, false); pines(path, bw * 0.4f, bh * 0.7f, 10 * u, 26 * u, g); sheet(c, p, path, L[1], 3.5f * u, bh * 0.55f, bh);
                 ridge(path, bw, bh, 0.82f, 0.05f, 3, g, false); sheet(c, p, path, L[2], 4 * u, bh * 0.72f, bh);
                 ridge(path, bw, bh, 0.94f, 0.03f, 3, g, false); sheet(c, p, path, L[3], 4.5f * u, bh * 0.86f, bh);
                 break;
             }
             default: {  // 화산: 먼 능선 → 큰 화산(용암 줄기) → 검은 바위 겹
-                ridge(path, bw, bh, 0.62f, 0.12f, 3, g, true); sheet(c, p, path, L[0], 3 * u, bh * 0.4f, bh);
+                ridge(path, bw, bh, 0.62f, 0.12f, 3, g, true); far(c, p, path, L[0], 3 * u, bh * 0.4f, bh);
                 float vx = bw * 0.66f, vy = bh * 0.3f;
                 path.rewind();
                 path.moveTo(vx - 150 * u, bh); path.lineTo(vx - 22 * u, vy); path.lineTo(vx - 8 * u, vy + 6 * u); path.lineTo(vx + 6 * u, vy - 2 * u); path.lineTo(vx + 22 * u, vy + 3 * u); path.lineTo(vx + 160 * u, bh); path.close();
@@ -199,21 +229,21 @@ final class Paper {
                 break;
             }
         }
-        return grainOnly(b);
+        brush.grainOver(c, 0, 0, bw, bh, false);   // 티끌결
+        return b;
     }
 
     /** 땅 띠(전장·소품이 서는 곳)를 종이 몇 장으로: 뒤 땅 → 길 리본 → 앞 땅. 위쪽 끝은 찢은 종이(흰 섬유). */
-    static Bitmap ground(int[] col, int gw, int gh, float roadMid, float roadHalf, float fadeH, int reg) {
+    static synchronized Bitmap ground(int[] col, int gw, int gh, float roadMid, float roadHalf, float fadeH, int reg) {
         Bitmap b = Bitmap.createBitmap(gw, gh, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         Path path = new Path();
         java.util.Random g = new java.util.Random(300 + reg);
         float u = Math.max(1, fadeH / 10f);
-        // 뒤 땅: 찢은 위쪽 끝
+        useBrush(1f);   // 땅 띠는 두 배로 늘려 붙이므로 흰 단면이 굵어지지 않게 1
+        // 뒤 땅: 찢은 위쪽 끝(흰 종이 단면은 붓이 넣는다)
         torn(path, gw, gh, fadeH * 0.55f, fadeH * 0.35f, g, u);
-        p.setColor(0xFFF4EBDA);   // 찢긴 종이 흰 섬유가 살짝 비친다
-        c.save(); c.translate(0, -1.2f * u); c.drawPath(path, p); c.restore();
         sheet(c, p, path, col[2], 2.5f * u, fadeH * 0.3f, gh);
         // 길 위쪽 땅 한 겹
         wave(path, gw, gh, roadMid - roadHalf - 5 * u, 2.4f * u, g);
@@ -238,30 +268,17 @@ final class Paper {
         sheet(c, p, path, col[1], 3 * u, roadMid + roadHalf, gh);
         wave(path, gw, gh, gh * 0.82f, 4 * u, g);
         sheet(c, p, path, col[0], 3.5f * u, gh * 0.8f, gh);
-        return grainOnly(b);
+        brush.grainOver(c, 0, 0, gw, gh, true);
+        return b;
     }
 
-    /** 종이 한 장: 번지는 그림자(다섯 겹) → 위 밝고 아래 어두운 면 → 위쪽 가장자리 빛 */
+    /**
+     * 종이 한 장: paperkit 붓으로 번지는 그림자 5겹 → 흰 종이 단면 → 위 밝고 아래 어두운 면 → 물감 번짐·종이 섬유 → 옅은 테두리.
+     * 색은 몽환 파스텔 쪽으로(PaperKit.dream). sh는 그림자 길이(px)
+     */
     static void sheet(Canvas c, Paint p, Path path, int col, float sh, float top, float bot) {
         path.op(new Path(), Path.Op.UNION);   // 겹친 조각(구름 동그라미·나무 단)을 한 장으로 합쳐 안쪽 선이 안 보이게
-        p.setShader(null);
-        p.setStyle(Paint.Style.FILL);
-        for (int i = 5; i >= 1; i--) {
-            c.save();
-            c.translate(sh * 0.15f * i, sh * 0.42f * i);
-            p.setColor(0x16120A06);
-            c.drawPath(path, p);
-            c.restore();
-        }
-        p.setColor(0xFF000000);   // 붓의 알파가 셰이더에도 곱해지므로 불투명으로 되돌린다
-        p.setShader(new LinearGradient(0, top, 0, Math.max(top + 1, bot), shade(col, 1.07f), shade(col, 0.88f), Shader.TileMode.CLAMP));
-        c.drawPath(path, p);
-        p.setShader(null);
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(Math.max(1, sh * 0.35f));
-        p.setColor((0x70 << 24) | (shade(col, 1.3f) & 0xFFFFFF));
-        c.drawPath(path, p);
-        p.setStyle(Paint.Style.FILL);
+        brush.sheet(c, path, com.jh.paperkit.PaperKit.dream(col, 1), sh / brush.d * 0.8f, top, Math.max(1, bot - top));
     }
 
     private static void ridge(Path path, int bw, int bh, float base, float amp, int freq, java.util.Random g, boolean sharp) {

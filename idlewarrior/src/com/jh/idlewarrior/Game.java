@@ -13,19 +13,22 @@ import android.os.Vibrator;
 
 /** 상태 저장, 방치 보상 계산, 알림, 진동을 한곳에서 처리한다. */
 public final class Game {
-    private static android.graphics.Typeface[] pixelFont;
+    private static android.graphics.Typeface jua;
 
-    /** 도트 글꼴 (갈무리11, OFL). 불러오지 못하면 기본 글꼴을 돌려준다. */
-    public static android.graphics.Typeface pixelFont(Context c, boolean bold) {
-        if (pixelFont == null) {
-            pixelFont = new android.graphics.Typeface[2];
-            for (int i = 0; i < 2; i++) {
-                pixelFont[i] = Res.font(c, i == 0 ? "galmuri11" : "galmuri11_bold");
-                if (pixelFont[i] == null) pixelFont[i] = i == 0 ? android.graphics.Typeface.DEFAULT : android.graphics.Typeface.DEFAULT_BOLD;
-            }
+    /**
+     * 게임 글꼴: 주아체 하나(OFL, licenses/Jua-OFL.md, Paper World 공통). 쓰는 글자만 남긴 부분 글꼴 assets/idlewarrior/font/jua.ttf
+     * (tools/subset_jua.py). 굵기는 한 가지라 bold는 무시. 이름은 예전 도트 글꼴 때 그대로. 못 읽으면 기본 굵은 글꼴
+     */
+    public static synchronized android.graphics.Typeface pixelFont(Context c, boolean bold) {
+        if (jua == null) {
+            jua = Res.font(c, "jua");
+            if (jua == null) jua = android.graphics.Typeface.DEFAULT_BOLD;
         }
-        return pixelFont[bold ? 1 : 0];
+        return jua;
     }
+
+    /** 이미 읽은 글꼴(아직이면 기본 굵은 글꼴). Context 없는 곳에서 */
+    static synchronized android.graphics.Typeface font() { return jua != null ? jua : android.graphics.Typeface.DEFAULT_BOLD; }
 
     static final String CH_CARE = "care", CH_SERVICE = "service";
     static final int NOTI_CARE = 2, NOTI_SERVICE = 1;

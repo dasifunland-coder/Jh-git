@@ -1,4 +1,6 @@
-Copyright &copy; 2019–2025 Lee Minseo (quiple@quiple.dev)
+Copyright 2018 The BM JUA Project Authors (주아체, 배달의민족)
+
+assets/idlewarrior/font/jua.ttf 는 이 글꼴에서 앱이 쓰는 글자만 남긴 부분 글꼴(tools/subset_jua.py)이다.
 
 This font software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

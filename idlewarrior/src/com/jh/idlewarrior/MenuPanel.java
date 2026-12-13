@@ -665,7 +665,7 @@ public class MenuPanel extends LinearLayout {
     private void redraw(View v) {
         if (v instanceof TextView) {
             boolean bold = Boolean.TRUE.equals(v.getTag());
-            ((TextView) v).setTypeface(pixel ? Game.pixelFont(getContext(), bold) : bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            ((TextView) v).setTypeface(Game.pixelFont(getContext(), bold));
         }
         v.invalidate();
         v.invalidateOutline();
@@ -693,7 +693,7 @@ public class MenuPanel extends LinearLayout {
         t.setTextSize(sp);
         t.setTextColor(color);
         t.setTag(bold);   // 도트 글꼴과 기본 글꼴을 오갈 때 굵기를 기억해 둔다
-        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTypeface(Game.pixelFont(getContext(), bold));
         return t;
     }
 
@@ -717,7 +717,7 @@ public class MenuPanel extends LinearLayout {
         t.setTextSize(13);
         t.setTextColor(Ui.INK);
         t.setTag(true);
-        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTypeface(Game.pixelFont(getContext(), true));
         t.setBackground(new Ui.Frame(Ui.RULE, 0, dp(1)));
         t.setPadding(0, 0, 0, dp(5));
         t.setText(s);

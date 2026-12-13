@@ -220,7 +220,7 @@ public class MainActivity extends Activity {
 
     private void font(TextView t) {
         boolean bold = Boolean.TRUE.equals(t.getTag());
-        t.setTypeface(Boolean.TRUE.equals(pixel) ? Game.pixelFont(this, bold) : bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        t.setTypeface(Game.pixelFont(this, bold));
     }
 
     /** 도트 방식이 바뀌면 글꼴과 배경을 다시 그린다. */

@@ -240,6 +240,43 @@ final class WallScene {
 
     // ---------- 그리기 ----------
 
+    // ---------- Paper World 공통 종이 빛(paperkit): 맨 앞 흐린 풀잎 + 빛 알갱이. 매 프레임엔 붙이기만 ----------
+
+    private final com.jh.paperkit.PaperKit.Focus leaf = new com.jh.paperkit.PaperKit.Focus();
+    private final com.jh.paperkit.PaperKit.Bokeh bokeh = new com.jh.paperkit.PaperKit.Bokeh(12, 7, 0, 0, 0);
+    private int leafW, leafH, leafReg = -1;
+    private final Path leafPath = new Path();
+    /** 지역마다 앞 풀잎 색: 초원·숲 풀빛, 사막 마른 풀, 설원 서리 풀, 화산 그을린 풀 */
+    private static final int[] LEAF = {0xFF2E4A2A, 0xFF1E3A2C, 0xFF7A6A3A, 0xFF8FA6BE, 0xFF2A2024};
+
+    /** 맨 앞 풀잎 한 무더기를 아주 작게 그려 둔다(초점 흐림). 크기·지역이 바뀔 때만 */
+    private void makeLeaf(int reg) {
+        leafW = w; leafH = h; leafReg = reg;
+        Canvas fc = leaf.begin(w, h, 0.08f);
+        Paint lp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        int col = com.jh.paperkit.PaperKit.dream(LEAF[reg], 1);
+        float base = h * 1.02f;
+        for (int i = 0; i < 7; i++) {
+            float x = w * (0.02f + i * 0.055f), len = h * (0.16f + 0.07f * ((i * 37) % 5) / 4f), lean = w * (0.05f + 0.03f * (i % 3)) * (i % 2 == 0 ? 1 : 0.6f);
+            leafPath.rewind();
+            leafPath.moveTo(x - w * 0.025f, base);
+            leafPath.quadTo(x + lean * 0.2f, base - len * 0.6f, x + lean, base - len);
+            leafPath.quadTo(x + lean * 0.5f, base - len * 0.5f, x + w * 0.03f, base);
+            leafPath.close();
+            com.jh.paperkit.PaperKit.layer(fc, lp, leafPath, i % 2 == 0 ? col : com.jh.paperkit.PaperKit.shade(col, 1.15f), d, 2);
+        }
+    }
+
+    private void paperLight(Canvas c, float cx) {
+        if (back.lite) return;   // 절전: 빛 알갱이·풀잎 없이
+        int reg = Math.max(0, Math.min(LEAF.length - 1, Math.round(region())));
+        if (leafW != w || leafH != h || leafReg != reg) makeLeaf(reg);
+        float span = w * 1.6f, x = -(((cx * 0.9f) % span) + span) % span;   // 가장 큰 패럴랙스
+        leaf.draw(c, x + w * 0.0f, 0, 0.9f);
+        if (x + span < w) leaf.draw(c, x + span, 0, 0.9f);
+        bokeh.draw(c, w, h, anim, d, -cx * 0.08f, 0.55f, 0.85f);
+    }
+
     void draw(Canvas c) {
         float cx = camX();
         // 톡 베기·강타 때 배경까지 살짝 흔들린다
@@ -254,6 +291,7 @@ final class WallScene {
         field.onDraw(c);
         ripples(c, cx);
         pointer(c, cx);
+        if (Paper.ON) paperLight(c, cx);
         if (!locked) {
             c.save();
             c.translate(pillX, pillY);
@@ -273,7 +311,7 @@ final class WallScene {
         recapCard(c);
         if (probe != null) {
             p.setTextAlign(Paint.Align.LEFT);
-            p.setTypeface(android.graphics.Typeface.MONOSPACE);
+            p.setTypeface(Game.pixelFont(ctx, false));
             p.setTextSize(11 * d);
             p.setColor(0xCC000000);
             c.drawRect(0, h - 40 * d, w, h - 20 * d, p);
@@ -306,7 +344,7 @@ final class WallScene {
         if (k < 0 || k >= 1) { if (k >= 1) recap = null; return; }
         float al = k < 0.06f ? k / 0.06f : k > 0.85f ? (1 - k) / 0.15f : 1;
         p.setTextAlign(Paint.Align.CENTER);
-        p.setTypeface(s.pixel ? Game.pixelFont(ctx, false) : android.graphics.Typeface.DEFAULT);
+        p.setTypeface(Game.pixelFont(ctx, false));
         p.setTextSize(12.5f * d);
         String[] lines = recap.split("\n");
         float lh = 17 * d, tw = 0;
@@ -342,7 +380,7 @@ final class WallScene {
         String[] msg = {"👆 몬스터를 톡! 쳐서 베어 보세요  (" + Math.min(3, s.tapHits) + "/3)", "👆 맨 위 나무 막대를 누르면 성장·장비 메뉴가 열려요",
                 "👉 홈 화면을 옆으로 넘기면 다른 지역이 나와요. 스테이지 30부터는 환생으로 영구히 강해져요!"};
         String m = msg[tut];
-        p.setTypeface(s.pixel ? Game.pixelFont(ctx, true) : android.graphics.Typeface.DEFAULT_BOLD);
+        p.setTypeface(Game.pixelFont(ctx, true));
         p.setTextAlign(Paint.Align.CENTER);
         p.setTextSize(13 * d);
         float maxW = w - 40 * d;
@@ -397,7 +435,7 @@ final class WallScene {
         String name = WallBack.REGION_ICON[th] + " " + WallBack.REGION[th] + " 지대";
         p.setTextAlign(Paint.Align.CENTER);
         p.setTextSize(17 * d);
-        p.setTypeface(s.pixel ? Game.pixelFont(ctx, true) : android.graphics.Typeface.DEFAULT_BOLD);
+        p.setTypeface(Game.pixelFont(ctx, true));
         float y = pillY + BattleView.PILL_H * pillU + 34 * d;
         p.setColor(WallBack.alpha(0xFF1A120B, Math.round(160 * al)));
         c.drawText(name, w / 2f + 1.5f * d, y + 1.5f * d, p);
@@ -411,7 +449,7 @@ final class WallScene {
         if (!s.tapComboOn()) return;
         float x = spX - camX(), y = spY - (GameState.GROUND + 16) * su;
         p.setTextAlign(Paint.Align.CENTER);
-        p.setTypeface(s.pixel ? Game.pixelFont(ctx, true) : android.graphics.Typeface.DEFAULT_BOLD);
+        p.setTypeface(Game.pixelFont(ctx, true));
         float big = 1 + 0.25f * (float) Math.max(0, 1 - (s.time - s.shakeAt) / 0.15);
         p.setTextSize(15 * d * big * (s.tapCombo >= 10 ? 1.3f : 1));
         String txt = "톡 ×" + s.tapCombo;
@@ -428,7 +466,7 @@ final class WallScene {
         if (!s.frenzy && !on) return;
         float x = spX - camX(), y = spY - (GameState.GROUND + 34) * su;
         p.setTextAlign(Paint.Align.CENTER);
-        p.setTypeface(s.pixel ? Game.pixelFont(ctx, true) : android.graphics.Typeface.DEFAULT_BOLD);
+        p.setTypeface(Game.pixelFont(ctx, true));
         if (s.frenzy) {
             long l = GameState.frenzyLeft(GameState.wallNow()) / 1000;
             String tt = "🔥 폭젠 " + l / 60 + ":" + (l % 60 < 10 ? "0" : "") + l % 60;

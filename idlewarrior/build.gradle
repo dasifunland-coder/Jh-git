@@ -10,7 +10,7 @@ android {
         applicationId 'com.jh.idlewarrior'
         minSdk 26
         targetSdk 34
-        versionCode 46
+        versionCode 47
         versionName '2.0'
     }
 
@@ -18,7 +18,7 @@ android {
     sourceSets {
         main {
             manifest.srcFile 'AndroidManifest.xml'
-            java.srcDirs = ['src']
+            java.srcDirs = ['src', '../paperkit/src']   // Paper World 공용 종이 아트(paperkit/, 읽기만)
             res.srcDirs = ['res']
             assets.srcDirs = ['assets']   // 그림·소리·글꼴은 assets/idlewarrior/ 에서 이름으로 읽는다(Res). 코드에서 R을 쓰지 않는다
         }
