@@ -133,4 +133,11 @@ reef/WALLPAPER_SPEC.md 기준. 모음 앱 '수족관 벽지'가 bricks/src를 �
   5) +7 강화(늘 성공): 종이공 힘 ×(1+0.15e), 종이배 넓이 ×(1+0.07e)·조각 ×(1+0.06e). 값 150/220×6^e. 도감: 끝까지 벗긴 무늬 비트(dex), 찢은 대장 수(bd). 저장 키 be/we/kinds/dex/bd 추가(seen=마지막 본 시각 그대로).
   주아 부분 글꼴 새 글자 넣어 다시 만듦(약 120KB)
 - v7.1(versionCode 9, 0.7.1): Paper World 총괄 결정으로 게임 안 재화의 보이는 이름 '조각' → '벽지 껍질'(세는 말 '장'). 공통 재화 '종이 조각'과 헷갈리지 않게, 합치지 않음. 저장 키(scraps)·계산식은 그대로. 새 문구엔 '조각' 대신 '벽지 껍질/껍질'
-- 다음 빌드는 versionCode 10부터
+- v8(versionCode 10, 0.8): 퀄업 6가지(사용자 '다 진행').
+  1) 소리 PaperSound.crane/ddakji/star/water/pin(변형 둘씩, VER p3). 장면 플래그 pinNow·waterNow·thudNow·splitNow·pierceNow·fxPan → BrickAudio.frame(scene) 한 줄로 모든 소리(엔진은 이것만 부름). 같은 소리 0.12초 간격, 힘 비례 음량, 높이 무작위
+  2) 첫 실행 안내 쪽지 3장(MainActivity.guide, prefs "guide"), content에 덧붙임(setContentView 한 번 유지)
+  3) 연달아 찢기 tearCombo(0.6초 안): 조각 속도·회전 ×(1+0.07n), 부스러기 늘림, 5연속마다 'N연속!', 찢김 소리 comboRate로 올라감
+  4) 10겹마다 기념 도장(Bricks.stampDay, 저장 st), 도감 무늬 처음 벗긴 날(seenDay, 저장 da). 장면에 도장 '쾅'(fx 15), 앱 도감에 날짜·도장. 날짜는 한국 시간 에포크 일(Bricks.today, 시험용 Bricks.clock)
+  5) 다녀오셨어요 쪽지 밑에 지난 쪽지 뒤로 벗긴 겹 견본(최대 5, recapLayer 저장 rl, recapFrom/To). 없으면 지금 겹 → 다음 겹
+  6) 확인 모드 3줄: fps(목표)·그리기 ms / 톡 경로·반응 ms(손 뗀 순간→그려진 순간)·넘김·xOff / 배터리 %·충전·10분 지나면 시간당 감소(고정 방송, 권한 없음)
+- 다음 빌드는 versionCode 11부터

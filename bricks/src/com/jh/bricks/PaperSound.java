@@ -108,6 +108,101 @@ final class PaperSound {
         return pcm(a, 0.6f);
     }
 
+    // ── v8: 새 공·특수 칸 소리('왁뿌' 7성질: 겉 바삭·속 둔탁·건조·힘 비례·매번 다름·잘할수록 맑게·즉시) ──
+
+    /** 종이학이 칸을 뚫음: 짧게 '휙' 스치는 높은 바람 + 날개 파닥 두 번 */
+    static short[] crane(int variant) {
+        int n = (int) (RATE * 0.16);
+        float[] a = new float[n];
+        Random g = new Random(101 + variant * 13);
+        body(a, 0, (int) (RATE * 0.12), 0.35f, 0.35 + variant * 0.08, 0.05, g);
+        for (int k = 0; k < 2; k++) crackle(a, (int) (RATE * (0.01 + k * 0.045)), (int) (RATE * 0.012), 0.55f, 0.75, g);
+        return pcm(a, 0.55f);
+    }
+
+    /** 딱지가 칸을 침: 바닥에 '딱!' 내리친 듯 낮고 단단한 몸통 + 날카로운 머리 */
+    static short[] ddakji(int variant) {
+        int n = (int) (RATE * 0.16);
+        float[] a = new float[n];
+        Random g = new Random(131 + variant * 29);
+        crackle(a, 0, (int) (RATE * 0.004), 1.4f, 0.8, g);
+        body(a, 0, (int) (RATE * 0.09), 1.0f, 0.05 + variant * 0.01, 0.022, g);
+        double ph = 0;
+        for (int i = 0; i < n; i++) {
+            double t = (double) i / RATE;
+            ph += 2 * Math.PI * (95 + variant * 12) * (1 + 1.5 * Math.exp(-t / 0.005)) / RATE;
+            a[i] += (float) (Math.sin(ph) * Math.exp(-t / 0.03) * 0.7);
+        }
+        return pcm(a, 0.85f);
+    }
+
+    /** 종이별이 갈라짐: '찰랑' 5음계 두 음 + 사각 알갱이 */
+    static short[] star(int variant) {
+        int n = (int) (RATE * 0.4);
+        float[] a = new float[n];
+        Random g = new Random(151 + variant * 31);
+        crackle(a, 0, (int) (RATE * 0.006), 0.6f, 0.85, g);
+        int[] nt = variant == 0 ? new int[]{0, 7} : new int[]{4, 9};
+        for (int k = 0; k < 2; k++) {
+            int st = (int) (RATE * 0.03 * k);
+            double hz = 1046 * Math.pow(2, nt[k] / 12.0), ph = 0;
+            for (int i = 0; st + i < n; i++) {
+                double t = (double) i / RATE;
+                ph += 2 * Math.PI * hz / RATE;
+                a[st + i] += (float) ((Math.sin(ph) + 0.2 * Math.sin(3 * ph)) * Math.min(1, t / 0.002) * Math.exp(-t / 0.12) * 0.3);
+            }
+        }
+        return pcm(a, 0.5f);
+    }
+
+    /** 물 얼룩 터짐: '촵' 물방울(음이 쭉 내려감) + 젖은 종이 '푹' */
+    static short[] water(int variant) {
+        int n = (int) (RATE * 0.3);
+        float[] a = new float[n];
+        Random g = new Random(171 + variant * 37);
+        double ph = 0;
+        for (int i = 0; i < n; i++) {
+            double t = (double) i / RATE;
+            double hz = (520 + variant * 60) * Math.exp(-t / 0.04) + 240;
+            ph += 2 * Math.PI * hz / RATE;
+            a[i] += (float) (Math.sin(ph) * Math.min(1, t / 0.003) * Math.exp(-t / 0.06) * 0.6);
+        }
+        body(a, (int) (RATE * 0.01), (int) (RATE * 0.12), 0.45f, 0.04, 0.04, g);
+        for (int k = 0; k < 3; k++) {
+            int st = (int) (RATE * (0.08 + k * 0.05 + g.nextDouble() * 0.02));
+            double hz = 900 + g.nextDouble() * 500, p2 = 0;
+            for (int i = 0; st + i < n && i < RATE * 0.04; i++) {
+                double t = (double) i / RATE;
+                p2 += 2 * Math.PI * hz * (1 + t * 8) / RATE;
+                a[st + i] += (float) (Math.sin(p2) * Math.exp(-t / 0.012) * 0.18);
+            }
+        }
+        return pcm(a, 0.6f);
+    }
+
+    /** 압정 튕김: 쇠붙이 '팅'(어긋난 배음) + 둘레가 뜯기는 '쫙' */
+    static short[] pin(int variant) {
+        int n = (int) (RATE * 0.5);
+        float[] a = new float[n];
+        Random g = new Random(191 + variant * 41);
+        double[] ratio = {1, 2.76, 5.4};
+        double base = 1760 + variant * 140;
+        for (int k = 0; k < ratio.length; k++) {
+            double ph = 0;
+            for (int i = 0; i < n; i++) {
+                double t = (double) i / RATE;
+                ph += 2 * Math.PI * base * ratio[k] / RATE;
+                a[i] += (float) (Math.sin(ph) * Math.min(1, t / 0.001) * Math.exp(-t / (0.16 / (k + 1))) * 0.22 / (k + 1));
+            }
+        }
+        double pos = 0.01;
+        while (pos < 0.2) {
+            crackle(a, (int) (RATE * pos), (int) (RATE * (0.002 + g.nextDouble() * 0.004)), (float) (0.7 * (1 - pos / 0.2)), 0.6, g);
+            pos += 0.003 + g.nextDouble() * 0.004;
+        }
+        return pcm(a, 0.7f);
+    }
+
     /** 낮게 거른 잡음 덩어리(종이 몸통·바람). lp 작을수록 둔하게, decay(초)로 줄어듦 */
     static void body(float[] a, int at, int len, float gain, double lp, double decay, Random g) {
         double y = 0, y2 = 0;

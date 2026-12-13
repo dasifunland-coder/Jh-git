@@ -218,6 +218,51 @@ public class BrickRenderTest {
         save(grid, "build/render/patterns.png");
     }
 
+    /** v8: 10겹 기념 도장 + 다녀오셨어요 쪽지(벗긴 겹 견본) + 확인 모드 / 연달아 찢기 → build/render/v8.png */
+    @Test
+    public void v8Render() throws Exception {
+        Bricks.clock = 1765584000000L + 9 * 3600_000L; // 2025-12-13 한국 시간 낮
+        Bitmap all = Bitmap.createBitmap(W * 2 + 10, H, Bitmap.Config.ARGB_8888);
+        Canvas big = new Canvas(all);
+        big.drawColor(0xFF222222);
+        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        BrickScene s = scene(9, 4, 2.0, 8);
+        s.g.recapLayer = 6;
+        s.g.lastSeen = Bricks.clock - 3 * 3600_000L;
+        assertTrue(s.b.damageBoss(1e15, s.b.boss.x, s.b.boss.y));
+        assertEquals(1, s.g.stamps());
+        for (int i = 0; i < 10; i++) s.step(0.04);
+        s.g.rate = 3;
+        String recap = s.g.catchUp(Bricks.clock);
+        assertNotNull(recap);
+        assertEquals(6, s.g.recapFrom);
+        assertEquals(10, s.g.recapTo);
+        s.showRecap(recap);
+        s.probe = "확인 · 25fps (목표 25) · 그리기 6ms\n톡 터치 · 반응 18ms · 넘김 3 · xOff 0.50\n배터리 87% · 시간당 -0.6%";
+        s.draw(new Canvas(b));
+        big.drawBitmap(b, 0, 0, null);
+
+        // 연달아 찢기: 0.6초 안에 칸을 여러 개 → 흩날림이 커지고 'N연속!'
+        s = scene(2, 3, 3.0, 9);
+        int torn = 0;
+        for (int step = 0; step < 14 && torn < 10; step++) {
+            for (Board.Row r : s.b.rows) {
+                if (r.y < s.b.fy) continue;
+                boolean hit = false;
+                for (int k = 0; k < Board.COLS; k++) if (r.c[k] != null && r.c[k].kind == Board.PLAIN) { s.b.damage(r, k, 1e9); torn++; hit = true; break; }
+                if (hit) break;
+            }
+            s.step(0.04);
+        }
+        assertTrue("연속 " + s.tearCombo, s.tearCombo >= 8);
+        for (int i = 0; i < 4; i++) s.step(0.04);
+        b.eraseColor(0);
+        s.draw(new Canvas(b));
+        big.drawBitmap(b, W + 10, 0, null);
+        save(all, "build/render/v8.png");
+        Bricks.clock = 0;
+    }
+
     /** 블럭 뒤 사진: 가짜 풍경 사진을 넣고 찢긴 자리로 보이는지 */
     @Test
     public void photoRender() throws Exception {
@@ -261,6 +306,12 @@ public class BrickRenderTest {
         cv.drawColor(MainActivity.BG);
         child.draw(cv);
         save(bm, "build/render/app.png");
+        // 첫 실행 안내 쪽지(화면 전체)
+        android.view.View root = content;
+        Bitmap gb = Bitmap.createBitmap(root.getWidth() > 0 ? root.getWidth() : 1080, root.getHeight() > 0 ? root.getHeight() : 2340, Bitmap.Config.ARGB_8888);
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        root.draw(new Canvas(gb));
+        save(gb, "build/render/guide.png");
     }
 
     private static void save(Bitmap b, String path) throws Exception {

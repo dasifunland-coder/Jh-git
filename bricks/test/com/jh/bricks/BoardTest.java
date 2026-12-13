@@ -216,4 +216,29 @@ public class BoardTest {
         for (Board.Ball ball : b.balls) if (ball.shard) shards++;
         assertTrue(shards <= Board.MAX_SHARDS);
     }
+
+    @Test
+    public void newSoundsAreAudible() {
+        short[][] all = {PaperSound.crane(0), PaperSound.ddakji(1), PaperSound.star(0), PaperSound.water(1), PaperSound.pin(0)};
+        for (short[] a : all) {
+            int peak = 0;
+            for (short v : a) peak = Math.max(peak, Math.abs(v));
+            assertTrue(peak > 8000);
+            assertTrue("짧게(즉시 반응)", a.length < PaperSound.RATE);
+        }
+    }
+
+    @Test
+    public void datesAndStampsSave() {
+        Bricks.clock = 1765584000000L;
+        Bricks g = new Bricks();
+        for (int i = 0; i < 21; i++) g.nextLayer();
+        assertEquals(2, g.stamps());
+        assertTrue(g.seenDay[0] > 0);
+        Bricks h = Bricks.load(g.save());
+        assertEquals(2, h.stamps());
+        assertEquals(g.seenDay[0], h.seenDay[0]);
+        assertEquals("12.13", Bricks.day(Bricks.today()));
+        Bricks.clock = 0;
+    }
 }

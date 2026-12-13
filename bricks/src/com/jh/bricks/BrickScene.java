@@ -42,6 +42,14 @@ final class BrickScene {
     /** 소리용: 이번 프레임에 찢긴 칸 수, 겹 벗김, 마지막 톡 콤보·가로 위치 */
     int tornNow, hitNow;
     boolean layerNow;
+    /** v8 소리용: 이번 프레임에 압정·물 얼룩·딱지·종이별·종이학 일이 있었나, 그 가로 위치(0~1, 없으면 -1) */
+    boolean pinNow, waterNow, thudNow, splitNow, pierceNow;
+    float fxPan = -1;
+    /** 연달아 찢기: 0.6초 안에 이어 찢은 수(흩날림이 커지고 소리가 올라감) */
+    int tearCombo;
+    private double lastTearT = -9;
+    /** 쪽지에 붙일 벗긴 겹 범위 */
+    private int recapA, recapB;
     /** 겹 통째 벗김 연출: 지난 시간(초), 음수면 없음. 벗겨지는 옛 겹 번호 */
     float peelT = -1;
     int peelFrom;
@@ -287,7 +295,9 @@ final class BrickScene {
     void showRecap(String s) {
         if (s == null) return;
         recap = s;
-        recapT = 5f;
+        recapT = 6f;
+        recapA = g.recapFrom;
+        recapB = g.recapTo;
     }
 
     RectF tagRect() { return tag; }
@@ -298,6 +308,9 @@ final class BrickScene {
         tornNow = 0;
         hitNow = 0;
         layerNow = false;
+        pinNow = waterNow = thudNow = splitNow = pierceNow = false;
+        fxPan = -1;
+        if (t - lastTearT > 0.6) tearCombo = 0;
         if (peelT >= 0) { peelT += (float) dt; if (peelT > PEEL_SEC + 0.1f) { peelT = -1; peelBm = null; } }
         b.syncBalls();
         b.step(dt);
@@ -335,6 +348,21 @@ final class BrickScene {
             case Board.Ev.TEAR:
             case Board.Ev.PUSH: {
                 tornNow++;
+                if (e.type == Board.Ev.TEAR && e.value > 0) {
+                    tearCombo = t - lastTearT < 0.6 ? tearCombo + 1 : 1;
+                    lastTearT = t;
+                    if (tearCombo >= 5 && tearCombo % 5 == 0 && fx.size() < 90) {
+                        Fx cb = new Fx();
+                        cb.kind = 2;
+                        cb.x = e.x + e.w / 2;
+                        cb.y = e.y - e.h * 0.2f;
+                        cb.s = tearCombo + "연속!";
+                        cb.seed = 1; // 큰 글자
+                        cb.life = 1.1f;
+                        fx.add(cb);
+                    }
+                }
+                float spread = 1 + Math.min(12, tearCombo) * 0.07f;
                 if (fx.size() > 70) break;
                 Fx f = new Fx();
                 f.kind = 0;
@@ -351,7 +379,9 @@ final class BrickScene {
                 f.ph = rnd.nextFloat() * 6.28f;
                 f.life = 6;
                 fx.add(f);
-                f.vy = -(50 + 110 * rnd.nextFloat()) * d;
+                f.vy = -(50 + 110 * rnd.nextFloat()) * d * spread;
+                f.vx *= spread;
+                f.vr *= spread;
                 if (!Float.isNaN(e.ox)) {
                     // 압정이 터져 뜯긴 칸: 터진 곳 반대쪽으로 확 날아감
                     float dx = f.x - e.ox, dy = f.y - e.oy, l = (float) Math.hypot(dx, dy) + 1;
@@ -359,7 +389,8 @@ final class BrickScene {
                     f.vy = dy / l * 220 * d - 120 * d;
                     f.vr *= 2.2f;
                 }
-                for (int i = 0; i < 5; i++) bit(e.x + rnd.nextFloat() * e.w, e.y + rnd.nextFloat() * e.h, e.layer);
+                int bits = 5 + Math.min(8, tearCombo / 2);
+                for (int i = 0; i < bits; i++) bit(e.x + rnd.nextFloat() * e.w, e.y + rnd.nextFloat() * e.h, e.layer);
                 if (fx.size() < 64) {
                     Fx fl = new Fx();
                     fl.kind = 5;
@@ -396,7 +427,7 @@ final class BrickScene {
             }
             case Board.Ev.HIT:
                 hitNow++;
-                if (e.ball == Bricks.DDAKJI && fx.size() < 70) burst(e.x + e.w / 2, e.y + e.h * 0.7f, e.h * 0.9f, 0.3f);
+                if (e.ball == Bricks.DDAKJI) { thudNow = true; fxPan = pan(e.x); if (fx.size() < 70) burst(e.x + e.w / 2, e.y + e.h * 0.7f, e.h * 0.9f, 0.3f); }
                 if (fx.size() < 60) {
                     bit(e.x + e.w / 2, e.y + e.h / 2, e.layer);
                     Fx f = new Fx();
@@ -433,6 +464,8 @@ final class BrickScene {
                 }
                 break;
             case Board.Ev.WATER: {
+                waterNow = true;
+                fxPan = pan(e.x);
                 // 물 얼룩이 터짐: 수채 물감이 번지는 동그라미 + 물방울 몇 개 똑똑
                 Fx f = new Fx();
                 f.kind = 8;
@@ -456,6 +489,8 @@ final class BrickScene {
                 break;
             }
             case Board.Ev.PIN: {
+                pinNow = true;
+                fxPan = pan(e.x);
                 // 압정이 '팅' 튕겨 나가고 둘레가 뜯기는 충격
                 Fx f = new Fx();
                 f.kind = 10;
@@ -471,6 +506,8 @@ final class BrickScene {
                 break;
             }
             case Board.Ev.SPLIT:
+                splitNow = true;
+                fxPan = pan(e.x);
                 for (int i = 0; i < 2; i++) {
                     Fx f = new Fx();
                     f.kind = 12;
@@ -482,6 +519,8 @@ final class BrickScene {
                 }
                 break;
             case Board.Ev.PIERCE:
+                pierceNow = true;
+                fxPan = pan(e.x);
                 if (fx.size() < 70) for (int i = 0; i < 2; i++) bit(e.x, e.y, g.layer);
                 break;
             case Board.Ev.BOSS_IN:
@@ -542,6 +581,17 @@ final class BrickScene {
                 peelFrom = e.layer;
                 peelBm = wallLayer == e.layer ? wallBm : null;
                 wallBm = null;
+                if (g.layer > 0 && g.layer % 10 == 0) {
+                    // 10겹마다 기념 도장이 '쾅'
+                    Fx st = new Fx();
+                    st.kind = 15;
+                    st.s = g.layer + "겹";
+                    st.seed = g.stampDay.isEmpty() ? Bricks.today() : g.stampDay.get(g.stampDay.size() - 1);
+                    st.x = band.right - 58 * d;
+                    st.y = band.top - 4 * d;
+                    st.life = 3.4f;
+                    fx.add(st);
+                }
                 bannerHead = Bricks.isBoss(e.layer) ? "낙서 대장을 찢었어요!" : "한 겹 벗겼어요!";
                 banner = Bricks.layerName(g.layer);
                 bannerT = 2.8f;
@@ -550,6 +600,8 @@ final class BrickScene {
                 break;
         }
     }
+
+    private float pan(float x) { return w > 0 ? Math.max(0, Math.min(1, x / w)) : 0.5f; }
 
     /** 종이가 뜯기는 충격: 들쭉날쭉한 선이 퍼지는 동그라미 */
     private void burst(float x, float y, float r, float life) {
@@ -626,9 +678,16 @@ final class BrickScene {
         topTag(c);
         notes(c);
         if (probe != null) {
+            // 확인 모드: 여러 줄(\n)을 종이 쪽지 위에
+            String[] ls = probe.split("\n");
             tp.setTextSize(11 * d);
-            tp.setColor(0xCC000000);
-            c.drawText(probe, w / 2f, h - 30 * d, tp);
+            float lh = 15 * d, bw = 0;
+            for (String l : ls) bw = Math.max(bw, tp.measureText(l));
+            float by = h - 26 * d - (ls.length - 1) * lh;
+            fill.setColor(0xD9FFFCF2);
+            c.drawRect(w / 2f - bw / 2 - 10 * d, by - 15 * d, w / 2f + bw / 2 + 10 * d, by + (ls.length - 1) * lh + 7 * d, fill);
+            tp.setColor(0xDD000000);
+            for (int i = 0; i < ls.length; i++) c.drawText(ls[i], w / 2f, by + i * lh, tp);
         }
     }
 
@@ -1413,10 +1472,10 @@ final class BrickScene {
                 c.save();
                 c.scale(pop, pop, f.x, f.y);
                 c.rotate(((f.s.hashCode() & 7) - 3.5f) * 1.5f, f.x, f.y);
-                tp.setTextSize(12 * d);
+                tp.setTextSize((f.seed == 1 ? 17 : 12) * d);
                 tp.setColor(Poly.alpha(0xFFFFFDF6, a));
                 c.drawText(f.s, f.x + d, f.y + d, tp);
-                tp.setColor(Poly.alpha(INK, a));
+                tp.setColor(Poly.alpha(f.seed == 1 ? 0xFFD9576B : INK, a));
                 c.drawText(f.s, f.x, f.y, tp);
                 c.restore();
             } else if (f.kind == 4) {
@@ -1534,6 +1593,8 @@ final class BrickScene {
                 }
             } else if (f.kind == 14) {
                 doodleHalf(c, f, a);
+            } else if (f.kind == 15) {
+                stamp(c, f, a);
             } else if (f.kind == 3) {
                 // 연필로 그린 동그라미가 퍼짐
                 float k = f.t / f.life;
@@ -1542,6 +1603,39 @@ final class BrickScene {
                 c.drawCircle(f.x, f.y, (6 + 18 * k) * d, line);
             }
         }
+    }
+
+    /** 10겹 기념 도장: 크게 내려와 '쾅' 찍히고 잉크가 번진 동그라미 + 날짜 */
+    private void stamp(Canvas c, Fx f, float a) {
+        float k = Math.min(1, f.t / 0.16f);
+        float sc = 1 + (1 - k) * 1.4f;
+        float r = 46 * d;
+        int ink = 0xFFD9576B;
+        c.save();
+        c.translate(f.x, f.y);
+        c.rotate(-12);
+        c.scale(sc, sc);
+        float al = a * (0.35f + 0.65f * k);
+        if (k >= 1) {
+            // 찍힌 자리 종이가 살짝 눌린 그늘
+            fill.setColor(Poly.alpha(0xFF201008, 0.08f * a));
+            c.drawCircle(1.5f * d, 2 * d, r * 1.05f, fill);
+        }
+        fill.setColor(Poly.alpha(0xFFFFF7EC, 0.75f * al));
+        c.drawCircle(0, 0, r, fill);
+        crayon.setColor(Poly.alpha(ink, 0.85f * al));
+        crayon.setStrokeWidth(3.4f * d);
+        c.drawCircle(0, 0, r, crayon);
+        crayon.setStrokeWidth(1.4f * d);
+        c.drawCircle(0, 0, r * 0.82f, crayon);
+        tp.setColor(Poly.alpha(ink, 0.9f * al));
+        tp.setTextSize(21 * d);
+        c.drawText(f.s, 0, 3 * d, tp);
+        tp.setTextSize(10 * d);
+        c.drawText("기념 · " + Bricks.day(f.seed), 0, 19 * d, tp);
+        tp.setTextSize(9 * d);
+        c.drawText("벽지 벗기기", 0, -20 * d, tp);
+        c.restore();
     }
 
     /** 낙서 대장을 쓰러뜨렸을 때 둘로 찢긴 종이 반쪽: 크레용 그림 반쪽이 남아 있고 구겨지며 떨어짐 */
@@ -1682,7 +1776,64 @@ final class BrickScene {
         if (recapT > 0 && recap != null) {
             float a = Math.min(1, recapT / 0.6f);
             note(c, "다녀오셨어요", recap, h * 0.72f, a, 2);
+            recapSwatches(c, h * 0.72f + 27 * d, a);
         }
+    }
+
+    /** 다녀오셨어요 쪽지 밑에 붙인 벽지 견본: 지난 쪽지 뒤로 벗긴 겹들(없으면 지금 겹과 다음 겹) */
+    private void recapSwatches(Canvas c, float top, float a) {
+        int from = recapA, to = recapB;
+        String head;
+        int n;
+        int first;
+        if (to > from) {
+            n = Math.min(5, to - from);
+            first = to - n;
+            head = (to - from) + "겹 벗겼어요";
+        } else {
+            n = 2;
+            first = g.layer;
+            head = "지금 겹 → 다음 겹";
+        }
+        float sw = 34 * d, sh = 24 * d, gap = 7 * d;
+        float total = n * sw + (n - 1) * gap;
+        float x0 = w / 2f - total / 2, y0 = top + 12 * d;
+        c.save();
+        c.rotate(2, w / 2f, top);
+        tp.setTextSize(10 * d);
+        tp.setColor(Poly.alpha(0xFF8A6A4A, a));
+        c.drawText(head, w / 2f, top + 7 * d, tp);
+        for (int i = 0; i < n; i++) {
+            int lay = first + i;
+            float x = x0 + i * (sw + gap), y = y0 + ((i * 5) % 3 - 1) * 1.5f * d;
+            c.save();
+            c.rotate(((lay * 37) % 7 - 3) * 1.6f, x + sw / 2, y + sh / 2);
+            fill.setColor(Poly.alpha(0xFF201008, 0.18f * a));
+            c.drawRect(x + 1.5f * d, y + 2.5f * d, x + sw + 1.5f * d, y + sh + 2.5f * d, fill);
+            if (Bricks.isBoss(lay)) {
+                fill.setColor(Poly.alpha(0xFFFBF6EA, a));
+                c.drawRect(x, y, x + sw, y + sh, fill);
+                crayon.setColor(Poly.alpha(CRAYON[(lay / 10) % CRAYON.length], 0.9f * a));
+                crayon.setStrokeWidth(2f * d);
+                c.drawCircle(x + sw / 2, y + sh / 2, sh * 0.3f, crayon);
+            } else {
+                BitmapShader s = pat.shader(lay);
+                m.setTranslate(x, y);
+                s.setLocalMatrix(m);
+                fill.setColor(0xFF000000);
+                fill.setShader(s);
+                fill.setAlpha((int) (255 * a));
+                c.drawRect(x, y, x + sw, y + sh, fill);
+                fill.setShader(null);
+                fill.setAlpha(255);
+            }
+            line.setColor(Poly.alpha(0xFFFFFDF6, 0.9f * a));
+            line.setStrokeWidth(1.2f * d);
+            c.drawRect(x, y, x + sw, y + sh, line);
+            tape(c, x + sw / 2, y, sw * 0.55f, 7 * d, (i % 2 == 0 ? -6 : 7), Poly.alpha(0xFFF6E7B0, 0.7f * a));
+            c.restore();
+        }
+        c.restore();
     }
 
     private void note(Canvas c, String head, String body, float cy, float a, float deg) {

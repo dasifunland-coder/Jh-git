@@ -39,6 +39,29 @@ public final class Bricks {
     /** 도감: 끝까지 벗겨 본 무늬(비트), 찢은 낙서 대장 수 */
     public int seen;
     public int bossDown;
+    /** 도감 날짜: 무늬를 처음 끝까지 벗긴 날(에포크 일, 0=아직), 10겹마다 기념 도장 받은 날 */
+    public final int[] seenDay = new int[PATTERNS];
+    public final java.util.List<Integer> stampDay = new java.util.ArrayList<>();
+    /** 다녀오셨어요 쪽지: 지난 쪽지 때 겹. 이번 쪽지가 보여 줄 벗긴 겹 범위(저장 안 함) */
+    public int recapLayer = -1;
+    public int recapFrom, recapTo;
+    /** 시험용으로 날짜를 고정할 때(0이면 지금) */
+    static long clock;
+
+    static int today() {
+        long ms = clock > 0 ? clock : System.currentTimeMillis();
+        return (int) Math.floorDiv(ms + 9 * 3600_000L, 86_400_000L); // 한국 시간 기준 날
+    }
+
+    /** 에포크 일 → "12.13" */
+    public static String day(int d) {
+        java.util.Calendar c = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"));
+        c.setTimeInMillis(d * 86_400_000L);
+        return (c.get(java.util.Calendar.MONTH) + 1) + "." + c.get(java.util.Calendar.DAY_OF_MONTH);
+    }
+
+    /** 10겹마다 기념 도장 수 */
+    public int stamps() { return stampDay.size(); }
     /** 낙서 대장 남은 체력(없으면 -1) */
     public double bossHp = -1;
     /** 보이는 동안 초당 번 조각(지수 평균) — 오프라인 정산용 */
@@ -128,8 +151,14 @@ public final class Bricks {
 
     void nextLayer() {
         if (isBoss(layer)) bossDown++;
-        else seen |= 1 << pattern(layer);
+        else {
+            int p = pattern(layer);
+            if ((seen & (1 << p)) == 0 || seenDay[p] == 0) seenDay[p] = today();
+            seen |= 1 << p;
+        }
         layer++;
+        // 10겹째를 처음 넘을 때마다 기념 도장
+        while (stampDay.size() < layer / 10) stampDay.add(today());
         torn = 0;
         bestLayer = Math.max(bestLayer, layer);
     }
@@ -152,6 +181,10 @@ public final class Bricks {
         double gain = rate * (ms / 1000.0) * OFFLINE_SHARE;
         if (gain < 1 || ms < 60_000) return null;
         scraps += gain;
+        // 쪽지에 지난 쪽지 뒤로 벗긴 겹을 붙임
+        recapFrom = recapLayer < 0 ? layer : Math.min(recapLayer, layer);
+        recapTo = layer;
+        recapLayer = layer;
         return away(ms) + " 동안 벽지 껍질 " + fmt(gain) + "장을 모았어요";
     }
 
@@ -176,7 +209,19 @@ public final class Bricks {
     public String save() {
         return "v=1;scraps=" + scraps + ";layer=" + layer + ";torn=" + torn + ";ball=" + ballLvl + ";pow=" + powLvl
                 + ";spd=" + spdLvl  + ";best=" + bestLayer + ";boss=" + bossHp
-                + ";be=" + ballEnh + ";we=" + boatEnh + ";kinds=" + kinds + ";dex=" + seen + ";bd=" + bossDown + ";rate=" + rate + ";seen=" + lastSeen;
+                + ";be=" + ballEnh + ";we=" + boatEnh + ";kinds=" + kinds + ";dex=" + seen + ";bd=" + bossDown + ";da=" + join(seenDay) + ";st=" + join(stampDay) + ";rl=" + recapLayer + ";rate=" + rate + ";seen=" + lastSeen;
+    }
+
+    private static String join(int[] a) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < a.length; i++) { if (i > 0) sb.append(','); sb.append(a[i]); }
+        return sb.toString();
+    }
+
+    private static String join(java.util.List<Integer> a) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < a.size(); i++) { if (i > 0) sb.append(','); sb.append(a.get(i)); }
+        return sb.toString();
     }
 
     public static Bricks load(String s) {
@@ -202,6 +247,9 @@ public final class Bricks {
                     case "kinds": b.kinds = Integer.parseInt(v) | 1; break;
                     case "dex": b.seen = Integer.parseInt(v); break;
                     case "bd": b.bossDown = Integer.parseInt(v); break;
+                    case "da": { String[] a = v.split(","); for (int i = 0; i < Math.min(a.length, PATTERNS); i++) if (!a[i].isEmpty()) b.seenDay[i] = Integer.parseInt(a[i]); break; }
+                    case "st": for (String x : v.split(",")) if (!x.isEmpty()) b.stampDay.add(Integer.parseInt(x)); break;
+                    case "rl": b.recapLayer = Integer.parseInt(v); break;
                     case "seen": b.lastSeen = Long.parseLong(v); break;
                     default: break;
                 }

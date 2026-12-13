@@ -57,6 +57,10 @@ public class BrickWall extends WallpaperService {
         private float fps, lastXOff = -1;
         private long frameMs = 40, nextAt;
         private boolean probe;
+        /** 확인 모드: 톡 반응(손 뗀 순간 → 화면에 그려진 순간, ms), 그리기 시간, 배터리 */
+        private long tapLat = -1, drawMs, batAt, probeStart;
+        private int bat0 = -1, bat = -1;
+        private boolean charging;
         private boolean downOk;
         private long photoVer = -1;
         private final Runnable loop = new Runnable() {
@@ -125,7 +129,7 @@ public class BrickWall extends WallpaperService {
                     if (Math.hypot(e.getX() - downX, e.getY() - downY) > slop) downOk = false;
                     break;
                 case MotionEvent.ACTION_UP:
-                    if (downOk && SystemClock.uptimeMillis() - downAt < 400) tapAt(downX, downY, "터치");
+                    if (downOk && SystemClock.uptimeMillis() - downAt < 400) { upAt = e.getEventTime(); tapAt(downX, downY, "터치"); }
                     downOk = false;
                     break;
                 case MotionEvent.ACTION_CANCEL:
@@ -141,8 +145,12 @@ public class BrickWall extends WallpaperService {
             return null;
         }
 
+        private long upAt;
+
         private void tapAt(float x, float y, String src) {
             long now = SystemClock.uptimeMillis();
+            long from = src.equals("터치") && upAt > 0 ? upAt : now;
+            upAt = 0;
             if (!running || now - lastTap < 350) return;
             lastTap = now;
             tapSrc = src;
@@ -156,6 +164,7 @@ public class BrickWall extends WallpaperService {
                 BrickAudio.get(BrickWall.this).tap(scene.lastCombo, scene.lastPan);
                 Store.save(BrickWall.this);
                 draw();
+                tapLat = SystemClock.uptimeMillis() - from;
             }
         }
 
@@ -198,9 +207,7 @@ public class BrickWall extends WallpaperService {
                     scene.locked = km != null && km.isKeyguardLocked();
                 }
                 scene.step(dt);
-                if (scene.tornNow > 0 && !scene.locked) BrickAudio.get(BrickWall.this).tear(scene.tornNow, (float) (scene.b.boatX / Math.max(1, scene.w)));
-                else if (scene.hitNow > 0 && !scene.locked) BrickAudio.get(BrickWall.this).hit((float) (scene.b.boatX / Math.max(1, scene.w)));
-                if (scene.layerNow && !scene.locked) BrickAudio.get(BrickWall.this).layer();
+                BrickAudio.get(BrickWall.this).frame(scene);
                 if (now - lastSave > 10000) { lastSave = now; Store.save(BrickWall.this); }
             } else {
                 // 미리보기 등 두 번째 엔진: 같은 진행을 보되 소리는 내지 않음
@@ -213,13 +220,40 @@ public class BrickWall extends WallpaperService {
                     frames = 0;
                     fpsAt = now;
                 }
-                scene.probe = String.format(java.util.Locale.US, "확인 · xOff %.2f (넘김 %d) · 톡 %s · %.0ffps", scene.xOff, offsetMoves, tapSrc, fps);
+                if (now - batAt > 5000) { batAt = now; readBattery(); }
+                String batS = bat < 0 ? "배터리 -" : "배터리 " + bat + "%" + (charging ? " 충전 중" : "");
+                if (bat0 >= 0 && bat >= 0 && !charging && now - probeStart > 600_000) {
+                    double perH = (bat0 - bat) / ((now - probeStart) / 3_600_000.0);
+                    batS += String.format(java.util.Locale.US, " · 시간당 -%.1f%%", Math.max(0, perH));
+                }
+                scene.probe = String.format(java.util.Locale.US, "확인 · %.0ffps (목표 %d) · 그리기 %dms\n톡 %s · 반응 %s · 넘김 %d · xOff %.2f\n%s",
+                        fps, 1000 / frameMs, drawMs, tapSrc, tapLat < 0 ? "-" : tapLat + "ms", offsetMoves, scene.xOff, batS);
             }
             draw();
         }
 
+        /** 배터리: 권한 없이 받는 고정 방송에서 읽음 */
+        private void readBattery() {
+            try {
+                Intent bi = registerReceiver(null, new android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                if (bi == null) return;
+                int lv = bi.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1), sc = bi.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100);
+                int st = bi.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1);
+                boolean ch = st == android.os.BatteryManager.BATTERY_STATUS_CHARGING || st == android.os.BatteryManager.BATTERY_STATUS_FULL;
+                bat = lv < 0 ? -1 : Math.round(lv * 100f / Math.max(1, sc));
+                if (ch != charging || bat0 < 0) { bat0 = bat; probeStart = SystemClock.uptimeMillis(); }
+                charging = ch;
+            } catch (RuntimeException ignored) { }
+        }
+
         private void draw() {
             if (scene.w == 0) return;
+            long t0 = SystemClock.uptimeMillis();
+            draw0();
+            drawMs = SystemClock.uptimeMillis() - t0;
+        }
+
+        private void draw0() {
             SurfaceHolder sh = getSurfaceHolder();
             Canvas c = null;
             try {

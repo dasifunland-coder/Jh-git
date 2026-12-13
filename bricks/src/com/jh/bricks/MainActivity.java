@@ -137,10 +137,68 @@ public class MainActivity extends Activity {
         snd.addView(text("소리", 18, INK, true));
         snd.addView(toggle("톡 소리", "sfx", true));
         snd.addView(toggle("저절로 찢기는 소리(홈 화면에서 계속 나요)", "auto", false));
-        snd.addView(toggle("확인 모드(톡 경로·fps 표시)", "probe", false));
+        snd.addView(toggle("확인 모드(fps·배터리·톡 반응 표시)", "probe", false));
         root.addView(snd);
 
         for (Runnable r : live) r.run();
+        if (!Store.prefs(this).getBoolean("guide", false)) guide(0);
+    }
+
+    // ── 첫 실행 안내: 테이프로 붙인 쪽지 3장, 넘기면 다음 장 ──
+    static final String[][] GUIDE = {
+            {"1 / 3 · 벽지가 칸칸이 잘려요", "홈 화면 가운데 띠의 벽지를 종이공이 저절로 튀며 찢어요. 정해진 칸 수를 찢으면 그 겹이 통째로 벗겨지고 밑의 옛 벽지가 나와요."},
+            {"2 / 3 · 톡 해 보세요", "빈 곳을 톡 하면 종이배에서 공을 하나 더 쏘고, 칸을 톡 하면 직접 찢어요. 빠르게 이어 톡 하면 콤보! 위쪽 꼬리표를 톡 하면 이 화면이 열려요."},
+            {"3 / 3 · 벽지 껍질로 키워요", "찢은 칸마다 벽지 껍질이 모여요. 공을 늘리고 +7까지 강화하고, 종이학·딱지·종이별을 펴 보세요. 10겹째마다 크레용 낙서 대장과 기념 도장이 기다려요."}};
+    private View guideView;
+
+    private void guide(int page) {
+        android.widget.FrameLayout content = findViewById(android.R.id.content);
+        if (guideView != null) content.removeView(guideView);
+        if (page >= GUIDE.length) {
+            Store.prefs(this).edit().putBoolean("guide", true).apply();
+            guideView = null;
+            return;
+        }
+        android.widget.FrameLayout dim = new android.widget.FrameLayout(this);
+        dim.setBackgroundColor(0x66201008);
+        dim.setClickable(true);
+        LinearLayout note = new LinearLayout(this);
+        note.setOrientation(LinearLayout.VERTICAL);
+        int p = (int) (20 * d);
+        note.setPadding(p, (int) (26 * d), p, p);
+        GradientDrawable bg = round(0xFFFFF7D6, 3);
+        note.setBackground(bg);
+        note.setElevation(8 * d);
+        note.setRotation(page == 1 ? 1.5f : -1.5f);
+        note.addView(text(GUIDE[page][0], 18, INK, true));
+        TextView body = text(GUIDE[page][1], 14, SUB, false);
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        bl.topMargin = (int) (8 * d);
+        note.addView(body, bl);
+        note.addView(button(page < GUIDE.length - 1 ? "다음 쪽지" : "알겠어요", page == 0 ? PINK : page == 1 ? MINT : BUTTER, v -> guide(page + 1)));
+        if (page < GUIDE.length - 1) {
+            TextView skip = text("건너뛰기", 13, SUB, false);
+            skip.setGravity(android.view.Gravity.CENTER);
+            skip.setPadding(0, (int) (10 * d), 0, 0);
+            skip.setOnClickListener(v -> guide(GUIDE.length));
+            note.addView(skip);
+        }
+        android.widget.FrameLayout.LayoutParams nl = new android.widget.FrameLayout.LayoutParams(Math.min((int) (320 * d), getResources().getDisplayMetrics().widthPixels - (int) (40 * d)),
+                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT, android.view.Gravity.CENTER);
+        dim.addView(note, nl);
+        // 쪽지 위 마스킹 테이프
+        View tape = new View(this);
+        tape.setBackground(round(page == 1 ? 0xAA9FE3CF : 0xAAF6A6B8, 1));
+        tape.setRotation(-4);
+        android.widget.FrameLayout.LayoutParams tl = new android.widget.FrameLayout.LayoutParams((int) (80 * d), (int) (20 * d), android.view.Gravity.CENTER);
+        dim.addView(tape, tl);
+        tape.setElevation(9 * d);
+        note.post(() -> tape.setTranslationY(-note.getHeight() / 2f));
+        guideView = dim;
+        content.addView(dim, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        note.setAlpha(0);
+        note.setTranslationY(30 * d);
+        note.animate().alpha(1).translationY(0).setDuration(260).start();
     }
 
     private static final int REQ_PHOTO = 7;
@@ -284,13 +342,39 @@ public class MainActivity extends Activity {
             }
             sw.setRotation(((i * 37) % 5 - 2) * 0.8f);
             cell.addView(sw, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (int) (56 * d)));
-            TextView name = text(seen ? Bricks.PATTERN[i] : "?", 12, seen ? INK : SUB, false);
+            String nm = seen ? Bricks.PATTERN[i] + (g.seenDay[i] > 0 ? "\n" + Bricks.day(g.seenDay[i]) : "") : "?";
+            TextView name = text(nm, 12, seen ? INK : SUB, false);
             name.setGravity(android.view.Gravity.CENTER);
             cell.addView(name);
             LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
             int m = (int) (4 * d);
             cl.setMargins(m, 0, m, 0);
             row.addView(cell, cl);
+        }
+        // 10겹마다 받은 기념 도장(날짜)
+        TextView st = text("기념 도장 · " + g.stamps() + "개", 15, INK, true);
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        sl.topMargin = (int) (14 * d);
+        box.addView(st, sl);
+        if (g.stamps() == 0) box.addView(text("10겹째를 넘으면 첫 도장이 찍혀요", 13, SUB, false));
+        else {
+            LinearLayout sr = new LinearLayout(this);
+            sr.setOrientation(LinearLayout.HORIZONTAL);
+            int shown = Math.min(5, g.stamps());
+            for (int i = g.stamps() - shown; i < g.stamps(); i++) {
+                TextView sv = text((i + 1) * 10 + "겹\n" + Bricks.day(g.stampDay.get(i)), 12, 0xFFD9576B, false);
+                sv.setGravity(android.view.Gravity.CENTER);
+                GradientDrawable ring = new GradientDrawable();
+                ring.setShape(GradientDrawable.OVAL);
+                ring.setColor(0xFFFFF7EC);
+                ring.setStroke((int) (2.5f * d), 0xCCD9576B);
+                sv.setBackground(ring);
+                sv.setRotation(-12 + (i % 3) * 6);
+                LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams((int) (56 * d), (int) (56 * d));
+                vl.setMargins((int) (4 * d), (int) (8 * d), (int) (4 * d), 0);
+                sr.addView(sv, vl);
+            }
+            box.addView(sr);
         }
         return box;
     }
