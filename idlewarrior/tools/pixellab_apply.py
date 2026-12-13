@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""gen/pixellab_full/ 의 픽셀랩 그림을 게임 리소스(res/drawable-nodpi/px_*)로 옮긴다.
+"""gen/pixellab_full/ 의 픽셀랩 그림을 게임 리소스(assets/idlewarrior/img/px_*)로 옮긴다.
 같은 자리를 차지하던 예전 변환 그림(자세·겹쳐 그리는 몸/얼굴/무기·큰 판)은 지우고, 이펙트 프레임을 새 그림으로 다시 만든다."""
 import glob, math, os, re, shutil
 from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-R = ROOT + '/res/drawable-nodpi/'; SRC = ROOT + '/gen/pixellab_full/'
+R = ROOT + '/assets/idlewarrior/img/'; SRC = ROOT + '/gen/pixellab_full/'
 
 def clean():
     have = {os.path.basename(f)[:-4] for f in glob.glob(SRC + '*.png')}

@@ -56,20 +56,20 @@ public class WarriorWall extends WallpaperService {
         return new WallEngine();
     }
 
+    /** 엔진은 얇게: 프레임 고리·보임/안 보임·터치·페이지 넘김만. 그림·규칙·저장·소리는 WarriorScene이 한다 */
     private final class WallEngine extends Engine {
         private final Handler h = new Handler(Looper.getMainLooper());
-        private WallScene scene;
-        private GameState s;
+        private WarriorScene scene;
         private boolean visible, running;
-        private long lastFrame, lastSave, lockAt;
+        private long lastFrame, lockAt;
         private int seenGen;
         private final Runnable loop = new Runnable() {
             @Override public void run() {
                 if (!running) return;
                 frame();
-                // 움직이는 게 없으면 느긋하게, 배터리가 적으면 더 느긋하게 그린다
+                // 움직이는 게 없으면 느긋하게, 배터리가 적으면 더 느긋하게 그린다 (최대 20fps)
                 boolean lively = scene.lively();
-                boolean lite = scene.back.lite;
+                boolean lite = scene.lite();
                 h.postDelayed(this, !lively ? (lite ? 250 : 120) : lite ? 90 : 50);
             }
         };
@@ -77,22 +77,22 @@ public class WarriorWall extends WallpaperService {
         @Override
         public void onCreate(SurfaceHolder holder) {
             super.onCreate(holder);
-            s = Game.state(WarriorWall.this);
-            scene = new WallScene(WarriorWall.this, s);
+            // 미리보기(배경화면 고르기 화면)는 진행을 복사해서 돌린다: 재화가 두 번 쌓이지 않게
+            scene = new WarriorScene(WarriorWall.this, isPreview());
             // 톡은 두 길로 받는다: 런처가 알려 주는 onCommand(TAP)와, 직접 받는 터치(삼성 홈 화면은 TAP을 안 보내는 경우가 있다).
             // 같은 톡이 두 번 처리되지 않게 0.35초 안의 두 번째는 버린다
             setTouchEventsEnabled(true);
             setOffsetNotificationsEnabled(true);
-            Game.channels(WarriorWall.this);
-            Game.schedule(WarriorWall.this);
+            if (!isPreview()) {
+                Game.channels(WarriorWall.this);
+                Game.schedule(WarriorWall.this);
+            }
         }
 
         @Override
         public void onSurfaceChanged(SurfaceHolder holder, int format, int width, int height) {
             super.onSurfaceChanged(holder, format, width, height);
-            scene.setBand(Game.prefs(WarriorWall.this).getInt("wallBand", 1));
             scene.size(width, height);
-            scene.layout();
             draw();
         }
 
@@ -141,7 +141,7 @@ public class WarriorWall extends WallpaperService {
                     else {
                         // 옆으로 넘기는 손짓: 런처가 페이지 위치를 안 알려 줄 때 지역을 바꾸는 데 쓴다
                         float dx = e.getX() - downX, dy = e.getY() - downY;
-                        if (Math.abs(dx) > scene.w * 0.18f && Math.abs(dx) > Math.abs(dy) * 1.5f && SystemClock.uptimeMillis() - downAt < 900) {
+                        if (Math.abs(dx) > scene.width() * 0.18f && Math.abs(dx) > Math.abs(dy) * 1.5f && SystemClock.uptimeMillis() - downAt < 900) {
                             scene.swipe(dx < 0 ? 1 : -1);
                             if (!running) draw();
                         }
@@ -160,9 +160,8 @@ public class WarriorWall extends WallpaperService {
             if (!running || now - lastTap < 350) return;
             lastTap = now;
             int r = scene.tap(x, y);
-            if (r == WallScene.TAP_MENU) { scene.menuOpened(); savePrefs(); openMenu(); }
-            else if (r == WallScene.TAP_HIT) { Sfx.tapped(); Game.vibrate(WarriorWall.this, 12); }
-            if (r != WallScene.TAP_NONE) draw();
+            if (r == WarriorScene.TAP_MENU && !isPreview()) openMenu();
+            draw();
         }
 
         @Override
@@ -179,16 +178,11 @@ public class WarriorWall extends WallpaperService {
 
         private void start() {
             if (running) return;
-            active = this;
-            // 보이지 않던 동안의 방치 보상을 먼저 계산한다 (사냥 일지에 💤 요약이 남는다)
-            Game.catchUp(WarriorWall.this);
-            if (!s.ready) s.update(0);
-            lockAt = 0; powerAt = 0;
-            loadPrefs();
-            // 하루 첫 화면이면 출석 보상
-            if (s.attend(System.currentTimeMillis()) != null) Game.save(WarriorWall.this);
+            if (!isPreview() || active == null) active = this;
+            lockAt = 0;
+            scene.show();
             running = true;
-            live = true;
+            if (!isPreview()) live = true;
             lastFrame = SystemClock.uptimeMillis();
             h.post(loop);
         }
@@ -196,64 +190,25 @@ public class WarriorWall extends WallpaperService {
         private void stop() {
             if (!running) return;
             running = false;
-            if (active == this) live = false;
+            if (active == this && !isPreview()) live = false;
             h.removeCallbacks(loop);
-            s.fieldLive = false;
-            s.lastSeen = System.currentTimeMillis();
-            Game.save(WarriorWall.this);
-        }
-
-        private long powerAt;
-
-        /** 안내 단계·전장 높이·테마 고르기를 앱 설정에서 읽는다 */
-        private void loadPrefs() {
-            android.content.SharedPreferences pr = Game.prefs(WarriorWall.this);
-            scene.setBand(pr.getInt("wallBand", 1));
-            scene.tut = pr.getInt("wallTut", 0);
-            scene.back.order = new int[]{0, 1, 2, 3, 4};
-        }
-
-        private void savePrefs() {
-            if (!scene.dirty) return;
-            scene.dirty = false;
-            Game.prefs(WarriorWall.this).edit().putInt("wallTut", scene.tut).apply();
-        }
-
-        /** 절전 모드·발열이면 가볍게: 프레임을 줄이고 구름·날씨 알갱이를 뺀다. 앱에서 늘 가볍게로 고를 수도 있다 */
-        private void power(long now) {
-            if (now - powerAt < 5000 && powerAt != 0) return;
-            powerAt = now;
-            boolean lite = Game.prefs(WarriorWall.this).getBoolean("liteGfx", false);
-            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
-            if (pm != null) {
-                if (pm.isPowerSaveMode()) lite = true;
-                if (android.os.Build.VERSION.SDK_INT >= 29 && pm.getCurrentThermalStatus() >= android.os.PowerManager.THERMAL_STATUS_MODERATE) lite = true;
-            }
-            scene.back.lite = lite;
-            if (s != null) s.liteSwarm = lite;
+            scene.hide();
         }
 
         private void frame() {
             long now = SystemClock.uptimeMillis();
             double dt = Math.min(0.2, (now - lastFrame) / 1000.0);
             lastFrame = now;
-            if (seenGen != photoGen) { seenGen = photoGen; loadPrefs(); }
-            if (active == this) {
-                phone(now);
-                power(now);
-                scene.step(dt);
-                // 보이는 동안만 소리·진동 (안 보이면 이 고리가 멈춰 있다). 잦은 타격음은 톡 친 직후에만
-                Sfx.flush(WarriorWall.this, s, true);
-                savePrefs();
-                s.events = 0;
-                if (now - lastSave > 10000) { lastSave = now; Game.save(WarriorWall.this); }
-            } else scene.layout();
+            if (seenGen != photoGen) { seenGen = photoGen; scene.reloadPrefs(); }
+            // 미리보기는 복사본이라 진행해도 괜찮다. 실제 배경화면이 따로 보이는 중이면 그쪽만 진행
+            boolean act = active == this || isPreview();
+            if (act) phone(now);
+            scene.step(dt, act);
             draw();
         }
 
-        /** 잠금화면인지, 위젯 갱신 */
+        /** 잠금화면에 보이는 중인지 (잠금화면 배경으로도 쓸 때). 잠금화면에선 상태 막대를 숨기고, 요약은 곧바로 보여 준다 */
         private void phone(long now) {
-            // 잠금화면에 보이는 중인지 (잠금화면 배경으로도 쓸 때). 잠금화면에선 상태 막대를 숨기고, 요약은 곧바로 보여 준다
             if (now - lockAt > 500) {
                 lockAt = now;
                 android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE);
@@ -262,7 +217,7 @@ public class WarriorWall extends WallpaperService {
         }
 
         private void draw() {
-            if (scene.w == 0) return;
+            if (scene.width() == 0) return;
             SurfaceHolder sh = getSurfaceHolder();
             Canvas c = null;
             try {

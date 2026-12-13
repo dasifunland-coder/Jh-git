@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""gen/pixellab_bg/ 그림을 res/drawable-nodpi/ 에 넣는다: 배경 bg_N.png(위아래 검은 띠 자르기), 소품 px_g_N_K.png(여백 자르기)."""
+"""gen/pixellab_bg/ 그림을 assets/idlewarrior/img/ 에 넣는다: 배경 bg_N.png(위아래 검은 띠 자르기), 소품 px_g_N_K.png(여백 자르기)."""
 import os, sys
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-G = ROOT + '/gen/pixellab_bg/'; RES = ROOT + '/res/drawable-nodpi/'
+G = ROOT + '/gen/pixellab_bg/'; RES = ROOT + '/assets/idlewarrior/img/'
 REG = ['grass', 'forest', 'desert', 'snow', 'volcano']
 
 def bar(im, y):

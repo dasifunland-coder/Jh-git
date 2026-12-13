@@ -20,12 +20,8 @@ public final class Game {
         if (pixelFont == null) {
             pixelFont = new android.graphics.Typeface[2];
             for (int i = 0; i < 2; i++) {
-                try {
-                    int id = c.getResources().getIdentifier(i == 0 ? "galmuri11" : "galmuri11_bold", "font", c.getPackageName());
-                    pixelFont[i] = c.getResources().getFont(id);
-                } catch (RuntimeException e) {
-                    pixelFont[i] = i == 0 ? android.graphics.Typeface.DEFAULT : android.graphics.Typeface.DEFAULT_BOLD;
-                }
+                pixelFont[i] = Res.font(c, i == 0 ? "galmuri11" : "galmuri11_bold");
+                if (pixelFont[i] == null) pixelFont[i] = i == 0 ? android.graphics.Typeface.DEFAULT : android.graphics.Typeface.DEFAULT_BOLD;
             }
         }
         return pixelFont[bold ? 1 : 0];
@@ -37,8 +33,41 @@ public final class Game {
 
     private Game() {}
 
+    /** 저장 파일 이름 = 게임 id (종이 벽지 연결 규칙 2-4: 모음 앱 안에서도 다른 벽지와 섞이지 않게) */
+    public static final String ID = "idlewarrior";
+    /** v42까지 쓰던 저장 파일 이름. 처음 한 번 새 이름으로 옮긴다 */
+    static final String OLD_PREFS = "game";
+
     static SharedPreferences prefs(Context c) {
-        return c.getApplicationContext().getSharedPreferences("game", Context.MODE_PRIVATE);
+        Context a = c.getApplicationContext();
+        SharedPreferences p = a.getSharedPreferences(ID, Context.MODE_PRIVATE);
+        if (!p.getBoolean("_moved", false)) migrate(a, p);
+        return p;
+    }
+
+    /** 예전 "game" 저장을 "idlewarrior"로 옮긴다 (덮어 설치해도 레벨·골드가 이어지게). 옛 파일은 비운다 */
+    private static synchronized void migrate(Context a, SharedPreferences p) {
+        if (p.getBoolean("_moved", false)) return;
+        SharedPreferences old = a.getSharedPreferences(OLD_PREFS, Context.MODE_PRIVATE);
+        SharedPreferences.Editor e = p.edit();
+        if (!p.contains("lastSeen")) {
+            for (java.util.Map.Entry<String, ?> en : old.getAll().entrySet()) {
+                Object v = en.getValue();
+                String k = en.getKey();
+                if (v instanceof String) e.putString(k, (String) v);
+                else if (v instanceof Integer) e.putInt(k, (Integer) v);
+                else if (v instanceof Boolean) e.putBoolean(k, (Boolean) v);
+                else if (v instanceof Long) e.putLong(k, (Long) v);
+                else if (v instanceof Float) e.putFloat(k, (Float) v);
+                else if (v instanceof java.util.Set) {
+                    @SuppressWarnings("unchecked") java.util.Set<String> set = (java.util.Set<String>) v;
+                    e.putStringSet(k, set);
+                }
+            }
+        }
+        e.putBoolean("_moved", true);
+        e.commit();
+        if (!old.getAll().isEmpty()) old.edit().clear().commit();
     }
 
     public static synchronized GameState state(Context c) {
@@ -114,10 +143,17 @@ public final class Game {
         return PendingIntent.getActivity(c, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
+    /** 알림 아이콘(res의 ic_stat)을 이름으로 찾는다. 모음 앱처럼 없으면 0 → 알림을 보내지 않는다 (코드에서 R을 쓰지 않는 규칙) */
+    static int notiIcon(Context c) {
+        return c.getResources().getIdentifier("ic_stat", "drawable", c.getPackageName());
+    }
+
     static void notifyCare(Context c, String text) {
+        int icon = notiIcon(c);
+        if (icon == 0) return;
         channels(c);
         Notification n = new Notification.Builder(c, CH_CARE)
-                .setSmallIcon(R.drawable.ic_stat)
+                .setSmallIcon(icon)
                 .setContentTitle("떠돌이 전사")
                 .setContentText(text)
                 .setContentIntent(openApp(c))

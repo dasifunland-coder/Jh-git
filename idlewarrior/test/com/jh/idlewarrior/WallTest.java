@@ -108,8 +108,12 @@ public class WallTest {
             oc.drawBitmap(b, null, new android.graphics.RectF(ox, oy, ox + PW, oy + PH), null);
             oc.drawText(cap[i], ox + PW / 2f, oy + PH + 20, lb);
             if (i == 0) {
-                Bitmap th = Bitmap.createScaledBitmap(b, 256, 540, true);
-                save(Bitmap.createBitmap(th, 0, 142, 256, 256), "wall_thumb.png");
+                // 썸네일(세로): 배경화면 고르기 화면과 모음 앱 고르기 화면이 쓴다(종이 벽지 연결 규칙 2-7)
+                Bitmap th = Bitmap.createScaledBitmap(b, 270, 570, true);
+                save(th, "idlewarrior_thumb.png");
+                try (FileOutputStream o = new FileOutputStream(new File("res/drawable-nodpi/idlewarrior_thumb.png"))) {
+                    th.compress(Bitmap.CompressFormat.PNG, 100, o);
+                }
             }
             if (i == 8) assertTrue("톡 콤보가 쌓여야 한다: " + s.tapCombo, s.tapCombo >= 6);
         }

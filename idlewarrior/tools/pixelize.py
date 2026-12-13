@@ -3,7 +3,7 @@
 사용: python3 tools/pixelize.py"""
 from PIL import Image
 import glob, os, re
-R = os.path.join(os.path.dirname(__file__), '..', 'res', 'drawable-nodpi') + '/'
+R = os.path.join(os.path.dirname(__file__), '..', 'assets', 'idlewarrior', 'img') + '/'
 KEEP = set()   # 픽셀랩 그림을 따로 쓰는 몬스터 (지금은 없음: 화풍을 하나로 맞추려고 전부 변환한다)
 
 def conv(src, dst, px, colors=20):

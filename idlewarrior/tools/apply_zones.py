@@ -12,7 +12,7 @@ boss = re.search(r'ZONE_BOSS = \{(.*?)\};', s).group(1).split(", ")[:OLD]
 args = []
 def png(svg, key, size):
     if os.path.exists(os.path.join(G, svg)):
-        args.extend([os.path.join(G, svg), os.path.join(R, "res/drawable-nodpi", key + ".png")]); return True
+        args.extend([os.path.join(G, svg), os.path.join(R, "assets/idlewarrior/img", key + ".png")]); return True
     return False
 for z in range(OLD, len(zones)):
     ms = [f"z{z}_m{i}" for i in range(4) if png(f"zones/z{z:02d}_m{i}.svg", f"m_z{z}_m{i}", 256)]

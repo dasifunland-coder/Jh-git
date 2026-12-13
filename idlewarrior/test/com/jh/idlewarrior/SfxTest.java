@@ -40,7 +40,7 @@ public class SfxTest {
     public void everySoundFileExists() {
         Context c = RuntimeEnvironment.getApplication();
         for (String n : Sfx.NAMES)
-            assertTrue(n, c.getResources().getIdentifier(n, "raw", c.getPackageName()) != 0);
+            assertTrue(n, Res.hasSound(c, n));
     }
 
     @Test

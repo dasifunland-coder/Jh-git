@@ -51,8 +51,7 @@ final class Sfx {
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
                 .build();
         for (int i = 0; i < NAMES.length; i++) {
-            int id = a.getResources().getIdentifier(NAMES[i], "raw", a.getPackageName());
-            ids[i] = id == 0 ? 0 : pool.load(a, id, 1);
+            ids[i] = Res.sound(pool, a, NAMES[i]);
         }
     }
 

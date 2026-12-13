@@ -21,7 +21,7 @@ import java.util.Random;
  */
 final class WallScene {
     /** 톡 결과 */
-    static final int TAP_NONE = 0, TAP_HIT = 1, TAP_MENU = 3, TAP_MOVE = 4;
+    static final int TAP_NONE = 0, TAP_HIT = 1, TAP_MENU = 2, TAP_MOVE = 4;   // 0·1·2는 종이 벽지 약속(TAP_NONE/ACT/MENU)과 같은 값
 
     final Context ctx;
     final GameState s;
@@ -165,7 +165,7 @@ final class WallScene {
     /** 무엇이 움직이는 중인지 (아니면 느리게 그려도 된다) */
     boolean lively() {
         return FieldView.busy(s) || s.travel || !s.mons.isEmpty() || !s.fxs.isEmpty() || !s.beams.isEmpty() || !s.corpses.isEmpty() || !s.pops.isEmpty()
-                || s.time - s.atkAnim < 1 || s.dead || !rip.isEmpty() || s.tapComboOn();
+                || s.time - s.atkAnim < 1 || s.dead || !rip.isEmpty() || s.tapComboOn() || recap != null;
     }
 
     void layout() {
@@ -270,10 +270,56 @@ final class WallScene {
             // 채팅창: 전장 아래 왼쪽
             coach(c);
         }
+        recapCard(c);
+        if (probe != null) {
+            p.setTextAlign(Paint.Align.LEFT);
+            p.setTypeface(android.graphics.Typeface.MONOSPACE);
+            p.setTextSize(11 * d);
+            p.setColor(0xCC000000);
+            c.drawRect(0, h - 40 * d, w, h - 20 * d, p);
+            p.setColor(0xFFFFFFFF);
+            c.drawText(probe, 8 * d, h - 26 * d, p);
+            p.setTypeface(null);
+        }
         if (Paper.ON) {   // 화면 전체가 벽지 한 장: 옅은 종이결 + 오른쪽 아래 말린 귀퉁이
             c.drawRect(0, 0, w, h, Ui.grainPaint());
             if (!locked) Paper.curl(c, deco, decoPath, w, h, 44 * d);
         }
+    }
+
+    /** 실기 확인 모드 문구 (null이면 숨김) */
+    String probe;
+    private String recap;
+    private double recapAt = -99;
+
+    /** 밀린 시간 요약을 몇 초 보여 준다 (null이면 아무것도 안 함) */
+    void showRecap(String text) {
+        if (text == null || text.isEmpty()) return;
+        recap = text;
+        recapAt = anim;
+    }
+
+    /** 요약 카드: 지역 이름 아래 크림 종이 쪽지. 6초 보이고 사라진다 */
+    private void recapCard(Canvas c) {
+        if (recap == null) return;
+        float k = (float) ((anim - recapAt) / 6.0);
+        if (k < 0 || k >= 1) { if (k >= 1) recap = null; return; }
+        float al = k < 0.06f ? k / 0.06f : k > 0.85f ? (1 - k) / 0.15f : 1;
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setTypeface(s.pixel ? Game.pixelFont(ctx, false) : android.graphics.Typeface.DEFAULT);
+        p.setTextSize(12.5f * d);
+        String[] lines = recap.split("\n");
+        float lh = 17 * d, tw = 0;
+        for (String l : lines) tw = Math.max(tw, p.measureText(l));
+        float cw = tw + 28 * d, ch = lines.length * lh + 16 * d;
+        float x = w / 2f, y = pillY + BattleView.PILL_H * pillU + 52 * d;
+        p.setColor(WallBack.alpha(0xFF000000, Math.round(70 * al)));
+        c.drawRoundRect(x - cw / 2 + 2 * d, y + 3 * d, x + cw / 2 + 2 * d, y + ch + 3 * d, 6 * d, 6 * d, p);
+        p.setColor(WallBack.alpha(0xFFF3E6CC, Math.round(240 * al)));
+        c.drawRoundRect(x - cw / 2, y, x + cw / 2, y + ch, 6 * d, 6 * d, p);
+        p.setColor(WallBack.alpha(0xFF2A2018, Math.round(255 * al)));
+        for (int i = 0; i < lines.length; i++) c.drawText(lines[i], x, y + 8 * d + lh * (i + 0.78f), p);
+        p.setTypeface(null);
     }
 
     private final Paint deco = new Paint(Paint.ANTI_ALIAS_FLAG);

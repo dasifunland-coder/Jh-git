@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """손맛 효과음을 코드로 합성한다 (외부 소리 파일 없음 → 저작권 걱정 없음).
 
-    python3 tools/make_sfx.py        # res/raw/s_*.ogg 를 만든다 (ffmpeg libvorbis 필요)
+    python3 tools/make_sfx.py        # assets/idlewarrior/snd/s_*.ogg 를 만든다 (ffmpeg libvorbis 필요)
 
 모노 22050Hz. 이름과 쓰임:
   s_enh_ok     강화 성공 (+7까지)          짧은 두 음 '띵-딩'

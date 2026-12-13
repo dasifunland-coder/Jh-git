@@ -8,7 +8,7 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageFilter
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-R = ROOT + '/res/drawable-nodpi/'; OUT = ROOT + '/gen/pixellab_full/'
+R = ROOT + '/assets/idlewarrior/img/'; OUT = ROOT + '/gen/pixellab_full/'
 TOKEN = os.environ.get('PIXELLAB_TOKEN', 'proxy-injected')
 API = 'https://api.pixellab.ai/v2/'
 

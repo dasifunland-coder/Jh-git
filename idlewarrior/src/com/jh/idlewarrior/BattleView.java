@@ -2,7 +2,6 @@ package com.jh.idlewarrior;
 
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LightingColorFilter;
@@ -513,7 +512,7 @@ public class BattleView extends View {
                 return n;
             }
             int k = 0;
-            while (getResources().getIdentifier(base + "_" + k, "drawable", getContext().getPackageName()) != 0) k++;
+            while (Res.has(getContext(), base + "_" + k)) k++;
             frameN.put(base, n = k);
         }
         return n;
@@ -1121,10 +1120,10 @@ public class BattleView extends View {
     private Bitmap sprite(String key) {
         Bitmap b = sprites.get(key);
         if (b == null) {
-            int id = getResources().getIdentifier(key, "drawable", getContext().getPackageName());
-            if (id == 0 && key.startsWith("px_mb_")) return bossSprite(key);
-            if (id == 0) return null;
-            b = BitmapFactory.decodeResource(getResources(), id);
+            boolean has = Res.has(getContext(), key);
+            if (!has && key.startsWith("px_mb_")) return bossSprite(key);
+            if (!has) return null;
+            b = Res.bitmap(getContext(), key);
             if (b != null && Paper.ON && key.startsWith("px_") && !key.startsWith("px_fx_")) b = Paper.cut(b, 2.3f);   // 종이 인형으로 오려 둔다
             if (b != null) sprites.put(key, b);
         }

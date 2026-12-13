@@ -95,11 +95,7 @@ final class WallBack {
     }
 
     private Bitmap res(String name) {
-        int id = ctx.getResources().getIdentifier(name, "drawable", ctx.getPackageName());
-        if (id == 0) return null;
-        android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
-        o.inScaled = false;
-        return android.graphics.BitmapFactory.decodeResource(ctx.getResources(), id, o);
+        return Res.bitmap(ctx, name);
     }
 
     private Bitmap back(int reg) {

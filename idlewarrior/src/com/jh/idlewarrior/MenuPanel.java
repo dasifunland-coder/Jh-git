@@ -393,7 +393,7 @@ public class MenuPanel extends LinearLayout {
             item[i].setTextColor(rar < 0 ? Ui.MUTED : GameState.RARITY_COLOR[rar]);
             // 장비마다 따로 그린 아이콘이 있으면 그것을, 없으면 등급 공통 아이콘을 쓴다
             String in = s.itemArt(i);
-            if (in != null && res(in) == 0) in = "i_" + "wac".charAt(i) + GameState.RARITY_ART[rar];
+            if (in != null && !Res.has(getContext(), in)) in = "i_" + "wac".charAt(i) + GameState.RARITY_ART[rar];
             if (in == null) icon[i].setImageDrawable(null); else if (!in.equals(iconName[i])) icon[i].setImageDrawable(art(in));
             iconName[i] = in;
             icon[i].setAlpha(rar < 0 ? 0f : 1f);
@@ -599,9 +599,6 @@ public class MenuPanel extends LinearLayout {
 
     // ---------- 뷰 만들기 ----------
 
-    private int res(String name) {
-        return getResources().getIdentifier(name, "drawable", getContext().getPackageName());
-    }
 
     /** 버튼 글자 위에 그림 아이콘을 올린다. */
     private void iconTop(TextView b, String name) { iconTop(b, name, 30); }
@@ -621,29 +618,37 @@ public class MenuPanel extends LinearLayout {
     private boolean pixel;
     private final String[] iconName = new String[3];
 
-    /** 그림 아이콘. 도트 판(px_)이 있으면 함께 들고 있다가, 그릴 때 지금 모드에 맞는 쪽을 그린다. */
+    /** 그림 아이콘. 도트 판(px_)이 있으면 함께 들고 있다가, 그릴 때 지금 모드에 맞는 쪽을 그린다. 그림은 Res(assets)에서 이름으로 읽는다 */
     private Drawable art(String name) {
-        int id = res(name);
-        if (id == 0) return null;
-        return new Art(getResources().getDrawable(id, null), res("px_" + name));
+        android.graphics.Bitmap soft = Res.bitmap(getContext(), name);
+        if (soft == null) return null;
+        return new Art(soft, "px_" + name);
     }
 
     private final class Art extends Drawable {
-        private final Drawable soft;
+        private final android.graphics.drawable.BitmapDrawable soft;
         private android.graphics.drawable.BitmapDrawable px;
-        private final int pxId;
+        private final String pxName;
+        private boolean pxTried;
 
-        Art(Drawable soft, int pxId) { this.soft = soft; this.pxId = pxId; }
+        Art(android.graphics.Bitmap soft, String pxName) {
+            this.soft = new android.graphics.drawable.BitmapDrawable(getResources(), soft);
+            this.pxName = pxName;
+        }
 
         @Override public void draw(android.graphics.Canvas c) {
             Drawable dr = soft;
-            if (pixel && pxId != 0) {
-                if (px == null) {
-                    px = new android.graphics.drawable.BitmapDrawable(getResources(), android.graphics.BitmapFactory.decodeResource(getResources(), pxId));
-                    px.setFilterBitmap(false);   // 확대해도 칸이 번지지 않게
-                    px.setAntiAlias(false);
+            if (pixel) {
+                if (!pxTried) {
+                    pxTried = true;
+                    android.graphics.Bitmap b = Res.bitmap(getContext(), pxName);
+                    if (b != null) {
+                        px = new android.graphics.drawable.BitmapDrawable(getResources(), b);
+                        px.setFilterBitmap(false);   // 확대해도 칸이 번지지 않게
+                        px.setAntiAlias(false);
+                    }
                 }
-                dr = px;
+                if (px != null) dr = px;
             }
             dr.setBounds(getBounds());
             dr.draw(c);

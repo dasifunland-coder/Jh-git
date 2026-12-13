@@ -10,8 +10,8 @@ for f in glob.glob(root + '/src/**/*.java', recursive=True) + glob.glob(root + '
     chars |= {c for c in open(f, encoding='utf8').read() if ord(c) >= 0x20}
 with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False, encoding='utf8') as t:
     t.write(''.join(sorted(chars)))
-os.makedirs(root + '/res/font', exist_ok=True)
+os.makedirs(root + '/assets/idlewarrior/font', exist_ok=True)
 for src, dst in zip(sys.argv[1:3], ('galmuri11.ttf', 'galmuri11_bold.ttf')):
-    subprocess.run(['pyftsubset', src, '--text-file=' + t.name, '--output-file=' + root + '/res/font/' + dst,
+    subprocess.run(['pyftsubset', src, '--text-file=' + t.name, '--output-file=' + root + '/assets/idlewarrior/font/' + dst,
                     '--layout-features=*', '--no-hinting'], check=True)
-    print(dst, os.path.getsize(root + '/res/font/' + dst))
+    print(dst, os.path.getsize(root + '/assets/idlewarrior/font/' + dst))

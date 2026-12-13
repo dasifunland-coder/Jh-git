@@ -17,6 +17,8 @@ import android.widget.TextView;
 
 /** 권한을 받고 전사를 화면에 불러내거나 숨기는 설정 화면. */
 public class MainActivity extends Activity {
+    /** 배경화면 설정 단추 글자. 모음 앱 규칙으로 통일(바꾸지 말 것) */
+    public static final String SET_LABEL = "배경화면으로 지정하기";
     /** 바탕: 밤의 선술집 같은 어두운 나무색 */
     private static final int BG = 0xFF2A1C13;
     private TextView status, overlayBtn, notiBtn, toggleBtn;
@@ -200,11 +202,13 @@ public class MainActivity extends Activity {
     /** 배경화면판의 단추 글자 */
     private void wallRefresh(GameState s) {
         boolean set = WarriorWall.isSet(this);
-        overlayBtn.setText(set ? "① 배경화면: 설정됨 ✓ (다시 고르기)" : "▶ 배경화면으로 시작하기\n(누르고 '배경화면 설정' 한 번이면 끝)");
+        overlayBtn.setText(SET_LABEL);   // 글자는 늘 같게: 모음 앱이 이 단추를 찾아 자기 배경화면으로 돌린다(종이 벽지 연결 규칙 2-6)
         overlayBtn.setAlpha(set ? 0.6f : 1f);
+        if (set && !s.hasPending() && status.getText().length() == 0) status.setText("배경화면으로 지정돼 있어요 ✓ 홈 화면에서 전사가 싸우는 중이에요");
         if (!set && !s.hasPending()) status.setText("처음이세요? 위 미리보기처럼 전사가 내 배경화면에서 싸워요.\n아래 금색 단추 하나만 누르면 시작돼요!");
         android.content.SharedPreferences pr = Game.prefs(this);
         liteBtn.setText(pr.getBoolean("liteGfx", false) ? "🔋 절전 그래픽: 늘 켬 (누르면 자동)" : "🔋 절전 그래픽: 자동 (절전 모드·발열 때만)");
+        notiBtn.setVisibility(Game.notiIcon(this) != 0 ? View.VISIBLE : View.GONE);   // 알림 아이콘이 없는 곳(모음 앱)에선 알림을 안 쓴다
         notiBtn.setText(notiOk() ? "② 알림: 허용됨 ✓" : "② 알림 허용하기");
         notiBtn.setAlpha(notiOk() ? 0.5f : 1f);
         toggleBtn.setText("메뉴 열기 (성장·장비·사냥)");

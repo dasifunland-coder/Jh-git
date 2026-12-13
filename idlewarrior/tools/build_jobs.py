@@ -124,7 +124,7 @@ for lang, lname in (("en", "natural, playful English"), ("ja", "natural, cute Ja
 save("jobs_d.json", D)
 
 # ---------- A. 움직임 (몬스터 자세) ----------
-used = sorted(f[2:-4] for f in os.listdir(os.path.join(T, "..", "res", "drawable-nodpi")) if f.startswith("m_"))
+used = sorted(f[2:-4] for f in os.listdir(os.path.join(T, "..", "assets", "idlewarrior", "img")) if f.startswith("m_"))
 src = {re.sub(r"^\d+_|_\d$", "", f[:-4]): f for f in sorted(os.listdir(os.path.join(G, "monsters")), reverse=True)}
 # 게임에 넣은 변형을 그대로 쓰도록 rasterize 때 고른 파일을 찾는다
 chosen = {}
