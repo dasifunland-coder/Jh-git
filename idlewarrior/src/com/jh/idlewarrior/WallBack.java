@@ -103,7 +103,7 @@ final class WallBack {
     }
 
     private Bitmap back(int reg) {
-        if (backs[reg] == null) { backs[reg] = res("bg_" + reg); if (Paper.ON) backs[reg] = Paper.grainOnly(backs[reg]); }
+        if (backs[reg] == null) backs[reg] = Paper.ON ? Paper.scape(reg, 640, 373) : res("bg_" + reg);   // 페이퍼: 오린 종이 층을 코드로
         return backs[reg];
     }
 
@@ -214,7 +214,7 @@ final class WallBack {
         }
         Bitmap gb = ground(reg);
         float gy = backBottom - FADE * gp;
-        r.set(-Math.round(cx), gy, -Math.round(cx) + gb.getWidth() * gp, gy + gb.getHeight() * gp);
+        r.set(-Math.round(cx), gy, -Math.round(cx) + gb.getWidth() * gs(), gy + gb.getHeight() * gs());
         c.drawBitmap(gb, null, r, nn);
         float[] pl = placed(reg);
         Bitmap[] pr = props(reg);
@@ -232,8 +232,20 @@ final class WallBack {
     }
 
     /** 땅 무늬: 작은 칸(gp)으로 짠 흙·풀 결과 전장을 가로지르는 흙길. 위쪽 6칸은 배경 그림과 점점이 섞인다 */
+    /** 페이퍼 땅 띠는 화면의 이 비율 해상도로 그려 늘린다(메모리) */
+    private static final float GK = 0.5f;
+
+    /** 땅 띠 그림의 한 칸이 화면에서 차지하는 크기 */
+    private float gs() { return Paper.ON ? 1 / GK : gp; }
+
     private Bitmap ground(int reg) {
         if (grounds[reg] != null) return grounds[reg];
+        if (Paper.ON) {
+            int gw = (int) Math.ceil(worldW * GK) + 2, gh = (int) Math.ceil((h - backBottom + FADE * gp) * GK) + 1;
+            float top = backBottom - FADE * gp;
+            grounds[reg] = Paper.ground(GROUND[reg], gw, gh, ((lo + hi) / 2 - top) * GK, ((hi - lo) / 2 + 3 * gp) * GK, FADE * gp * GK, reg);
+            return grounds[reg];
+        }
         int gw = (int) Math.ceil(worldW / gp) + 2, gh = (int) Math.ceil((h - backBottom) / gp) + FADE + 1;
         int[] px = new int[gw * gh];
         int[] col = GROUND[reg];
@@ -262,7 +274,6 @@ final class WallBack {
         }
         Bitmap b = Bitmap.createBitmap(gw, gh, Bitmap.Config.ARGB_8888);
         b.setPixels(px, 0, gw, 0, 0, gw, gh);
-        if (Paper.ON) b = Paper.cut(b, 0.9f);   // 땅도 한 장의 종이: 찢긴 위쪽 끝에 테두리와 그림자
         grounds[reg] = b;
         return b;
     }

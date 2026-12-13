@@ -64,7 +64,7 @@ public final class Ui {
         int[] px = new int[n * n];
         for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
             int v = Paper.hash(x, y, 1) - 128 + (Paper.hash(x / 6, y, 3) - 128) / 2;
-            px[y * n + x] = v > 0 ? ((v * 34 / 192) << 24) | 0xFFF6E8 : ((-v * 40 / 192) << 24) | 0x3A2414;
+            px[y * n + x] = v > 0 ? ((v * 24 / 192) << 24) | 0xFFF6E8 : ((-v * 28 / 192) << 24) | 0x3A2414;
         }
         android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(px, n, n, android.graphics.Bitmap.Config.ARGB_8888);
         grain = new Paint();
@@ -80,6 +80,7 @@ public final class Ui {
         private boolean pressed;
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF rf = new RectF();
+        private final android.graphics.Path tapePath = new android.graphics.Path();
         private boolean px;
 
         public Frame(int kind, int color, int unit) { this(kind, color, 0, unit); }
@@ -150,6 +151,14 @@ public final class Ui {
             if (Paper.ON && kind != RULE) {
                 Rect b = getBounds();
                 c.drawRect(b.left + unit, b.top + unit, b.right - unit, b.bottom - unit, grainPaint());
+            }
+            // 큰 창은 위 두 귀퉁이를 마스킹테이프로 붙인다
+            if (Paper.ON && kind == PANEL) {
+                Rect b = getBounds();
+                float u = unit;
+                Paper.tape(c, p, tapePath, b.left + 7 * u, b.top + 5 * u, 34 * u, 11 * u, -38, Paper.TAPE_LAV);
+                Paper.tape(c, p, tapePath, b.right - 7 * u, b.top + 5 * u, 34 * u, 11 * u, 38, Paper.TAPE_BUTTER);
+                p.setShader(null);
             }
         }
 

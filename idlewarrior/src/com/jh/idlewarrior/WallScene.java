@@ -259,13 +259,25 @@ final class WallScene {
             c.translate(pillX, pillY);
             pill.draw(c);
             c.restore();
+            if (Paper.ON) {   // 상태 막대를 벽지에 마스킹테이프로 붙여 둔 느낌
+                float pw = BattleView.PILL_W * pillU;
+                Paper.tape(c, deco, decoPath, pillX + 4 * d, pillY + 3 * d, 30 * d, 10 * d, -38, Paper.TAPE_PINK);
+                Paper.tape(c, deco, decoPath, pillX + pw - 4 * d, pillY + 3 * d, 30 * d, 10 * d, 38, Paper.TAPE_MINT);
+            }
             regionBanner(c);
             comboBadge(c);
             mobBadge(c);
             // 채팅창: 전장 아래 왼쪽
             coach(c);
         }
+        if (Paper.ON) {   // 화면 전체가 벽지 한 장: 옅은 종이결 + 오른쪽 아래 말린 귀퉁이
+            c.drawRect(0, 0, w, h, Ui.grainPaint());
+            if (!locked) Paper.curl(c, deco, decoPath, w, h, 44 * d);
+        }
     }
+
+    private final Paint deco = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final android.graphics.Path decoPath = new android.graphics.Path();
 
     // ---------- 처음 하는 사람 안내 (3단계) ----------
 
