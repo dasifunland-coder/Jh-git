@@ -115,4 +115,84 @@ public class GardenTest {
         assertEquals(g.slots[7].gene.v, h.slots[7].gene.v);
         assertEquals(Garden.SLOTS, Garden.load(new Garden().save()).open);
     }
+
+    @Test
+    public void crossPickPlantsChosenSeed() {
+        Garden g = new Garden();
+        g.slots[0].grow = 1;
+        g.slots[2].grow = 1;
+        g.slots[1].grow = 0.5;
+        g.petals = Garden.CROSS_COST - 1;
+        assertFalse("꽃잎이 모자람", g.canCross(0, 2));
+        g.petals = 1000;
+        assertFalse("안 핀 꽃은 못 고름", g.canCross(0, 1));
+        assertFalse("같은 꽃 둘은 안 됨", g.canCross(2, 2));
+        Garden.Gene a = g.slots[0].gene;
+        Garden.Gene child = g.crossPick(0, 2);
+        assertNotNull(child);
+        assertEquals(child.v, g.slots[0].gene.v);
+        assertEquals(0, g.slots[0].grow, 1e-9);
+        assertEquals(1000 - Garden.CROSS_COST + Garden.SEED_PETALS, g.petals, 1e-9);
+        assertTrue("새싹 연출 표시", (g.sproutMask & 1) != 0);
+        assertNull("이제 0번은 씨앗이라 다시 못 고름", g.crossPick(0, 2));
+        assertNotEquals(0, a.v + 1);
+    }
+
+    @Test
+    public void decoBuyPickAndSave() {
+        Garden g = new Garden();
+        assertTrue("'없음'은 공짜", g.deco(0, 0));
+        assertFalse("꽃잎 없이 못 삼", g.deco(1, 2));
+        g.petals = Garden.FENCE_COST[1] + Garden.POT_COST[2];
+        assertTrue(g.deco(0, 1));
+        assertTrue(g.deco(1, 2));
+        assertEquals(0, g.petals, 1e-9);
+        assertTrue(g.deco(0, 0));
+        assertTrue("산 것은 다시 공짜로 고름", g.deco(0, 1));
+        assertFalse(g.deco(0, 9));
+        Garden h = Garden.load(g.save());
+        assertEquals(1, h.fence);
+        assertEquals(2, h.pot);
+        assertTrue(h.owns(0, 1));
+        assertTrue(h.owns(1, 2));
+        assertFalse(h.owns(1, 3));
+    }
+
+    @Test
+    public void weatherIsDailyAndSometimesRain() {
+        int rain = 0;
+        for (int day = 1; day <= 365; day++) {
+            int w = Garden.weather(2026, day);
+            assertEquals(w, Garden.weather(2026, day));
+            rain += w;
+        }
+        assertTrue("비 오는 날 " + rain, rain > 50 && rain < 130);
+    }
+
+    @Test
+    public void rainGrowsFaster() {
+        Garden a = new Garden(), b = new Garden();
+        b.boost = Garden.RAIN_BOOST;
+        a.step(60);
+        b.step(60);
+        assertTrue(b.slots[0].grow > a.slots[0].grow);
+    }
+
+    @Test
+    public void bookKindsMergeSamePetalCount() {
+        Garden.Gene x = new Garden.Gene(0), y = new Garden.Gene(6);
+        assertEquals("꽃잎 4장끼리 같은 품종", x.petals(), y.petals());
+        assertEquals(x.kind(), y.kind());
+        Garden g = Garden.load("book=6,0,12");
+        assertEquals(2, g.book.size());
+        assertEquals(x.petals(), Garden.Gene.ofKind(x.kind()).petals());
+    }
+
+    @Test
+    public void buySlotMarksSprout() {
+        Garden g = new Garden();
+        g.petals = Garden.SLOT_COST[0];
+        assertTrue(g.buySlot());
+        assertTrue((g.sproutMask & (1 << Garden.SLOTS)) != 0);
+    }
 }
