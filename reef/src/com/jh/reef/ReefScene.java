@@ -1,10 +1,8 @@
 package com.jh.reef;
 
 import android.graphics.Canvas;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.graphics.Shader;
 import android.graphics.Typeface;
 
 import java.util.ArrayList;
@@ -14,7 +12,7 @@ import java.util.Random;
 
 /**
  * 배경화면 한 장면: 물빛 그라데이션·빛줄기·먼 바위(패럴랙스)·모래, 가운데 아래 잠든 거북과 등 위 산호, 헤엄치는 물고기, 해류 손님,
- * 위쪽 상태 알약(톡 → 앱), 톡 물빛 파문. 안드로이드 Canvas만 쓰고 그림 파일은 없다(전부 코드 로우폴리).
+ * 위쪽 상태 알약(톡 → 앱), 톡 물빛 파문. 안드로이드 Canvas만 쓰고 그림 파일은 없다. 배경·거북·산호·벽지 액자는 PaperArt(종이 바다), 물고기는 FishArt.
  */
 final class ReefScene {
     static final int TAP_NONE = 0, TAP_ACT = 1, TAP_MENU = 2;
@@ -46,17 +44,13 @@ final class ReefScene {
     private final Random rnd = new Random(7);
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint bg = new Paint();
     private final List<Fish> fish = new ArrayList<>();
     private Fish visitor;
     private final List<Fx> fx = new ArrayList<>();
     private final float[] bubX = new float[18], bubY = new float[18], bubS = new float[18];
     private final float[] dotX = new float[46], dotY = new float[46], dotP = new float[46];
-    private float[] farRidge, nearRidge, sandPts;
-    private int sandCols;
-    private float[] kelpX, kelpH;
-    private int bgKey = -1;
     private final RectF pill = new RectF();
+    final PaperArt art = new PaperArt(this);
 
     static final class Fish {
         int sp;
@@ -84,39 +78,13 @@ final class ReefScene {
         if (w == this.w && h == this.h) return;
         this.w = w;
         this.h = h;
-        bgKey = -1;
         Random g = new Random(11);
         for (int i = 0; i < bubX.length; i++) { bubX[i] = g.nextFloat() * w; bubY[i] = g.nextFloat() * h; bubS[i] = (2 + g.nextFloat() * 4) * d; }
         for (int i = 0; i < dotX.length; i++) { dotX[i] = g.nextFloat() * w; dotY[i] = h * (0.1f + g.nextFloat() * 0.75f); dotP[i] = g.nextFloat() * 6.28f; }
-        farRidge = ridge(g, 15, 0.58f, 0.68f);
-        nearRidge = ridge(g, 12, 0.68f, 0.77f);
-        sandCols = 16;
-        sandPts = new float[(sandCols + 1) * 3 * 2];
-        float W = w * 1.3f;
-        for (int c = 0; c <= sandCols; c++) {
-            float[] ys = {0.785f, 0.86f, 1.02f};
-            for (int row = 0; row < 3; row++) {
-                int k = (row * (sandCols + 1) + c) * 2;
-                sandPts[k] = -w * 0.15f + W * c / sandCols + (row == 2 || c == 0 || c == sandCols ? 0 : (g.nextFloat() - 0.5f) * W / sandCols * 0.6f);
-                sandPts[k + 1] = h * ys[row] + (row == 2 ? 0 : (g.nextFloat() - 0.5f) * h * 0.02f);
-            }
-        }
-        kelpX = new float[8];
-        kelpH = new float[8];
-        for (int i = 0; i < kelpX.length; i++) { kelpX[i] = -w * 0.1f + g.nextFloat() * w * 1.2f; kelpH[i] = h * (0.28f + g.nextFloat() * 0.25f); }
+        art.size();
         // 처음 물고기는 이미 헤엄치고 있게
         fish.clear();
         sync(false);
-    }
-
-    private float[] ridge(Random g, int n, float lo, float hi) {
-        float[] a = new float[(n + 1) * 2];
-        float W = w * 1.4f;
-        for (int i = 0; i <= n; i++) {
-            a[i * 2] = -w * 0.2f + W * i / n;
-            a[i * 2 + 1] = h * (lo + g.nextFloat() * (hi - lo));
-        }
-        return a;
     }
 
     // ── 시간·색 ──
@@ -356,12 +324,11 @@ final class ReefScene {
     void draw(Canvas c) {
         if (w == 0) return;
         float l = light();
-        drawWater(c, l);
-        drawBack(c, l);
-        drawSand(c);
-        drawDecor(c, true);
-        drawTurtle(c, l);
-        drawDecor(c, false);
+        art.background(c, l);
+        art.decor(c, true);
+        art.turtle(c, l);
+        art.decor(c, false);
+        art.foreground(c);
         float night = 1 - l;
         for (Fish f : fish) {
             float glow = f.shape == Reef.JELLY ? 0.7f : r.sea == 2 ? 0.35f : night * 0.3f;
@@ -372,386 +339,22 @@ final class ReefScene {
         }
         if (visitor != null) FishArt.draw(c, p, visitor.shape, visitor.col, visitor.x, visitor.y, visitor.L, 1, visitor.ph, 1);
         drawBubbles(c, l);
+        art.grain(c);
+        art.roll(c);
+        art.frame(c);
         drawFx(c);
         if (!locked) drawPill(c);
         drawTexts(c);
     }
 
-    private void drawWater(Canvas c, float l) {
-        int key = r.sea * 1000 + (int) (hour() * 4) + (locked ? 500 : 0);
-        if (key != bgKey) {
-            bgKey = key;
-            bg.setShader(new LinearGradient(0, 0, 0, h, new int[]{pal(0), pal(1), pal(2)}, new float[]{0, 0.45f, 1}, Shader.TileMode.CLAMP));
-        }
-        c.drawRect(0, 0, w, h, bg);
-        // 빛줄기
-        float ray = (r.sea == 2 ? 0.035f : 0.11f) * (0.25f + 0.75f * l);
-        for (int i = 0; i < 4; i++) {
-            float sway = (float) Math.sin(t * 0.17 + i * 1.7) * w * 0.05f;
-            float x0 = w * (0.12f + i * 0.26f) + sway, top = w * 0.05f, bot = w * (0.16f + (i % 2) * 0.08f);
-            Poly.quad(c, p, x0 - top, -10, x0 + top, -10, x0 + bot + w * 0.18f, h * 0.8f, x0 - bot + w * 0.18f, h * 0.8f, Poly.alpha(0xFFFFFFFF, ray * (i % 2 == 0 ? 1 : 0.6f)));
-        }
-        // 물결 띠 (맨 위)
-        if (r.sea != 2) {
-            for (int i = 0; i < 9; i++) {
-                float x0 = w * i / 8f + (float) Math.sin(t * 0.5 + i) * 8 * d;
-                Poly.tri(c, p, x0 - w * 0.08f, 0, x0 + w * 0.08f, 0, x0, h * 0.03f + (float) Math.sin(t + i) * 4 * d, Poly.alpha(0xFFFFFFFF, 0.08f + 0.05f * l));
-            }
-        }
-        // 오로라 (빙하 바다 밤)
-        if (r.sea == 3 && l < 0.6f) {
-            float a = (0.6f - l) / 0.6f;
-            for (int b = 0; b < 3; b++) {
-                int col = b == 1 ? 0xFFF6A6B8 : 0xFF9FE3CF;
-                for (int i = 0; i < 10; i++) {
-                    float x0 = w * i / 9f, x1 = w * (i + 1) / 9f;
-                    float y0 = h * (0.08f + b * 0.05f) + (float) Math.sin(t * 0.3 + i * 0.8 + b) * h * 0.025f;
-                    float y1 = h * (0.08f + b * 0.05f) + (float) Math.sin(t * 0.3 + (i + 1) * 0.8 + b) * h * 0.025f;
-                    Poly.quad(c, p, x0, y0, x1, y1, x1, y1 + h * 0.06f, x0, y0 + h * 0.06f, Poly.alpha(col, 0.12f * a));
-                }
-            }
-        }
-        // 얼음 조각 (빙하 바다 위)
-        if (r.sea == 3) {
-            Random g = new Random(5);
-            for (int i = 0; i < 5; i++) {
-                float cx = (g.nextFloat() * w * 1.3f - w * 0.15f) - (xOff - 0.5f) * w * 0.1f, cy = h * 0.02f, s = (14 + g.nextFloat() * 18) * d;
-                Poly.tri(c, p, cx - s, cy, cx + s, cy, cx + s * 0.2f, cy + s * 0.7f, Poly.alpha(0xFFFFFFFF, 0.55f));
-                Poly.tri(c, p, cx + s * 0.2f, cy + s * 0.7f, cx + s, cy, cx + s * 0.6f, cy + s * 0.35f, Poly.alpha(0xFFCDE8FF, 0.6f));
-            }
-        }
-    }
-
-    private void drawBack(Canvas c, float l) {
-        float px = (0.5f - xOff);
-        // 먼 바위 (흐림)
-        drawRidge(c, farRidge, px * w * 0.08f, Poly.mix(pal(3), pal(1), 0.35f));
-        // 다시마 (숲 바다), 해초 (산호초)
-        if (r.sea == 1 || r.sea == 0) {
-            int n = r.sea == 1 ? kelpX.length : 4;
-            for (int i = 0; i < n; i++) {
-                float bx = kelpX[i] + px * w * 0.14f, hh = r.sea == 1 ? kelpH[i] : kelpH[i] * 0.35f;
-                int col = r.sea == 1 ? Poly.mix(0xFF4E8F6A, pal(1), 0.35f) : Poly.mix(0xFF6FBF8E, pal(1), 0.4f);
-                drawKelp(c, bx, h * 0.79f, hh, 7 * d, col, i);
-            }
-        }
-        // 심해: 바위 첨탑 + 빛점
-        if (r.sea == 2) {
-            Random g = new Random(9);
-            for (int i = 0; i < 5; i++) {
-                float bx = g.nextFloat() * w * 1.2f - w * 0.1f + px * w * 0.12f, hh = h * (0.12f + g.nextFloat() * 0.18f), bw = (20 + g.nextFloat() * 20) * d;
-                int col = Poly.mix(0xFF2A2F66, pal(1), 0.3f);
-                float gy = h * 0.79f;
-                Poly.tri(c, p, bx - bw, gy, bx, gy - hh, bx, gy, Poly.shade(col, 1.15f));
-                Poly.tri(c, p, bx, gy - hh, bx + bw * 0.8f, gy, bx, gy, Poly.shade(col, 0.85f));
-            }
-        }
-        drawRidge(c, nearRidge, px * w * 0.16f, Poly.mix(pal(4), pal(2), 0.2f));
-        // 플랑크톤 빛점 (밤, 심해는 늘)
+    /** 플랑크톤 빛점: 밤에 늘고 심해는 늘 */
+    void drawDots(Canvas c, float l) {
         float a = r.sea == 2 ? 0.9f : (1 - l) * 0.8f;
-        if (a > 0.02f) {
-            for (int i = 0; i < dotX.length; i++) {
-                float tw = 0.5f + 0.5f * (float) Math.sin(t * 1.3 + dotP[i]);
-                p.setColor(Poly.alpha(i % 5 == 0 ? 0xFFFFE08A : 0xFF7FF3FF, a * tw * 0.8f));
-                c.drawCircle(dotX[i] + (float) Math.sin(t * 0.2 + i) * 6 * d, dotY[i], (1.2f + tw) * d, p);
-            }
-        }
-    }
-
-    private void drawRidge(Canvas c, float[] a, float shift, int col) {
-        for (int i = 0; i + 3 < a.length; i += 2) {
-            float x0 = a[i] + shift, y0 = a[i + 1], x1 = a[i + 2] + shift, y1 = a[i + 3];
-            float base = h * 0.85f;
-            float mx = (x0 + x1) / 2, my = Math.min(y0, y1) + Math.abs(y1 - y0) * 0.3f;
-            Poly.tri(c, p, x0, y0, x1, y1, mx, base, Poly.shade(col, (i / 2) % 2 == 0 ? 1.06f : 0.96f));
-            Poly.tri(c, p, x0, y0, mx, base, x0, base, Poly.shade(col, 0.92f));
-            Poly.tri(c, p, x1, y1, x1, base, mx, base, Poly.shade(col, 0.88f));
-            if (my < 0) break;
-        }
-    }
-
-    private void drawKelp(Canvas c, float bx, float by, float hh, float bw, int col, int seed) {
-        int seg = 6;
-        float px = bx, py = by;
-        for (int k = 1; k <= seg; k++) {
-            float f = k / (float) seg;
-            float nx = bx + (float) Math.sin(t * 0.7 + seed + k * 0.6) * 10 * d * f * 2, ny = by - hh * f;
-            float w0 = bw * (1 - (k - 1) / (float) seg * 0.7f), w1 = bw * (1 - f * 0.7f);
-            Poly.quad(c, p, px - w0, py, px + w0, py, nx + w1, ny, nx - w1, ny, Poly.shade(col, k % 2 == 0 ? 1.08f : 0.94f));
-            // 잎
-            float side = k % 2 == 0 ? 1 : -1;
-            Poly.tri(c, p, nx, ny, nx + side * bw * 2.2f, ny + hh / seg * 0.3f, px, py, Poly.shade(col, 1.15f));
-            px = nx; py = ny;
-        }
-    }
-
-    private void drawSand(Canvas c) {
-        float shift = (0.5f - xOff) * w * 0.22f;
-        int s1 = pal(5), s2 = pal(6);
-        int n = sandCols + 1;
-        for (int row = 0; row < 2; row++) {
-            for (int col = 0; col < sandCols; col++) {
-                int a = (row * n + col) * 2, b = a + 2, cc = ((row + 1) * n + col) * 2, dd = cc + 2;
-                float ax = sandPts[a] + shift, ay = sandPts[a + 1], bx = sandPts[b] + shift, by = sandPts[b + 1];
-                float cx = sandPts[cc] + shift, cy = sandPts[cc + 1], dx = sandPts[dd] + shift, dy = sandPts[dd + 1];
-                boolean alt = (col + row) % 2 == 0;
-                Poly.tri(c, p, ax, ay, bx, by, cx, cy, Poly.shade(alt ? s1 : s2, row == 0 ? 1.04f : 0.97f));
-                Poly.tri(c, p, bx, by, dx, dy, cx, cy, Poly.shade(alt ? s2 : s1, row == 0 ? 0.98f : 0.92f));
-            }
-        }
-    }
-
-    // ── 거북과 산호 ──
-    private void drawTurtle(Canvas c, float l) {
-        float cx = turtleX(), by = turtleY(), S = shellW();
-        float breath = 1 + (float) Math.sin(t * 0.6) * 0.012f;
-        boolean awake = r.awake();
-        int shell = 0xFF7FC4AE, skin = 0xFFA6D9C4, flip = 0xFF8CCFB7, rim = 0xFFF0E2C0;
-        if (r.sea == 2) { shell = 0xFF6E8FC8; skin = 0xFF9DB4E0; flip = 0xFF7FA0D8; rim = 0xFFDDE4FF; }
-        float dim = 0.55f + 0.45f * l;
-        shell = Poly.shade(shell, dim); skin = Poly.shade(skin, dim); flip = Poly.shade(flip, dim); rim = Poly.shade(rim, dim);
-        // 그림자
-        p.setColor(0x33000000);
-        c.drawOval(cx - S * 0.62f, by - S * 0.03f, cx + S * 0.72f, by + S * 0.07f, p);
-        // 뒷다리·꼬리
-        Poly.tri(c, p, cx - S * 0.42f, by - S * 0.02f, cx - S * 0.62f, by + S * 0.04f, cx - S * 0.30f, by + S * 0.05f, Poly.shade(flip, 0.9f));
-        Poly.tri(c, p, cx - S * 0.48f, by - S * 0.05f, cx - S * 0.60f, by - S * 0.02f, cx - S * 0.46f, by, Poly.shade(skin, 0.9f));
-        // 머리 (오른쪽, 모래에 턱 괴고)
-        float hb = awake ? (float) Math.sin(t * 1.2) * S * 0.015f : 0;
-        float hx = cx + S * 0.58f, hy = by - S * 0.07f + hb, hw = S * 0.13f, hh = S * 0.085f;
-        Poly.quad(c, p, cx + S * 0.38f, by - S * 0.12f, hx - hw * 0.4f, hy - hh, hx - hw * 0.4f, hy + hh, cx + S * 0.40f, by, Poly.shade(skin, 0.92f));
-        float[] hxs = new float[7], hys = new float[7];
-        for (int i = 0; i < 6; i++) {
-            double a = Math.PI * 2 * i / 6 + 0.3;
-            hxs[i] = hx + (float) Math.cos(a) * hw;
-            hys[i] = hy + (float) Math.sin(a) * hh;
-        }
-        hxs[6] = hxs[0]; hys[6] = hys[0];
-        for (int i = 0; i < 6; i++) Poly.lit(c, p, hx, hy, hxs[i], hys[i], hxs[i + 1], hys[i + 1], skin, 0);
-        for (int i = 0; i < 6; i++) {
-            float mx = (hxs[i] + hxs[i + 1]) / 2 - hx, my = (hys[i] + hys[i + 1]) / 2 - hy;
-            float f = 1 + Math.max(-0.2f, Math.min(0.18f, (-mx * 0.5f - my) / hw * 0.25f));
-            Poly.tri(c, p, hx, hy, hxs[i], hys[i], hxs[i + 1], hys[i + 1], Poly.shade(skin, f));
-        }
-        // 눈: 잘 때는 감은 눈, 깨면 반짝
-        float ex = hx + hw * 0.25f, ey = hy - hh * 0.25f;
-        p.setColor(0xFF2A2D44);
-        if (awake) {
-            c.drawCircle(ex, ey, S * 0.016f, p);
-            p.setColor(0xFFFFFFFF);
-            c.drawCircle(ex + S * 0.005f, ey - S * 0.006f, S * 0.006f, p);
-        } else {
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(Math.max(1.2f, S * 0.008f));
-            c.drawArc(ex - S * 0.02f, ey - S * 0.012f, ex + S * 0.02f, ey + S * 0.014f, 20, 140, false, p);
-            p.setStyle(Paint.Style.FILL);
-        }
-        p.setColor(0x66F48FA8);
-        c.drawCircle(ex + S * 0.01f, ey + S * 0.035f, S * 0.018f, p);
-        // 앞다리
-        float fw = awake ? (float) Math.sin(t * 2) * S * 0.02f : 0;
-        Poly.tri(c, p, cx + S * 0.30f, by - S * 0.04f, cx + S * 0.52f, by + S * 0.05f + fw, cx + S * 0.20f, by + S * 0.06f, flip);
-        // 등딱지 (돔 로우폴리)
-        c.save();
-        c.translate(cx, by - S * 0.02f);
-        c.scale(1, breath);
-        float rx = S * 0.5f, ry = S * 0.36f;
-        int n = 10;
-        float[] ox = new float[n + 1], oy = new float[n + 1], ix = new float[n + 1], iy = new float[n + 1];
-        for (int i = 0; i <= n; i++) {
-            double a = Math.PI + Math.PI * i / n;
-            ox[i] = (float) Math.cos(a) * rx;
-            oy[i] = (float) Math.sin(a) * ry;
-            ix[i] = (float) Math.cos(a) * rx * 0.6f;
-            iy[i] = (float) Math.sin(a) * ry * 0.62f - ry * 0.22f;
-        }
-        float topX = 0, topY = -ry * 0.92f;
-        for (int i = 0; i < n; i++) {
-            int base = (i % 2 == 0) ? shell : Poly.shade(shell, 1.07f);
-            shadeTri(c, ox[i], oy[i], ox[i + 1], oy[i + 1], ix[i], iy[i], base, rx);
-            shadeTri(c, ix[i], iy[i], ox[i + 1], oy[i + 1], ix[i + 1], iy[i + 1], Poly.shade(base, 0.96f), rx);
-            shadeTri(c, ix[i], iy[i], ix[i + 1], iy[i + 1], topX, topY, Poly.shade(i % 3 == 0 ? Poly.mix(shell, 0xFFFFF4DE, 0.25f) : shell, 1.04f), rx);
-        }
-        // 가장자리 띠 (크림, 톱니)
-        for (int i = 0; i < 12; i++) {
-            float x0 = -rx + rx * 2 * i / 12f, x1 = -rx + rx * 2 * (i + 1) / 12f;
-            Poly.quad(c, p, x0, 0, x1, 0, x1 - rx * 0.01f, ry * 0.12f, x0 + rx * 0.01f, ry * 0.12f, Poly.shade(rim, i % 2 == 0 ? 1.0f : 0.92f));
-        }
-        c.restore();
-        drawReef(c, cx, by - S * 0.02f, rx, ry * breath, l);
-    }
-
-    private void shadeTri(Canvas c, float x1, float y1, float x2, float y2, float x3, float y3, int base, float R) {
-        float mx = (x1 + x2 + x3) / 3, my = (y1 + y2 + y3) / 3;
-        float f = 1 + Math.max(-0.25f, Math.min(0.2f, (-mx * 0.55f - my * 1.0f) / R * 0.35f - 0.05f));
-        Poly.tri(c, p, x1, y1, x2, y2, x3, y3, Poly.shade(base, f));
-    }
-
-    /** 등딱지 위 x(−1~1) 자리의 표면 높이 */
-    private float shellTop(float fx, float rx, float ry) {
-        return -ry * (float) Math.sqrt(Math.max(0, 1 - fx * fx)) * 0.92f;
-    }
-
-    private void drawReef(Canvas c, float cx, float cy, float rx, float ry, float l) {
-        int st = r.stage;
-        float dim = 0.6f + 0.4f * l;
-        // 이끼·조약돌 (늘)
-        Random g = new Random(3);
-        for (int i = 0; i < 9; i++) {
-            float fx = -0.75f + g.nextFloat() * 1.5f;
-            float x = cx + fx * rx, y = cy + shellTop(fx, rx, ry) + 2 * d;
-            float s = (5 + g.nextFloat() * 5) * d;
-            Poly.tri(c, p, x - s, y, x + s, y, x + (g.nextFloat() - 0.5f) * s, y - s * 0.9f, Poly.shade(0xFF9FD3A0, dim * (0.9f + g.nextFloat() * 0.2f)));
-        }
-        pebble(c, cx - rx * 0.35f, cy + shellTop(-0.35f, rx, ry) + 1 * d, 6 * d, Poly.shade(0xFFC9BFD6, dim));
-        pebble(c, cx + rx * 0.5f, cy + shellTop(0.5f, rx, ry) + 1 * d, 5 * d, Poly.shade(0xFFBFD0D6, dim));
-        float u = Math.min(rx, 140 * d) / (100 * d); // 크기 단위
-        if (st >= 1) {
-            coral(c, cx - rx * 0.55f, cy + shellTop(-0.55f, rx, ry) + 2 * d, 26 * d * u, Poly.shade(0xFFF6A6B8, dim), 1, 2);
-            coral(c, cx + rx * 0.15f, cy + shellTop(0.15f, rx, ry) + 2 * d, 22 * d * u, Poly.shade(0xFFFFB38A, dim), 2, 2);
-            coral(c, cx + rx * 0.62f, cy + shellTop(0.62f, rx, ry) + 2 * d, 18 * d * u, Poly.shade(0xFFF6A6B8, dim), 3, 2);
-        }
-        if (st >= 2) {
-            fan(c, cx - rx * 0.2f, cy + shellTop(-0.2f, rx, ry) + 2 * d, 40 * d * u, Poly.shade(0xFFB9A7E8, dim));
-            anemone(c, cx + rx * 0.38f, cy + shellTop(0.38f, rx, ry) + 2 * d, 14 * d * u, Poly.shade(0xFF9FE3CF, dim), 0xFFF6A6B8);
-            anemone(c, cx - rx * 0.72f, cy + shellTop(-0.72f, rx, ry) + 2 * d, 11 * d * u, Poly.shade(0xFFFFE08A, dim), 0xFFFFB38A);
-        }
-        if (st >= 3) {
-            coral(c, cx - rx * 0.05f, cy + shellTop(-0.05f, rx, ry) + 2 * d, 52 * d * u, Poly.shade(0xFFFFB38A, dim), 4, 3);
-            drawKelp(c, cx + rx * 0.5f, cy + shellTop(0.5f, rx, ry) + 2 * d, 60 * d * u, 3.5f * d * u, Poly.shade(0xFF6FBF8E, dim), 5);
-            star(c, cx - rx * 0.45f, cy + shellTop(-0.45f, rx, ry) + 1 * d, 9 * d * u, Poly.shade(0xFFFFC857, dim));
-        }
-        if (st >= 4) {
-            // 진주 등불 산호
-            float x = cx + rx * 0.28f, y = cy + shellTop(0.28f, rx, ry) + 2 * d, hh = 70 * d * u;
-            float sw = (float) Math.sin(t * 0.6) * 3 * d;
-            Poly.quad(c, p, x - 3 * d, y, x + 3 * d, y, x + sw + 1.5f * d, y - hh, x + sw - 1.5f * d, y - hh, Poly.shade(0xFFB9A7E8, dim));
-            float pulse = 0.75f + 0.25f * (float) Math.sin(t * 1.4);
-            for (int i = 4; i >= 1; i--) {
-                p.setColor(Poly.alpha(0xFFFFF4DE, 0.10f * pulse));
-                c.drawCircle(x + sw, y - hh, (8 + i * 9) * d * u, p);
-            }
-            pebble(c, x + sw, y - hh, 8 * d * u, 0xFFFFF8EC);
-            for (int i = 0; i < 3; i++) {
-                double a = t * 0.8 + i * 2.1;
-                p.setColor(Poly.alpha(0xFFFFE08A, 0.9f));
-                c.drawCircle(x + sw + (float) Math.cos(a) * 20 * d * u, y - hh + (float) Math.sin(a) * 9 * d * u, 2 * d, p);
-            }
-        }
-        if (r.awake()) {
-            for (int i = 0; i < 6; i++) {
-                double a = t * 0.5 + i * 1.05;
-                int col = new int[]{0xFFF6A6B8, 0xFFFFE08A, 0xFF9FE3CF, 0xFFB9A7E8, 0xFF7FF3FF, 0xFFFFB38A}[i];
-                p.setColor(Poly.alpha(col, 0.8f));
-                c.drawCircle(cx + (float) Math.cos(a) * rx * 0.9f, cy - ry * 0.6f + (float) Math.sin(a) * ry * 0.5f, 2.5f * d, p);
-            }
-        }
-        if (r.decor[7]) anemone(c, cx - rx * 0.88f, cy + shellTop(-0.88f, rx, ry) + 3 * d, 12 * d, 0xFF7FF3FF, 0xFFFFFFFF);
-    }
-
-    private void pebble(Canvas c, float x, float y, float s, int col) {
-        float[] xs = new float[7], ys = new float[7];
-        for (int i = 0; i <= 6; i++) {
-            double a = Math.PI * 2 * i / 6;
-            xs[i] = x + (float) Math.cos(a) * s;
-            ys[i] = y + (float) Math.sin(a) * s * 0.75f;
-        }
-        for (int i = 0; i < 6; i++) Poly.tri(c, p, x, y, xs[i], ys[i], xs[i + 1], ys[i + 1], Poly.shade(col, 0.88f + ((i + 4) % 6) * 0.05f));
-    }
-
-    private void coral(Canvas c, float x, float y, float hh, int col, int seed, int depth) {
-        float sway = (float) Math.sin(t * 0.8 + seed) * 0.06f;
-        branch(c, x, y, -1.5708f + sway, hh, hh * 0.16f, col, depth, seed);
-    }
-
-    private void branch(Canvas c, float x, float y, float ang, float len, float wid, int col, int depth, int seed) {
-        float ex = x + (float) Math.cos(ang) * len, ey = y + (float) Math.sin(ang) * len;
-        float nx = (float) -Math.sin(ang), ny = (float) Math.cos(ang);
-        float w2 = wid * 0.6f;
-        Poly.tri(c, p, x + nx * wid, y + ny * wid, ex + nx * w2, ey + ny * w2, x - nx * wid, y - ny * wid, Poly.shade(col, 1.1f));
-        Poly.tri(c, p, x - nx * wid, y - ny * wid, ex + nx * w2, ey + ny * w2, ex - nx * w2, ey - ny * w2, Poly.shade(col, 0.9f));
-        if (depth <= 0) {
-            p.setColor(Poly.shade(col, 1.25f));
-            c.drawCircle(ex, ey, w2 * 1.3f, p);
-            return;
-        }
-        float spread = 0.55f + (seed % 3) * 0.08f;
-        branch(c, ex, ey, ang - spread, len * 0.68f, w2, col, depth - 1, seed + 1);
-        branch(c, ex, ey, ang + spread * 0.8f, len * 0.6f, w2, col, depth - 1, seed + 2);
-    }
-
-    private void fan(Canvas c, float x, float y, float s, int col) {
-        float sway = (float) Math.sin(t * 0.5) * 0.05f;
-        int n = 7;
-        for (int i = 0; i < n; i++) {
-            double a1 = -Math.PI * 0.85 + Math.PI * 0.7 * i / n + sway, a2 = -Math.PI * 0.85 + Math.PI * 0.7 * (i + 1) / n + sway;
-            Poly.tri(c, p, x, y, x + (float) Math.cos(a1) * s, y + (float) Math.sin(a1) * s, x + (float) Math.cos(a2) * s, y + (float) Math.sin(a2) * s,
-                    Poly.shade(col, i % 2 == 0 ? 1.1f : 0.92f));
-        }
-    }
-
-    private void anemone(Canvas c, float x, float y, float s, int col, int tip) {
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(Math.max(1.5f, s * 0.22f));
-        p.setStrokeCap(Paint.Cap.ROUND);
-        for (int i = 0; i < 7; i++) {
-            float a = -2.6f + i * 0.35f + (float) Math.sin(t * 1.1 + i) * 0.12f;
-            float ex = x + (float) Math.cos(a) * s * 1.4f, ey = y + (float) Math.sin(a) * s * 1.4f;
-            p.setColor(col);
-            c.drawLine(x, y - s * 0.2f, ex, ey, p);
-            p.setColor(tip);
-            c.drawPoint(ex, ey, p);
-        }
-        p.setStyle(Paint.Style.FILL);
-        p.setStrokeCap(Paint.Cap.BUTT);
-        Poly.quad(c, p, x - s * 0.5f, y, x + s * 0.5f, y, x + s * 0.35f, y - s * 0.35f, x - s * 0.35f, y - s * 0.35f, Poly.shade(col, 0.8f));
-    }
-
-    private void star(Canvas c, float x, float y, float s, int col) {
-        for (int i = 0; i < 5; i++) {
-            double a = -Math.PI / 2 + Math.PI * 2 * i / 5, b1 = a - Math.PI / 5, b2 = a + Math.PI / 5;
-            float tx = x + (float) Math.cos(a) * s, ty = y + (float) Math.sin(a) * s * 0.7f;
-            float l1x = x + (float) Math.cos(b1) * s * 0.4f, l1y = y + (float) Math.sin(b1) * s * 0.28f;
-            float l2x = x + (float) Math.cos(b2) * s * 0.4f, l2y = y + (float) Math.sin(b2) * s * 0.28f;
-            Poly.tri(c, p, x, y, l1x, l1y, tx, ty, Poly.shade(col, 1.1f));
-            Poly.tri(c, p, x, y, tx, ty, l2x, l2y, Poly.shade(col, 0.88f));
-        }
-    }
-
-    private void drawDecor(Canvas c, boolean back) {
-        float S = shellW(), cx = turtleX(), sy = h * 0.825f, dim = 0.6f + 0.4f * light();
-        if (back) {
-            if (r.decor[2]) { // 작은 등대 조각
-                float x = cx - S * 0.95f, hh = S * 0.42f, bw = S * 0.07f;
-                Poly.quad(c, p, x - bw, sy, x + bw, sy, x + bw * 0.7f, sy - hh, x - bw * 0.7f, sy - hh, Poly.shade(0xFFFFF4DE, dim));
-                Poly.quad(c, p, x - bw * 0.9f, sy - hh * 0.35f, x + bw * 0.9f, sy - hh * 0.35f, x + bw * 0.85f, sy - hh * 0.5f, x - bw * 0.85f, sy - hh * 0.5f, Poly.shade(0xFFF6A6B8, dim));
-                Poly.quad(c, p, x - bw * 0.8f, sy - hh * 0.75f, x + bw * 0.8f, sy - hh * 0.75f, x + bw * 0.75f, sy - hh * 0.88f, x - bw * 0.75f, sy - hh * 0.88f, Poly.shade(0xFFF6A6B8, dim));
-                Poly.tri(c, p, x - bw, sy - hh, x + bw, sy - hh, x + bw * 0.3f, sy - hh - bw * 0.8f, Poly.shade(0xFFB9A7E8, dim)); // 부러진 지붕
-                p.setColor(Poly.alpha(0xFFFFE08A, 0.25f + 0.15f * (float) Math.sin(t)));
-                c.drawCircle(x, sy - hh * 0.95f, bw * 1.6f, p);
-            }
-            if (r.decor[5]) { // 닻
-                float x = cx - S * 0.62f, y = sy + S * 0.02f, s = S * 0.12f;
-                int col = Poly.shade(0xFF9C8FB0, dim);
-                Poly.quad(c, p, x - s * 0.07f, y, x + s * 0.07f, y, x + s * 0.32f, y - s * 1.1f, x + s * 0.18f, y - s * 1.1f, col);
-                Poly.tri(c, p, x - s * 0.5f, y - s * 0.1f, x + s * 0.5f, y + s * 0.1f, x, y + s * 0.15f, Poly.shade(col, 0.85f));
-            }
-            if (r.decor[3]) { // 해초 정원
-                for (int i = 0; i < 4; i++) drawKelp(c, cx + S * (0.78f + i * 0.08f), sy + 2 * d, S * (0.18f + (i % 2) * 0.1f), 3 * d, Poly.shade(0xFF6FBF8E, dim), 20 + i);
-            }
-        } else {
-            if (r.decor[0]) fan(c, cx - S * 0.78f, sy + S * 0.04f, S * 0.22f, Poly.shade(0xFFF6A6B8, dim));
-            if (r.decor[1]) { // 진주 조개
-                float x = cx + S * 0.95f, y = sy + S * 0.05f, s = S * 0.09f;
-                fan(c, x, y, s * 1.3f, Poly.shade(0xFFFFE3EA, dim));
-                pebble(c, x, y - s * 0.4f, s * 0.35f, 0xFFFFFFFF);
-            }
-            if (r.decor[4]) { star(c, cx - S * 0.3f, sy + S * 0.09f, S * 0.04f, Poly.shade(0xFFF07A6A, dim)); star(c, cx + S * 0.75f, sy + S * 0.11f, S * 0.035f, Poly.shade(0xFFFFE08A, dim)); }
-            if (r.decor[6]) { // 유리병
-                float x = cx - S * 0.1f, y = sy + S * 0.1f, s = S * 0.06f;
-                Poly.quad(c, p, x - s, y, x + s, y - s * 0.3f, x + s * 1.1f, y + s * 0.2f, x - s * 0.9f, y + s * 0.5f, Poly.alpha(0xFF9FE3CF, 0.8f));
-                Poly.quad(c, p, x - s * 0.3f, y - s * 0.05f, x + s * 0.4f, y - s * 0.2f, x + s * 0.45f, y + s * 0.1f, x - s * 0.25f, y + s * 0.25f, 0xFFFFF4DE);
-            }
+        if (a <= 0.02f) return;
+        for (int i = 0; i < dotX.length; i++) {
+            float tw = 0.5f + 0.5f * (float) Math.sin(t * 1.3 + dotP[i]);
+            p.setColor(Poly.alpha(i % 5 == 0 ? 0xFFFFE08A : 0xFF7FF3FF, a * tw * 0.8f));
+            c.drawCircle(dotX[i] + (float) Math.sin(t * 0.2 + i) * 6 * d, dotY[i], (1.2f + tw) * d, p);
         }
     }
 
@@ -819,32 +422,24 @@ final class ReefScene {
         }
     }
 
+    /** 위쪽 물빛 표시: 마스킹테이프 한 조각(톡 → 앱) */
     private void drawPill(Canvas c) {
         String s = "물빛 " + Reef.fmt(r.glow) + "   ·   초당 " + Reef.fmt(r.rate());
         tp.setTextSize(13.5f * d);
         float tw = tp.measureText(s);
-        float pw = tw + 64 * d, ph = 40 * d, cx = w / 2f, top = h * 0.055f;
+        float pw = tw + 64 * d, ph = 34 * d, cx = w / 2f, top = h * 0.055f;
         pill.set(cx - pw / 2, top, cx + pw / 2, top + ph);
-        p.setColor(0x33FFFFFF);
-        c.drawRoundRect(pill, ph / 2, ph / 2, p);
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(1 * d);
-        p.setColor(0x55FFFFFF);
-        c.drawRoundRect(pill, ph / 2, ph / 2, p);
-        p.setStyle(Paint.Style.FILL);
-        // 작은 등딱지 표시
-        float ix = pill.left + 18 * d, iy = top + ph * 0.45f, ir = 8 * d;
-        for (int i = 0; i < 5; i++) {
-            double a1 = Math.PI + Math.PI * i / 5, a2 = Math.PI + Math.PI * (i + 1) / 5;
-            Poly.tri(c, p, ix, iy + ir * 0.4f, ix + (float) Math.cos(a1) * ir, iy + ir * 0.4f + (float) Math.sin(a1) * ir * 0.8f,
-                    ix + (float) Math.cos(a2) * ir, iy + ir * 0.4f + (float) Math.sin(a2) * ir * 0.8f, Poly.shade(0xFF9FE3CF, 0.9f + i * 0.05f));
-        }
-        tp.setColor(0x55102A44);
-        c.drawText(s, cx + 10 * d, top + ph * 0.5f + 5 * d + d, tp);
-        tp.setColor(0xFFFFFFFF);
+        art.tape(c, cx, top + ph / 2, pw, ph, 1.2f, PaperArt.TAPE_PINK);
+        // 작은 거북 등딱지 표시(종이 반달)
+        float ix = pill.left + 20 * d, iy = top + ph * 0.62f, ir = 8 * d;
+        p.setColor(0xFF7FC4AE);
+        c.drawArc(ix - ir, iy - ir, ix + ir, iy + ir, 180, 180, true, p);
+        p.setColor(0xFF9FE3CF);
+        c.drawArc(ix - ir, iy - ir, ix + ir, iy + ir, 180, 90, true, p);
+        tp.setColor(0xFF5A3C4A);
         c.drawText(s, cx + 10 * d, top + ph * 0.5f + 5 * d, tp);
-        // 거북 단계 점 5개
-        float dy = top + ph + 9 * d;
+        // 거북 단계: 테이프 아래 작은 종이 점
+        float dy = top + ph + 10 * d;
         for (int i = 0; i < Reef.STAGES; i++) {
             p.setColor(i < r.stage ? 0xEEFFF4DE : 0x44FFFFFF);
             c.drawCircle(cx + (i - 2) * 11 * d, dy, 3 * d, p);
