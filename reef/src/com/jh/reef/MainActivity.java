@@ -22,13 +22,15 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 /**
- * 앱 입구이자 "종이 벽지 고르기" 화면.
+ * 앱 입구이자 Paper World 지도(벽지 고르기) 화면. 벽지 하나 = 지도 위 장소 하나.
  * 처음 켤 때만 고르기 화면을 보여 주고, 그 뒤로는 지금 고른 벽지의 게임 화면으로 바로 간다.
- * 게임 화면의 "종이 벽지 고르기" 단추(openShelf)로 다시 들어온다.
+ * 게임 화면의 "Paper World 지도" 단추(openShelf)로 다시 들어온다.
  * 런처 아이콘·배경화면 설정 단추가 이 화면을 가리키므로 이름을 바꾸지 않는다.
  */
 public class MainActivity extends Activity {
     static final String EXTRA_SHELF = "shelf";
+    /** 게임 화면에서 이 지도로 돌아오는 단추 글자(게임 화면들이 같이 씀) */
+    public static final String SHELF_LABEL = "Paper World 지도";
     static final int PAPER = 0xFFFFF4DE, CARD = 0xFFFFFBF2, INK = 0xFF14304A, SUB = 0xFF6B7F8E, PINK = 0xFFF6A6B8, MINT = 0xFF9FE3CF, TAPE = 0xFFF3D9A4, LINE = 0xFFE6D6B8;
     private LinearLayout root;
     private float d;
@@ -73,14 +75,16 @@ public class MainActivity extends Activity {
 
     private void build() {
         root.removeAllViews();
-        root.addView(new PaperUi.Header(this, "수족관 벽지", "홈 화면에 붙일 종이 벽지를 골라요"));
+        String cur = Papers.current(this).id;
+        // Paper World 지도: 벽지 하나 = 장소 하나. 장소를 톡 하면 들어가거나 그곳을 홈 화면에 붙인다
+        root.addView(new WorldMap(this, Papers.ALL, cur, this::act));
         body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
         int pad = (int) (16 * d);
         body.setPadding(pad, (int) (6 * d), pad, 0);
         root.addView(body);
 
-        TextView intro = text("벽지를 바꿔도 배경화면을 다시 지정할 필요 없어요.", 13, SUB, false);
+        TextView intro = text("가고 싶은 곳을 톡 하면 그곳이 홈 화면 벽지가 돼요. 바꿔도 배경화면을 다시 지정할 필요 없어요.", 13, SUB, false);
         intro.setGravity(Gravity.CENTER);
         body.addView(intro, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         gap(12);
@@ -92,16 +96,15 @@ public class MainActivity extends Activity {
 
         int ready = 0;
         for (Paper p : Papers.ALL) if (!p.comingSoon()) ready++;
-        body.addView(title("종이 벽지 " + ready + "장", 0x66FFE08A));
+        body.addView(title("갈 수 있는 곳 " + ready + "곳", 0x66FFE08A));
         gap(8);
 
-        String cur = Papers.current(this).id;
         int i = 0;
         for (Paper p : Papers.ALL) {
             body.addView(card(p, p.id.equals(cur), i++));
             gap(10);
         }
-        TextView foot = text("새 벽지는 업데이트로 이 목록에 붙어요. 벽지마다 진행은 따로 저장돼요.", 12, SUB, false);
+        TextView foot = text("Paper World는 업데이트마다 접힌 종이를 펼쳐 새 장소가 늘어나요. 장소마다 진행은 따로 저장돼요.", 12, SUB, false);
         foot.setGravity(Gravity.CENTER);
         body.addView(foot, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
     }
@@ -138,7 +141,7 @@ public class MainActivity extends Activity {
         LinearLayout mid = new LinearLayout(this);
         mid.setOrientation(LinearLayout.VERTICAL);
         mid.setPadding((int) (12 * d), (int) (4 * d), 0, 0);
-        TextView tag = text(using ? "붙여 둔 벽지" : soon ? "곧 나와요" : !Shop.owned(this, p) ? "영구 해금" : "고를 수 있어요", 11, INK, true);
+        TextView tag = text(p.place() + " · " + (using ? "지금 홈 화면" : soon ? "곧 펼쳐져요" : !Shop.owned(this, p) ? "영구 해금" : "갈 수 있어요"), 11, INK, true);
         tag.setPadding((int) (12 * d), (int) (3 * d), (int) (12 * d), (int) (4 * d));
         tag.setBackground(PaperUi.tapeLabel(d, using ? 0xCCF6A6B8 : soon ? 0x99D9CBB0 : 0xCCF3D9A4));
         mid.addView(tag, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -155,21 +158,27 @@ public class MainActivity extends Activity {
 
         if (using) {
             // 처음 켰을 때 지금 벽지를 여는 것도 '고름'으로 친다(다음부터 바로 게임 화면)
-            mid.addView(button("열기", MINT, v -> { Papers.choose(this, p); openPaper(p); }));
+            mid.addView(button("들어가기", MINT, v -> act(p)));
         } else if (soon) {
             // 고를 수 없음: 단추 없음
         } else if (!Shop.owned(this, p)) {
-            mid.addView(button("영구 해금", TAPE, v -> Shop.buy(this, p, this::build)));
+            mid.addView(button("영구 해금", TAPE, v -> act(p)));
         } else {
-            mid.addView(button("이 벽지로 바꾸기", PINK, v -> {
-                if (Papers.choose(this, p)) {
-                    if (ReefWall.isSet(this)) toast("홈 화면으로 나가면 " + p.title + "(으)로 바뀌어요");
-                    openPaper(p);
-                }
-            }));
+            mid.addView(button("여기를 홈 화면에 붙이기", PINK, v -> act(p)));
         }
         c.addView(mid, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         return c;
+    }
+
+    /** 장소(벽지) 하나를 골랐을 때: 지금 곳이면 들어가고, 다른 곳이면 홈 화면 벽지를 바꾼 뒤 들어간다 */
+    private void act(Paper p) {
+        if (p.comingSoon()) { toast("아직 접혀 있는 땅이에요. 업데이트로 펼쳐져요"); return; }
+        if (!Shop.owned(this, p)) { Shop.buy(this, p, this::build); return; }
+        boolean moved = !p.id.equals(Papers.current(this).id);
+        // 처음 켰을 때 지금 곳에 들어가는 것도 '고름'으로 친다(다음부터 바로 게임 화면)
+        if (!Papers.choose(this, p)) return;
+        if (moved && ReefWall.isSet(this)) toast("홈 화면으로 나가면 " + p.place() + "(" + p.title + ")로 바뀌어요");
+        openPaper(p);
     }
 
     private TextView title(String s, int marker) {

@@ -2,6 +2,9 @@ package com.jh.reef;
 
 import android.app.Activity;
 import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
 
 import com.jh.sea.SeaActivity;
 import com.jh.sea.SeaBridge;
@@ -21,4 +24,8 @@ final class ReefPaper extends Paper {
     @Override Class<? extends Activity> screen() { return SeaActivity.class; }
 
     @Override String status(Context c) { return SeaBridge.status(c); }
+
+    @Override String place() { return "바다 마을"; }
+
+    @Override void drawPlace(Canvas c, Paint p, RectF r, float d) { WorldMap.seaIsland(c, p, r, d); }
 }

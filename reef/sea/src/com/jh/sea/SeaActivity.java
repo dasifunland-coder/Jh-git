@@ -84,7 +84,7 @@ public class SeaActivity extends Activity {
         hlp.topMargin = -(int) (18 * d);
         root.addView(head, hlp);
         gap(4);
-        Button shelf = smallButton("종이 벽지 고르기", BUTTER, v -> com.jh.reef.MainActivity.openShelf(this));
+        Button shelf = smallButton(com.jh.reef.MainActivity.SHELF_LABEL, BUTTER, v -> com.jh.reef.MainActivity.openShelf(this));
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (int) (42 * d));
         slp.gravity = Gravity.START;
         root.addView(shelf, slp);

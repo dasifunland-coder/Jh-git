@@ -1,6 +1,7 @@
 # 종이 벽지 연결 규칙 (2026-12-13)
 
-모음 앱 **"수족관 벽지"**(`reef/`, 패키지 `com.jh.reef`)에 다른 게임을 "종이 벽지"로 붙이기 위한 약속.
+모음 앱 **"Paper World"**(종이 세계, 예전 이름 수족관 벽지, 폴더 `reef/`, 패키지 `com.jh.reef`)에 다른 게임을 "종이 벽지"로 붙이기 위한 약속.
+세계관: 게임 하나 = Paper World 지도 위 **장소** 하나(예: 종이 바다 = 바다 마을, 벽지 벗기기 = 벽지 골목). 스토어 제목은 검색용으로 "Paper World: 종이 바다 수족관 배경화면"처럼 수족관을 함께 둔다.
 각 게임은 자기 폴더에서 **혼자 깔리는 앱으로 계속 개발**하고, 모음 앱은 원본을 건드리지 않고 그 소스를 함께 컴파일해 붙인다.
 실제 예: `bricks/`(벽지 벗기기) → `reef/src/com/jh/bricks/BricksBridge.java`.
 
@@ -56,11 +57,11 @@
 
 1. `reef/build.gradle`의 `java.srcDirs`에 `'../<게임>/src'` 추가, 썸네일은 `paperThumbs` 복사 작업에 한 줄(원본에서 빌드 때 가져옴)
 2. `reef/src/com/jh/<게임>/<게임>Bridge.java`: 게임 패키지 안에서 `com.jh.reef.PaperScene`을 구현해 `<게임>Wall` 엔진이 하던 일(정산·저장·소리·사진)을 옮긴다. `status(Context)` 한 줄도
-3. `reef/src/com/jh/reef/<게임>Paper.java`(`Paper` 상속: id·이름·소개·sku·썸네일) + `<게임>Activity extends com.jh.<게임>.MainActivity`('종이 벽지' 단추, 지정하기 단추 돌리기)
+3. `reef/src/com/jh/reef/<게임>Paper.java`(`Paper` 상속: id·이름·소개·sku·썸네일, 지도용 `place()` 장소 이름과 `drawPlace()` 오린 종이 장소 그림 — 그림 도구는 `WorldMap`) + `<게임>Activity extends com.jh.<게임>.MainActivity`(`MainActivity.SHELF_LABEL` 'Paper World 지도' 단추, 지정하기 단추 돌리기)
 4. `reef/AndroidManifest.xml`에 `<게임>Activity` 등록, `Papers.ALL`에 한 줄
 5. `PapersTest`에 장면·화면 시험 추가 → 빌드(versionCode 올림) → `reef-proto-vN.apk` → `STATUS.md` 그 게임 줄에 '연결됨'
 - 게임 쪽 장면·Store·소리 API가 바뀌면 Bridge만 맞추면 된다. 원본이 혼자 빌드되는 한 모음 앱도 따라온다
 
 ## 다른 프로젝트 Claude에게 붙여 넣을 안내
 
-> 이 게임은 모음 앱 "수족관 벽지"에 '종이 벽지'로 들어가. 총괄은 "Wallpaper 수족관 게임" 프로젝트가 하고, 여기는 이 게임만 만들어. 저장소 jh-git 브랜치 ccr-077fec4d-ffuwm2에서 시작할 때 맨 위 `STATUS.md`와 `reef/WALLPAPER_SPEC.md`를 먼저 읽고 그 규칙대로 해 줘. 핵심: 자기 폴더·패키지 `com.jh.<게임>`로 혼자 깔리는 앱을 계속 만들되 자바 코드에서 R 쓰지 않기, 장면 클래스가 size·xOff·step·draw·tap(0/1/2)·lively·locked·showRecap을 갖기, 저장 파일 이름은 게임 id, 게임 화면은 public MainActivity에 "배경화면으로 지정하기" 단추, 썸네일 `<게임>_thumb.png`, 권한·광고·결제 코드 넣지 않기. APK는 단독 시험용만(모음 앱 빌드·versionCode는 총괄이 함). `reef/` 폴더는 건드리지 말고, 작업이 끝날 때마다 `STATUS.md`의 자기 줄(상태·마지막 커밋·다음 할 일·막힌 것·고친 날)만 고쳐. push 전엔 fetch·rebase.
+> 이 게임은 모음 앱 "Paper World"(종이 세계)에 한 장소로 '종이 벽지'로 들어가. 총괄은 "Wallpaper 수족관 게임" 프로젝트가 하고, 여기는 이 게임만 만들어. 저장소 jh-git 브랜치 ccr-077fec4d-ffuwm2에서 시작할 때 맨 위 `STATUS.md`와 `reef/WALLPAPER_SPEC.md`를 먼저 읽고 그 규칙대로 해 줘. 핵심: 자기 폴더·패키지 `com.jh.<게임>`로 혼자 깔리는 앱을 계속 만들되 자바 코드에서 R 쓰지 않기, 장면 클래스가 size·xOff·step·draw·tap(0/1/2)·lively·locked·showRecap을 갖기, 저장 파일 이름은 게임 id, 게임 화면은 public MainActivity에 "배경화면으로 지정하기" 단추, 썸네일 `<게임>_thumb.png`, 권한·광고·결제 코드 넣지 않기. APK는 단독 시험용만(모음 앱 빌드·versionCode는 총괄이 함). `reef/` 폴더는 건드리지 말고, 작업이 끝날 때마다 `STATUS.md`의 자기 줄(상태·마지막 커밋·다음 할 일·막힌 것·고친 날)만 고쳐. push 전엔 fetch·rebase.

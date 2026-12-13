@@ -1,18 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 아이콘: 로우폴리 거북 등딱지 위 분홍 산호 하나 (코드 그림) -->
+<!-- 아이콘: Paper World. 네 칸으로 접힌 종이 지도 위에 바다 섬(잠든 거북)과 빨간 압정 (코드 그림) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FF96D3BC" android:pathData="M30,70 L36,56 L54,62 Z" />
-    <path android:fillColor="#FF7FC4AE" android:pathData="M36,56 L48,47 L54,62 Z" />
-    <path android:fillColor="#FFA8E0CA" android:pathData="M48,47 L60,47 L54,62 Z" />
-    <path android:fillColor="#FF6FB39E" android:pathData="M60,47 L72,56 L54,62 Z" />
-    <path android:fillColor="#FF5FA28E" android:pathData="M72,56 L78,70 L54,62 Z" />
-    <path android:fillColor="#FF8CCAB4" android:pathData="M30,70 L54,62 L78,70 Z" />
-    <path android:fillColor="#FFF0E2C0" android:pathData="M30,70 h48 v4 h-48 z" />
-    <path android:fillColor="#FFA6D9C4" android:pathData="M78,66 L86,62 L90,68 L84,73 Z" />
-    <path android:fillColor="#FFF6A6B8" android:pathData="M53,47 L55,47 L56,36 L52,36 Z" />
-    <path android:fillColor="#FFF6A6B8" android:pathData="M54,40 L48,32 L50,31 L55,38 Z" />
-    <path android:fillColor="#FFFFB38A" android:pathData="M54,40 L60,30 L62,31 L56,40 Z" />
-    <path android:fillColor="#FFFFF4DE" android:pathData="M44,30 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0" />
-    <path android:fillColor="#FFFFF4DE" android:pathData="M66,26 m-1.5,0 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0" />
+    <!-- 지도 그림자 -->
+    <path android:fillColor="#33143048" android:pathData="M30,36 L45,32 L60,36 L75,32 L80,76 L65,80 L50,76 L35,80 Z" />
+    <!-- 접힌 지도 4칸(번갈아 밝고 어둡게) -->
+    <path android:fillColor="#FFFFF8E8" android:pathData="M28,33 L43,29 L45,73 L30,77 Z" />
+    <path android:fillColor="#FFEFE2C6" android:pathData="M43,29 L58,33 L60,77 L45,73 Z" />
+    <path android:fillColor="#FFFFF8E8" android:pathData="M58,33 L73,29 L75,73 L60,77 Z" />
+    <path android:fillColor="#FFEFE2C6" android:pathData="M73,29 L80,31 L82,75 L75,73 Z" />
+    <!-- 바다 섬 -->
+    <path android:fillColor="#FF8FCFE0" android:pathData="M34,58 C34,46 48,42 56,45 C66,42 74,48 72,58 C72,68 58,70 52,68 C44,70 34,68 34,58 Z" />
+    <path android:fillColor="#FF5FA8C8" android:pathData="M39,59 C40,51 50,49 56,51 C63,49 68,53 67,59 C66,65 56,66 52,65 C46,66 39,65 39,59 Z" />
+    <!-- 잠든 거북 -->
+    <path android:fillColor="#FF7FC4AE" android:pathData="M45,62 C45,54 61,54 61,62 Z" />
+    <path android:fillColor="#FFA6D9C4" android:pathData="M61,59 C64,58 66,60 65,62 L61,62 Z" />
+    <path android:fillColor="#FFF0E2C0" android:pathData="M45,62 h16 v1.5 h-16 z" />
+    <path android:fillColor="#FFF6A6B8" android:pathData="M52,56 L53.4,56 L53.6,49 L52.2,49 Z" />
+    <path android:fillColor="#FFF6A6B8" android:pathData="M53,52 L49,47.5 L50,47 L53.8,51 Z" />
+    <!-- 점선 길 -->
+    <path android:fillColor="#FFB0805A" android:pathData="M66,44 m-1,0 a1,1 0 1,0 2,0 a1,1 0 1,0 -2,0 M70,41 m-1,0 a1,1 0 1,0 2,0 a1,1 0 1,0 -2,0 M74,39 m-1,0 a1,1 0 1,0 2,0 a1,1 0 1,0 -2,0" />
+    <!-- 압정 -->
+    <path android:fillColor="#FF9A8F80" android:pathData="M37.4,44 L38.6,44 L39,51 L37.8,51 Z" />
+    <path android:fillColor="#FFE0566F" android:pathData="M38,40 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+    <path android:fillColor="#FFFF8FA3" android:pathData="M36.8,38.8 m-1.4,0 a1.4,1.4 0 1,0 2.8,0 a1.4,1.4 0 1,0 -2.8,0" />
 </vector>

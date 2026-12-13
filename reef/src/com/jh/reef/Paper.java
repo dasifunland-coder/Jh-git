@@ -2,9 +2,12 @@ package com.jh.reef;
 
 import android.app.Activity;
 import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
 
 /**
- * 종이 벽지(게임) 하나의 등록 정보. 앱 하나에 벽지를 여러 장 담는다.
+ * 종이 벽지(게임) 하나의 등록 정보. 앱 "Paper World"(종이 세계)에 벽지를 여러 장 담고, 벽지 하나 = 세계 지도의 장소 하나.
  *
  * 새 게임을 붙이는 법:
  *  1) Paper를 상속한 클래스 하나(id·이름·소개·상품·썸네일)를 만든다
@@ -29,6 +32,14 @@ abstract class Paper {
         this.thumb = thumb;
     }
 
+    /** Paper World 지도에 붙는 장소 이름(예: "바다 마을"). 기본은 벽지 이름 */
+    String place() { return title; }
+
+    /** Paper World 지도 위 이 장소의 오린 종이 그림(r 안에). 기본: 테이프로 붙인 색종이 한 장 */
+    void drawPlace(Canvas c, Paint p, RectF r, float d) {
+        WorldMap.paperPiece(c, p, r, d, 0xFFF3D9A4, 0xFFE6C88E);
+    }
+
     /** 아직 만드는 중이라 고르기 화면에 '곧 나와요'로만 보인다 */
     boolean comingSoon() { return false; }
 
@@ -45,6 +56,8 @@ abstract class Paper {
     static final class Soon extends Paper {
         Soon(String id, String title, String blurb) { super(id, title, blurb, null, 0); }
         @Override boolean comingSoon() { return true; }
+        @Override String place() { return "접힌 땅"; }
+        @Override void drawPlace(Canvas c, Paint p, RectF r, float d) { WorldMap.foldedLand(c, p, r, d); }
         @Override PaperScene scene(Context c, float density, boolean preview) { throw new UnsupportedOperationException(id + "는 아직 준비 중"); }
         @Override Class<? extends Activity> screen() { return MainActivity.class; }
     }

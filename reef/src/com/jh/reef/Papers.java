@@ -18,7 +18,7 @@ final class Papers {
     static final List<Paper> ALL = Collections.unmodifiableList(Arrays.asList(
             new ReefPaper(),
             new BricksPaper(),
-            new Paper.Soon("next", "다음 종이 벽지", "새 종이 벽지가 업데이트로 찾아와요. 같은 앱에서 바로 바꿔 붙일 수 있어요.")
+            new Paper.Soon("next", "다음 장소", "아직 접혀 있는 땅이에요. 업데이트로 종이를 펼치면 새 장소가 나와요.")
     ));
 
     private Papers() { }

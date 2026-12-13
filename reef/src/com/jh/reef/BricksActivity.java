@@ -12,7 +12,7 @@ import android.widget.TextView;
 
 /**
  * 벽지 벗기기 게임 화면. bricks/ 원래 화면을 그대로 쓰고 두 가지만 덧댄다:
- *  - 오른쪽 위 "종이 벽지" 단추(고르기 화면으로)
+ *  - 오른쪽 위 "Paper World 지도" 단추(지도 화면으로)
  *  - 원래 화면의 "배경화면으로 지정하기"는 bricks 자체 서비스를 가리키므로, 이 앱의 배경화면(ReefWall)을 열게 바꿈
  */
 public class BricksActivity extends com.jh.bricks.MainActivity {
@@ -23,7 +23,7 @@ public class BricksActivity extends com.jh.bricks.MainActivity {
         super.onCreate(b);
         float d = getResources().getDisplayMetrics().density;
         Button shelf = new Button(this);
-        shelf.setText("종이 벽지");
+        shelf.setText(MainActivity.SHELF_LABEL);
         shelf.setAllCaps(false);
         shelf.setTextSize(13);
         shelf.setTypeface(Typeface.DEFAULT_BOLD);

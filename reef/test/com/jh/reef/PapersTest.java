@@ -126,6 +126,12 @@ public class PapersTest {
     public void shelfRender() throws Exception {
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get();
         full(a, "build/render/shelf.png");
+        // 아이콘도 그려 둔다(Paper World 접힌 지도)
+        android.graphics.drawable.Drawable ic = a.getDrawable(R.mipmap.ic_launcher);
+        Bitmap ib = Bitmap.createBitmap(432, 432, Bitmap.Config.ARGB_8888);
+        ic.setBounds(0, 0, 432, 432);
+        ic.draw(new Canvas(ib));
+        try (FileOutputStream f = new FileOutputStream("build/render/icon.png")) { ib.compress(Bitmap.CompressFormat.PNG, 100, f); }
     }
 
     @Test

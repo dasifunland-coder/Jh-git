@@ -2,6 +2,9 @@ package com.jh.reef;
 
 import android.app.Activity;
 import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
 
 import com.jh.bricks.BricksBridge;
 
@@ -19,4 +22,8 @@ final class BricksPaper extends Paper {
     @Override Class<? extends Activity> screen() { return BricksActivity.class; }
 
     @Override String status(Context c) { return BricksBridge.status(c); }
+
+    @Override String place() { return "벽지 골목"; }
+
+    @Override void drawPlace(Canvas c, Paint p, RectF r, float d) { WorldMap.wallAlley(c, p, r, d); }
 }
