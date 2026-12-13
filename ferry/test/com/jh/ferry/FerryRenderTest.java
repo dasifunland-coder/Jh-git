@@ -31,7 +31,7 @@ public class FerryRenderTest {
     static Ferry busy() {
         Ferry g = new Ferry();
         g.slotLv = 2;
-        g.bridge = g.flagpole = true;
+        g.bridge = g.flagpole = g.lighthouse = true;
         g.boxLv = 3;
         g.noteBits = (1 << 12) - 1;
         g.marks = 128;
@@ -90,7 +90,6 @@ public class FerryRenderTest {
                 Ferry.Boat b = s.g.river.get(0);
                 assertEquals("배 톡은 쪽지(콤보 아님)", FerryScene.TAP_NONE, s.tap(s.boatX(b.x), H * FerryScene.LANE_Y[b.lane] - 10));
             }
-            if (k == 3) s.g.lighthouse = false;
             Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
             Canvas c = new Canvas(b);
             s.draw(c);
@@ -100,6 +99,7 @@ public class FerryRenderTest {
                 save(Bitmap.createScaledBitmap(b, 270, 585, true), "res/drawable-nodpi/ferry_thumb.png");
             }
             if (k == 0) save(b, "build/render/ferry_day.png");
+            if (k == 2) save(b, "build/render/ferry_dusk.png");
             if (k == 3) save(b, "build/render/ferry_night.png");
             icons(c);
             big.drawBitmap(b, k * (W + 10), 0, null);
@@ -134,6 +134,14 @@ public class FerryRenderTest {
     @Test
     @Config(sdk = 34, qualifiers = "w360dp-h780dp-xxhdpi")
     public void appRender() throws Exception {
+        Ferry g = Store.ferry(org.robolectric.RuntimeEnvironment.getApplication());   // 며칠 논 나루: 시설 몇 개·쪽지 몇 장
+        g.marks = 164;
+        g.homecomings = 87;
+        g.slotLv = 1;
+        g.flagpole = true;
+        g.boxLv = 1;
+        g.noteBits = 1 << 4 | 1 << 8 | 1 << 13 | 1 << 17 | 1 << 20;
+        for (int i = 0; i < 23; i++) g.book.add(i * 37);
         MainActivity a = org.robolectric.Robolectric.buildActivity(MainActivity.class).setup().visible().get();
         android.view.ViewGroup content = a.findViewById(android.R.id.content);
         android.view.View child = ((android.view.ViewGroup) content.getChildAt(0)).getChildAt(0);

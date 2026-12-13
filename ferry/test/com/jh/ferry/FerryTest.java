@@ -189,6 +189,83 @@ public class FerryTest {
         assertTrue("쪽지 " + h.notes(), h.notes() >= 10 && h.notes() <= 40);
     }
 
+    /** 쪽지 확률 시드 시험: 씨앗 200개로 귀항을 되풀이 → 8% 비율·같은 씨앗 같은 결과·마지막 쪽지 순서·다 모으는 귀항 수 */
+    @Test
+    public void noteOddsBySeed() {
+        int seeds = 200;
+        long tries = 0, hits = 0;
+        int[] finish = new int[seeds];
+        for (int sd = 0; sd < seeds; sd++) {
+            Ferry g = new Ferry();
+            g.reseed(1000 + sd);
+            int homes = 0;
+            while (g.notes() < Ferry.NOTE_COUNT && homes < 5000) {
+                int before = g.notes();
+                boolean lastLocked = !(g.hasNote(20) && g.hasNote(21) && g.hasNote(22));
+                g.home(new Ferry.Boat(new Ferry.Gene(0)));
+                homes++;
+                tries++;
+                if (g.notes() > before) hits++;
+                if (lastLocked) assertFalse("23번은 20~22를 다 받은 뒤에만", g.hasNote(23));
+            }
+            assertEquals(Ferry.NOTE_COUNT, g.notes());
+            finish[sd] = homes;
+            // 같은 씨앗이면 같은 쪽지 순서
+            Ferry h = new Ferry();
+            h.reseed(1000 + sd);
+            for (int i = 0; i < homes; i++) h.home(new Ferry.Boat(new Ferry.Gene(0)));
+            assertEquals(g.noteBits, h.noteBits);
+            assertEquals(g.marks, h.marks, 1e-9);
+        }
+        double rate = (double) hits / tries;
+        java.util.Arrays.sort(finish);
+        System.out.printf(java.util.Locale.US, "쪽지 확률 %.4f (귀항 %d번) · 24장 다 모으는 귀항 수: 10%% %d · 가운데 %d · 90%% %d · 하루 40척이면 가운데 %.1f일%n",
+                rate, tries, finish[seeds / 10], finish[seeds / 2], finish[seeds * 9 / 10], finish[seeds / 2] / 40.0);
+        assertEquals("쪽지 확률 8%", 0.08, rate, 0.006);
+        assertTrue("가운데 약 300번", finish[seeds / 2] > 240 && finish[seeds / 2] < 360);
+    }
+
+    /** 접는 법 쪽지를 받기 전엔 그 성질이 절대 안 나오고, 받으면 나온다 */
+    @Test
+    public void recipesOpenTraits() {
+        for (int r = 0; r < 12; r++) {
+            int trait = Ferry.RECIPE[r][0], val = Ferry.RECIPE[r][1];
+            Ferry g = new Ferry();
+            g.reseed(77 + r);
+            g.flagpole = true;
+            int seen = 0;
+            for (int i = 0; i < 600; i++) if (traitOf(g.newGene(), trait) == val) seen++;
+            assertEquals(Ferry.NOTE_TITLES[r] + " 전엔 안 나옴", 0, seen);
+            g.noteBits |= 1 << r;
+            for (int i = 0; i < 600; i++) if (traitOf(g.newGene(), trait) == val) seen++;
+            assertTrue(Ferry.NOTE_TITLES[r] + " 뒤엔 나옴", seen > 30);
+            assertNotNull(Ferry.recipeOpens(r));
+        }
+        assertNull(Ferry.recipeOpens(12));
+        Ferry g = new Ferry();
+        int[][] o = g.openCounts();
+        assertArrayEquals(new int[]{2, 2, 1, 1, 4, 2}, new int[]{o[0][0], o[1][0], o[2][0], o[3][0], o[4][0], o[5][0]});
+        assertEquals(Ferry.NOTE_COUNT, Ferry.NOTE_BODY.length);
+        assertEquals(Ferry.NOTE_COUNT, Ferry.NOTE_TITLES.length);
+    }
+
+    static int traitOf(Ferry.Gene x, int trait) {
+        return trait == 0 ? x.bow() : trait == 1 ? x.sail() : trait == 2 ? x.flag() : x.pattern();
+    }
+
+    /** 시설을 사면 장면이 다시 그려지도록 모습 값이 바뀐다 */
+    @Test
+    public void lookChangesOnBuy() {
+        Ferry g = new Ferry();
+        g.marks = 5000;
+        java.util.Set<Integer> looks = new java.util.HashSet<>();
+        looks.add(g.look());
+        for (int w : new int[]{Ferry.UP_SLOT, Ferry.UP_BRIDGE, Ferry.UP_FLAG, Ferry.UP_BOX, Ferry.UP_LIGHT}) {
+            assertTrue(g.buy(w));
+            assertTrue(looks.add(g.look()));
+        }
+    }
+
     @Test
     public void upgrades() {
         Ferry g = new Ferry();

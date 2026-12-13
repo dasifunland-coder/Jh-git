@@ -27,6 +27,15 @@ Paper World 다섯 번째 장소 "강나루". 기획 `reef/FERRY_PLAN.md`(사용
 - 초점 흐림은 paperkit `Focus` 대신 `SoftFocus`(ferry 안): 2배로 그려 k배로 줄인 뒤 두 배씩 키움. Focus처럼 한 번에 6배 키우면 밤 먼 언덕 윤곽이 계단처럼 보였다(이중선형 필터는 정상 동작, 확대 배율 문제). 총괄이 원하면 paperkit Focus에 같은 방식을 옮기면 garden·tmpl도 좋아짐
 - 새로 출항한 배는 화면 오른쪽 끝에서 들어온다(강이 오른쪽→왼쪽으로 흐르므로). 귀항하는 배는 왼쪽 끝에서 나루로
 
+## v2 나루 (2026-12-13, 단독 versionCode 2)
+
+- 게임 화면(`MainActivity`): **나루 키우기** 카드(시설 5종, 물결표가 모자라면 단추가 옅어짐, 사면 바로 저장), **선단 일지**(모은 종 수 + 성질별 열린 값 `Ferry.openCounts()`), **쪽지함**(접는 법 12 · 그림 메모 8 · 지도장이 4, 받은 것만 펼치고 나머지는 "아직 강 너머에 N장")
+- 쪽지 본문 `Ferry.NOTE_BODY[24]`(기획 8절을 늘림). 접는 법은 본문 뒤에 "이제 새 배에 ~이/가 나와요"를 붙임(`recipeOpens`, 받침 따라 조사). 별·제비꼬리 깃발 레시피는 깃발대 전이면 "(깃발대를 놓으면)"
+- 장면: 시설이 그림에 보임(`Ferry.look()`가 바뀌면 배경 다시 그림). 돌다리 = 강 건너 돌 아치, 깃발대 = 나루 왼쪽 높은 깃대 + 팔랑이는 깃발(순풍 땐 빨리), 색종이 상자 = 널판 위 상자(단계마다 색종이 한 장 더), 등대 = 기존 + 밤 빛 줄기가 강 위를 천천히 오감
+- 밤 등불: 나루 위 **등불 줄**(종이 등 넷, 낮엔 꺼진 색종이, 노을엔 은은하게, 밤엔 환하게 + 물에 비침), 등불 기둥은 노을부터 반쯤 켜짐
+- 시험: `noteOddsBySeed`(씨앗 200개: 쪽지 확률 0.0801, 24장 다 모으는 귀항 수 10% 224 · 가운데 293 · 90% 368 → 하루 40척이면 약 7일, 같은 씨앗 같은 결과, 23번은 20~22 뒤), `recipesOpenTraits`(레시피 전엔 그 성질 0번, 뒤엔 나옴), `lookChangesOnBuy`
+- 글꼴: 새 문구 글자 때문에 `tools/subset_jua.py`로 jua.ttf 다시 만듦
+
 ## 빌드·시험
 
 - SDK 없으면 reef/HANDOFF.md 빌드 절대로 설치(jh-git 환경에서 1분). 2026-12-13 ferry-proto-v1.apk 빌드 성공
@@ -34,10 +43,10 @@ Paper World 다섯 번째 장소 "강나루". 기획 `reef/FERRY_PLAN.md`(사용
 ```
 cd ferry && ANDROID_HOME=/opt/android-sdk gradle --no-daemon -q testDebugUnitTest assembleDebug
 ```
-- 렌더: `build/render/ferry.png`(낮·톡·노을·밤), `ferry_day.png`, `ferry_night.png`, `boats.png`(유전자 견본 48척), `app.png`
+- 렌더: `build/render/ferry.png`(낮·톡·노을·밤, 시설 다 있음), `ferry_day.png`, `ferry_dusk.png`, `ferry_night.png`, `boats.png`(유전자 견본 48척), `app.png`
 - dl.google.com이 막힌 환경에선 AGP를 못 받는다. 그때는 규칙 시험·렌더만 우회(프로젝트 메모 build-env 참고)
 
 ## 다음 (FERRY_PLAN 7절)
 
-- v2: 나루 키우기 화면, 쪽지 24장 문구·레시피 화면, 밤 등불 다듬기, 렌더(낮·노을·밤), 쪽지 확률 시드 시험
+- v2 끝(위 절). 실기에서 등불 줄이 강 앞쪽 배와 겹쳐 보이는지 확인 필요
 - v3(총괄과 함께): 모음 앱 다리 `FerryBridge.pieces`, 지도 장소 그림 `WorldMap.ferry`, 접힌 땅 이어받기, 선물 배

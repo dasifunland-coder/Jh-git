@@ -50,6 +50,10 @@ public final class FerryScene {
     /** 시각(0~24). 음수면 기기 시계를 본다(렌더 시험은 정해 넣음) */
     public float hourOverride = -1;
     int phase = -1;
+    /** 배경을 그린 때의 나루 모습(시설을 사면 다시 그림) */
+    private int lookDrawn = -1;
+    /** 등불 줄 종이 등 색 */
+    static final int[] LANTERN = {0xFFF6B7C4, 0xFFFBE6A0, 0xFFB5E0CB, 0xFFF9C9A8};
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -129,6 +133,7 @@ public final class FerryScene {
             int ph = phaseOf(hour());
             if (ph != phase) { phase = ph; back = null; waves = null; }
         }
+        if (g.look() != lookDrawn) { lookDrawn = g.look(); back = null; }
         g.night = phase == NIGHT;
         g.step(dt);
         for (Ferry.Boat b : g.homed) {
@@ -236,9 +241,12 @@ public final class FerryScene {
             if (lane == 2) for (Ferry.Boat b : g.back) boat(c, b, 2, 1, night);
         }
         drawBoard(c, shift, night);
+        if (g.flagpole) flag(c, shift);
+        lanternString(c, shift);
         drawRipples(c);
         drawSparks(c);
-        if (night) lanterns(c, shift);
+        if (night) lanterns(c, shift, 1);
+        else if (phase == DUSK) lanterns(c, shift, 0.45f);
         front.draw(c, shift * 1.6f - w * PAD * 0.8f, 0, 1);
         bokeh.draw(c, w, h, t, d, shift * 0.5f, night ? 0.35f : 0.55f, 0.85f);
         drawTag(c);
@@ -379,35 +387,127 @@ public final class FerryScene {
             c.drawRect(x - 4 * d, y, x + 4 * d, y + 2 * d, p);
             c.drawRect(x - 3 * d, y + 5 * d, x + 3 * d, y + 7 * d, p);
         }
-        if (g.lighthouse) {
-            float a = (float) (0.12 + 0.06 * Math.sin(t * 0.8));
-            path.rewind();
-            path.moveTo(w * 0.93f + shift * 0.1f, h * 0.36f);
-            path.lineTo(-w * 0.1f, h * 0.30f);
-            path.lineTo(-w * 0.1f, h * 0.40f);
-            path.close();
-            p.setColor(PaperKit.alpha(0xFFFFF1C8, a));
-            c.drawPath(path, p);
+        if (g.lighthouse) {   // 등대 빛 줄기: 강 위를 천천히 오가며 쓸고 지나감
+            float hx = lighthouseX(shift), hy = h * 0.455f - 39 * d;
+            double sw = Math.sin(t * 0.35) * 0.22;
+            float len = w * 1.3f, spread = 0.06f;
+            for (int k = 0; k < 2; k++) {
+                float sp = spread * (k == 0 ? 1.6f : 0.7f);
+                path.rewind();
+                path.moveTo(hx, hy);
+                path.lineTo(hx - len * (float) Math.cos(sw - sp), hy + len * (float) Math.sin(sw - sp) * 0.35f);
+                path.lineTo(hx - len * (float) Math.cos(sw + sp), hy + len * (float) Math.sin(sw + sp) * 0.35f);
+                path.close();
+                p.setColor(PaperKit.alpha(0xFFFFF1C8, k == 0 ? 0.08f : 0.13f));
+                c.drawPath(path, p);
+            }
+            p.setColor(0x55FFF1C8);
+            c.drawCircle(hx, hy, 9 * d, p);
+            p.setColor(0xFFFFF8E0);
+            c.drawCircle(hx, hy, 3 * d, p);
         }
     }
 
-    /** 밤: 등불 기둥 빛 */
-    private void lanterns(Canvas c, float shift) {
-        if (glow == null) {
-            int s = (int) (60 * d);
-            glow = Bitmap.createBitmap(s * 2, s * 2, Bitmap.Config.ARGB_8888);
-            Paint gp = new Paint(Paint.ANTI_ALIAS_FLAG);
-            gp.setShader(new RadialGradient(s, s, s, new int[]{0xAAFFE2A0, 0x33FFD98A, 0x00FFD98A}, new float[]{0, 0.4f, 1}, Shader.TileMode.CLAMP));
-            new Canvas(glow).drawCircle(s, s, s, gp);
+    private void glow() {
+        if (glow != null) return;
+        int s = (int) (60 * d);
+        glow = Bitmap.createBitmap(s * 2, s * 2, Bitmap.Config.ARGB_8888);
+        Paint gp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        gp.setShader(new RadialGradient(s, s, s, new int[]{0xAAFFE2A0, 0x33FFD98A, 0x00FFD98A}, new float[]{0, 0.4f, 1}, Shader.TileMode.CLAMP));
+        new Canvas(glow).drawCircle(s, s, s, gp);
+    }
+
+    float lighthouseX(float shift) { return w * (1 + PAD) * 0.93f - w * PAD / 2 + shift; }
+
+    /** 등불 줄 양 끝(화면 비율): 기둥(왼쪽, 깃발대가 있으면 깃대) → 등불 기둥 */
+    static final float STR_X0 = 0.06f, STR_X1 = 0.40f, STR_Y = 0.632f;
+
+    /** 깃발대 꼭대기 깃발(바람에 팔랑) */
+    private void flag(Canvas c, float shift) {
+        float x = w * STR_X0 + shift, top = h * 0.575f;
+        float fw = 26 * d, fh = 15 * d, wv = g.wind > 0 ? 1.6f : 1;
+        path.rewind();
+        path.moveTo(x + 1.5f * d, top);
+        int n = 8;
+        for (int i = 1; i <= n; i++) {
+            float k = (float) i / n;
+            path.lineTo(x + fw * k, top + fh * 0.5f * k + (float) Math.sin(t * 3 * wv - k * 4) * 2.5f * d * k);
         }
+        for (int i = n; i >= 0; i--) {
+            float k = (float) i / n;
+            path.lineTo(x + fw * k, top + fh - fh * 0.5f * k + (float) Math.sin(t * 3 * wv - k * 4) * 2.5f * d * k);
+        }
+        path.close();
+        p.setColor(PaperKit.dream(phase == NIGHT ? 0xFFB98CA8 : 0xFFF08A7A, 1));
+        c.drawPath(path, p);
+        p.setColor(0x33FFFFFF);
+        c.drawRect(x + 1.5f * d, top + fh * 0.25f, x + fw * 0.5f, top + fh * 0.4f, p);
+    }
+
+    /** 나루 위 등불 줄: 종이 등 넷(낮엔 꺼진 색종이, 노을엔 은은하게, 밤엔 환하게) */
+    private void lanternString(Canvas c, float shift) {
+        float x0 = w * STR_X0 + shift, x1 = w * STR_X1 + shift, y = h * STR_Y, sag = 16 * d;
+        float sway = (float) Math.sin(t * 0.9) * 1.5f * d;
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(1f * d);
+        p.setColor(phase == NIGHT ? 0x99D9C9E0 : 0x887A6450);
+        path.rewind();
+        path.moveTo(x0, y);
+        path.quadTo((x0 + x1) / 2 + sway, y + sag * 2, x1, y - 4 * d);
+        c.drawPath(path, p);
+        p.setStyle(Paint.Style.FILL);
+        float lit = phase == NIGHT ? 1 : phase == DUSK ? 0.45f : 0;
+        for (int i = 0; i < 4; i++) {
+            float k = 0.18f + i * 0.21f, u = 1 - k;
+            float lx = u * u * x0 + 2 * u * k * ((x0 + x1) / 2 + sway) + k * k * x1;
+            float ly = u * u * y + 2 * u * k * (y + sag * 2) + k * k * (y - 4 * d);
+            float sw = (float) Math.sin(t * 1.3 + i * 1.7) * 2.5f;
+            c.save();
+            c.rotate(sw, lx, ly);
+            int col = PaperKit.dream(LANTERN[i], 1);
+            if (lit > 0) {
+                float fl = 0.85f + 0.15f * (float) Math.sin(t * 4.7 + i * 2.1);
+                glow();
+                bp.setAlpha((int) (200 * lit * fl));
+                float gs = 0.42f * (glow.getWidth() / 2f);
+                tmp.set(lx - gs, ly + 9.5f * d - gs, lx + gs, ly + 9.5f * d + gs);
+                c.drawBitmap(glow, null, tmp, bp);
+                bp.setAlpha(255);
+                col = PaperKit.mix(col, 0xFFFFF4C8, 0.55f * lit);
+            }
+            p.setColor(0xFF8A6A4A);
+            c.drawRect(lx - 0.5f * d, ly, lx + 0.5f * d, ly + 3 * d, p);
+            p.setColor(col);
+            tmp.set(lx - 5.5f * d, ly + 3 * d, lx + 5.5f * d, ly + 16 * d);
+            c.drawRoundRect(tmp, 4.5f * d, 4.5f * d, p);
+            p.setColor(PaperKit.alpha(PaperKit.shade(col, 0.75f), 0.6f));   // 종이 등 살(가로 줄)
+            c.drawRect(lx - 5 * d, ly + 7.5f * d, lx + 5 * d, ly + 8.2f * d, p);
+            c.drawRect(lx - 5 * d, ly + 11.5f * d, lx + 5 * d, ly + 12.2f * d, p);
+            p.setColor(PaperKit.shade(col, 0.7f));
+            c.drawRect(lx - 3 * d, ly + 2.5f * d, lx + 3 * d, ly + 3.8f * d, p);
+            c.drawRect(lx - 3 * d, ly + 15.4f * d, lx + 3 * d, ly + 16.6f * d, p);
+            c.restore();
+            if (lit > 0.5f) {   // 물에 비친 등불
+                float wob = (float) Math.sin(t * 2.1 + i) * 2 * d;
+                p.setColor(PaperKit.alpha(0xFFFFD98A, 0.28f * lit));
+                c.drawRect(lx - 4 * d + wob, h * 0.668f, lx + 4 * d + wob, h * 0.668f + 2 * d, p);
+                c.drawRect(lx - 2.5f * d - wob, h * 0.676f, lx + 2.5f * d - wob, h * 0.676f + 1.6f * d, p);
+            }
+        }
+    }
+
+    /** 밤(노을엔 a를 낮춰): 등불 기둥 빛 */
+    private void lanterns(Canvas c, float shift, float a) {
+        glow();
         float lx = w * 0.40f + shift, ly = h * 0.635f;
         float fl = 1 + 0.04f * (float) Math.sin(t * 5.3) + 0.03f * (float) Math.sin(t * 8.1);
-        bp.setAlpha(255);
+        bp.setAlpha((int) (255 * a));
         c.save();
         c.translate(lx, ly);
         c.scale(fl, fl);
         c.drawBitmap(glow, -glow.getWidth() / 2f, -glow.getHeight() / 2f, bp);
         c.restore();
+        bp.setAlpha(255);
     }
 
     private void drawTag(Canvas c) {
@@ -525,6 +625,7 @@ public final class FerryScene {
         p.setShader(new LinearGradient(0, h * RIVER_TOP, 0, h * (RIVER_TOP + 0.06f), PaperKit.alpha(bot, 0.55f), PaperKit.alpha(bot, 0), Shader.TileMode.CLAMP));
         c.drawRect(0, h * RIVER_TOP, bw, h * (RIVER_TOP + 0.06f), p);
         p.setShader(null);
+        if (g.bridge) stoneBridge(c, bw * 0.58f, bw * 0.76f, h * 0.452f, night);
         // 이쪽 둑(나루 땅): 왼쪽이 조금 높은 물결 언덕
         int bank = PaperKit.dream(BANK[ph], 1);
         path.rewind();
@@ -578,6 +679,14 @@ public final class FerryScene {
         brush.sheet(c, path, night ? 0xFFFFE2A0 : PaperKit.dream(0xFFFBEEDC, 1), 2, ly - 14 * d, 22 * d);
         p.setColor(night ? 0xFFFFF4C8 : 0x40D98A5A);
         c.drawCircle(lx, ly - 3 * d, 4 * d, p);
+        // 등불 줄 왼쪽 기둥(깃발대를 사면 높은 깃대)
+        float px2 = w * STR_X0 + w * PAD / 2, ptop = g.flagpole ? h * 0.572f : h * STR_Y - 3 * d;
+        path.rewind();
+        path.addRect(px2 - 2 * d, ptop, px2 + 2 * d, py - 4 * d, Path.Direction.CW);
+        brush.sheet(c, path, PaperKit.shade(wood, g.flagpole ? 0.95f : 0.75f), 2, ptop, py - ptop);
+        if (g.flagpole) { p.setColor(PaperKit.dream(0xFFFBE6A0, 1)); c.drawCircle(px2, ptop - 1.5f * d, 2.6f * d, p); }
+        // 색종이 상자(사면 널판 위에, 단계마다 색종이가 한 장씩 더 삐져나옴)
+        if (g.boxLv > 0) colorBox(c, w * 0.29f + w * PAD / 2, py - 6 * d, night);
         // 나루지기 종이학(톡 → 나루 키우기)
         craneArt(c, w * 0.545f + w * PAD / 2, h * 0.80f, night);
         // 등대(있으면 강 건너 오른쪽)
@@ -599,6 +708,55 @@ public final class FerryScene {
         brush.grainOver(c, 0, 0, bw, h, false);
         makeFront(night);
         return b;
+    }
+
+    /** 강 건너 돌다리(아치 하나, 멀어서 작게) */
+    private void stoneBridge(Canvas c, float x0, float x1, float base, boolean night) {
+        int stone = PaperKit.dream(night ? 0xFF8E8AAE : 0xFFD8D2C8, 1);
+        float top = base - h * 0.022f, mid = (x0 + x1) / 2, r = (x1 - x0) * 0.27f;
+        path.rewind();
+        path.moveTo(x0 - 8 * d, base);
+        path.lineTo(x0, top + 3 * d);
+        path.quadTo(mid, top - 3 * d, x1, top + 3 * d);
+        path.lineTo(x1 + 8 * d, base);
+        path.lineTo(mid + r, base);
+        path.cubicTo(mid + r, base - r * 0.75f, mid - r, base - r * 0.75f, mid - r, base);
+        path.close();
+        brush.sheet(c, path, stone, 3, top, base - top);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(0.9f * d);
+        p.setColor(PaperKit.alpha(PaperKit.shade(stone, 0.7f), 0.5f));
+        for (int i = 1; i < 6; i++) {   // 돌 이음 금
+            float x = x0 + (x1 - x0) * i / 6f;
+            if (Math.abs(x - mid) < r) continue;
+            c.drawLine(x, top + 4 * d, x, base - 2 * d, p);
+        }
+        c.drawLine(x0 + 2 * d, top + 6 * d, x1 - 2 * d, top + 6 * d, p);
+        p.setStyle(Paint.Style.FILL);
+        // 아치 아래 물그림자
+        p.setColor(PaperKit.alpha(PaperKit.shade(stone, 0.5f), 0.25f));
+        tmp.set(mid - r, base, mid + r, base + 4 * d);
+        c.drawOval(tmp, p);
+    }
+
+    /** 색종이 상자: boxLv(1~3)만큼 색종이가 삐져나온 작은 상자 */
+    private void colorBox(Canvas c, float x, float y, boolean night) {
+        int[] cols = {0xFFF6B7C4, 0xFFB5E0CB, 0xFFFBE6A0, 0xFFB9C8F2};
+        int n = Math.min(3, g.boxLv) + 1;
+        for (int i = 0; i < n; i++) {
+            float a = -14 + i * 9;
+            c.save();
+            c.rotate(a, x, y - 10 * d);
+            path.rewind();
+            path.addRect(x - 6 * d, y - 22 * d, x + 6 * d, y - 8 * d, Path.Direction.CW);
+            brush.sheet(c, path, PaperKit.dream(night ? PaperKit.mix(cols[i], 0xFF5A5C98, 0.35f) : cols[i], 1), 2, y - 22 * d, 14 * d);
+            c.restore();
+        }
+        path.rewind();
+        path.addRect(x - 12 * d, y - 12 * d, x + 12 * d, y, Path.Direction.CW);
+        brush.sheet(c, path, PaperKit.dream(night ? 0xFFA88E9C : 0xFFE8B98C, 1), 3, y - 12 * d, 12 * d);
+        p.setColor(0x30FFFFFF);
+        c.drawRect(x - 12 * d, y - 12 * d, x + 12 * d, y - 9.5f * d, p);
     }
 
     /** 나루지기 종이학(접힌 면 셋) */
