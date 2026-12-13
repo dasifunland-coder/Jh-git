@@ -145,10 +145,15 @@ final class ReefAudio {
 
     /** 새끼가 태어남·다 자람: 맑은 층 두 음(392 + 5도). 알에서 깼으면 종이 펴는 '촥'을 먼저 */
     synchronized void baby() {
-        boolean unfold = ReefScene.takeUnfold();
+        boolean unfold = ReefScene.takeUnfold(), party = ReefScene.takeCelebrate();
         if (!sfxOn(app) || !audible()) return;
         ensure();
         if (unfold) play(sUnfold, 0.5f, 0.5f, 1, 0.95f + rnd.nextFloat() * 0.1f);
+        if (party) {   // 특별한 순간: 소나기 해방음 화음 + 반짝이(조금 높게)
+            play(sRelease[2], 0.55f, 0.5f, 2, 1.06f);
+            play(sSparkle, 0.3f, 0.5f, 1, 1.2f);
+            return;
+        }
         play(sChime, 0.3f, 0.5f, 1, 1.5f);
         play(sFifth, 0.25f, 0.5f, 1, 1.5f);
         play(sSparkle, 0.18f, 0.5f, 1, 1f);

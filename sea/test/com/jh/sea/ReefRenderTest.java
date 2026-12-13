@@ -106,6 +106,9 @@ public class ReefRenderTest {
         s.clock = 1_000_000L;
         s.r.nextVisit = s.clock - 1;
         s.step(0.05);
+        assertFalse(s.visitorShown());   // 먼저 물결 예고
+        assertTrue(s.visitorWarning());
+        for (int i = 0; i < 64; i++) s.step(0.05);
         assertTrue(s.visitorShown());
         for (int i = 0; i < 100; i++) s.step(0.05);
         assertEquals(ReefScene.TAP_ACT, s.tap(s.visitorX(), s.visitorY()));
@@ -337,6 +340,68 @@ public class ReefRenderTest {
             c.drawText(v ? Reef.VISITOR[i - Reef.SPECIES] : Reef.NAME[i], x, (i / cols) * chh + chh - 10, tp);
         }
         save(b, "build/render/fish.png");
+    }
+
+    /** 특별한 순간: 단계 오름·깨어남·금박 손님·해류 손님 예고와 친구. 프레임은 build/render/moments/ */
+    @Test
+    public void specialMoments() throws Exception {
+        // 1) 단계 오름
+        ReefScene s = scene(0, 2, 2, 12);
+        ReefScene.takeCelebrate();
+        int m0 = s.moments;
+        s.r.stage = 3;
+        frames(s, "stage", 40);
+        assertEquals(m0 + 1, s.moments);
+        assertTrue(ReefScene.takeCelebrate());
+        // 2) 깨어남: 꽃가루가 더 많다
+        ReefScene wk = scene(0, 4, 2, 12);
+        wk.r.stage = Reef.STAGES;
+        wk.step(0.05);
+        int wakeBits = wk.bitsOnScreen();
+        frames(wk, "wake", 50);
+        ReefScene st = scene(0, 2, 2, 12);
+        st.r.stage = 3;
+        st.step(0.05);
+        assertTrue("깨어날 때 꽃가루가 더 많아야 " + wakeBits + " vs " + st.bitsOnScreen(), wakeBits > st.bitsOnScreen());
+        // 3) 금박 물고기가 옴: 빛기둥
+        ReefScene g = scene(0, 3, 2, 12);
+        int gm = g.moments, sp = 1;
+        g.r.fish[sp]++;
+        g.r.mx.add(new int[]{sp, sp, 0, 2});
+        frames(g, "gold", 50);
+        assertEquals(gm + 1, g.moments);
+        assertEquals(1, g.gradedOnScreen(2));
+        // 처음 화면을 맞출 때(이미 있던 금박)는 축하하지 않는다
+        ReefScene g2 = new ReefScene(g.r, 1.5f);
+        g2.autoClock = false; g2.economy = false; g2.hourOverride = 12;
+        g2.size(W, H);
+        for (int i = 0; i < 20; i++) g2.step(0.05);
+        assertEquals(0, g2.moments);
+        // 4) 해류 손님: 예고 → 등장 → 친구
+        ReefScene v = scene(0, 3, 2, 21);
+        v.r.nextVisit = 1;
+        v.step(0.05);
+        assertTrue(v.visitorWarning());
+        assertFalse(v.visitorHere());
+        frames(v, "visit", 64);   // 3.2초
+        assertTrue(v.visitorHere());
+        for (int i = 0; i < 40 && v.visitorX() < W * 0.35f; i++) v.step(0.25);
+        int vm = v.moments;
+        assertEquals(ReefScene.TAP_ACT, v.tap(v.visitorX(), v.visitorY()));
+        assertEquals(vm + 1, v.moments);
+        frames(v, "friend", 40);
+    }
+
+    private void frames(ReefScene s, String name, int n) throws Exception {
+        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        for (int i = 0; i < n; i++) {
+            s.step(0.05);
+            if (i % 2 == 0) {
+                s.draw(c);
+                save(b, String.format("build/render/moments/%s_%02d.png", name, i / 2));
+            }
+        }
     }
 
     private static void save(Bitmap b, String path) throws Exception {

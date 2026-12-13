@@ -127,6 +127,8 @@ public class SeaActivity extends Activity {
         if (tab == 0) {
             // 살아 있는 바다 창: 배경화면 장면을 그대로 들여다보는 액자(톡 하면 사료도 뿌려짐)
             SeaPreview pv = new SeaPreview(this, Store.reef(this), d);
+            pv.scene.startStage = pvFrom;   // 방금 깨웠으면 바다 창에서 축하
+            pvFrom = -1;
             LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (int) (300 * d));
             root.addView(pv, plp);
             gap(14);
@@ -142,7 +144,7 @@ public class SeaActivity extends Activity {
                 String gain = (r.stage + 1 == Reef.STAGES ? "거북이 눈을 떠요 · 새 바다로 이사할 수 있어요" : "등 위 산호가 자라요")
                         + (nextFish > 0 ? " · 새 물고기 " + nextFish + "종" : "") + (nextDecor > 0 ? " · 꾸미기 " + nextDecor + "칸" : "");
                 tc.addView(text(gain, 13, SUB, false));
-                Button wb = button("", MINT, v -> { if (r.wake()) { Store.save(this); build(); toast("거북이 " + Reef.STAGE_NAME[r.stage] + " 단계가 됐어요"); } });
+                Button wb = button("", MINT, v -> { int before = r.stage; if (r.wake()) { Store.save(this); pvFrom = before; build(); } });
                 live.add(() -> { wb.setText("깨우기 · 물빛 " + Reef.fmt(r.nextStageCost())); wb.setEnabled(r.glow >= r.nextStageCost()); wb.setAlpha(wb.isEnabled() ? 1 : 0.5f); });
                 tc.addView(wb);
             } else if (r.canMove()) {
@@ -343,7 +345,7 @@ public class SeaActivity extends Activity {
      * 물빛 계산은 화면의 1초 tick이 하므로 여기선 economy=false. 보일 때만 약 30fps로 다시 그림
      */
     static final class SeaPreview extends View {
-        private final ReefScene scene;
+        final ReefScene scene;
         private final float d;
         private long last;
         private final android.graphics.Path clip = new android.graphics.Path();
@@ -467,6 +469,8 @@ public class SeaActivity extends Activity {
 
     /** 지금 고른 탭: 0 거북 1 물고기 2 꾸미기 3 도감 4 설정 */
     private int tab;
+    /** 깨우기 직후 바다 창이 축하할 이전 단계(-1이면 없음) */
+    private int pvFrom = -1;
     /** 시험용: 탭 바꿔 다시 그리기 */
     void showTab(int k) { tab = k; build(); }
     private static final String[] TABS = {"거북", "물고기", "꾸미기", "도감", "설정"};

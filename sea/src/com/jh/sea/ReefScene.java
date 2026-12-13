@@ -2,6 +2,7 @@ package com.jh.sea;
 
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 
@@ -58,6 +59,26 @@ final class ReefScene {
     private static int unfoldPending;
     static synchronized void addUnfold() { unfoldPending++; }
     static synchronized boolean takeUnfold() { if (unfoldPending <= 0) return false; unfoldPending = 0; return true; }
+    /** 특별한 순간(단계 오름·희귀·해류 손님 친구)의 축하 화음을 소리에 알리는 수(ReefAudio.baby가 가져감) */
+    private static int celebratePending;
+    static synchronized void addCelebrate() { celebratePending++; }
+    static synchronized boolean takeCelebrate() { if (celebratePending <= 0) return false; celebratePending = 0; return true; }
+    /** 종이 꽃가루(특별한 순간에만 잠깐) */
+    private final List<Bit> bits = new ArrayList<>();
+    static final int MAX_BITS = 70;
+    private static final int[] BIT_COL = {0xFFFFE08A, 0xFFFFC79A, 0xFFF6A6B8, 0xFFB8E6C9, 0xFFA8D8F0, 0xFFFFF8EC, 0xFFD9C2F0};
+    private static final int[] GOLD_COL = {0xFFFFE08A, 0xFFE8C25A, 0xFFFFF4DE, 0xFFFFD27A};
+    private static final int[] PEARL_COL = {0xFFFFFFFF, 0xFFFFF4DE, 0xFFD8F4FF, 0xFFF6DDF0};
+    /** 처음 화면을 맞출 때(size)는 축하하지 않는다 */
+    private boolean live;
+    private int seenStage = -1;
+    /** 화면을 새로 만들 때 이 단계에서 올라온 것으로 보고 축하(앱의 바다 창이 깨우기 직후 다시 만들어질 때) */
+    int startStage = -1;
+    /** 해류 손님 예고(초). 음수면 예고 전 */
+    private float visitWarn = -1;
+    static final float VISIT_WARN = 3f;
+    private final Path path = new Path();
+    int moments;   // 테스트용: 축하한 횟수
     private float growCheck, dreamT = 4;
     /** 톡한 물고기 이름 쪽지 */
     private Fish info;
@@ -126,8 +147,9 @@ final class ReefScene {
     static final int MAX_PELLETS = 30;
 
     static final class Fx {
-        int kind; // 0 파문 1 글자 2 하트 3 반짝 4 거품 5 콤보 글자
-        float x, y, t, life, vy;
+        int kind; // 0 파문 1 글자 2 하트 3 반짝 4 거품 5 콤보 글자 6 부스러기 7 알 조각 8 꿈 거품 9 빛 터짐 10 빛기둥 11 해류 예고
+        float x, y, t, life, vy, sc = 1;
+        Fish follow;
         String s;
         int color;
     }
@@ -149,7 +171,18 @@ final class ReefScene {
         art.size();
         // 처음 물고기는 이미 헤엄치고 있게
         fish.clear();
+        bits.clear();
+        live = false;
         sync(false);
+        live = true;
+        seenStage = startStage >= 0 && startStage < r.stage ? startStage : r.stage;
+        startStage = -1;
+    }
+
+    static final class Bit {
+        float x, y, vx, vy, rot, spin, flip, size, t, life;
+        int col;
+        boolean tri;
     }
 
     // ── 시간·색 ──
@@ -232,8 +265,9 @@ final class ReefScene {
     }
 
     /** 물고기에 유전자(짝·번짐)를 입힌다 */
-    private static void setGene(Fish f, int mate, boolean rare, int grade) {
+    private void setGene(Fish f, int mate, boolean rare, int grade) {
         if (f.mate == mate && f.rare == rare && f.grade == grade) return;
+        if (live && grade > f.grade) celebrateGrade(f, grade);
         f.mate = mate;
         f.rare = rare;
         f.grade = grade;
@@ -338,13 +372,23 @@ final class ReefScene {
             }
         }
         sync(true);
+        if (seenStage >= 0 && r.stage > seenStage) celebrateStage(r.awake());
+        seenStage = r.stage;
         school();
         stepPellets(s);
         stepEggs(s);
         for (int i = 0; i < fish.size(); i++) move(fish.get(i), s);   // 먹다가 새끼가 태어나면 목록이 늘어남
         for (Fish f : fish) if ((f.rare || f.grade > 0) && rnd.nextFloat() < s * (f.grade == 2 ? 2.4f : 1.2f)) addFx(3, f.x + (rnd.nextFloat() - 0.5f) * f.L * fishScale(f), f.y + (rnd.nextFloat() - 0.5f) * f.L * 0.4f, null, f.grade == 2 ? 0xFFFFE08A : 0xFFFFF4DE, 0.9f);   // 물감 번짐·희귀는 반짝
         // 해류 손님
-        if (visitor == null && !locked && r.visitorDue(clock)) {
+        if (visitor == null && !locked && r.visitorDue(clock) && visitWarn < 0) {
+            // 오기 전에 물결 리본이 먼저 흘러와 예고한다
+            visitWarn = VISIT_WARN;
+            addFx(11, 0, h * 0.34f, null, 0xFFFFF8EC, VISIT_WARN + 1.5f);
+            showToast("해류 손님이 다가와요");
+        }
+        if (visitWarn >= 0) visitWarn -= s;
+        if (visitor == null && !locked && r.visitorDue(clock) && visitWarn >= -0.5f && visitWarn <= 0) {
+            visitWarn = -1;
             visitor = new Fish();
             visitor.visitor = true;
             visitor.sp = -1;
@@ -373,6 +417,13 @@ final class ReefScene {
             e.t += s;
             e.y += e.vy * s;
             if (e.t >= e.life) fx.remove(i);
+        }
+        stepBits(s);
+        for (int i = 0, n = fx.size(); i < n; i++) {   // 빛기둥 안으로 내려앉는 반짝이
+            Fx e = fx.get(i);
+            if (e.kind != 10 || rnd.nextFloat() > s * 30) continue;
+            float top = h * 0.03f, yy = top + rnd.nextFloat() * (e.y - top);
+            addFx(3, e.x + (rnd.nextFloat() - 0.5f) * 40 * d * e.sc * (yy - top) / Math.max(1, e.y - top), yy, null, e.color, 0.8f);
         }
         // 거북 꿈 거품: 잠든 동안 12초쯤마다 코에서 커다란 종이 거품이 떠오르고 안에 작은 물고기 꿈
         if (!r.awake()) {
@@ -494,6 +545,9 @@ final class ReefScene {
             double gift = r.befriend(clock);
             int idx = Reef.SPECIES + r.sea;
             burst(visitor.x, visitor.y, 14);
+            addFx(9, visitor.x, visitor.y, null, 0xFFFFF4DE, 1.8f).sc = 1.3f;
+            confetti(visitor.x, visitor.y, 36, 1.2f, BIT_COL);
+            moment();
             for (int i = 0; i < 6; i++) addFx(2, visitor.x + (rnd.nextFloat() - 0.5f) * visitor.L, visitor.y, null, 0xFFF6A6B8, 1.6f);
             showToast(Reef.VISITOR[idx - Reef.SPECIES] + "와 친구가 됐어요! 물빛 +" + Reef.fmt(gift));
             visitor.x = w * 10; // 다음 step에서 퇴장 처리 대신 바로 치움
@@ -724,14 +778,122 @@ final class ReefScene {
     void showRecap(String s) { if (s != null) { recap = s; recapT = 7; } }
     void showToast(String s) { toast = s; toastT = 3.5f; }
 
-    private void addFx(int kind, float x, float y, String s, int color, float life) {
+    private Fx addFx(int kind, float x, float y, String s, int color, float life) {
         Fx e = new Fx();
         e.kind = kind; e.x = x; e.y = y; e.s = s; e.color = color; e.life = life;
         if (kind == 6) { e.vy = -8 * d; e.x += (rnd.nextFloat() - 0.5f) * 10 * d; }
         else if (kind == 7) { e.vy = -(18 + rnd.nextFloat() * 22) * d; e.s = String.valueOf((rnd.nextFloat() - 0.5f) * 60); }
         else e.vy = kind == 1 ? -30 * d : kind == 2 ? -24 * d : kind == 4 ? -40 * d : kind == 3 ? -6 * d : kind == 5 ? -14 * d : 0;
         fx.add(e);
+        return e;
     }
+
+    // ── 특별한 순간 ──
+    /** 축하 소리 + 저장(다리·배경화면은 grownEvents를 보고 ReefAudio.baby()를 부르고 저장한다) */
+    private void moment() {
+        moments++;
+        addCelebrate();
+        grownEvents++;
+    }
+
+    /** 거북 단계가 오름: 등딱지에서 빛이 터지고 꽃가루. 깨어날 때는 화면 위에서 꽃가루 비까지 */
+    private void celebrateStage(boolean wake) {
+        float tx = turtleX(), ty = turtleY() - shellW() * 0.18f;
+        addFx(9, tx, ty, null, 0xFFFFF4DE, wake ? 2.6f : 1.8f).sc = wake ? 2f : 1.3f;
+        confetti(tx, ty, wake ? 44 : 26, wake ? 1.5f : 1.1f, BIT_COL);
+        if (wake) rain(26, BIT_COL);
+        for (int i = 0; i < 5; i++) addFx(4, tx + shellW() * 0.66f, ty - i * 7 * d, null, 0xFFFFFFFF, 2.2f);
+        for (Fish f : fish) f.heart = 1.4f;
+        showToast(wake ? "거북이 깨어났어요!" : "거북이 " + Reef.STAGE_NAME[r.stage] + " 단계가 됐어요");
+        moment();
+    }
+
+    /** 반짝·금박 물고기가 옴: 물 위에서 빛기둥이 내려와 그 물고기를 비추고 반짝 꽃가루 */
+    private void celebrateGrade(Fish f, int grade) {
+        Fx col = addFx(10, f.x, f.y, null, grade == 2 ? 0xFFFFE08A : 0xFFFFFFFF, grade == 2 ? 4.5f : 3.5f);
+        col.follow = f;
+        col.sc = (grade == 2 ? 1.25f : 1f);
+        confetti(f.x, f.y, grade == 2 ? 30 : 20, 1f, grade == 2 ? GOLD_COL : PEARL_COL);
+        showToast((grade == 2 ? "금박 " : "반짝 ") + Reef.NAME[f.sp] + iga(Reef.NAME[f.sp]) + " 왔어요!");
+        moment();
+    }
+
+    /** x,y에서 위·옆으로 터지는 종이 꽃가루 */
+    private void confetti(float x, float y, int n, float power, int[] cols) {
+        for (int i = 0; i < n && bits.size() < MAX_BITS; i++) {
+            Bit b = newBit(cols);
+            double a = -Math.PI / 2 + (rnd.nextFloat() - 0.5f) * 2.4f;
+            float v = (60 + rnd.nextFloat() * 110) * d * power;
+            b.x = x; b.y = y;
+            b.vx = (float) Math.cos(a) * v; b.vy = (float) Math.sin(a) * v;
+            bits.add(b);
+        }
+    }
+
+    /** 화면 위에서 천천히 내리는 꽃가루 비 */
+    private void rain(int n, int[] cols) {
+        for (int i = 0; i < n && bits.size() < MAX_BITS; i++) {
+            Bit b = newBit(cols);
+            b.x = rnd.nextFloat() * w; b.y = -rnd.nextFloat() * h * 0.25f;
+            b.vx = (rnd.nextFloat() - 0.5f) * 20 * d; b.vy = (20 + rnd.nextFloat() * 25) * d;
+            b.life += 1.5f;
+            bits.add(b);
+        }
+    }
+
+    private Bit newBit(int[] cols) {
+        Bit b = new Bit();
+        b.col = cols[rnd.nextInt(cols.length)];
+        b.size = (3.5f + rnd.nextFloat() * 3.5f) * d;
+        b.rot = rnd.nextFloat() * 6.28f;
+        b.spin = (rnd.nextFloat() - 0.5f) * 8;
+        b.flip = rnd.nextFloat() * 6.28f;
+        b.tri = rnd.nextFloat() < 0.3f;
+        b.life = 2.6f + rnd.nextFloat() * 1.2f;
+        return b;
+    }
+
+    /** 물속 꽃가루: 처음엔 힘차게 퍼지다가 물에 막혀 느려지고 팔랑이며 가라앉는다 */
+    private void stepBits(float s) {
+        float drag = (float) Math.pow(0.12, s);
+        for (int i = bits.size() - 1; i >= 0; i--) {
+            Bit b = bits.get(i);
+            b.t += s;
+            b.vx *= drag;
+            b.vy = b.vy * drag + 26 * d * s;
+            b.x += (b.vx + (float) Math.sin(b.t * 2.4f + b.flip) * 9 * d) * s;
+            b.y += b.vy * s;
+            b.rot += b.spin * s;
+            b.flip += s * 7;
+            if (b.t >= b.life || b.y > h) bits.remove(i);
+        }
+    }
+
+    private void drawBits(Canvas c) {
+        for (Bit b : bits) {
+            float a = Math.min(1, (b.life - b.t) / 0.7f), sq = (float) Math.cos(b.flip);
+            int col = Poly.shade(b.col, 0.82f + 0.18f * Math.abs(sq));   // 뒤집힐 때 살짝 어두운 뒷면
+            c.save();
+            c.translate(b.x, b.y);
+            c.rotate((float) Math.toDegrees(b.rot));
+            c.scale(1, Math.max(0.12f, Math.abs(sq)));
+            if (b.tri) Poly.tri(c, p, -b.size, b.size * 0.7f, b.size, b.size * 0.7f, 0, -b.size, Poly.alpha(col, a));
+            else { p.setColor(Poly.alpha(col, a)); c.drawRect(-b.size, -b.size * 0.65f, b.size, b.size * 0.65f, p); }
+            c.restore();
+        }
+    }
+
+    /** 받침 있으면 "이", 없으면 "가" */
+    static String iga(String w) {
+        char ch = w.isEmpty() ? 'a' : w.charAt(w.length() - 1);
+        return ch >= 0xAC00 && ch <= 0xD7A3 && (ch - 0xAC00) % 28 != 0 ? "이" : "가";
+    }
+
+    int bitsOnScreen() { return bits.size(); }
+    boolean visitorWarning() { return visitWarn >= 0; }
+    boolean visitorHere() { return visitor != null; }
+    float visitorX() { return visitor == null ? -1 : visitor.x; }
+    float visitorY() { return visitor == null ? -1 : visitor.y; }
 
     private void burst(float x, float y, int n) {
         for (int i = 0; i < n; i++) addFx(4, x + (rnd.nextFloat() - 0.5f) * 30 * d, y + (rnd.nextFloat() - 0.5f) * 20 * d, null, 0xFFFFFFFF, 1 + rnd.nextFloat());
@@ -764,6 +926,7 @@ final class ReefScene {
         art.roll(c);
         art.frame(c);
         drawFx(c);
+        drawBits(c);
         if (!locked) drawPill(c);
         drawInfo(c);
         drawTexts(c);
@@ -874,6 +1037,71 @@ final class ReefScene {
                     float dx = Float.parseFloat(e.s) * d * k, rr = 2.2f * d * (1 - k * 0.4f), sq = Math.abs((float) Math.cos(e.t * 9));
                     p.setColor(Poly.alpha(e.color, a));
                     c.drawRect(e.x + dx - rr, e.y - rr * sq, e.x + dx + rr, e.y + rr * sq, p);
+                    break;
+                }
+                case 9: {   // 빛 터짐: 부드러운 빛 원이 퍼지고 종이 띠 같은 빛살이 천천히 돈다
+                    float grow = 1 - (1 - k) * (1 - k), R = (40 + 90 * grow) * d * e.sc, fade = Math.min(1, e.t * 5) * a;
+                    for (int q = 3; q >= 1; q--) {
+                        p.setColor(Poly.alpha(e.color, fade * 0.12f * q));
+                        c.drawCircle(e.x, e.y, R * (0.35f + 0.22f * (3 - q)), p);
+                    }
+                    int rays = 10;
+                    float rot = e.t * 0.5f, len = R * 1.5f;
+                    for (int q = 0; q < rays; q++) {
+                        double an = rot + q * Math.PI * 2 / rays, w0 = 0.07;
+                        float r1 = len * (q % 2 == 0 ? 1 : 0.7f);
+                        Poly.tri(c, p, e.x, e.y,
+                                e.x + (float) Math.cos(an - w0) * r1, e.y + (float) Math.sin(an - w0) * r1,
+                                e.x + (float) Math.cos(an + w0) * r1, e.y + (float) Math.sin(an + w0) * r1,
+                                Poly.alpha(e.color, fade * 0.3f));
+                    }
+                    p.setStyle(Paint.Style.STROKE);
+                    p.setStrokeWidth(2.5f * d * a);
+                    p.setColor(Poly.alpha(0xFFFFFFFF, a * 0.7f));
+                    c.drawCircle(e.x, e.y, R * 0.9f, p);
+                    p.setStyle(Paint.Style.FILL);
+                    break;
+                }
+                case 10: {  // 빛기둥: 물 위에서 비스듬히 내려와 물고기를 따라 비춘다
+                    float fx0 = e.follow != null && fish.contains(e.follow) ? e.follow.x : e.x, fy = e.follow != null && fish.contains(e.follow) ? e.follow.y : e.y;
+                    e.x = fx0; e.y = fy;
+                    float fade = Math.min(1, e.t / 0.5f) * Math.min(1, (e.life - e.t) / 1.2f);
+                    float top = h * 0.03f, wt = 14 * d * e.sc, wb = 46 * d * e.sc, lean = (fx0 - w * 0.5f) * 0.12f;
+                    for (int q = 0; q < 2; q++) {
+                        float m = q == 0 ? 1.6f : 1f;
+                        path.reset();
+                        path.moveTo(fx0 - lean - wt * m, top);
+                        path.lineTo(fx0 - lean + wt * m, top);
+                        path.lineTo(fx0 + wb * m, fy + 20 * d);
+                        path.lineTo(fx0 - wb * m, fy + 20 * d);
+                        path.close();
+                        p.setColor(Poly.alpha(e.color, fade * (q == 0 ? 0.08f : 0.16f)));
+                        c.drawPath(path, p);
+                    }
+                    p.setColor(Poly.alpha(e.color, fade * 0.22f));
+                    c.drawOval(fx0 - wb * 1.1f, fy - 10 * d, fx0 + wb * 1.1f, fy + 26 * d, p);
+                    break;
+                }
+                case 11: {  // 해류 예고: 크림색 종이 리본 세 줄이 왼쪽에서 물결치며 흘러온다
+                    float head = (e.t / (e.life - 1.2f)) * w * 1.3f, tail = head - w * 0.9f;
+                    float fade = Math.min(1, (e.life - e.t) / 1f);
+                    p.setStyle(Paint.Style.STROKE);
+                    p.setStrokeCap(Paint.Cap.ROUND);
+                    for (int q = 0; q < 3; q++) {
+                        float by = e.y + (q - 1) * h * 0.045f, amp = (7 + q * 2) * d;
+                        path.reset();
+                        boolean first = true;
+                        for (float x = Math.max(0, tail); x <= Math.min(w, head); x += 10 * d) {
+                            float yy = by + (float) Math.sin(x / (38 * d) - e.t * 4 + q * 1.7f) * amp;
+                            if (first) { path.moveTo(x, yy); first = false; } else path.lineTo(x, yy);
+                        }
+                        if (first) continue;
+                        p.setStrokeWidth((5 - q) * d);
+                        p.setColor(Poly.alpha(e.color, fade * (0.45f - q * 0.08f)));
+                        c.drawPath(path, p);
+                    }
+                    p.setStrokeCap(Paint.Cap.BUTT);
+                    p.setStyle(Paint.Style.FILL);
                     break;
                 }
                 default: break;
@@ -1099,7 +1327,5 @@ final class ReefScene {
     /** 새끼와 엄마 사이 거리(엄마 몸길이 배수), 엄마 없으면 -1 */
     float momGap() { for (Fish f : fish) if (f.young && f.mom != null) return (float) Math.hypot(f.x - f.mom.x, f.y - f.mom.y) / f.mom.L; return -1; }
     boolean visitorShown() { return visitor != null; }
-    float visitorX() { return visitor == null ? -1 : visitor.x; }
-    float visitorY() { return visitor == null ? -1 : visitor.y; }
     RectF pillRect() { return pill; }
 }
