@@ -142,6 +142,65 @@ public class ReefTest {
         assertTrue(r.mxs[Reef.mixSlot(0, 3)]);
     }
 
+    /** v1 저장(바다마다 9종)을 v2(12종) 번호로 옮김: 물고기·도감·새끼·섞인 어른·섞인 색 도감 */
+    @Test
+    public void migrateV1Save() {
+        StringBuilder f = new StringBuilder();
+        for (int i = 0; i < 36; i++) { if (i > 0) f.append(','); f.append(i == 3 ? 2 : i == 8 ? 1 : i == 12 ? 3 : 0); }
+        StringBuilder sn = new StringBuilder();
+        for (int i = 0; i < 36; i++) sn.append(i == 3 || i == 8 || i == 12 ? '1' : '0');
+        StringBuilder mxs = new StringBuilder();
+        for (int i = 0; i < 36 * 9; i++) mxs.append(i == 3 * 9 + 8 ? '1' : '0');   // 옛 3번(민트비늘) × 옛 8번(무지개가시)
+        Reef r = Reef.load("v=1;g=5;sea=0;f=" + f + ";sn=" + sn + ";yg=3:100:8:0;mx=3:8:0;mxs=" + mxs);
+        int mint = 4, rainbow = 11, moss = Reef.PER_SEA + 4;   // 옛 3→4, 옛 8→11, 옛 12(바다1 3번)→바다1 4번
+        assertEquals("민트비늘", Reef.NAME[mint]);
+        assertEquals("무지개가시", Reef.NAME[rainbow]);
+        assertEquals(2, r.fish[mint]);
+        assertEquals(1, r.fish[rainbow]);
+        assertEquals(3, r.fish[moss]);
+        assertEquals(6, r.fishCount());
+        assertTrue(r.seen[mint] && r.seen[rainbow] && r.seen[moss]);
+        assertEquals(3, r.seenCount());
+        assertEquals(mint, r.youngSp.get(0)[0]);
+        assertEquals(rainbow, Reef.mateOf(r.youngSp.get(0)));
+        assertEquals(rainbow, r.mx.get(0)[1]);
+        assertTrue(r.mxs[Reef.mixSlot(mint, rainbow)]);
+        assertEquals(1, r.mixSeen());
+        assertTrue("다시 저장하면 v2", r.save().startsWith("v=2;"));
+        assertEquals(r.save(), Reef.load(r.save()).save());
+    }
+
+    /** 같은 종 안의 희귀 개체: 들일 때 반짝·금박이 나오고, 수입이 2배·5배, 저장·도감에 남음 */
+    @Test
+    public void rareGrades() {
+        Reef r = new Reef();
+        r.rnd = new Random(5);
+        int[] got = new int[3];
+        for (int k = 0; k < 3000; k++) got[r.rollGrade()]++;
+        assertEquals(Reef.SHINY_CHANCE, got[1] / 3000.0, 0.015);
+        assertEquals(Reef.GOLD_CHANCE, got[2] / 3000.0, 0.008);
+        // 금박이 나올 때까지 들이고 팔기를 흉내(들이기만 확인)
+        Reef b = new Reef();
+        b.glow = 1e9;
+        b.rnd = new Random(0) { @Override public double nextDouble() { return 0.001; } };   // 늘 금박
+        assertTrue(b.buy(0));
+        assertEquals(2, b.lastGrade);
+        assertEquals(1, b.gradeCount(0, 2));
+        assertTrue(b.gradeSeen(0, 2));
+        assertEquals("금박은 수입 5배", Reef.fishRate(0) * 5, b.rate(), 1e-9);
+        Reef c = Reef.load(b.save());
+        assertEquals(1, c.gradeCount(0, 2));
+        assertTrue(c.gradeSeen(0, 2));
+        assertEquals(b.rate(), c.rate(), 1e-9);
+        // 새끼도 등급을 받고, 다 자라면 희귀 어른
+        b.fed = Reef.BREED_FEED - 1;
+        b.eat(0, 10);
+        assertEquals(2, Reef.gradeOf(b.youngSp.get(0)));
+        b.grow(10 + Reef.GROW_MS);
+        assertEquals(2, b.gradeCount(0, 2));
+        assertEquals(1, Reef.load("v=2;f=1;mx=0:0:0:1").gradeCount(0, 1));
+    }
+
     /** 물감 번짐은 약 3% */
     @Test
     public void rareChance() {

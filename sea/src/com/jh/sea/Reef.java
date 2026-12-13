@@ -19,47 +19,51 @@ public final class Reef {
     /** 값(비용)은 수입보다 조금 더 빨리 커진다 → 뒤 바다일수록 조금 더 오래 */
     static double costMul(int s) { return Math.pow(22, s); }
 
-    // ── 물고기 36종 (바다 4 × 9) ──
-    public static final int PER_SEA = 9, SPECIES = SEAS * PER_SEA, MAX_COPY = 3;
+    // ── 물고기 48종 (바다 4 × 12, v6에서 바다마다 3종 늘림) ──
+    public static final int PER_SEA = 12, SPECIES = SEAS * PER_SEA, MAX_COPY = 3;
     /** 몸 모양: 0 날렵 1 동글 2 높은 지느러미 3 장어 4 해파리 5 가오리 6 복어 */
     public static final int SLEEK = 0, ROUND = 1, TALL = 2, EEL = 3, JELLY = 4, RAY = 5, PUFF = 6;
     public static final String[] NAME = {
             // 햇살 산호초
-            "분홍줄돔", "버터피라미", "솜사탕복어", "민트비늘", "노을꼬리", "리본엔젤", "조약돌가오리", "방울해파리", "무지개가시",
+            "분홍줄돔", "버터피라미", "솜사탕복어", "레몬나비고기", "민트비늘", "노을꼬리", "하늘줄무늬", "리본엔젤", "조약돌가오리", "방울해파리", "산호리본장어", "무지개가시",
             // 다시마 숲
-            "이끼고등어", "도토리복어", "물결장어", "잎사귀엔젤", "호박돔", "갈대가오리", "숲해파리", "솔방울비늘", "초록별돔",
+            "이끼고등어", "도토리복어", "물결장어", "솔잎쥐치", "잎사귀엔젤", "호박돔", "버섯해파리", "갈대가오리", "숲해파리", "솔방울비늘", "단풍가오리", "초록별돔",
             // 등불 심해
-            "등불눈", "유리해파리", "별빛장어", "먹물복어", "보랏빛엔젤", "유령가오리", "반딧돔", "심해리본", "달조각",
+            "등불눈", "유리해파리", "별빛장어", "초롱아귀", "먹물복어", "보랏빛엔젤", "별가루해파리", "유령가오리", "반딧돔", "심해리본", "자정돔", "달조각",
             // 오로라 빙하
-            "눈송이빙어", "얼음해파리", "오로라연어", "서리가오리", "눈꽃엔젤", "빙하복어", "새벽장어", "진주돔", "북극별"};
+            "눈송이빙어", "얼음해파리", "오로라연어", "유빙복어", "서리가오리", "눈꽃엔젤", "눈사탕엔젤", "빙하복어", "새벽장어", "진주돔", "물안개돔", "북극별"};
     public static final int[] SHAPE = {
-            SLEEK, SLEEK, PUFF, ROUND, SLEEK, TALL, RAY, JELLY, TALL,
-            SLEEK, PUFF, EEL, TALL, ROUND, RAY, JELLY, ROUND, SLEEK,
-            ROUND, JELLY, EEL, PUFF, TALL, RAY, SLEEK, EEL, ROUND,
-            SLEEK, JELLY, SLEEK, RAY, TALL, PUFF, EEL, ROUND, TALL};
+            SLEEK, SLEEK, PUFF, TALL, ROUND, SLEEK, SLEEK, TALL, RAY, JELLY, EEL, TALL,
+            SLEEK, PUFF, EEL, ROUND, TALL, ROUND, JELLY, RAY, JELLY, ROUND, RAY, SLEEK,
+            ROUND, JELLY, EEL, ROUND, PUFF, TALL, JELLY, RAY, SLEEK, EEL, TALL, ROUND,
+            SLEEK, JELLY, SLEEK, PUFF, RAY, TALL, TALL, PUFF, EEL, ROUND, ROUND, TALL};
     /** 몸 색, 등 쪽 무늬 색, 지느러미 색 (파스텔) */
     public static final int[][] COL = {
             {0xFFF6A6B8, 0xFFFFE3EA, 0xFFE7748F}, {0xFFFFE08A, 0xFFFFF4C9, 0xFFF2B33D}, {0xFFFBC6E0, 0xFFFFFFFF, 0xFFB9A7E8},
-            {0xFF9FE3CF, 0xFFE4FFF6, 0xFF4FBFA6}, {0xFFFFB38A, 0xFFFFE1C9, 0xFFF07A6A}, {0xFFFFF4DE, 0xFFF6A6B8, 0xFFB9A7E8},
-            {0xFFC9B79C, 0xFFEFE3CC, 0xFF9C8466}, {0xFFCDE8FF, 0xFFFFFFFF, 0xFFF6A6B8}, {0xFFB9A7E8, 0xFF9FE3CF, 0xFFFFE08A},
+            {0xFFFFF0A0, 0xFFF6A6B8, 0xFFFFC857}, {0xFF9FE3CF, 0xFFE4FFF6, 0xFF4FBFA6}, {0xFFFFB38A, 0xFFFFE1C9, 0xFFF07A6A},
+            {0xFF9CCBF0, 0xFFFFFFFF, 0xFF5A9AD6}, {0xFFFFF4DE, 0xFFF6A6B8, 0xFFB9A7E8}, {0xFFC9B79C, 0xFFEFE3CC, 0xFF9C8466},
+            {0xFFCDE8FF, 0xFFFFFFFF, 0xFFF6A6B8}, {0xFFF7A08C, 0xFFFFE3D6, 0xFFE0647A}, {0xFFB9A7E8, 0xFF9FE3CF, 0xFFFFE08A},
 
             {0xFF8CC7A1, 0xFFDDF3C9, 0xFF4E8F6A}, {0xFFD9A066, 0xFFF7DDB8, 0xFF9C6A3A}, {0xFF6FBF8E, 0xFFC9F0B4, 0xFF3F7D5C},
-            {0xFFB8E07A, 0xFFF1FFD6, 0xFF6E9E3A}, {0xFFF2A65A, 0xFFFFE0B8, 0xFFC0702E}, {0xFF9DB58C, 0xFFE3EFD6, 0xFF607A52},
-            {0xFFD6F5C2, 0xFFFFFFFF, 0xFF8CC7A1}, {0xFFB08B5E, 0xFFE8D2B0, 0xFF7A5A36}, {0xFF7FD6B0, 0xFFFFF4C9, 0xFFFFE08A},
+            {0xFFA9B86A, 0xFFE8F0C0, 0xFF6E7F3A}, {0xFFB8E07A, 0xFFF1FFD6, 0xFF6E9E3A}, {0xFFF2A65A, 0xFFFFE0B8, 0xFFC0702E},
+            {0xFFFFD2B8, 0xFFFFFFFF, 0xFFE8946A}, {0xFF9DB58C, 0xFFE3EFD6, 0xFF607A52}, {0xFFD6F5C2, 0xFFFFFFFF, 0xFF8CC7A1},
+            {0xFFB08B5E, 0xFFE8D2B0, 0xFF7A5A36}, {0xFFE8875A, 0xFFFFD9B0, 0xFFB8552E}, {0xFF7FD6B0, 0xFFFFF4C9, 0xFFFFE08A},
 
             {0xFF4B4F8C, 0xFF8E93D6, 0xFF7FF3FF}, {0xFFBFEFFF, 0xFFFFFFFF, 0xFF7FF3FF}, {0xFF3E3A78, 0xFF7FF3FF, 0xFFB9A7E8},
-            {0xFF2F2B52, 0xFF6C67A8, 0xFFF6A6B8}, {0xFF9A7FE0, 0xFFE0D4FF, 0xFF7FF3FF}, {0xFFDDE4FF, 0xFFFFFFFF, 0xFFB9A7E8},
-            {0xFF5A6AC8, 0xFFB0FFF2, 0xFFFFE08A}, {0xFFE07FD0, 0xFFFFD6F4, 0xFF7FF3FF}, {0xFFFFF0B0, 0xFFFFFFFF, 0xFFFFC857},
+            {0xFF35305E, 0xFF5E58A0, 0xFFFFE08A}, {0xFF2F2B52, 0xFF6C67A8, 0xFFF6A6B8}, {0xFF9A7FE0, 0xFFE0D4FF, 0xFF7FF3FF},
+            {0xFFE6DCFF, 0xFFFFFFFF, 0xFFFFE08A}, {0xFFDDE4FF, 0xFFFFFFFF, 0xFFB9A7E8}, {0xFF5A6AC8, 0xFFB0FFF2, 0xFFFFE08A},
+            {0xFFE07FD0, 0xFFFFD6F4, 0xFF7FF3FF}, {0xFF26306E, 0xFF7FF3FF, 0xFFE07FD0}, {0xFFFFF0B0, 0xFFFFFFFF, 0xFFFFC857},
 
             {0xFFE8F6FF, 0xFFFFFFFF, 0xFF9CCBF0}, {0xFFD6F0FF, 0xFFFFFFFF, 0xFFB9A7E8}, {0xFFF6A6B8, 0xFF9FE3CF, 0xFFB9A7E8},
-            {0xFFB9D4E8, 0xFFF0F8FF, 0xFF7FA6C8}, {0xFFFFFFFF, 0xFFCDE8FF, 0xFF9FE3CF}, {0xFFCDE8FF, 0xFFFFFFFF, 0xFF7FA6C8},
-            {0xFFB9A7E8, 0xFFFFE3EA, 0xFF9FE3CF}, {0xFFFFF4DE, 0xFFFFFFFF, 0xFFE8D2B0}, {0xFFFFE08A, 0xFFFFFFFF, 0xFFB9A7E8}};
+            {0xFFE0F4FF, 0xFFFFFFFF, 0xFF9CCBF0}, {0xFFB9D4E8, 0xFFF0F8FF, 0xFF7FA6C8}, {0xFFFFFFFF, 0xFFCDE8FF, 0xFF9FE3CF},
+            {0xFFFFE3EA, 0xFFFFFFFF, 0xFF9FE3CF}, {0xFFCDE8FF, 0xFFFFFFFF, 0xFF7FA6C8}, {0xFFB9A7E8, 0xFFFFE3EA, 0xFF9FE3CF},
+            {0xFFFFF4DE, 0xFFFFFFFF, 0xFFE8D2B0}, {0xFFDCE6F2, 0xFFFFFFFF, 0xFFB9A7E8}, {0xFFFFE08A, 0xFFFFFFFF, 0xFFB9A7E8}};
     /** 크기 배수(1 = 기본 몸길이) */
     public static final float[] SIZE = {
-            1f, .8f, .9f, 1f, 1.1f, 1.2f, 1.5f, 1f, 1.3f,
-            1.1f, .9f, 1.6f, 1.2f, 1.1f, 1.6f, 1.1f, 1f, 1.3f,
-            1.2f, 1.2f, 1.7f, 1f, 1.3f, 1.8f, 1f, 1.7f, 1.4f,
-            .9f, 1.2f, 1.4f, 1.8f, 1.3f, 1.1f, 1.8f, 1.3f, 1.5f};
+            1f, .8f, .9f, 1.0f, 1f, 1.1f, 1.0f, 1.2f, 1.5f, 1f, 1.5f, 1.3f,
+            1.1f, .9f, 1.6f, 1.0f, 1.2f, 1.1f, 1.1f, 1.6f, 1.1f, 1f, 1.6f, 1.3f,
+            1.2f, 1.2f, 1.7f, 1.2f, 1f, 1.3f, 1.2f, 1.8f, 1f, 1.7f, 1.4f, 1.4f,
+            .9f, 1.2f, 1.4f, 1.0f, 1.8f, 1.3f, 1.3f, 1.1f, 1.8f, 1.3f, 1.4f, 1.5f};
 
     /** 해류 손님(바다마다 하나, 도감 끝 4칸) */
     public static final String[] VISITOR = {"은하가오리", "황금잉어왕", "심연의 등불", "오로라 고래상어"};
@@ -83,21 +87,35 @@ public final class Reef {
     }
     /** 이 단계에서 들일 수 있는 바다 안 물고기 수 */
     public static int unlockedSpecies(int stage) {
-        int[] n = {3, 5, 7, 8, 9, 9};
+        int[] n = {3, 6, 8, 10, 12, 12};
         return n[Math.min(stage, 5)];
     }
     /** 이 단계에서 열린 꾸미기 칸 수 */
     public static int decorSlots(int stage) { return Math.min(DECORS, 1 + stage * 2); }
 
     // 물고기 값: 바다 안 j번째, 복사본 n번째
+    /** 바다 안 번호 → 값 단계(예전 9종은 0~8 그대로, 새 3종은 사이 단계) */
+    static final float[] TIER = {0, 1, 2, 2.5f, 3, 4, 4.5f, 5, 6, 7, 7.5f, 8};
     public static long fishCost(int sp, int copy) {
         int s = sp / PER_SEA, j = sp % PER_SEA;
-        return (long) Math.ceil(15 * Math.pow(2.9, j) * Math.pow(1.7, copy) * costMul(s));
+        return (long) Math.ceil(15 * Math.pow(2.9, TIER[j]) * Math.pow(1.7, copy) * costMul(s));
     }
     public static double fishRate(int sp) {
         int s = sp / PER_SEA, j = sp % PER_SEA;
-        return 0.15 * Math.pow(1.85, j) * seaMul(s);
+        return 0.15 * Math.pow(1.85, TIER[j]) * seaMul(s);
     }
+
+    /** v1 저장(바다마다 9종)의 바다 안 번호 → v2 번호 */
+    static final int[] OLD_POS = {0, 1, 2, 4, 5, 7, 8, 9, 11};
+    static int fromOld(int sp) { return sp < 0 ? sp : sp / 9 * PER_SEA + OLD_POS[sp % 9]; }
+
+    // ── 희귀 개체(같은 종 안에서) ──
+    /** 0 보통 1 반짝(진주빛 광택) 2 금박(금종이 테두리) */
+    public static final String[] GRADE_NAME = {"", "반짝", "금박"};
+    /** 들이거나 태어날 때 등급 확률 */
+    public static final double SHINY_CHANCE = 0.06, GOLD_CHANCE = 0.012;
+    /** 등급별 수입 배수 */
+    public static final double[] GRADE_MUL = {1, 2, 5};
 
     // ── 사료·새끼 ──
     /** 사료 이만큼 먹으면 새끼 한 마리 */
@@ -158,6 +176,7 @@ public final class Reef {
     public double rate() {
         double r = 0;
         for (int i = 0; i < SPECIES; i++) if (fish[i] > 0) r += fish[i] * fishRate(i);
+        for (int[] m : mx) { int g = gradeOf(m); if (g > 0) r += fishRate(m[0]) * (GRADE_MUL[g] - 1); }   // 반짝 2배·금박 5배
         return r * bonus();
     }
 
@@ -168,7 +187,20 @@ public final class Reef {
     public int youngCount() { return youngSp.size(); }
     public static int mateOf(int[] y) { return y.length > 1 ? y[1] : y[0]; }
     public static boolean rareOf(int[] y) { return y.length > 2 && y[2] == 1; }
-    public static boolean mixed(int[] y) { return mateOf(y) != y[0] || rareOf(y); }
+    /** 희귀 등급(0 보통 1 반짝 2 금박) */
+    public static int gradeOf(int[] y) { return y.length > 3 ? y[3] : 0; }
+    /** 순종·보통이 아닌 개체(섞인 색·물감 번짐·반짝·금박) */
+    public static boolean mixed(int[] y) { return mateOf(y) != y[0] || rareOf(y) || gradeOf(y) > 0; }
+    /** 희귀 등급 도감: [종 × 2 + 등급 - 1] */
+    public final boolean[] grs = new boolean[SPECIES * 2];
+    public boolean gradeSeen(int sp, int g) { return g > 0 && grs[sp * 2 + g - 1]; }
+    public int gradeSeenCount() { int n = 0; for (boolean b : grs) if (b) n++; return n; }
+    /** 마지막으로 들이거나 낳은 개체의 등급(알림용) */
+    public int lastGrade;
+    /** 등급 뽑기 */
+    public int rollGrade() { double x = rnd.nextDouble(); return x < GOLD_CHANCE ? 2 : x < GOLD_CHANCE + SHINY_CHANCE ? 1 : 0; }
+    /** 이 종의 희귀 등급별 어른 수 */
+    public int gradeCount(int sp, int g) { int n = 0; for (int[] m : mx) if (m[0] == sp && gradeOf(m) == g) n++; return n; }
     /** 도감 칸 번호 */
     public static int mixSlot(int sp, int mate) { return sp * MIX_SLOTS + mate % PER_SEA; }
     public int mixSeen() { int n = 0; for (boolean b : mxs) if (b) n++; return n; }
@@ -217,11 +249,14 @@ public final class Reef {
         fed = 0;
         int m = validMate(pick, mate) ? mate : validMate(pick, sp) ? sp : pick;
         int rare = rnd.nextDouble() < RARE_CHANCE ? 1 : 0;
-        youngSp.add(new int[]{pick, m, rare});
+        int grade = rollGrade();
+        lastGrade = grade;
+        youngSp.add(new int[]{pick, m, rare, grade});
         youngBorn.add(new long[]{now});
         seen[pick] = true;
         if (m != pick) markMix(pick, m);
         if (rare == 1) markMix(pick, pick);
+        if (grade > 0) grs[pick * 2 + grade - 1] = true;
         return pick;
     }
 
@@ -253,7 +288,7 @@ public final class Reef {
             int sp = y[0];
             out[k++] = sp;
             fish[sp] = Math.min(MAX_BRED, fish[sp] + 1);
-            if (mixed(y) && mixOf(sp) < fish[sp]) mx.add(new int[]{sp, mateOf(y), rareOf(y) ? 1 : 0});
+            if (mixed(y) && mixOf(sp) < fish[sp]) mx.add(new int[]{sp, mateOf(y), rareOf(y) ? 1 : 0, gradeOf(y)});
             youngSp.remove(i);
             youngBorn.remove(i);
         }
@@ -273,6 +308,8 @@ public final class Reef {
         glow -= c;
         fish[sp]++;
         seen[sp] = true;
+        lastGrade = rollGrade();
+        if (lastGrade > 0) { mx.add(new int[]{sp, sp, 0, lastGrade}); grs[sp * 2 + lastGrade - 1] = true; }
         return true;
     }
 
@@ -421,7 +458,7 @@ public final class Reef {
     // ── 저장 ──
     public String save() {
         StringBuilder b = new StringBuilder();
-        b.append("v=1;g=").append(glow).append(";gt=").append(glowTotal).append(";sea=").append(sea).append(";st=").append(stage)
+        b.append("v=2;g=").append(glow).append(";gt=").append(glowTotal).append(";sea=").append(sea).append(";st=").append(stage)
                 .append(";mv=").append(moved).append(";ls=").append(lastSeen).append(";nv=").append(nextVisit).append(";tp=").append(taps).append(";fd=").append(fed);
         b.append(";f=");
         for (int i = 0; i < SPECIES; i++) { if (i > 0) b.append(','); b.append(fish[i]); }
@@ -430,11 +467,11 @@ public final class Reef {
             int[] y = youngSp.get(i);
             if (i > 0) b.append(',');
             b.append(y[0]).append(':').append(youngBorn.get(i)[0]);
-            if (mixed(y)) b.append(':').append(mateOf(y)).append(':').append(rareOf(y) ? 1 : 0);
+            if (mixed(y)) b.append(':').append(mateOf(y)).append(':').append(rareOf(y) ? 1 : 0).append(':').append(gradeOf(y));
         }
         b.append(";mx=");
-        for (int i = 0; i < mx.size(); i++) { int[] m = mx.get(i); if (i > 0) b.append(','); b.append(m[0]).append(':').append(m[1]).append(':').append(m[2]); }
-        b.append(";mxs=").append(bits(mxs));
+        for (int i = 0; i < mx.size(); i++) { int[] m = mx.get(i); if (i > 0) b.append(','); b.append(m[0]).append(':').append(m[1]).append(':').append(m[2]).append(':').append(gradeOf(m)); }
+        b.append(";mxs=").append(bits(mxs)).append(";grs=").append(bits(grs));
         b.append(";sn=").append(bits(seen)).append(";fr=").append(bits(friend)).append(";dc=").append(bits(decor));
         return b.toString();
     }
@@ -442,6 +479,7 @@ public final class Reef {
     public static Reef load(String s) {
         Reef r = new Reef();
         if (s == null || s.isEmpty()) return r;
+        boolean old = !s.startsWith("v=2");   // v1: 바다마다 9종 번호 → 새 번호로 옮김
         try {
             for (String kv : s.split(";")) {
                 int e = kv.indexOf('=');
@@ -461,12 +499,13 @@ public final class Reef {
                         for (String y : v.split(",")) {
                             String[] q = y.split(":");
                             if (q.length < 2 || r.youngSp.size() >= MAX_YOUNG) continue;
-                            int sp = Integer.parseInt(q[0]);
+                            int sp = sp(old, Integer.parseInt(q[0]));
                             if (sp < 0 || sp >= SPECIES) continue;
-                            int mate = q.length >= 4 ? Integer.parseInt(q[2]) : sp;
+                            int mate = q.length >= 4 ? sp(old, Integer.parseInt(q[2])) : sp;
                             if (mate < 0 || mate >= SPECIES || mate / PER_SEA != sp / PER_SEA) mate = sp;
                             int rare = q.length >= 4 && "1".equals(q[3]) ? 1 : 0;
-                            r.youngSp.add(q.length >= 4 ? new int[]{sp, mate, rare} : new int[]{sp});
+                            int grade = q.length >= 5 ? Math.max(0, Math.min(2, Integer.parseInt(q[4]))) : 0;
+                            r.youngSp.add(q.length >= 4 ? new int[]{sp, mate, rare, grade} : new int[]{sp});
                             r.youngBorn.add(new long[]{Long.parseLong(q[1])});
                         }
                         break;
@@ -475,19 +514,34 @@ public final class Reef {
                         for (String m : v.split(",")) {
                             String[] q = m.split(":");
                             if (q.length < 3) continue;
-                            int sp = Integer.parseInt(q[0]), mate = Integer.parseInt(q[1]);
+                            int sp = sp(old, Integer.parseInt(q[0])), mate = sp(old, Integer.parseInt(q[1]));
                             if (sp < 0 || sp >= SPECIES || mate < 0 || mate >= SPECIES || mate / PER_SEA != sp / PER_SEA) continue;
-                            r.mx.add(new int[]{sp, mate, "1".equals(q[2]) ? 1 : 0});
+                            int grade = q.length >= 4 ? Math.max(0, Math.min(2, Integer.parseInt(q[3]))) : 0;
+                            r.mx.add(new int[]{sp, mate, "1".equals(q[2]) ? 1 : 0, grade});
                         }
                         break;
                     }
-                    case "mxs": unbits(v, r.mxs); break;
-                    case "f": {
-                        String[] p = v.split(",");
-                        for (int i = 0; i < Math.min(p.length, SPECIES); i++) r.fish[i] = Math.max(0, Math.min(MAX_BRED, Integer.parseInt(p[i])));
+                    case "mxs": {
+                        if (!old) { unbits(v, r.mxs); break; }
+                        for (int i = 0; i < v.length() && i < 36 * 9; i++) {
+                            if (v.charAt(i) != '1') continue;
+                            int osp = i / 9, omate = osp / 9 * 9 + i % 9;
+                            r.mxs[mixSlot(fromOld(osp), fromOld(omate))] = true;
+                        }
                         break;
                     }
-                    case "sn": unbits(v, r.seen); break;
+                    case "grs": unbits(v, r.grs); break;
+                    case "f": {
+                        String[] p = v.split(",");
+                        int n = old ? 36 : SPECIES;
+                        for (int i = 0; i < Math.min(p.length, n); i++) r.fish[sp(old, i)] = Math.max(0, Math.min(MAX_BRED, Integer.parseInt(p[i])));
+                        break;
+                    }
+                    case "sn": {
+                        if (!old) { unbits(v, r.seen); break; }
+                        for (int i = 0; i < Math.min(v.length(), 36); i++) if (v.charAt(i) == '1') r.seen[fromOld(i)] = true;
+                        break;
+                    }
                     case "fr": unbits(v, r.friend); break;
                     case "dc": unbits(v, r.decor); break;
                     default: break;
@@ -496,10 +550,12 @@ public final class Reef {
         } catch (RuntimeException ignored) {
             // 망가진 저장은 읽은 데까지만 쓴다
         }
-        // 섞인 어른은 그 종 어른 수를 넘지 않게
+        // 섞인·희귀 어른은 그 종 어른 수를 넘지 않게
         for (int i = r.mx.size() - 1; i >= 0; i--) { int sp = r.mx.get(i)[0]; if (r.mixOf(sp) > r.fish[sp]) r.mx.remove(i); }
         return r;
     }
+
+    private static int sp(boolean old, int i) { return old ? (i >= 0 && i < 36 ? fromOld(i) : -1) : i; }
 
     private static String bits(boolean[] a) {
         StringBuilder b = new StringBuilder();

@@ -126,7 +126,7 @@ public class ReefRenderTest {
     /** 톡 → 사료가 떨어지고 물고기들이 모여 먹음. 움직이는 시안용 프레임을 build/render/feed/ 에 저장 */
     @Test
     public void feedingDrawsFishAndBreeds() throws Exception {
-        ReefScene s = scene(0, 4, 2, 11f);
+        ReefScene s = scene(0, 3, 2, 11f);   // 10종 × 2 = 20마리(상한 24 아래라 새끼가 태어날 수 있게)
         s.clock = 10_000_000L;
         s.r.fed = Reef.BREED_FEED - 4;   // 시안에서 새끼가 태어나게
         File dir = new File("build/render/feed");
@@ -232,6 +232,20 @@ public class ReefRenderTest {
             }
         }
         save(b, "build/render/genes.png");
+
+        // 희귀 등급 시안: 바다마다 새 3종 + 보통·반짝·금박
+        int gw = 200, gh = 120;
+        Bitmap gb = Bitmap.createBitmap(9 * gw, 4 * gh, Bitmap.Config.ARGB_8888);
+        Canvas gc = new Canvas(gb);
+        gc.drawColor(0xFF2A6A8E);
+        int[] news = {3, 6, 10};
+        for (int sea = 0; sea < Reef.SEAS; sea++) for (int q = 0; q < 3; q++) for (int g = 0; g < 3; g++) {
+            int sp = sea * Reef.PER_SEA + news[q];
+            float x = (q * 3 + g) * gw + gw / 2f, y = sea * gh + gh * 0.42f;
+            FishArt.draw(gc, p, Reef.SHAPE[sp], FishArt.mixCol(sp, sp, false, g), x, y, Reef.SHAPE[sp] == Reef.JELLY ? 70 : 96, 1, 2.0f + g, 0);
+            gc.drawText((g > 0 ? Reef.GRADE_NAME[g] + " " : "") + Reef.NAME[sp], x, sea * gh + gh - 12, tp);
+        }
+        save(gb, "build/render/grades.png");
 
         ReefScene s = scene(0, 4, 2, 11f);
         s.r.mx.add(new int[]{sp0, 3, 0});

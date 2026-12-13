@@ -177,9 +177,16 @@ public class SeaActivity extends Activity {
                 mid.addView(info);
                 row.addView(mid, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
                 if (open) {
-                    Button bb = smallButton("", PINK, v -> { if (r.buy(sp)) { Store.save(this); for (Runnable x : live) x.run(); } });
+                    Button bb = smallButton("", PINK, v -> {
+                        if (!r.buy(sp)) return;
+                        Store.save(this);
+                        if (r.lastGrade > 0) toast(Reef.GRADE_NAME[r.lastGrade] + " " + Reef.NAME[sp] + "이 왔어요! 수입 " + (int) Reef.GRADE_MUL[r.lastGrade] + "배");
+                        for (Runnable x : live) x.run();
+                    });
                     live.add(() -> {
-                        info.setText(r.fish[sp] + "/" + Reef.MAX_COPY + "마리 · 한 마리 초당 " + Reef.fmt(Reef.fishRate(sp) * r.bonus()));
+                        int sh = r.gradeCount(sp, 1), gd = r.gradeCount(sp, 2);
+                        info.setText(r.fish[sp] + "/" + Reef.MAX_COPY + "마리 · 한 마리 초당 " + Reef.fmt(Reef.fishRate(sp) * r.bonus())
+                                + (sh > 0 ? " · 반짝 " + sh : "") + (gd > 0 ? " · 금박 " + gd : ""));
                         boolean max = r.fish[sp] >= Reef.MAX_COPY;
                         bb.setText(max ? "가득" : "물빛 " + Reef.fmt(r.priceOf(sp)));
                         bb.setEnabled(!max && r.glow >= r.priceOf(sp));
@@ -228,7 +235,8 @@ public class SeaActivity extends Activity {
 
         if (tab == 3) {
             // 도감
-            root.addView(sec("도감 " + r.seenCount() + "/" + (Reef.SPECIES + Reef.SEAS)));
+            root.addView(sec("도감 " + r.seenCount() + "/" + (Reef.SPECIES + Reef.SEAS) + "  ·  희귀 " + r.gradeSeenCount() + "/" + Reef.SPECIES * 2));
+            root.addView(text("같은 물고기라도 가끔 희귀한 개체가 와요. 반짝(진주빛 광택, 수입 2배)·금박(금종이 테두리, 수입 5배)은 들이거나 새끼가 태어날 때 나와요.", 12, SUB, false));
             gap(6);
             GridLayout grid = new GridLayout(this);
             grid.setColumnCount(4);
@@ -245,7 +253,12 @@ public class SeaActivity extends Activity {
                 TextView nm = text(known ? (vis ? Reef.VISITOR[vi] : Reef.NAME[i]) : (vis ? "해류 손님" : "???"), 10, known ? INK : SUB, false);
                 nm.setGravity(Gravity.CENTER);
                 cl.addView(nm);
-                grid.addView(cl, new GridLayout.LayoutParams(new android.view.ViewGroup.LayoutParams(cell, (int) (66 * d))));
+                if (!vis && (r.gradeSeen(i, 1) || r.gradeSeen(i, 2))) {
+                    TextView gt = text((r.gradeSeen(i, 1) ? "반짝" : "") + (r.gradeSeen(i, 1) && r.gradeSeen(i, 2) ? " · " : "") + (r.gradeSeen(i, 2) ? "금박" : ""), 9, BUTTER, true);
+                    gt.setGravity(Gravity.CENTER);
+                    cl.addView(gt);
+                }
+                grid.addView(cl, new GridLayout.LayoutParams(new android.view.ViewGroup.LayoutParams(cell, (int) (78 * d))));
             }
             root.addView(grid);
             gap(14);

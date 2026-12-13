@@ -82,6 +82,7 @@ final class ReefScene {
         /** 색 유전자: 짝 종(순종이면 자기 종)·물감 번짐 */
         int mate = -1;
         boolean rare, geneOk;
+        int grade;
         /** 사료: 노리는 알, 다시 고를 때까지, 냠 움찔 */
         Pellet food;
         float foodScan, chomp;
@@ -105,7 +106,7 @@ final class ReefScene {
         int[] col;
         float x, y, vx, ground, size, rot, t, rest, open, pop;
         Fish mom;
-        int mate;
+        int mate, grade;
         boolean rare;
         /** 새로 채운 도감 칸 수와 선물 물빛(깰 때 알림) */
         int newMix;
@@ -216,7 +217,7 @@ final class ReefScene {
                 Fish f = spawn(sp, false);
                 f.young = true;
                 f.born = born;
-                setGene(f, Reef.mateOf(y), Reef.rareOf(y));
+                setGene(f, Reef.mateOf(y), Reef.rareOf(y), Reef.gradeOf(y));
                 f.mom = adultOf(sp, null);
                 if (f.mom != null) { f.x = f.mom.x - f.mom.face * f.mom.L * 0.6f; f.y = f.mom.y + f.mom.L * 0.25f; }
                 fish.add(f);
@@ -228,11 +229,12 @@ final class ReefScene {
     }
 
     /** 물고기에 유전자(짝·번짐)를 입힌다 */
-    private static void setGene(Fish f, int mate, boolean rare) {
-        if (f.mate == mate && f.rare == rare) return;
+    private static void setGene(Fish f, int mate, boolean rare, int grade) {
+        if (f.mate == mate && f.rare == rare && f.grade == grade) return;
         f.mate = mate;
         f.rare = rare;
-        f.col = FishArt.mixCol(f.sp, mate, rare);
+        f.grade = grade;
+        f.col = FishArt.mixCol(f.sp, mate, rare, grade);
     }
 
     /** 어른 물고기 색을 Reef.mx(섞인 어른 목록)와 맞춘다. 이미 맞는 물고기는 그대로 두고(색이 바뀌어 보이지 않게) 남는 것만 다시 입힌다 */
@@ -243,20 +245,20 @@ final class ReefScene {
         for (Fish f : fish) f.geneOk = f.young;
         // 1) 이미 맞는 섞인 어른
         for (Fish f : fish) {
-            if (f.young || f.mate < 0 || (f.mate == f.sp && !f.rare)) continue;
+            if (f.young || f.mate < 0 || (f.mate == f.sp && !f.rare && f.grade == 0)) continue;
             for (int i = 0; i < n; i++) {
                 int[] m = r.mx.get(i);
-                if (!claimed[i] && m[0] == f.sp && m[1] == f.mate && (m[2] == 1) == f.rare) { claimed[i] = true; f.geneOk = true; break; }
+                if (!claimed[i] && m[0] == f.sp && m[1] == f.mate && (m[2] == 1) == f.rare && Reef.gradeOf(m) == f.grade) { claimed[i] = true; f.geneOk = true; break; }
             }
         }
         // 2) 남은 섞인 기록을 아직 안 맞춘 같은 종 어른에게(순종 우선 아닌 것부터)
         for (int i = 0; i < n; i++) {
             if (claimed[i]) continue;
             int[] m = r.mx.get(i);
-            for (Fish f : fish) if (!f.geneOk && f.sp == m[0]) { setGene(f, m[1], m[2] == 1); f.geneOk = true; claimed[i] = true; break; }
+            for (Fish f : fish) if (!f.geneOk && f.sp == m[0]) { setGene(f, m[1], m[2] == 1, Reef.gradeOf(m)); f.geneOk = true; claimed[i] = true; break; }
         }
         // 3) 나머지 어른은 순종
-        for (Fish f : fish) if (!f.geneOk) setGene(f, f.sp, false);
+        for (Fish f : fish) if (!f.geneOk) setGene(f, f.sp, false, 0);
     }
     private boolean[] claimed = new boolean[32];
 
@@ -337,7 +339,7 @@ final class ReefScene {
         stepPellets(s);
         stepEggs(s);
         for (int i = 0; i < fish.size(); i++) move(fish.get(i), s);   // 먹다가 새끼가 태어나면 목록이 늘어남
-        for (Fish f : fish) if (f.rare && rnd.nextFloat() < s * 1.2f) addFx(3, f.x + (rnd.nextFloat() - 0.5f) * f.L * fishScale(f), f.y + (rnd.nextFloat() - 0.5f) * f.L * 0.4f, null, 0xFFFFF4DE, 0.9f);   // 물감 번짐은 반짝
+        for (Fish f : fish) if ((f.rare || f.grade > 0) && rnd.nextFloat() < s * (f.grade == 2 ? 2.4f : 1.2f)) addFx(3, f.x + (rnd.nextFloat() - 0.5f) * f.L * fishScale(f), f.y + (rnd.nextFloat() - 0.5f) * f.L * 0.4f, null, f.grade == 2 ? 0xFFFFE08A : 0xFFFFF4DE, 0.9f);   // 물감 번짐·희귀는 반짝
         // 해류 손님
         if (visitor == null && !locked && r.visitorDue(clock)) {
             visitor = new Fish();
@@ -628,7 +630,8 @@ final class ReefScene {
         e.born = born;
         e.mate = Reef.mateOf(y);
         e.rare = Reef.rareOf(y);
-        e.col = FishArt.mixCol(sp, e.mate, e.rare);
+        e.grade = Reef.gradeOf(y);
+        e.col = FishArt.mixCol(sp, e.mate, e.rare, e.grade);
         e.mom = mom;
         e.size = 34 * d * Reef.SIZE[sp] * 0.3f + 9 * d;
         if (mom != null) { e.x = mom.x - mom.face * mom.L * 0.35f; e.y = mom.y + mom.L * 0.2f; }
@@ -673,7 +676,7 @@ final class ReefScene {
         Fish f = spawn(e.sp, false);
         f.young = true;
         f.born = e.born;
-        setGene(f, e.mate, e.rare);
+        setGene(f, e.mate, e.rare, e.grade);
         f.grow = r.growth(idx, clock);
         f.mom = adultOf(e.sp, e.mom);
         f.x = e.x;
@@ -686,8 +689,8 @@ final class ReefScene {
         for (int k = 0; k < 6; k++) addFx(7, e.x, e.y, null, e.col[k % e.col.length], 0.9f + rnd.nextFloat() * 0.4f);
         for (int k = 0; k < 3; k++) addFx(2, f.x + (rnd.nextFloat() - 0.5f) * f.L, f.y - f.L * 0.3f, null, 0xFFF6A6B8, 1.5f);
         bornEvents++;   // 소리(맑은 두 음 + '촥')·바로 저장
-        if (e.rare) for (int k = 0; k < 10; k++) addFx(3, f.x + (rnd.nextFloat() - 0.5f) * f.L * 2, f.y + (rnd.nextFloat() - 0.5f) * f.L, null, 0xFFFFF4DE, 1.2f + rnd.nextFloat());
-        String who = e.mate != e.sp ? Reef.NAME[e.sp] + "×" + Reef.NAME[e.mate] : Reef.NAME[e.sp];
+        if (e.rare || e.grade > 0) for (int k = 0; k < 10; k++) addFx(3, f.x + (rnd.nextFloat() - 0.5f) * f.L * 2, f.y + (rnd.nextFloat() - 0.5f) * f.L, null, 0xFFFFF4DE, 1.2f + rnd.nextFloat());
+        String who = (e.grade > 0 ? Reef.GRADE_NAME[e.grade] + " " : "") + (e.mate != e.sp ? Reef.NAME[e.sp] + "×" + Reef.NAME[e.mate] : Reef.NAME[e.sp]);
         if (e.newMix > 0) showToast((e.rare ? "물감 번짐 " : "새 색 ") + who + " 새끼! 도감 새 칸 · 물빛 +" + Reef.fmt(e.gift));
         else showToast((e.rare ? "물감 번짐 " : "") + who + " 새끼가 알에서 나왔어요!");
     }
@@ -1002,7 +1005,8 @@ final class ReefScene {
     int youngOnScreen() { int n = 0; for (Fish f : fish) if (f.young) n++; return n; }
     int eggsOnScreen() { return eggs.size(); }
     /** 화면의 섞인 어른 수(유전자 맞추기 확인용) */
-    int mixedAdultsOnScreen() { int n = 0; for (Fish f : fish) if (!f.young && (f.mate != f.sp || f.rare)) n++; return n; }
+    int mixedAdultsOnScreen() { int n = 0; for (Fish f : fish) if (!f.young && (f.mate != f.sp || f.rare || f.grade > 0)) n++; return n; }
+    int gradedOnScreen(int g) { int n = 0; for (Fish f : fish) if (f.grade == g) n++; return n; }
     /** 화면의 섞인 새끼 수 */
     int mixedYoungOnScreen() { int n = 0; for (Fish f : fish) if (f.young && (f.mate != f.sp || f.rare)) n++; return n; }
     float eggX() { return eggs.isEmpty() ? -1 : eggs.get(0).x; }

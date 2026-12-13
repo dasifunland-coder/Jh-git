@@ -25,7 +25,8 @@ final class FishArt {
     private static final int SOFT_SHADOW = 0x22061224, SHADOW = 0x40061224, CREAM = 0xFFFFF4DE, INK = 0xFF22233A;
     private static float sdx;
     /** 섞인 물고기: 무늬 모양(-1이면 유전자대로)과 물감 번짐 색(0이면 없음) */
-    private static int patOverride = -1, bleed;                             // 그림자 가로 방향: 좌우 반전돼도 늘 오른쪽 아래
+    private static int patOverride = -1, bleed, grade;
+    private static float sheen;                             // 그림자 가로 방향: 좌우 반전돼도 늘 오른쪽 아래
 
     // 모양별 기본 몸 높이(몸길이 비율)
     private static final float[] HEIGHT = {0.30f, 0.44f, 0.50f, 0.13f, 0, 0, 0.56f};
@@ -40,16 +41,24 @@ final class FishArt {
      * 색 유전자로 섞인 물고기 색: {몸(엄마), 무늬(짝), 지느러미(짝), 번짐 색(0이면 없음), 엄마 종 유전자}.
      * 몸 모양(꼬리·코·등지느러미)은 엄마 종 그대로이고 무늬 모양만 섞인 색에서 나온다. 순종이면 Reef.COL 그대로
      */
-    static int[] mixCol(int sp, int mate, boolean rare) {
+    static int[] mixCol(int sp, int mate, boolean rare) { return mixCol(sp, mate, rare, 0); }
+
+    /** 금박 종이 색 */
+    static final int GOLD = 0xFFE8C25A;
+
+    /** grade 0 보통 1 반짝(진주빛 광택이 흐름) 2 금박(지느러미가 금빛, 금종이 테두리). 색 배열 6번째 칸이 등급 */
+    static int[] mixCol(int sp, int mate, boolean rare, int grade) {
         int[] a = Reef.COL[sp], b = Reef.COL[mate];
-        if (mate == sp && !rare) return a;
+        if (mate == sp && !rare && grade == 0) return a;
         // 번짐 색: 섞였으면 짝의 몸 색, 순종이거나 몸 색과 비슷하면 파스텔 물감 가운데 몸 색과 가장 먼 것
         int bleed = 0;
         if (rare) {
             bleed = mate != sp && dist(b[0], a[0]) > 110 ? b[0] : BLEEDS[0];
             if (bleed != b[0] || mate == sp) for (int c : BLEEDS) if (dist(c, a[0]) > dist(bleed, a[0])) bleed = c;
         }
-        return new int[]{a[0], b[1], b[2], bleed, gene(Reef.SHAPE[sp], a)};
+        int fin = grade == 2 ? Poly.mix(b[2], GOLD, 0.6f) : b[2];
+        int pat = patternOf(gene(Reef.SHAPE[sp], new int[]{a[0], b[1], b[2]}));   // 무늬 모양은 금빛으로 안 바뀌게 금박 전 색으로
+        return new int[]{a[0], b[1], fin, bleed, gene(Reef.SHAPE[sp], a), grade, pat};
     }
 
     private static final int[] BLEEDS = {0xFFB9A7E8, 0xFF9FE3CF, 0xFF9CCBF0, 0xFFF6A6B8, 0xFFFFE08A, 0xFFFFB38A};
@@ -83,9 +92,17 @@ final class FishArt {
             }
         }
         int g = col.length >= 5 ? col[4] : gene(shape, col);
-        patOverride = col.length >= 5 ? patternOf(gene(shape, col)) : -1;
+        patOverride = col.length >= 7 ? col[6] : col.length >= 5 ? patternOf(gene(shape, col)) : -1;
         bleed = col.length >= 4 ? col[3] : 0;
+        grade = col.length >= 6 ? col[5] : 0;
+        sheen = ph;
         sdx = 0.03f * L * (dir < 0 ? -1 : 1);
+        if (grade > 0 && (shape == Reef.JELLY || shape == Reef.RAY)) {
+            for (int k2 = 3; k2 >= 1; k2--) {   // 해파리·가오리는 몸 둘레 은은한 빛
+                p.setColor(Poly.alpha(grade == 2 ? GOLD : 0xFFF2ECFF, 0.09f));
+                c.drawCircle(0, 0, L * (0.3f + 0.12f * k2), p);
+            }
+        }
         switch (shape) {
             case Reef.JELLY: jelly(c, p, col, L, ph); break;
             case Reef.RAY: ray(c, p, col, L, ph, g); break;
@@ -274,6 +291,26 @@ final class FishArt {
                 default: break;
             }
             c.restore();
+        }
+
+        // 4-2) 희귀: 반짝 = 진주빛 띠가 몸을 천천히 지나감, 금박 = 금빛 띠 + 금종이 테두리
+        if (grade > 0) {
+            c.save();
+            c.clipPath(BODY);
+            float span = X[N] - X[0], k = (float) ((sheen * 0.12f) % 1.6f) - 0.3f, bx = X[0] + span * k, bw = span * 0.22f;
+            int c1 = grade == 2 ? Poly.mix(GOLD, 0xFFFFFFFF, 0.35f) : 0xFFFFFFFF, c2 = grade == 2 ? GOLD : 0xFFE6DCFF;
+            if (grade == 1) {   // 진주빛: 몸 전체에 옅은 무지개 물감 세 줄
+                int[] pearl = {0x55FFD6F0, 0x55D6F0FF, 0x55E6FFD6};
+                for (int k2 = 0; k2 < 3; k2++) Poly.quad(c, p, X[0] + span * (0.1f + 0.3f * k2), -L, X[0] + span * (0.3f + 0.3f * k2), -L, X[0] + span * (0.2f + 0.3f * k2), L, X[0] + span * (0.0f + 0.3f * k2), L, pearl[k2]);
+            }
+            Poly.quad(c, p, bx - bw, -L, bx, -L, bx - bw * 0.6f, L, bx - bw * 1.6f, L, Poly.alpha(c2, 0.4f));
+            Poly.quad(c, p, bx - bw * 0.45f, -L, bx - bw * 0.1f, -L, bx - bw * 0.7f, L, bx - bw * 1.05f, L, Poly.alpha(c1, 0.7f));
+            c.restore();
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(Math.max(1.2f, L * (grade == 2 ? 0.028f : 0.018f)));
+            p.setColor(grade == 2 ? GOLD : 0xDDFFFFFF);
+            c.drawPath(BODY, p);
+            p.setStyle(Paint.Style.FILL);
         }
 
         // 5) 가슴지느러미: 반투명 종이 한 조각
