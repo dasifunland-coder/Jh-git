@@ -133,6 +133,8 @@ public class GameState {
 
     public static class Pop {
         public String text; public int color; public boolean big; public double born; public float x;
+        /** 글자 크기 배율 (큰 일격은 크게) */
+        public float scale = 1;
         /** 흩어져 싸울 때 그 자리 높이 */
         public float dy;
     }
@@ -144,6 +146,30 @@ public class GameState {
     static double HP_G = 1.19, ATK_G = 1.16, HP_B = 200, ATK_B = 10;
     public static double monHpAt(int st) { return HP_B * Math.pow(HP_G, st - 1); }
     public static double monAtkAt(int st) { return ATK_B * Math.pow(ATK_G, st - 1); }
+
+    // ---------- 성장의 맛 (v38): 보통 몹 곡선 ----------
+    // 예전엔 2분 만에 모든 몹이 한 방이 되었다가(20분 동안 신 모드) 80스테이지부터는 몹 하나에 10~17대(지루한 벽)였다.
+    // 이제 보통 몹 체력은 ① 스테이지별 보정(초반엔 버겁게, 후반엔 가볍게)과 ② 지역 톱니(새 지역 첫 스테이지는 세고,
+    // 지역 끝으로 갈수록 내 힘이 앞질러 쓸어 버리게)를 곱한다. 보스(관문)는 그대로라 환생·벽 균형은 손대지 않는다.
+    static double[] NORM_ST = {1, 3, 6, 20, 35, 45, 60, 70, 80, 90, 100};
+    static double[] NORM_K = {0.25, 2.5, 6, 10, 11, 7, 1.8, 0.8, 0.35, 0.24, 0.2};
+    /** 지역 안 자리마다 체력이 이만큼씩 줄어든다(첫 스테이지 ×SAW², 가운데 ×1, 끝 ×SAW⁻²) */
+    static double SAW = 1.3, ATK_SAW = 1.12;
+    static double normK(int st) {
+        if (st <= NORM_ST[0]) return NORM_K[0];
+        for (int i = 1; i < NORM_ST.length; i++) if (st <= NORM_ST[i]) {
+            double f = (st - NORM_ST[i - 1]) / (NORM_ST[i] - NORM_ST[i - 1]);
+            return Math.exp(Math.log(NORM_K[i - 1]) * (1 - f) + Math.log(NORM_K[i]) * f);
+        }
+        return NORM_K[NORM_K.length - 1];
+    }
+    /** 지역 안 자리(0~4): 0은 막 들어선 곳 */
+    static int zonePos(int st) { return (st - 1) % STAGES_PER_ZONE; }
+    static double saw(int st, double k) { return Math.pow(k, 2 - zonePos(st)); }
+    /** 보통 몹(잔몹·부하 포함) 체력. 보스는 monHpAt 그대로 */
+    public static double mobHpAt(int st) { return monHpAt(st) * normK(st) * saw(st, SAW); }
+    /** 보통 몹 공격력: 새 지역에 막 들어서면 조금 더 아프다 */
+    public static double mobAtkAt(int st) { return monAtkAt(st) * saw(st, ATK_SAW); }
     public static double goldAt(int st) { return 5 * Math.pow(1.16, st - 1); }
     public static double expAt(int st) { return 6 * Math.pow(1.13, st - 1); }
     public double expNeed() { return expNeedAt(level); }
@@ -315,7 +341,7 @@ public class GameState {
 
     /** 성장 탭에 보일 한 줄 */
     public String levelInfo() {
-        return "레벨이 오를 때마다 공격 +" + (int) LV_ATK + " · 체력 +" + (int) LV_HP + ", 모든 능력치 ×" + LV_G + "\n지금: 치명타 " + Math.round(critChance() * 100)
+        return "레벨이 오를 때마다 공격 +" + (int) LV_ATK + " · 체력 +" + (int) LV_HP + ", 모든 능력치 ×" + LV_G + "\n지금: 전투력 " + fmt(power()) + " · 치명타 " + Math.round(critChance() * 100)
                 + "% · 공격속도 +" + 3 * lvSpd() + "% · 치명 피해 " + Math.round(critMult() * 100) + "%" + (enhA > 0 ? " · 갑옷 강화로 1초마다 체력 " + String.format(java.util.Locale.US, "%.2f", 0.1 * enhA) + "% 회복" : "")
                 + (lvCrit() < 45 || lvSpd() < SPD_MAX ? "\n(치명타·공격속도는 레벨 " + 2 * Math.max(45, SPD_MAX) + "까지 올라요)" : "");
     }
@@ -323,13 +349,58 @@ public class GameState {
     public double atk() {
         double a = rawAtk();
         // 질주 중에는 적어도 3배, 그 스테이지 몹을 두 대에 잡을 만큼 세진다
-        return dashOn() ? a * Math.max(DASH_ATK, monHpAt(stage) * swarmScale() * 0.5 / a) : a;
+        return dashOn() ? a * Math.max(DASH_ATK, mobHpAt(stage) * swarmScale() * 0.5 / a) : a;
     }
 
     double rawAtk() {
-        return (10 + LV_ATK * (level - 1)) * levelMult() * (1 + gear(0)) * (1 + 0.5 * gear(2)) * BASE_POW
-                * soulMult() * permAtk() * jobAtk() * linAtk() * buffAtk() * (time < berserkUntil ? 1.8 : 1) * (time < buffAtkUntil ? 2 : 1);
+        return permAtkRaw() * buffAtk() * (time < berserkUntil ? 1.8 : 1) * (time < buffAtkUntil ? 2 : 1);
     }
+
+    /** 잠깐 붙는 버프를 뺀 공격력 (전투력·레벨업 비교에 쓴다) */
+    double permAtkRaw() {
+        return (10 + LV_ATK * (level - 1)) * levelMult() * (1 + gear(0)) * (1 + 0.5 * gear(2)) * BASE_POW
+                * soulMult() * permAtk() * jobAtk() * linAtk();
+    }
+
+    // ---------- 강해지는 체감 (v38) ----------
+    /** 전투력: 버프를 뺀 초당 피해(치명타 평균 포함)와 체력을 합친 한 숫자. 레벨·강화·장비·변신 무엇이 올라도 같이 오른다 */
+    public double power() {
+        double spd = atkSpeed() * buffSpd();
+        return permAtkRaw() * spd * (1 + critChance() * (critMult() - 1)) * 4 + maxHp() * 0.5;
+    }
+    /** 화면에 보이는 전투력과 마지막으로 오른 순간 (상태 막대 숫자가 이 값을 향해 굴러간다) */
+    public transient double powShown = -1, powSeen = -1, powFrom, powUpAt = -99, powGain;
+    private transient double powNext, powAcc, powPopAt = -99;
+
+    /** 0.5초마다 전투력을 재서 오르면 "전투력 ▲ +N"을 띄운다 (자잘한 오름은 모아서 한 번에) */
+    void powTick() {
+        if (time < powNext) return;
+        powNext = time + 0.5;
+        double p = power();
+        if (powSeen < 0 || p < powSeen * 0.999) { powSeen = p; powShown = p; return; }   // 처음·환생·초기화는 조용히 맞춘다
+        if (p <= powSeen * 1.0005) return;
+        powAcc += p - powSeen;
+        if (powUpAt < time - 1.2) powFrom = powShown < 0 ? powSeen : powShown;
+        powSeen = p; powUpAt = time;
+        if (time - powPopAt >= 1.5 && powAcc >= p * 0.01) {
+            powGain = powAcc;
+            pop("전투력 ▲ " + fmt(powAcc), 0xFF6CFF8E, WX + 30, false);
+            powAcc = 0; powPopAt = time;
+        }
+    }
+    /** 상태 막대에 보일 전투력 (오른 직후 0.8초 동안 이전 값에서 굴러 올라간다) */
+    public double powNow() {
+        if (powSeen < 0) return power();
+        double k = (time - powUpAt) / 0.8;
+        return k >= 1 ? powSeen : powFrom + (powSeen - powFrom) * Math.max(0, k);
+    }
+
+    /** 한 방 연속: 처음 맞은 그 대에 쓰러진 보통 몹 수. 한 스테이지에서 처음 HIT_STREAK마리를 넘기면 "압도!" */
+    public static final int ONE_SHOT_RUN = 8;
+    public transient int oneShots;
+    transient int overStage;
+    /** 마지막 한 방이 몹 체력의 몇 배였나(숫자 크기·날아가는 힘) */
+    transient double overK;
 
     public double maxHp() {
         return (120 + LV_HP * (level - 1)) * levelMult() * (1 + gear(1)) * (1 + 0.5 * gear(2)) * soulMult() * jobHp() * permHp() * linHp();
@@ -503,6 +574,8 @@ public class GameState {
     /** 쓰러져서 화면 밖으로 날아가는 몬스터. */
     public static class Corpse {
         public String key; public float x, y, vx, vy, size; public double born; public int side; public boolean golden;
+        /** 일격에 날아갈 때 더 빨리 돈다 */
+        public float spin = 1;
     }
 
     public static final float WX = 100, GROUND = 104;
@@ -558,7 +631,7 @@ public class GameState {
         m.boss = boss; m.zoneBoss = zoneBoss();
         m.key = boss ? monsterKey() : ZONE_MON[zone()][rnd.nextInt(ZONE_MON[zone()].length)];
         m.golden = !boss && rnd.nextDouble() < 0.04;   // 가끔 황금 몬스터: 튼튼하지만 골드를 잔뜩 준다
-        m.max = m.hp = monHpAt(stage) * (boss ? bossHpMult(stage) * wallEase() : swarmScale() * (m.golden ? 4 : 1) * huntPow());
+        m.max = m.hp = boss ? monHpAt(stage) * bossHpMult(stage) * wallEase() : mobHpAt(stage) * swarmScale() * (m.golden ? 4 : 1) * huntPow();
         m.lane = boss ? 0 : rnd.nextFloat() * 2 - 1;
         int l = 0, r = 0;
         for (Mon o : mons) { if (o.side < 0) l++; else r++; }
@@ -649,6 +722,7 @@ public class GameState {
         if (enhA > 0) hp = Math.min(maxHp(), hp + maxHp() * 0.001 * enhA * dt);
 
         checkTabs();
+        powTick();
         potionTick(dt);
         fbTick();
         frenzyTick();
@@ -714,7 +788,7 @@ public class GameState {
             }
             m.swings++;
             m.tAtk = m.rage ? 0.9 : 1.4;
-            double dmg = (m.swarm ? 0.45 : 1) * (m.fb ? maxHp() * 0.035 : monAtkAt(stage) * (m.boss ? 1 : huntPow())) * (m.boss ? 1.8 : 0.75) * (heavy ? 2.5 : 1) * (0.9 + 0.2 * rnd.nextDouble()) * jobTaken() * elixTaken() * linTaken()
+            double dmg = (m.swarm ? 0.45 : 1) * (m.fb ? maxHp() * 0.035 : m.boss ? monAtkAt(stage) : mobAtkAt(stage) * huntPow()) * (m.boss ? 1.8 : 0.75) * (heavy ? 2.5 : 1) * (0.9 + 0.2 * rnd.nextDouble()) * jobTaken() * elixTaken() * linTaken()
                     * (time < guardUntil ? 0.4 : 1) * (dashOn() ? DASH_TAKEN : 1);
             if (heavy) { shakeAt = time; flashAt = time; fx("fx_slam", WX, GROUND - 14, 80, 0.4, false, false); sfx |= SFX_SLAM; }
             hp -= dmg;
@@ -784,7 +858,9 @@ public class GameState {
 
     private void hit(Mon m, double dmg, boolean crit, String label, double push) {
         if (m.hp <= 0) return;
+        boolean fresh = m.hp >= m.max;
         m.hp -= dmg;
+        overK = fresh && m.hp <= 0 ? dmg / m.max : 0;
         m.hitAt = time + 0.05;
         m.x += m.side * push * (m.boss ? 0.25 : m.golden ? 0.6 : 1);
         combo++; comboAt = time;
@@ -804,10 +880,23 @@ public class GameState {
         if (crit || label != null) shakeAt = time;
         // 함께 베인 몬스터까지 숫자를 띄우면 화면이 가려지므로 겨냥한 몬스터와 큰 타격만 보여준다
         // 몰이 잔몹은 숫자를 거의 띄우지 않는다 (콤보 수와 구슬이 주인공)
-        if (m.swarm ? crit && rnd.nextInt(4) == 0 : push > 4 || crit || label != null) pop((label != null ? label + " " : "") + fmt(dmg) + (crit ? "!" : ""),
-                label != null ? 0xFFFFA23F : crit ? 0xFFFFC21F : 0xFFFFFFFF, (float) m.x, crit || label != null);
+        if (m.swarm ? crit && rnd.nextInt(4) == 0 : push > 4 || crit || label != null) {
+            pop((label != null ? label + " " : "") + fmt(dmg) + (crit ? "!" : ""),
+                    label != null ? 0xFFFFA23F : crit ? 0xFFFFC21F : 0xFFFFFFFF, (float) m.x, crit || label != null);
+            // 몹 체력을 크게 넘긴 한 방일수록 숫자가 커진다 (내가 세졌다는 게 숫자 크기로 보이게)
+            if (overK > 1.5 && !crit && label == null) pops.get(pops.size() - 1).scale = (float) Math.min(1.5, 1 + 0.15 * Math.log(overK) / Math.log(2));
+        }
+        if (!m.boss && !m.swarm && !m.fb) {
+            if (overK > 0) oneShots++; else if (m.hp > 0 && push > 4) oneShots = 0;
+        }
         if (m.hp <= 0) onKill(m);
+        overK = 0;
     }
+
+    /** 레벨이 오를수록 전사가 조금씩 커진다 (25레벨마다 3%, 최대 18%) */
+    public float heroGrow() { return 1 + 0.03f * Math.min(6, level / 25); }
+    /** 몸에 두르는 기운 단계: 0 없음, 1 레벨 30 푸른 기운, 2 레벨 60 금빛, 3 레벨 100 붉은 금빛 불꽃 */
+    public int auraTier() { return level >= 100 ? 3 : level >= 60 ? 2 : level >= 30 ? 1 : 0; }
 
     private void bossPhase(Mon m) {
         if (!m.rage && m.hp < m.max * 0.3) {
@@ -822,7 +911,7 @@ public class GameState {
             for (int i = 0; i < 3; i++) {
                 Mon a = new Mon();
                 a.key = ZONE_MON[zone()][rnd.nextInt(ZONE_MON[zone()].length)];
-                a.max = a.hp = monHpAt(stage) * swarmScale();
+                a.max = a.hp = mobHpAt(stage) * swarmScale();
                 a.side = i == 1 ? m.side : -m.side;
                 a.entry = 2; a.minion = true;
                 a.x = WX + a.side * (44 + rnd.nextInt(40));
@@ -942,7 +1031,7 @@ public class GameState {
         if (dashOn()) return true;
         double base = atk() / (time < berserkUntil ? 1.8 : 1);
         // 처음 오르는 길은 차근차근 잡게 하고, 환생·후퇴로 이미 가 본 스테이지만 빨리 지나간다
-        return stage < bestStage && stage % STAGES_PER_ZONE != 0 && base * 2 >= monHpAt(stage) * swarmScale();
+        return stage < bestStage && stage % STAGES_PER_ZONE != 0 && base * 2 >= mobHpAt(stage) * swarmScale();
     }
 
     private void onKill(Mon m) {
@@ -953,6 +1042,18 @@ public class GameState {
         c.key = m.key; c.x = (float) m.x; c.y = monDy(m); c.side = m.side; c.golden = m.golden; c.born = time;
         c.size = m.fb ? 100 : m.boss ? 78 : m.golden ? 48 : m.swarm ? 34 : 40;
         c.vx = m.side * (120 + rnd.nextInt(90)); c.vy = -(150 + rnd.nextInt(90));
+        if (overK > 2 && !m.boss) {
+            // 몹 체력을 몇 배로 넘긴 일격: 더 멀리, 더 높이, 더 빨리 돌며 날아간다
+            float f = (float) Math.min(2.2, 1 + 0.35 * Math.log(overK) / Math.log(2));
+            c.vx *= f; c.vy *= f; c.spin = f;
+        }
+        if (!m.boss && !m.swarm && !m.fb && oneShots >= ONE_SHOT_RUN && overStage != stage && !dashOn()) {
+            overStage = stage;
+            // 처음엔 몇 대씩 때려야 했던 지역 몹을 이제 한 방에 쓸어 버린다
+            pop("압도! 한 방에 쓸어 버린다", 0xFFFFE14D, WX, true);
+            fx("fx_levelup", WX, GROUND - 34, 70, 0.7, true, false);
+            flashAt = time;
+        }
         corpses.add(c);
         if (corpses.size() > 16) corpses.remove(0);
         if (!m.swarm || rnd.nextInt(3) == 0) fx(m.boss ? "fx_boom" : "fx_poof", (float) m.x, GROUND - (m.boss ? 30 : 20), m.boss ? 96 : m.swarm ? 28 : 40, m.boss ? 0.6 : 0.35, false, false);
@@ -1007,6 +1108,7 @@ public class GameState {
                 log("지역 돌파! " + ZONE[zone()] + " (스테이지 " + stage + ")");
                 if (rnd.nextDouble() < 0.25) { blessScrolls = Math.min(SCROLL_MAX, blessScrolls + 1); log("축복받은 강화 주문서를 얻었다"); }
                 pop("지역 돌파! " + ZONE[zone()], 0xFFFFE14D, WX, true);
+                if (stage > bestStage - 1 && !dashOn()) pop("새 지역 몬스터는 더 질기다! 힘을 길러 쓸어 버리자", 0xFFFFB38A, WX, false);
                 fx("fx_levelup", WX, GROUND - 34, 90, 0.9, true, false);
                 fx("fx_coins", WX, GROUND - 40, 60, 0.9, true, false);
             }
@@ -1032,6 +1134,7 @@ public class GameState {
         exp += e * linExp();
         boolean up = false;
         int before = level;
+        double a0 = ready && exp >= expNeed() ? permAtkRaw() : 0;
         while (exp >= expNeed()) { exp -= expNeed(); level++; up = true; }
         for (int i = 0; i < SKILL.length; i++) {
             if (ready && before < SKILL_LV[i] && level >= SKILL_LV[i]) pop("새 기술: " + SKILL[i] + "!", 0xFFFFA23F, WX, true);
@@ -1039,7 +1142,8 @@ public class GameState {
         if (up) {
             events |= EV_LEVEL;
             sfx |= SFX_LEVEL;
-            if (ready) { hp = maxHp(); fx("fx_levelup", WX, GROUND - 34, 66, 0.9, true, false); pop("LEVEL UP!", 0xFF7CE0FF, WX, true); say(Lines.LEVEL_UP); }
+            if (ready) { hp = maxHp(); fx("fx_levelup", WX, GROUND - 34, 66, 0.9, true, false); pop("LEVEL UP!", 0xFF7CE0FF, WX, true); say(Lines.LEVEL_UP);
+                if (a0 > 0) pop("공격 " + fmt(a0) + " → " + fmt(permAtkRaw()), 0xFFB8F0FF, WX, false); }
             if (level / 10 > before / 10) log("레벨 " + level / 10 * 10 + " 달성!");
         }
     }
@@ -1154,10 +1258,10 @@ public class GameState {
             double avg = atk() * (1 + critChance() * (critMult() - 1));
             // 베기에 함께 맞는 몬스터와 내려찍기를 더한 초당 피해
             double dps = avg / atkInterval() * 1.7;
-            double hpM = monHpAt(stage) * swarmScale(stage) * huntPow();
+            double hpM = mobHpAt(stage) * swarmScale(stage) * huntPow();
             int need = killsNeed(stage);
             double perKill = hpM / dps + 0.25;
-            double incoming = monAtkAt(stage) * huntPow() * 0.75 * 2 / 1.4 / (potions > 0 ? 1.6 : 1);
+            double incoming = mobAtkAt(stage) * huntPow() * 0.75 * 2 / 1.4 / (potions > 0 ? 1.6 : 1);
             double bossT = monHpAt(stage) * bossHpMult(stage) * wallEase() / dps;
             boolean canPush = hpM / avg <= 6 && incoming * 12 < maxHp() && stage - startStage < 40 && holdAtk <= 0 && bossT < bossSec(stage) * 0.8;
             double stageTime = need * perKill + bossT + 2;
@@ -2497,7 +2601,7 @@ public class GameState {
             Mon m = mons.get(mons.size() - 1);
             m.swarm = true;
             m.golden = false;
-            m.max = m.hp = monHpAt(stage) * swarmScale() * huntPow() * SWARM_HP;
+            m.max = m.hp = mobHpAt(stage) * swarmScale() * huntPow() * SWARM_HP;
             if (!fieldLive) { m.entry = rnd.nextInt(4) == 0 ? 2 : 0; if (m.entry == 0) m.x = WX + m.side * (110 + rnd.nextInt(40)); }
             m.tAtk = 0.6 + rnd.nextDouble() * 0.8;
         }

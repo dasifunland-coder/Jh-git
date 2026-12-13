@@ -249,6 +249,35 @@ public class RenderTest {
         save(pl, "pill.png");
     }
 
+    /** 성장의 맛(v38): 레벨별 기운·몸집, 일격 숫자, 전투력 막대 */
+    @Test
+    public void power() throws Exception {
+        Context ctx = RuntimeEnvironment.getApplication();
+        Bitmap bmp = Bitmap.createBitmap(CW * 4, CH + 300, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        c.drawColor(0xFF5A7A9A);
+        int[][] cases = {{1, 1}, {6, 32}, {12, 64}, {3, 110}};   // {스테이지, 레벨}
+        for (int i = 0; i < cases.length; i++) {
+            GameState s = new GameState();
+            s.rnd = new Random(11);
+            s.stage = cases[i][0]; s.level = s.topLevel = cases[i][1]; s.bestStage = s.stage; s.kills = 2;
+            if (s.level >= 20) s.job = 1;
+            if (i == 3) { s.wRar = 3; s.enhW = 9; }
+            for (double t = 0; t < 6.3; t += 0.05) s.update(0.05);
+            if (i == 2) s.powUpAt = s.time - 0.25;
+            cell(c, ctx, s, i, 0);
+            c.save(); c.translate(i * CW, CH - 40);
+            BattleView pv = new BattleView(ctx);
+            pv.state = s; pv.pill = true;
+            int pw = Math.round(BattleView.PILL_W * 1.6f), ph = Math.round(BattleView.PILL_H * 1.6f);
+            pv.measure(View.MeasureSpec.makeMeasureSpec(pw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(ph, View.MeasureSpec.EXACTLY));
+            pv.layout(0, 0, pw, ph);
+            c.translate((CW - pw) / 2f, 120); pv.draw(c);
+            c.restore();
+        }
+        save(bmp, "power.png");
+    }
+
     /** 바탕화면 전장일 때 위쪽에 뜨는 상태 막대 */
     private void pill(Canvas c, Context ctx, GameState s, int fw) {
         BattleView pv = new BattleView(ctx);
