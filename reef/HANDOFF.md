@@ -28,6 +28,8 @@
 - 2026-12-13 versionCode 7: 앱 이름 **'수족관 벽지'**(수족관을 앞에). 두 번째 벽지 **'벽지 벗기기'**(bricks/) 붙임: build.gradle이 `../bricks/src`를 함께 컴파일(원본 안 건드림), 다리는 `reef/src/com/jh/bricks/BricksBridge.java`(BrickWall 엔진 일을 옮김), 등록 `BricksPaper`, 화면 `BricksActivity`(bricks MainActivity 상속 + '종이 벽지' 단추, '배경화면으로 지정하기'를 ReefWall로 돌림). 썸네일은 bricks/res의 brick_thumb.png 복사본. **bricks의 BrickScene·Store·BrickAudio·Photo API가 바뀌면 BricksBridge도 맞춰야 reef 빌드가 됨**
 - 테스트 `PapersTest`(목록·선택·해금·입구 길·고르기 화면 그림 build/render/shelf.png)
 
+- 다른 게임을 붙이는 규칙: `reef/WALLPAPER_SPEC.md`(다른 프로젝트에 붙여 넣을 안내 문구 포함)
+
 ## 사용자 규칙
 
 - 한국어로, 결론 먼저 짧게, 선택지가 있으면 추천안 하나 먼저

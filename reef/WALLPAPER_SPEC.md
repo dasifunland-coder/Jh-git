@@ -1,0 +1,51 @@
+# 종이 벽지 연결 규칙 (2026-12-13)
+
+모음 앱 **"수족관 벽지"**(`reef/`, 패키지 `com.jh.reef`)에 다른 게임을 "종이 벽지"로 붙이기 위한 약속.
+각 게임은 자기 폴더에서 **혼자 깔리는 앱으로 계속 개발**하고, 모음 앱은 원본을 건드리지 않고 그 소스를 함께 컴파일해 붙인다.
+실제 예: `bricks/`(벽지 벗기기) → `reef/src/com/jh/bricks/BricksBridge.java`.
+
+## 1. 폴더와 패키지
+
+- 저장소 `dasifunland-coder/jh-git`, 브랜치 `ccr-077fec4d-ffuwm2`, 게임마다 폴더 하나: `<게임>/`, 패키지 `com.jh.<게임>`
+- 혼자 깔리는 앱 구성은 지금처럼: `<게임>Wall`(라이브 배경화면 서비스), `MainActivity`(게임 화면), 장면·규칙·저장·소리 클래스
+- `reef/` 틀(build.gradle, debug.keystore, 엔진, 테스트 구조)을 복사해 시작해도 된다. 단 `com.jh.reef` 클래스를 import하지 않는다(혼자 빌드가 깨짐)
+
+## 2. 반드시 지킬 것 (붙일 수 있게)
+
+1. **자바 코드에서 `R`을 쓰지 않는다.** 그림·소리는 코드로 만든다. 모음 앱에선 `R`이 `com.jh.reef.R`이라 컴파일이 깨진다. 썸네일·아이콘 같은 리소스 파일은 있어도 되지만 코드에서 부르지 않는다
+2. **장면 클래스**(예: `BrickScene`)가 배경화면 한 장면을 혼자 다 한다. 엔진(`<게임>Wall`)은 얇게: 프레임·보임/안 보임·터치만. 장면에 있어야 할 것:
+   - `size(w, h)`, `xOff`(0~1 페이지 넘김), `step(dt)`, `draw(Canvas)`, `lively()`(쉬어도 되면 false → 5fps)
+   - `tap(x, y)` → `TAP_NONE=0 / TAP_ACT=1 / TAP_MENU=2`(메뉴 = 게임 화면 열기)
+   - `locked`(잠금화면 위면 톡·소리 안 함), `probe`(확인 모드 문구), `showRecap(String)`(밀린 시간 요약)
+3. **엔진이 하는 일은 정적 메서드로** 부를 수 있게 둔다: `Store.catchUp(c)`, `Store.save(c)`, `Store.<게임>(c)`, 소리 `XxxAudio.get(c).tap(...)` 등. 모음 앱의 다리(Bridge)가 이것들을 그대로 부른다
+4. **저장은 게임 이름으로**: SharedPreferences 파일 이름 = 게임 id(예: `"bricks"`, 절대 `"reef"` 금지), 캐시·filesDir 파일 이름 앞에도 게임 id
+5. **미리보기 엔진**(배경화면 고르기 화면)은 진행을 복사해서 돌린다(`isPreview()` → `Load(save())`). 재화가 두 번 쌓이지 않게
+6. **게임 화면**은 `public class MainActivity extends Activity`(final 금지), `onCreate`에서 `setContentView` 한 번. 배경화면 설정 단추 글자는 **"배경화면으로 지정하기"**로 통일(모음 앱이 이 단추를 자기 배경화면으로 돌려 준다)
+7. **썸네일**: `res/drawable-nodpi/<게임>_thumb.png`(세로, 렌더 테스트가 만듦). 모음 앱이 복사해 고르기 화면에 쓴다
+8. **권한 없음**(접근성·저장소 권한 쓰지 않기, 사진은 시스템 선택기), **광고·결제 코드 넣지 않기**(아래 4번)
+
+## 3. 공용 종이 그림·소리
+
+- 스타일: 코드로 그리는 **종이(키리가미)** — 오린 종이 층 + 층마다 번지는 그림자, 종이결, 접힘선(위 밝음/아래 어두움), 마스킹테이프·말린 모서리. 'Wallpaper = paper' 말장난을 살린다. 팔레트·그리는 법은 `reef/HANDOFF.md` 아트 규칙, `reef/src/com/jh/reef/PaperArt.java` 참고
+- 그림 파일·유료 생성(픽셀랩·AI 이미지)은 쓰지 않는다(돈 드는 일은 사용자에게 먼저 묻기)
+- 소리: 순수 자바 합성 + SoundPool, **'왁뿌 느낌' 7성질**(겉 바삭·속 둔탁·귀 앞 건조·힘 비례·매번 다름·잘할수록 맑아짐·입력 즉시, 숫자는 `reef/HANDOFF.md`). 무음·진동이면 안 냄. 저절로 나는 소리는 기본 끔
+- 공용 코드는 지금은 **복사해서 쓴다**(패키지가 다르므로). 공용 모듈로 묶는 건 벽지가 3개 넘을 때 검토
+- 배터리: 보일 때만 그림, 최대 25fps, 안 보이면 저장하고 멈춤
+
+## 4. 광고·결제 (모음 앱만 한다)
+
+- 광고는 **앱 화면 안에서만, 사용자가 눌러서 보는 보상형만**. 배경화면·잠금화면·홈 화면 위에는 절대 안 띄운다(Play 정책)
+- 결제는 벽지 **영구 해금 일회성**. 둘 다 모음 앱의 `reef/src/com/jh/reef/Shop.java`가 맡는다. 게임 쪽엔 SDK를 넣지 않는다
+
+## 5. 모음 앱으로 가져오는 절차 (모음 앱 작업이 한다, 원본 폴더는 안 건드림)
+
+1. `reef/build.gradle`의 `java.srcDirs`에 `'../<게임>/src'` 추가
+2. `reef/src/com/jh/<게임>/<게임>Bridge.java`: 게임 패키지 안에서 `com.jh.reef.PaperScene`을 구현해 `<게임>Wall` 엔진이 하던 일(정산·저장·소리·사진)을 옮긴다. `status(Context)` 한 줄도
+3. `reef/src/com/jh/reef/<게임>Paper.java`(`Paper` 상속: id·이름·소개·sku·썸네일) + `<게임>Activity extends com.jh.<게임>.MainActivity`('종이 벽지' 단추, 지정하기 단추 돌리기)
+4. `reef/AndroidManifest.xml`에 `<게임>Activity` 등록, 썸네일 복사, `Papers.ALL`에 한 줄
+5. `PapersTest`에 장면·화면 시험 추가 → 빌드(versionCode 올림) → `reef-proto-vN.apk`
+- 게임 쪽 장면·Store·소리 API가 바뀌면 Bridge만 맞추면 된다. 원본이 혼자 빌드되는 한 모음 앱도 따라온다
+
+## 다른 프로젝트 Claude에게 붙여 넣을 안내
+
+> 이 게임은 나중에 모음 앱 "수족관 벽지"에 '종이 벽지'로 들어가. 저장소 jh-git 브랜치 ccr-077fec4d-ffuwm2의 `reef/WALLPAPER_SPEC.md`를 먼저 읽고 그 규칙대로 만들어 줘. 핵심: 자기 폴더·패키지 `com.jh.<게임>`로 혼자 깔리는 앱을 계속 만들되, 자바 코드에서 R 쓰지 않기, 장면 클래스가 size·xOff·step·draw·tap(0/1/2)·lively·locked·showRecap을 갖기, 저장 파일 이름은 게임 id, 게임 화면은 public MainActivity에 "배경화면으로 지정하기" 단추, 썸네일 `<게임>_thumb.png`, 권한·광고·결제 코드 넣지 않기. `reef/` 폴더는 건드리지 마.
