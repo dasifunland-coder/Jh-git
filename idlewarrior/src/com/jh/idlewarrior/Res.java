@@ -14,7 +14,8 @@ import java.util.HashSet;
 /**
  * 그림·소리·글꼴을 R 없이 assets/idlewarrior/ 에서 이름으로 읽는다.
  * 모음 앱(수족관 벽지)은 이 소스와 assets 폴더를 그대로 함께 넣으므로, 패키지가 달라도 똑같이 찾는다(종이 벽지 연결 규칙 2-1).
- *  - 그림 img/<이름>.png (예전 res/drawable-nodpi), 소리 snd/<이름>.ogg (예전 res/raw), 글꼴 font/<이름>.ttf (예전 res/font)
+ *  - 그림은 v46부터 파일 없이 전부 코드 종이(Kiri·KiriMon·KiriItem·KiriFx·KiriProp)가 같은 이름으로 그린다. img/<이름>.png 를 넣으면 코드에 없는 이름만 그 파일로 읽는다
+ *  - 소리 snd/<이름>.ogg (예전 res/raw), 글꼴 font/<이름>.ttf (예전 res/font)
  * 앞에 게임 id 폴더(idlewarrior/)를 둬서 다른 게임의 assets와 이름이 겹치지 않는다.
  */
 public final class Res {

@@ -110,7 +110,8 @@ final class WallBack {
             for (int k = 0; k < PROPS; k++) {
                 a[k] = res("px_g_" + reg + "_" + k);
                 dv[k] = 1;
-                if (Paper.ON && a[k] != null) {   // 소품도 종이로 오려 세운다. 오린 그림은 두 배 크기라 그릴 때 나눈다
+                if (Paper.ON && a[k] != null && Kiri.can("px_g_" + reg + "_" + k)) dv[k] = a[k].getWidth() / 64f;   // 코드 종이 소품은 64칸 판의 두 배
+                else if (Paper.ON && a[k] != null) {   // 소품도 종이로 오려 세운다. 오린 그림은 두 배 크기라 그릴 때 나눈다
                     int w0 = a[k].getWidth();
                     a[k] = Paper.cut(a[k], 2.0f);
                     dv[k] = a[k].getWidth() / (float) w0;

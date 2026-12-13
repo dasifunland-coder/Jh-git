@@ -21,6 +21,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertFalse;
 
 /** 코드 종이 그림(Kiri): 전사 17명이 도트 이름 그대로 나오는지, 발밑이 판의 같은 자리인지. 그림 build/render/kiri_heroes.png, kiri_battle.png */
 @RunWith(RobolectricTestRunner.class)
@@ -170,5 +171,49 @@ public class KiriTest {
             oc.drawBitmap(b, null, new RectF(x + 4, y + 4, x + cell - 4, y + cell - 4), f);
         }
         save(out, "kiri_items.png");
+    }
+
+    @Test
+    public void renderFx() throws Exception {
+        String[] fr = {"slash", "slash2", "slashx", "hit", "crit", "boom", "crater", "coins", "glitter", "heal", "holy", "ko", "levelup", "meteor", "poof", "shock", "slam", "bolt", "whirl"};
+        String[] one = {"warning", "chain", "chest", "gem", "orb", "arrow", "magic"};
+        int cell = 72;
+        Bitmap out = Bitmap.createBitmap(cell * 7, cell * (fr.length + 2), Bitmap.Config.ARGB_8888);
+        Canvas oc = new Canvas(out);
+        oc.drawColor(0xFF8FA07A);
+        Paint f = new Paint(Paint.FILTER_BITMAP_FLAG);
+        for (int i = 0; i < fr.length; i++) {
+            for (int k = 0; k < 6; k++) {
+                String n = "px_fx_" + fr[i] + "_f_" + k;
+                assertTrue(n, Kiri.can(n));
+                oc.drawBitmap(Kiri.bitmap(n), null, new RectF(k * cell, i * cell, (k + 1) * cell, (i + 1) * cell), f);
+            }
+            assertFalse(Kiri.can("px_fx_" + fr[i] + "_f_6"));   // 장 수 세기(frames)가 6에서 멈춰야 한다
+            oc.drawBitmap(Kiri.bitmap("px_fx_" + fr[i]), null, new RectF(6 * cell, i * cell, 7 * cell, (i + 1) * cell), f);
+        }
+        for (int k = 0; k < 6; k++) oc.drawBitmap(Kiri.bitmap("px_fx_rage_l_" + k), null, new RectF(k * cell, fr.length * cell, (k + 1) * cell, (fr.length + 1) * cell), f);
+        for (int k = 0; k < one.length; k++) oc.drawBitmap(Kiri.bitmap("px_fx_" + one[k]), null, new RectF(k * cell, (fr.length + 1) * cell, (k + 1) * cell, (fr.length + 2) * cell), f);
+        save(out, "kiri_fx.png");
+    }
+
+    @Test
+    public void renderProps() throws Exception {
+        int cw = 96, ch = 84;
+        Bitmap out = Bitmap.createBitmap(cw * 16, ch * 5, Bitmap.Config.ARGB_8888);
+        Canvas oc = new Canvas(out);
+        int[] bg = {0xFF8FA07A, 0xFF6F8A5A, 0xFFE0C890, 0xFFDDE6EE, 0xFF5A4440};
+        Paint f = new Paint(Paint.FILTER_BITMAP_FLAG), fill = new Paint();
+        for (int r = 0; r < 5; r++) {
+            fill.setColor(bg[r]);
+            oc.drawRect(0, r * ch, cw * 16, (r + 1) * ch, fill);
+            for (int k = 0; k < 16; k++) {
+                String n = "px_g_" + r + "_" + k;
+                assertTrue(n, Kiri.can(n));
+                oc.drawBitmap(Kiri.bitmap(n), null, new RectF(k * cw, r * ch, (k + 1) * cw, (r + 1) * ch), f);
+            }
+        }
+        assertFalse(Kiri.can("px_g_5_0"));
+        assertFalse(Kiri.can("px_g_0_16"));
+        save(out, "kiri_props.png");
     }
 }

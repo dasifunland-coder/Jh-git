@@ -31,12 +31,12 @@ public final class Kiri {
 
     /** 이 이름을 종이 그림으로 그릴 수 있는지 */
     public static boolean can(String name) {
-        return heroLook(name) != null || monKey(name) != null || KiriItem.can(name);
+        return heroLook(name) != null || monKey(name) != null || KiriItem.can(name) || KiriFx.can(name) || KiriProp.can(name);
     }
 
     /** px_m_slime·px_mb_slime → 몬스터 이름(표에 있을 때만) */
     static String monKey(String name) {
-        String k = name.startsWith("px_m_") ? name.substring(5) : name.startsWith("px_mb_") ? name.substring(6) : null;
+        String k = name.startsWith("px_m_") ? name.substring(5) : name.startsWith("px_mb_") ? name.substring(6) : name.startsWith("m_") ? name.substring(2) : null;
         if (k == null || k.endsWith("_atk") || k.contains("_atk_") || k.contains("_walk")) return null;
         return KiriMon.spec(k) != null ? k : null;
     }
@@ -45,10 +45,11 @@ public final class Kiri {
     public static synchronized Bitmap bitmap(String name) {
         String look = heroLook(name), mon = look == null ? monKey(name) : null;
         if (look == null && mon == null) {
-            if (!KiriItem.can(name)) return null;
+            boolean item = KiriItem.can(name), fx = !item && KiriFx.can(name);
+            if (!item && !fx && !KiriProp.can(name)) return null;
             String ik = "i:" + (name.startsWith("px_") ? name.substring(3) : name);
             Bitmap b = cache.get(ik);
-            if (b == null) cache.put(ik, b = KiriItem.draw(name));
+            if (b == null) cache.put(ik, b = item ? KiriItem.draw(name) : fx ? KiriFx.draw(name) : KiriProp.draw(name));
             return b;
         }
         String ck = mon != null ? "m:" + mon : name;   // 보스 큰 판(px_mb_)도 같은 그림(종이라 키워도 또렷하다)
