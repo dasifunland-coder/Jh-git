@@ -539,6 +539,13 @@ final class BrickScene {
                 fx.add(f);
                 break;
             }
+            case Board.Ev.BOARD:
+                // 다음 판이 띠 위에서 스르륵: 짧은 쪽지 + 겹 소리
+                layerNow = true;
+                bannerHead = "판 " + e.seed + "/" + Bricks.boards(g.layer) + " 다 찢었어요!";
+                banner = "다음 판 · " + Bricks.SHAPE_NAME[Bricks.shape(g.layer, g.board)];
+                bannerT = 1.6f;
+                break;
             case Board.Ev.STORM:
                 stormNow = true;
                 bannerHead = Board.STORM_CHAIN + "칸 연속!";
@@ -781,11 +788,6 @@ final class BrickScene {
         shade.setShader(new LinearGradient(band.right, 0, band.right - sd * 0.4f, 0, 0x1E201008, 0x00201008, Shader.TileMode.CLAMP));
         c.drawRect(band.right - sd * 0.4f, band.top, band.right, band.bottom, shade);
         shade.setShader(null);
-        // 바닥 선(연필 점선): 대열이 여기 닿으면 밀려남
-        float dy = b.dangerY();
-        line.setColor(0x55705A44);
-        line.setStrokeWidth(1.2f * d);
-        for (float x = band.left + 6 * d; x < band.right - 6 * d; x += 9 * d) c.drawLine(x, dy, x + 4.5f * d, dy, line);
     }
 
     private void cells(Canvas c) {
@@ -1817,7 +1819,7 @@ final class BrickScene {
         tp.setTextAlign(Paint.Align.LEFT);
         tp.setTextSize(13 * d);
         tp.setColor(INK);
-        c.drawText(Bricks.layerName(g.layer), tag.left + 14 * d, tag.top + 21 * d, tp);
+        c.drawText(Bricks.layerName(g.layer) + (b.boss == null ? " · " + g.boardName() : ""), tag.left + 14 * d, tag.top + 21 * d, tp);
         tp.setTextAlign(Paint.Align.RIGHT);
         tp.setColor(0xFF8A6A4A);
         c.drawText("껍질 " + Bricks.fmt(g.scraps), tag.right - 14 * d, tag.top + 21 * d, tp);

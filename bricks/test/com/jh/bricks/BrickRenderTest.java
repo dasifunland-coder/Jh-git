@@ -92,8 +92,11 @@ public class BrickRenderTest {
     @Test
     public void layerPeel() throws Exception {
         BrickScene s = scene(0, 3, 3.0, 9);
-        s.g.torn = Bricks.quota(0) - 1;
-        // 칸 하나를 톡으로 찢어서 겹을 마저 벗김
+        // 마지막 판에서 칸 하나만 남기고 찢어서 겹을 마저 벗김
+        s.g.board = Bricks.boards(0) - 1;
+        s.b.layBoard(false);
+        boolean kept = false;
+        for (Board.Row r : s.b.rows) for (int i = 0; i < Board.COLS; i++) if (r.c[i] != null) { if (kept) r.c[i] = null; else kept = true; }
         Board.Row row = null;
         int k = -1;
         for (Board.Row r : s.b.rows) {
@@ -103,6 +106,7 @@ public class BrickRenderTest {
         }
         assertNotNull(row);
         s.b.damage(row, k, 1e9);
+        s.step(0.04);
         assertEquals(1, s.g.layer);
         for (int i = 0; i < 24; i++) s.step(0.04);
         Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
@@ -281,6 +285,37 @@ public class BrickRenderTest {
         Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
         s.draw(new Canvas(b));
         save(b, "build/render/v9.png");
+    }
+
+    /** v10 스테이지: 꽉 찬 첫 판 / 모양 판(하트 등) / 다음 판이 스르륵 내려오는 순간 → build/render/v10.png */
+    @Test
+    public void v10Render() throws Exception {
+        Bitmap all = Bitmap.createBitmap(W * 3 + 20, H, Bitmap.Config.ARGB_8888);
+        Canvas big = new Canvas(all);
+        big.drawColor(0xFF222222);
+        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        BrickScene s = scene(1, 3, 1.2, 1);
+        s.draw(new Canvas(b));
+        big.drawBitmap(b, 0, 0, null);
+        // 하트 판 찾기
+        int lay = 0, bd = 1;
+        search:
+        for (int L = 0; L < 9; L++) for (int k = 1; k < Bricks.boards(L); k++) if (Bricks.shape(L, k) == 2) { lay = L; bd = k; break search; }
+        s = scene(lay, 3, 0.1, 2);
+        s.g.board = bd;
+        s.b.layBoard(false);
+        for (int i = 0; i < 30; i++) s.step(0.04);
+        b.eraseColor(0);
+        s.draw(new Canvas(b));
+        big.drawBitmap(b, W + 10, 0, null);
+        // 판을 다 찢은 직후: 다음 판이 띠 위에서 내려오는 중
+        for (Board.Row r : s.b.rows) java.util.Arrays.fill(r.c, null);
+        s.step(0.04);
+        for (int i = 0; i < 4; i++) s.step(0.04);
+        b.eraseColor(0);
+        s.draw(new Canvas(b));
+        big.drawBitmap(b, (W + 10) * 2, 0, null);
+        save(all, "build/render/v10.png");
     }
 
     /** 블럭 뒤 사진: 가짜 풍경 사진을 넣고 찢긴 자리로 보이는지 */

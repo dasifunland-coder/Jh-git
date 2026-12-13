@@ -93,16 +93,28 @@ public class BoardTest {
     }
 
     @Test
-    public void rowsReachingBottomPushBack() {
+    public void stageBoardsFillBandAndAdvance() {
         Bricks g = new Bricks();
-        g.torn = 10;
         Board b = board(g);
-        b.balls.clear();
-        g.ballLvl = -1; // 공 없이 대열만
-        for (int i = 0; i < 25 * 200; i++) { b.step(0.04); b.syncBalls(); }
-        assertTrue(b.events.stream().anyMatch(e -> e.type == Board.Ev.PUSH));
-        assertTrue(g.torn < 10);
-        for (Board.Row r : b.rows) assertTrue(r.y + b.cellH <= b.dangerY() + 1);
+        // 첫 판은 꽉 찬 판: 6줄×7칸
+        assertEquals(Bricks.BOARD_ROWS * Board.COLS, b.cellsAlive());
+        assertEquals(0, g.board);
+        for (Board.Row r : b.rows) assertTrue("판은 띠 위쪽 60% 안", r.y + b.cellH <= b.fy + b.fh * 0.61f);
+        // 판을 다 찢으면 다음 판이 위에서 내려옴
+        for (Board.Row r : b.rows) for (int k = 0; k < Board.COLS; k++) if (r.c[k] != null) r.c[k] = null;
+        b.step(0.04);
+        assertEquals(1, g.board);
+        assertEquals(Bricks.shapeCount(0, 1), b.cellsAlive());
+        assertTrue(b.events.stream().anyMatch(e -> e.type == Board.Ev.BOARD));
+        assertEquals(Bricks.tornBefore(0, 1), g.torn);
+        // 다 내려오면 띠 안에 자리 잡음
+        for (int i = 0; i < 50; i++) { b.balls.clear(); b.step(0.04); }
+        assertEquals(0f, b.drop, 0.01f);
+        // 판 수와 모양 수
+        assertTrue(Bricks.boards(0) >= 3);
+        int q = 0;
+        for (int i = 0; i < Bricks.boards(5); i++) q += Bricks.shapeCount(5, i);
+        assertEquals(q, Bricks.quota(5));
     }
 
     @Test

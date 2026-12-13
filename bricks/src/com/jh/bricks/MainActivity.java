@@ -90,7 +90,7 @@ public class MainActivity extends Activity {
         st.addView(scraps);
         st.addView(rate);
         live.add(() -> {
-            layer.setText(Bricks.layerName(g.layer) + "  ·  " + g.torn + "/" + Bricks.quota(g.layer) + "칸");
+            layer.setText(Bricks.layerName(g.layer) + (Bricks.isBoss(g.layer) ? "" : "  ·  " + g.boardName()) + "  ·  " + g.torn + "/" + Bricks.quota(g.layer) + "칸");
             scraps.setText("벽지 껍질 " + Bricks.fmt(g.scraps));
             rate.setText("보일 때 1분에 약 " + Bricks.fmt(g.rate * 60) + "장  ·  꺼져 있으면 절반(최대 8시간)");
         });

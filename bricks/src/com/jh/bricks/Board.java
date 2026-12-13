@@ -54,7 +54,7 @@ final class Board {
     /** 그림 쪽에 알리는 일: 찢김(조각 날림)·맞음·겹 벗김·밀려남 */
     static final class Ev {
         static final int TEAR = 0, HIT = 1, LAYER = 2, PUSH = 3, BOUNCE = 4, BOSS_HIT = 5, BOSS_DOWN = 6, BOSS_IN = 7,
-                WATER = 8, PIN = 9, SPLIT = 10, PIERCE = 11, ROWCUT = 12, STORM = 13;
+                WATER = 8, PIN = 9, SPLIT = 10, PIERCE = 11, ROWCUT = 12, STORM = 13, BOARD = 14;
         int type, kind, seed, layer;
         /** 친 공 종류(없으면 -1) */
         int ball = -1;
@@ -115,7 +115,8 @@ final class Board {
         float oldTop = fy, oldH = cellH;
         fx = x; fy = y; fw = w; fh = h;
         cellW = w / COLS;
-        cellH = cellW * 0.62f;
+        // 판 6줄이 띠의 60% 안에 들게(나머지는 공·배가 노는 자리)
+        cellH = Math.min(cellW * 0.62f, h * 0.6f / Bricks.BOARD_ROWS);
         ballR = Math.max(4, cellW * 0.13f);
         boatW = cellW * 1.25f * g.boatWide();
         boatY = fy + fh - cellH * 0.55f;
@@ -126,11 +127,7 @@ final class Board {
             if (!Float.isNaN(rel)) boss.y = fy + rel * cellH;
             if (first) boatX = fx + fw / 2;
         } else if (first || rows.isEmpty()) {
-            rows.clear();
-            // 처음엔 띠 위쪽 절반 정도가 벽지로 덮여 있게
-            int n = Math.max(3, (int) ((fh * 0.62f) / cellH));
-            for (int i = 0; i < n; i++) rows.add(0, newRow(fy + i * cellH));
-            topUp();
+            layBoard(false);
             boatX = fx + fw / 2;
         } else if (oldH > 0) {
             // 크기 바뀜: 줄 위치를 비율대로
@@ -195,16 +192,36 @@ final class Board {
         return true;
     }
 
-    private Row newRow(float y) {
-        Row r = new Row();
-        r.y = y;
-        r.seed = rnd.nextInt(1 << 16);
-        int lay = g.layer;
-        // 처음 몇 겹은 빈칸을 많이, 특수 칸은 겹이 깊을수록 조금 더
-        float empty = 0.11f;
+    /** v10 스테이지: 이번 판을 띠 위쪽에 한 번에 깐다. slide면 띠 위에서 스르륵 내려옴 */
+    void layBoard(boolean slide) {
+        rows.clear();
+        seeps.clear();
+        int lay = g.layer, bd = Math.min(g.board, Bricks.boards(lay) - 1);
+        g.board = bd;
+        g.torn = Bricks.tornBefore(lay, bd);
+        for (int ri = 0; ri < Bricks.BOARD_ROWS; ri++) {
+            Row r = new Row();
+            r.y = fy + ri * cellH;
+            r.seed = rnd.nextInt(1 << 16);
+            for (int k = 0; k < COLS; k++) if (Bricks.cellAt(lay, bd, ri, k)) r.c[k] = newCell(lay);
+            rows.add(r);
+        }
+        boardCells = Bricks.shapeCount(lay, bd);
+        if (slide) {
+            float up = Bricks.BOARD_ROWS * cellH + cellH * 0.3f;
+            for (Row r : rows) r.y -= up;
+            drop = up;
+        } else drop = 0;
+        descendT = 0;
+    }
+
+    /** 이번 판 칸 수(꼬리 도우미용) */
+    int boardCells;
+
+    private Cell newCell(int lay) {
+        // 특수 칸은 겹이 깊을수록 조금 더
         float special = Math.min(0.24f, 0.07f + lay * 0.01f);
-        for (int i = 0; i < COLS; i++) {
-            if (rnd.nextFloat() < empty) continue;
+        {
             Cell c = new Cell();
             c.layer = lay;
             c.seed = rnd.nextInt(1 << 20);
@@ -215,16 +232,7 @@ final class Board {
             else if (s < special) c.kind = SCISSORS;
             c.max = Bricks.cellHp(lay) * (c.kind == TAPE ? 3 : 1);
             c.hp = c.max;
-            r.c[i] = c;
-        }
-        return r;
-    }
-
-    /** 맨 위에 늘 한 줄이 숨어 대기하게(띠 위로 가려짐) */
-    private void topUp() {
-        while (rows.isEmpty() || rows.get(0).y > fy - cellH * 0.999f) {
-            float y = rows.isEmpty() ? fy - cellH : rows.get(0).y - cellH;
-            rows.add(0, newRow(y));
+            return c;
         }
     }
 
@@ -278,16 +286,14 @@ final class Board {
         t += dt;
         earned = 0;
         // 대열 내려오기
-        // 칸이 성기면 다음 줄이 빨리 내려와 늘 찢을 게 넉넉하게(v9 '더 많이 부수기')
-        descendT += dt * feed();
-        if (descendT >= DESCEND_SEC) { descendT -= DESCEND_SEC; drop += cellH; }
+        // v10 스테이지: 줄이 내려오지 않음. drop은 새 판이 띠 위에서 스르륵 내려올 때만
         if (drop != 0) {
-            float v = cellH * 1.4f * dt;
+            float v = cellH * (drop > cellH * 2 ? 9f : 4f) * dt;
             float m = drop > 0 ? Math.min(drop, v) : Math.max(drop, -v * 2);
             for (Row r : rows) r.y += m;
             drop -= m;
         }
-        if (boss != null) stepBoss(dt); else topUp();
+        if (boss != null) stepBoss(dt);
         if (storm > 0) storm = Math.max(0, storm - dt);
         // 번질 차례가 된 것만 먼저 빼 둠(번지다 겹이 벗겨지면 목록이 비워지므로)
         List<Seep> due = null;
@@ -349,17 +355,18 @@ final class Board {
         float tx = target != null ? target.x : fx + fw / 2;
         boatX += (tx - boatX) * Math.min(1, dt * 5);
         boatX = Math.max(fx + boatW / 2, Math.min(fx + fw - boatW / 2, boatX));
+        // 판을 다 찢음 → 다음 판, 마지막 판이면 벽지 한 겹 벗김
+        if (boss == null && drop == 0 && cellsAlive() == 0) {
+            if (g.board + 1 >= Bricks.boards(g.layer)) peelLayer();
+            else {
+                g.board++;
+                layBoard(true);
+                Ev e = ev(Ev.BOARD, fx, fy, null, 0);
+                e.layer = g.layer;
+                e.seed = g.board;
+            }
+        }
         if (earned > 0 || dt > 0) g.observe(earned, dt);
-    }
-
-    /** 띠에 남은 칸이 적을수록 대열이 빨리 내려옴 */
-    float feed() {
-        if (boss != null) return 1;
-        int alive = 0;
-        for (Row r : rows) if (r.y + cellH > fy) for (Cell c : r.c) if (c != null) alive++;
-        float cap = COLS * Math.max(1, (dangerY() - fy) / cellH);
-        float k = alive / cap;
-        return k < 0.3f ? 6 : k < 0.5f ? 3 : k < 0.65f ? 1.6f : 1;
     }
 
     private static boolean alive(Row r) {
@@ -379,6 +386,19 @@ final class Board {
             b.y = boatY - r;
             float off = Math.max(-1, Math.min(1, (b.x - boatX) / (boatW * 0.5f + cellW)));
             float ang = off * 0.9f + (rnd.nextFloat() - 0.5f) * 0.35f;
+            // 판에 칸이 조금만 남으면: 배가 남은 칸 쪽으로 겨눠 보냄(꼬리 시간 줄이기)
+            if (boss == null && boardCells > 0) {
+                int alive = cellsAlive();
+                if (alive > 0 && alive <= Math.max(4, boardCells / 4)) {
+                    int pick = rnd.nextInt(alive);
+                    outer:
+                    for (Row row : rows) for (int k = 0; k < COLS; k++) if (row.c[k] != null && pick-- == 0) {
+                        float tx = fx + (k + 0.5f) * cellW, ty = row.y + cellH;
+                        ang = (float) Math.atan2(tx - b.x, b.y - ty) + (rnd.nextFloat() - 0.5f) * 0.12f;
+                        break outer;
+                    }
+                }
+            }
             ang = Math.max(-1.1f, Math.min(1.1f, ang));
             float sp = speedOf(b);
             b.vx = (float) Math.sin(ang) * sp;
@@ -571,7 +591,6 @@ final class Board {
             spread(ri, k, 1, true, 0, lay);
             blastX = bx; blastY = by;
         }
-        if (done && g.torn >= Bricks.quota(g.layer)) peelLayer();
         return true;
     }
 
@@ -613,14 +632,8 @@ final class Board {
             in.layer = g.layer;
             return;
         }
-        int n = Math.max(3, (int) ((fh * 0.55f) / cellH));
-        for (int i = 0; i < n; i++) rows.add(newRow(0));
-        // 새 겹은 띠 위에서 스르륵 내려오게
-        float base = fy - n * cellH;
-        for (int i = 0; i < rows.size(); i++) rows.get(i).y = base + i * cellH;
-        drop = n * cellH;
-        topUp();
-        descendT = 0;
+        // 새 겹 첫 판이 띠 위에서 스르륵 내려옴
+        layBoard(true);
     }
 
     private Ev ev(int type, float x, float y, Cell c, double v) {

@@ -69,22 +69,70 @@ public final class Bricks {
     public long lastSeen;
 
     public static int pattern(int layer) { return Math.floorMod(layer, PATTERNS); }
+    public String boardName() { return "판 " + (Math.min(board, boards(layer) - 1) + 1) + "/" + boards(layer); }
+
     public static String layerName(int layer) { return (layer + 1) + "겹째 · " + (isBoss(layer) ? "크레용 낙서 대장" : PATTERN[pattern(layer)]); }
 
     /** 10겹째, 20겹째…: 낙서 대장 겹 */
     public static boolean isBoss(int layer) { return layer % 10 == 9; }
     /** 낙서 대장 체력: 큰 과녁이라 모든 공이 계속 맞힘 → 시뮬(BalanceSim)로 싸움이 30초~2분쯤 되게 맞춤 */
-    public static double bossHp(int layer) { return cellHp(layer) * quota(layer) * 3.5 * Math.pow(0.955, Math.max(0, layer - 40)); }
+    public static double bossHp(int layer) { return cellHp(layer) * bossBase(layer) * 2.2 * Math.pow(0.97, Math.max(0, layer - 40)); }
     /** 쓰러뜨리면 받는 조각: 보통 겹 하나의 1.5배 */
-    public static double bossValue(int layer) { return cellValue(layer) * quota(layer) * 1.5; }
+    public static double bossValue(int layer) { return cellValue(layer) * bossBase(layer) * 1.5; }
+    /** 대장 체력·보상 기준 칸 수(v9에서 시뮬로 맞춘 값 그대로) */
+    static int bossBase(int layer) { return 112 + 12 * Math.min(layer, 24); }
 
     /** 겹 하나를 벗기려면 찢어야 할 칸 수 */
     /** v9 '더 많이 부수기': 칸은 절반으로 무르게, 성기면 대열이 빨리 내려오고, 남은 힘으로 뚫고 지나감 → 찢는 칸이 약 4~5배. 그만큼 겹당 칸 4배·칸 값 1/4로 겹 진행·벌이는 전과 비슷하게(BalanceSim) */
-    public static int quota(int layer) { return 112 + 12 * Math.min(layer, 24); }
+    public static int quota(int layer) {
+        int n = 0;
+        for (int b = 0; b < boards(layer); b++) n += shapeCount(layer, b);
+        return n;
+    }
+
+    // ── v10 스테이지: 겹 하나 = 판 여러 장. 판마다 띠를 꽉 채운 칸이 한 번에 깔린다(모양은 무늬·판마다 다름) ──
+    public static final int BOARD_ROWS = 6;
+    /** 판 모양 이름과 6줄×7칸 그림(#=칸) */
+    public static final String[] SHAPE_NAME = {"꽉 찬 판", "물결", "하트", "계단", "다이아", "아치", "체크"};
+    static final String[][] SHAPE = {
+            {"#######", "#######", "#######", "#######", "#######", "#######"},
+            {".#...#.", "###.###", "#######", "#######", "#######", ".#####."},
+            {".##.##.", "#######", "#######", ".#####.", "..###..", "...#..."},
+            {"#######", "#######", "######.", "#####..", "####...", "###...."},
+            {"...#...", "..###..", ".#####.", "#######", ".#####.", "..###.."},
+            {"#######", "#######", "#######", "##...##", "##...##", "##...##"},
+            {"#######", "#.#.#.#", "#######", ".#.#.#.", "#######", "#######"}};
+    /** 이번 겹에서 몇 번째 판(0부터) */
+    public int board;
+
+    /** 겹 하나의 판 수: 처음 4장, 깊어질수록 늘어 최대 19장(BalanceSim으로 v9 진행 속도에 맞춤) */
+    public static int boards(int layer) { return 4 + Math.min(layer, 45) / 3; }
+    /** 겹·판 → 모양 번호. 첫 판은 늘 꽉 찬 판, 그다음은 무늬마다 다른 차례 */
+    public static int shape(int layer, int board) {
+        if (board == 0) return 0;
+        return 1 + Math.floorMod(pattern(layer) * 2 + board * 3 + layer / PATTERNS, SHAPE.length - 1);
+    }
+    /** 이 판의 row줄 col칸에 칸이 있나. 계단은 판마다 좌우를 뒤집음 */
+    public static boolean cellAt(int layer, int board, int row, int col) {
+        int sh = shape(layer, board);
+        int c = sh == 3 && (board % 2 == 1) ? 6 - col : col;
+        return SHAPE[sh][row].charAt(c) == '#';
+    }
+    public static int shapeCount(int layer, int board) {
+        int sh = shape(layer, board), n = 0;
+        for (String r : SHAPE[sh]) for (int i = 0; i < r.length(); i++) if (r.charAt(i) == '#') n++;
+        return n;
+    }
+    /** 이 판 앞까지 찢었어야 할 칸 수 */
+    public static int tornBefore(int layer, int board) {
+        int n = 0;
+        for (int b = 0; b < board; b++) n += shapeCount(layer, b);
+        return n;
+    }
     /** 칸 하나의 질김(보통 칸) */
     public static double cellHp(int layer) { return Math.pow(1.17, layer); }
     /** 칸 하나가 주는 껍질(보통 칸) */
-    public static double cellValue(int layer) { return 0.25 * Math.pow(1.15, layer); }
+    public static double cellValue(int layer) { return 0.12 * Math.pow(1.15, layer) * (1 + 1.2 * Math.max(0, 1 - layer / 20.0)); }
 
     public int balls() { return 1 + ballLvl; }
     /** 종이공 강화 배율 */
@@ -161,6 +209,7 @@ public final class Bricks {
         // 10겹째를 처음 넘을 때마다 기념 도장
         while (stampDay.size() < layer / 10) stampDay.add(today());
         torn = 0;
+        board = 0;
         bestLayer = Math.max(bestLayer, layer);
     }
 
@@ -208,7 +257,7 @@ public final class Bricks {
     }
 
     public String save() {
-        return "v=1;scraps=" + scraps + ";layer=" + layer + ";torn=" + torn + ";ball=" + ballLvl + ";pow=" + powLvl
+        return "v=1;scraps=" + scraps + ";layer=" + layer + ";torn=" + torn + ";sb=" + board + ";ball=" + ballLvl + ";pow=" + powLvl
                 + ";spd=" + spdLvl  + ";best=" + bestLayer + ";boss=" + bossHp
                 + ";be=" + ballEnh + ";we=" + boatEnh + ";kinds=" + kinds + ";dex=" + seen + ";bd=" + bossDown + ";da=" + join(seenDay) + ";st=" + join(stampDay) + ";rl=" + recapLayer + ";rate=" + rate + ";seen=" + lastSeen;
     }
@@ -237,6 +286,7 @@ public final class Bricks {
                     case "scraps": b.scraps = Double.parseDouble(v); break;
                     case "layer": b.layer = Integer.parseInt(v); break;
                     case "torn": b.torn = Integer.parseInt(v); break;
+                    case "sb": b.board = Math.max(0, Integer.parseInt(v)); break;
                     case "ball": b.ballLvl = Math.min(MAX_BALL_LVL, Integer.parseInt(v)); break;
                     case "pow": b.powLvl = Integer.parseInt(v); break;
                     case "spd": b.spdLvl = Math.min(MAX_SPD_LVL, Integer.parseInt(v)); break;
