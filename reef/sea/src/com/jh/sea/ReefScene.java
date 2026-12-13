@@ -59,6 +59,9 @@ final class ReefScene {
         int shape;
         int[] col;
         float x, y, vx, vy, tx, ty, L, ph, face = 1, heart, spin, attract, hatch, retarget, tilt;
+        /** 떼 짓기: 같은 종 맨 앞 물고기(대장)와 줄 순서 */
+        Fish lead;
+        int rank;
         boolean visitor;
     }
 
@@ -185,6 +188,7 @@ final class ReefScene {
         if (autoClock) clock = System.currentTimeMillis();
         if (economy) r.step(dt);
         sync(true);
+        school();
         for (Fish f : fish) move(f, s);
         // 해류 손님
         if (visitor == null && !locked && r.visitorDue(clock)) {
@@ -223,6 +227,20 @@ final class ReefScene {
         if (toastT > 0) toastT -= s;
     }
 
+    /** 같은 종끼리 떼: 목록에서 먼저 나온 한 마리가 대장, 나머지는 줄 순서대로 뒤따른다(해파리는 혼자) */
+    private void school() {
+        for (int i = 0; i < fish.size(); i++) {
+            Fish f = fish.get(i);
+            f.lead = null;
+            f.rank = 0;
+            if (f.shape == Reef.JELLY) continue;
+            for (int j = 0; j < i; j++) {
+                Fish o = fish.get(j);
+                if (o.sp == f.sp) { if (f.lead == null) f.lead = o; f.rank++; }
+            }
+        }
+    }
+
     private void move(Fish f, float s) {
         f.ph += s * (f.shape == Reef.JELLY ? 2.6f : 5.5f);
         f.retarget -= s;
@@ -230,11 +248,34 @@ final class ReefScene {
         if (f.heart > 0) f.heart -= s;
         if (f.spin > 0) f.spin -= s;
         if (f.hatch > 0) f.hatch = Math.max(0, f.hatch - s * 0.8f);
+        boolean follow = f.lead != null && f.attract <= 0 && f.hatch <= 0;
+        if (follow) {
+            // 대장 뒤 비스듬히 줄 서기(위아래 번갈아), 아주 천천히 흔들리며
+            Fish ld = f.lead;
+            float back = ld.vx >= 0 ? -1 : 1, side = f.rank % 2 == 1 ? -1 : 1;
+            f.tx = ld.x + back * ld.L * (0.75f + 0.55f * f.rank);
+            f.ty = ld.y + side * ld.L * 0.42f * ((f.rank + 1) / 2) + (float) Math.sin(t * 0.7 + f.rank * 2.1) * f.L * 0.12f;
+            f.retarget = 5;
+        }
         float dx = f.tx - f.x, dy = f.ty - f.y;
         float dist = (float) Math.hypot(dx, dy);
-        if (dist < f.L * 0.6f || f.retarget <= 0) { if (f.attract <= 0) pick(f); }
+        if (!follow && (dist < f.L * 0.6f || f.retarget <= 0)) { if (f.attract <= 0) pick(f); }
         float speed = (f.shape == Reef.JELLY ? 9 : f.shape == Reef.RAY ? 19 : 24) * d * (f.attract > 0 ? 2.6f : 1) * (f.hatch > 0 ? 1.8f : 1);
+        if (follow) speed *= Math.min(1.8f, 0.6f + dist / (f.L * 1.5f));   // 멀면 따라잡고 가까우면 느긋하게
         float ax = dist > 0 ? dx / dist * speed : 0, ay = dist > 0 ? dy / dist * speed * 0.6f : 0;
+        // 서로 부딪치지 않게 살짝 밀어내기
+        if (f.shape != Reef.JELLY) {
+            for (Fish o : fish) {
+                if (o == f) continue;
+                float ox = f.x - o.x, oy = f.y - o.y, r = (f.L + o.L) * 0.32f;
+                float dd = ox * ox + oy * oy;
+                if (dd < r * r && dd > 0.01f) {
+                    float q = (float) Math.sqrt(dd), push = (r - q) / r * 30 * d;
+                    ax += ox / q * push;
+                    ay += oy / q * push;
+                }
+            }
+        }
         if (f.shape == Reef.JELLY) { ax *= 0.4f; ay = (float) Math.sin(f.ph * 0.6f) * -12 * d + ay * 0.5f; }
         float k = Math.min(1, s * 0.9f);
         f.vx += (ax - f.vx) * k;
@@ -336,6 +377,7 @@ final class ReefScene {
         art.turtle(c, l);
         art.decor(c, false);
         art.foreground(c);
+        art.caustics(c, l);
         float night = 1 - l;
         for (Fish f : fish) {
             float glow = f.shape == Reef.JELLY ? 0.7f : r.sea == 2 ? 0.35f : night * 0.3f;
@@ -346,6 +388,7 @@ final class ReefScene {
         }
         if (visitor != null) FishArt.draw(c, p, visitor.shape, visitor.col, visitor.x, visitor.y, visitor.L, 1, visitor.ph, 1);
         drawBubbles(c, l);
+        art.foregroundBlur(c, l);
         art.motes(c, l);
         art.roll(c);
         art.frame(c);

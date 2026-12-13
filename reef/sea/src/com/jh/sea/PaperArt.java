@@ -33,6 +33,15 @@ final class PaperArt {
     static final float K = 0.6f, PAD = 0.15f;
     private Bitmap back, front;
     private int cacheKey = -1;
+    /** 종이 재질 타일(섬유·구김 요철에 왼쪽 위 빛을 비춘 회색, 128 기준). Blender로 구운 시안과 같은 방식을 코드로(그림 파일 규칙) */
+    static Bitmap paperTile;
+    private final Paint fiber = new Paint(Paint.FILTER_BITMAP_FLAG), dye = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private Bitmap dyeTile, fgLeaf;
+    private int sheetNo;
+    private boolean noFiber;
+    // 바닥에 일렁이는 물빛(커스틱): 이음매 없는 빛 그물 타일 하나를 두 겹으로 엇갈려 흘린다
+    private Bitmap caustic;
+    private final Paint cau = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Paint bmp = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Paint atop = new Paint();
     // 몽환 빛 알갱이(보케): 미리 만든 부드러운 원 3색
@@ -74,6 +83,18 @@ final class PaperArt {
         for (int i = 0; i < mx.length; i++) {
             mx[i] = g.nextFloat(); my[i] = g.nextFloat(); ms[i] = 14 + g.nextFloat() * 46; mv[i] = 0.004f + g.nextFloat() * 0.01f; mp[i] = g.nextFloat() * 6.28f;
         }
+        if (dyeTile == null) dyeTile = makeDye();
+        dye.setShader(new BitmapShader(dyeTile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT));
+        if (paperTile == null) paperTile = makePaper();
+        if (paperTile != null) {
+            fiber.setShader(new BitmapShader(paperTile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT));
+            fiber.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.OVERLAY));
+            fiber.setAlpha(150);
+        }
+        fgLeaf = null;
+        if (caustic == null) caustic = makeCaustic();
+        cau.setShader(new BitmapShader(caustic, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT));
+        cau.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SCREEN));
         cacheKey = -1;
         if (lastSea < 0) lastSea = s.r.sea;
     }
@@ -113,6 +134,134 @@ final class PaperArt {
         Bitmap b = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888);
         b.setPixels(px, 0, n, 0, 0, n, n);
         return b;
+    }
+
+    /**
+     * 종이 섬유 타일(192×192, 이음매 없음): 높이 = 잔결 + 세로·가로 섬유 + 은은한 구김(감싸 도는 값 노이즈),
+     * 그 높이를 왼쪽 위에서 낮게 비춘 빛으로 음영(엠보스) → 회색 128 기준 요철만 남긴다. OVERLAY로 입힌다.
+     */
+    static Bitmap makePaper() {
+        int n = 192;
+        float[] hgt = new float[n * n];
+        Random g = new Random(13);
+        addNoise(hgt, n, g, 48, 48, 0.55f);   // 잔결
+        addNoise(hgt, n, g, 96, 96, 0.30f);
+        addNoise(hgt, n, g, 12, 96, 0.35f);   // 세로 섬유
+        addNoise(hgt, n, g, 96, 12, 0.20f);   // 가로 섬유
+        addNoise(hgt, n, g, 3, 3, 1.4f);      // 구김
+        addNoise(hgt, n, g, 6, 6, 0.6f);
+        int[] px = new int[n * n];
+        float lx = -0.6f, ly = -0.6f;
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
+            float dx = hgt[y * n + (x + 1) % n] - hgt[y * n + (x + n - 1) % n];
+            float dy = hgt[((y + 1) % n) * n + x] - hgt[((y + n - 1) % n) * n + x];
+            float v = -(dx * lx + dy * ly) * 6f;
+            int c = Math.max(0, Math.min(255, (int) (128 + v * 128)));
+            px[y * n + x] = 0xFF000000 | (c << 16) | (c << 8) | c;
+        }
+        Bitmap b = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888);
+        b.setPixels(px, 0, n, 0, 0, n, n);
+        return b;
+    }
+
+    /** 감싸 도는 값 노이즈 한 겹을 더한다(가로 cx칸 × 세로 cy칸) */
+    private static void addNoise(float[] out, int n, Random g, int cx, int cy, float amp) {
+        float[] grid = new float[cx * cy];
+        for (int i = 0; i < grid.length; i++) grid[i] = g.nextFloat() - 0.5f;
+        for (int y = 0; y < n; y++) {
+            float fy = y * cy / (float) n;
+            int y0 = (int) fy, y1 = (y0 + 1) % cy;
+            float ty = fy - y0; ty = ty * ty * (3 - 2 * ty);
+            for (int x = 0; x < n; x++) {
+                float fx = x * cx / (float) n;
+                int x0 = (int) fx, x1 = (x0 + 1) % cx;
+                float tx = fx - x0; tx = tx * tx * (3 - 2 * tx);
+                float a = grid[y0 * cx + x0] + (grid[y0 * cx + x1] - grid[y0 * cx + x0]) * tx;
+                float b = grid[y1 * cx + x0] + (grid[y1 * cx + x1] - grid[y1 * cx + x0]) * tx;
+                out[y * n + x] += (a + (b - a) * ty) * amp / 10f;
+            }
+        }
+    }
+
+    /**
+     * 물감 번짐 타일(128×128, 이음매 없음): 큰 얼룩과 작은 얼룩을 겹친 값 노이즈.
+     * 종이 한 장마다 위치를 엇갈려 덮으면 단색 대신 손으로 물들인 색종이처럼 보인다.
+     */
+    private static Bitmap makeDye() {
+        int n = 128;
+        float[] v = new float[n * n];
+        Random g = new Random(31);
+        for (int oct = 0, cells = 3; oct < 4; oct++, cells *= 2) {
+            float[] grid = new float[cells * cells];
+            for (int i = 0; i < grid.length; i++) grid[i] = g.nextFloat();
+            float amp = 1f / (1 << oct);
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
+                float fx = x * cells / (float) n, fy = y * cells / (float) n;
+                int x0 = (int) fx, y0 = (int) fy, x1 = (x0 + 1) % cells, y1 = (y0 + 1) % cells;
+                float tx = fx - x0, ty = fy - y0;
+                tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
+                float a = grid[y0 * cells + x0] + (grid[y0 * cells + x1] - grid[y0 * cells + x0]) * tx;
+                float b = grid[y1 * cells + x0] + (grid[y1 * cells + x1] - grid[y1 * cells + x0]) * tx;
+                v[y * n + x] += (a + (b - a) * ty) * amp;
+            }
+        }
+        int[] px = new int[n * n];
+        for (int i = 0; i < px.length; i++) {
+            float k = v[i] / 1.875f - 0.5f;             // -0.5~0.5
+            int a = (int) (Math.min(1, Math.abs(k) * 2.2f) * 46);
+            px[i] = (a << 24) | (k > 0 ? 0xFFFFFF : 0x1A1030);
+        }
+        Bitmap b = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888);
+        b.setPixels(px, 0, n, 0, 0, n, n);
+        return b;
+    }
+
+    /**
+     * 빛 그물 타일(160×160, 이음매 없음): 감싸 도는 보로노이에서 가장 가까운 두 점 거리 차(F2−F1)가
+     * 작은 곳 = 칸 경계를 밝게. 물결이 빛을 모아 바닥에 그리는 무늬와 닮았다.
+     */
+    private static Bitmap makeCaustic() {
+        int n = 160, cells = 5;
+        Random g = new Random(77);
+        float[] cx = new float[cells * cells], cy = new float[cells * cells];
+        for (int i = 0; i < cx.length; i++) { cx[i] = (i % cells + 0.15f + g.nextFloat() * 0.7f) / cells; cy[i] = (i / cells + 0.15f + g.nextFloat() * 0.7f) / cells; }
+        int[] px = new int[n * n];
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
+            float u = x / (float) n, v = y / (float) n, f1 = 9, f2 = 9;
+            for (int i = 0; i < cx.length; i++) for (int oy = -1; oy <= 1; oy++) for (int ox = -1; ox <= 1; ox++) {
+                float dx = cx[i] + ox - u, dy = cy[i] + oy - v, dd = (float) Math.sqrt(dx * dx + dy * dy);
+                if (dd < f1) { f2 = f1; f1 = dd; } else if (dd < f2) f2 = dd;
+            }
+            float e = (f2 - f1) * cells;                 // 경계에서 0
+            float k = Math.max(0, 1 - e / 0.15f);
+            k = k * k * (3 - 2 * k);
+            int a = (int) (k * 255);
+            px[y * n + x] = (a << 24) | 0xFFFFFF;
+        }
+        Bitmap b = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888);
+        b.setPixels(px, 0, n, 0, 0, n, n);
+        return b;
+    }
+
+    /** 바닥·거북 위 일렁이는 물빛: 두 겹을 서로 다른 크기·방향으로 천천히 흘려 겹친 곳이 반짝인다(밝은 낮일수록 진하게) */
+    void caustics(Canvas c, float l) {
+        if (s.r.sea == 2) return;
+        int w = s.w, h = s.h;
+        float t = (float) s.t, d = s.d, top = h * 0.66f;
+        float a = (0.07f + 0.12f * l);
+        for (int band = 0; band < 3; band++) {           // 위쪽 가장자리는 옅게 사라지게
+            float y0 = top + band * h * 0.03f, y1 = band == 2 ? h : top + (band + 1) * h * 0.03f;
+            for (int k = 0; k < 2; k++) {
+                c.save();
+                c.clipRect(0, y0, w, y1);
+                float sc = (k == 0 ? 1.0f : 1.37f) * 1.6f * d;
+                c.translate((k == 0 ? t * 9 : -t * 6) * d + (0.5f - s.xOff) * w * 0.2f, (k == 0 ? t * 4 : t * 7) * d);
+                c.scale(sc, sc * 0.55f);                 // 바닥에 비스듬히 누운 모양
+                cau.setAlpha((int) (255 * a * (band + 1) / 3f));
+                c.drawRect(-w, -h, w * 2, h * 2, cau);
+                c.restore();
+            }
+        }
     }
 
     // ───────────────────────────────── 바다 종이 층
@@ -168,6 +317,7 @@ final class PaperArt {
         int key = ((s.r.sea * 100 + (int) (s.hour() * 4)) * 2 + (s.locked ? 1 : 0));
         if (back != null && back.getWidth() == cw && back.getHeight() == ch && key == cacheKey) return;
         cacheKey = key;
+        sheetNo = 0;
         if (back == null || back.getWidth() != cw || back.getHeight() != ch) {
             back = Bitmap.createBitmap(cw, ch, Bitmap.Config.ARGB_8888);
             front = Bitmap.createBitmap(cw, ch, Bitmap.Config.ARGB_8888);
@@ -184,7 +334,20 @@ final class PaperArt {
         bc.drawRect(-w * PAD, 0, w * (1 + PAD), h, gp);
         gp.setShader(new RadialGradient(w * 0.85f, h * 0.55f, w * 0.7f, new int[]{Poly.alpha(0xFFF6B8D0, 0.10f + 0.12f * s.blush()), 0x00F6B8D0}, null, Shader.TileMode.CLAMP));
         bc.drawRect(-w * PAD, 0, w * (1 + PAD), h, gp);
-        softLayer(bc, far, Poly.mix(dream(s.pal(3), 1), waterMid(), 0.5f), 3);
+        // 먼 층은 아주 작게 그려 늘려 붙여 초점이 나간 것처럼(미니어처 사진의 얕은 심도)
+        float kf = 0.16f;
+        Bitmap tmp = Bitmap.createBitmap(Math.max(1, (int) (w * (1 + PAD * 2) * kf)), Math.max(1, (int) (h * kf)), Bitmap.Config.ARGB_8888);
+        Canvas tc = new Canvas(tmp);
+        tc.scale(kf, kf);
+        tc.translate(w * PAD, 0);
+        noFiber = true;
+        softLayer(tc, far, Poly.mix(dream(s.pal(3), 1), waterMid(), 0.5f), 3);
+        noFiber = false;
+        bc.save();
+        bc.translate(-w * PAD, 0);
+        bc.scale(1 / kf, 1 / kf);
+        bc.drawBitmap(tmp, 0, 0, bmp);
+        bc.restore();
         if (sea == 2) {
             Random g = new Random(9);
             for (int i = 0; i < 5; i++) {
@@ -230,14 +393,74 @@ final class PaperArt {
             c.drawPath(path, p);
             c.restore();
         }
+        // 종이 두께: 잘린 단면(흰 속지)이 위 가장자리에 가늘게 보이게
+        c.save();
+        c.translate(0, -1.8f * s.d);
+        p.setColor(Poly.mix(Poly.shade(col, 1.45f), 0xFFFFFBF2, 0.5f));
+        c.drawPath(path, p);
+        c.restore();
         Paint f = new Paint(Paint.ANTI_ALIAS_FLAG);
         f.setShader(new LinearGradient(0, topY, 0, topY + s.h * 0.2f, Poly.shade(col, 1.08f), Poly.shade(col, 0.9f), Shader.TileMode.CLAMP));
         c.drawPath(path, f);
+        // 물감 번짐 + 종이 섬유: 이 종이 안에만, 장마다 위치를 엇갈려
+        sheetNo++;
+        c.save();
+        c.clipPath(path);
+        c.translate(sheetNo * 173f * s.d, sheetNo * 97f * s.d);
+        c.scale(2.4f * s.d, 2.4f * s.d);
+        c.drawRect(-2000, -2000, 2000, 2000, dye);
+        c.restore();
+        if (paperTile != null && !noFiber) {
+            c.save();
+            c.clipPath(path);
+            c.translate(sheetNo * 211f, sheetNo * 131f);
+            c.scale(1.6f * s.d, 1.6f * s.d);
+            c.drawRect(-4000, -4000, 4000, 4000, fiber);
+            c.restore();
+        }
         p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(1.6f * s.d);
-        p.setColor(Poly.alpha(Poly.shade(col, 1.25f), 0.55f));
+        p.setStrokeWidth(1.0f * s.d);
+        p.setColor(Poly.alpha(Poly.shade(col, 0.7f), 0.35f));
         c.drawPath(path, p);
         p.setStyle(Paint.Style.FILL);
+    }
+
+    /**
+     * 화면 맨 앞, 초점이 나간 큰 다시마 잎 한 장(왼쪽 아래 가장자리). 작은 그림을 크게 늘려 흐리게 → 미니어처 디오라마를 들여다보는 느낌.
+     * 물고기보다 앞, 패럴랙스가 가장 크다.
+     */
+    void foregroundBlur(Canvas c, float l) {
+        int w = s.w, h = s.h;
+        float k = 0.08f;
+        if (fgLeaf == null) {
+            fgLeaf = Bitmap.createBitmap(Math.max(1, (int) (w * 0.5f * k)), Math.max(1, (int) (h * 0.5f * k)), Bitmap.Config.ARGB_8888);
+            Canvas lc = new Canvas(fgLeaf);
+            lc.scale(k, k);
+            Path lp = new Path();
+            float bw = w * 0.5f, bh = h * 0.5f;
+            lp.moveTo(-bw * 0.1f, bh);
+            lp.quadTo(bw * 0.15f, bh * 0.45f, bw * 0.05f, bh * 0.02f);
+            lp.quadTo(bw * 0.42f, bh * 0.4f, bw * 0.34f, bh);
+            lp.close();
+            Paint lpnt = new Paint(Paint.ANTI_ALIAS_FLAG);
+            lpnt.setColor(0xFF2F6E62);
+            lc.drawPath(lp, lpnt);
+            lp.reset();
+            lp.moveTo(bw * 0.2f, bh);
+            lp.quadTo(bw * 0.5f, bh * 0.62f, bw * 0.62f, bh * 0.38f);
+            lp.quadTo(bw * 0.58f, bh * 0.75f, bw * 0.48f, bh);
+            lp.close();
+            lpnt.setColor(0xFF3E8273);
+            lc.drawPath(lp, lpnt);
+        }
+        float sway = (float) Math.sin(s.t * 0.25) * 6 * s.d;
+        c.save();
+        c.translate(-w * 0.06f + (0.5f - s.xOff) * w * 0.45f + sway, h * 0.55f);
+        c.scale(1 / k, 1 / k);
+        bmp.setAlpha((int) (255 * (0.42f + 0.2f * l)));
+        c.drawBitmap(fgLeaf, 0, 0, bmp);
+        bmp.setAlpha(255);
+        c.restore();
     }
 
     /** 몽환 빛 알갱이: 아주 천천히 떠오르며 깜빡이는 큰 보케(물고기 앞) */
