@@ -26,10 +26,12 @@ final class Sfx {
     // 소리 번호 (NAMES 순서)
     static final int HIT1 = 0, HIT2 = 1, HIT3 = 2, CRIT = 3, KILL = 4, COIN = 5, LEVEL = 6, SKILL = 7, BOSS = 8, FEVER = 9,
             DOWN = 10, SLAM = 11, GOAL = 12, SHOT = 13, ENH_OK = 14, ENH_BIG = 15, ENH_FAIL = 16, ENH_BREAK = 17, WARD = 18,
-            RARE = 19, EPIC = 20, LEGEND = 21, BOSS_WIN = 22;
+            RARE = 19, EPIC = 20, LEGEND = 21, BOSS_WIN = 22, COMBO = 23;
     static final String[] NAMES = {"s_hit1", "s_hit2", "s_hit3", "s_crit", "s_kill", "s_coin", "s_level", "s_skill", "s_boss",
             "s_fever", "s_down", "s_slam", "s_goal", "s_shot", "s_enh_ok", "s_enh_big", "s_enh_fail", "s_enh_break", "s_ward",
-            "s_drop_rare", "s_drop_epic", "s_drop_leg", "s_boss_win"};
+            "s_drop_rare", "s_drop_epic", "s_drop_leg", "s_boss_win", "s_combo"};
+    /** 콤보 맑은 층: 392Hz(솔)에서 5음계로 한 층씩 (솔 라 시 레 미) */
+    static final float[] PENTA = {1f, 9 / 8f, 5 / 4f, 3 / 2f, 5 / 3f};
 
     /** 잦은 전투 소리 (배경화면에선 톡 친 직후에만) */
     static final int BUSY = GameState.SFX_HIT | GameState.SFX_CRIT | GameState.SFX_KILL | GameState.SFX_SHOT | GameState.SFX_SLAM;
@@ -77,18 +79,20 @@ final class Sfx {
         if (ambient && now - tapAt > 2500) f &= ~BUSY;
         if (f == 0) return false;
         int mode = ringer(c);
-        if (s.sound && mode == AudioManager.RINGER_MODE_NORMAL) sounds(c, f, now);
+        if (s.sound && mode == AudioManager.RINGER_MODE_NORMAL) sounds(c, f, now, s.tapCombo);
         return s.haptic && mode != AudioManager.RINGER_MODE_SILENT && buzz(c, f);
     }
 
-    private static void sounds(Context c, int f, long now) {
+    private static void sounds(Context c, int f, long now, int combo) {
         load(c);
+        if ((f & GameState.SFX_COMBO) != 0 && pool != null && ids[COMBO] != 0)
+            pool.play(ids[COMBO], 0.45f, 0.45f, 2, 0, PENTA[Math.max(0, Math.min(4, combo / 2 - 1))]);
         // 타격음은 너무 촘촘하면 시끄러우므로 0.11초에 한 번까지만
         if ((f & (GameState.SFX_HIT | GameState.SFX_CRIT)) != 0 && now - lastHit > 110) {
             lastHit = now;
             if ((f & GameState.SFX_CRIT) != 0) play(CRIT, 0.5f, true); else play(rnd.nextInt(3), 0.35f, true);
         }
-        if ((f & GameState.SFX_KILL) != 0 && rnd.nextInt(3) == 0) play(KILL, 0.3f, true);
+        if ((f & GameState.SFX_KILL) != 0 && rnd.nextInt(2) == 0) play(KILL, 0.35f, true);   // 펴짐 '촥'
         if ((f & GameState.SFX_SHOT) != 0 && rnd.nextInt(2) == 0) play(SHOT, 0.25f, true);
         if ((f & GameState.SFX_SLAM) != 0) play(SLAM, 0.45f, true);
         if ((f & GameState.SFX_SKILL) != 0) play(SKILL, 0.5f, true);

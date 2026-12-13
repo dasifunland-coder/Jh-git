@@ -219,6 +219,7 @@ public class BattleView extends View {
         // 날아가는 몬스터
         for (GameState.Corpse k : s.corpses) {
             float age = (float) (t - k.born);
+            if (Paper.ON) { flatSheet(c, s, k, age); continue; }
             if (age < 0 || age > 0.8f) continue;
             float cx = k.x + k.vx * age, cy = GROUND - k.size / 2 + k.y + k.vy * age + 420 * age * age;
             Bitmap b = s.pixel ? sprite("px_mb_" + k.key) : null;
@@ -1166,6 +1167,103 @@ public class BattleView extends View {
         c.restore();
     }
 
+    private final java.util.HashMap<String, Bitmap> crumpledCache = new java.util.HashMap<>();
+
+    /** 구겨진 그림: 원래 그림 위에 주름선(어두운 골 + 밝은 등)과 회보라 그늘. 남은 구김(0~1)에 따라 3단계, 한 번 만든 건 들고 있는다 */
+    private Bitmap crumpled(String key, Bitmap src, double left) {
+        int lv = left > 0.66 ? 3 : left > 0.33 ? 2 : left > 0 ? 1 : 0;
+        if (lv == 0) return src;
+        String ck = key + "#" + lv;
+        Bitmap b = crumpledCache.get(ck);
+        if (b != null) return b;
+        int w = src.getWidth(), h = src.getHeight();
+        b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        c.drawBitmap(src, 0, 0, null);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP));
+        p.setColor(((14 + 12 * lv) << 24) | 0x6E5A9E);
+        c.drawRect(0, 0, w, h, p);
+        java.util.Random g = new java.util.Random(key.hashCode() * 31L + 7);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeJoin(Paint.Join.ROUND);
+        Path q = new Path();
+        int n = 3 + lv * 2;
+        for (int i = 0; i < n; i++) {
+            // 짧게 꺾인 주름: 가운데 부근 한 점에서 양쪽으로 뻗는다
+            float mx = w * (0.2f + g.nextFloat() * 0.6f), my = h * (0.2f + g.nextFloat() * 0.6f);
+            double a0 = g.nextDouble() * Math.PI * 2, a1 = a0 + Math.PI + (g.nextDouble() - 0.5) * 1.4;
+            float l0 = w * (0.12f + g.nextFloat() * 0.18f), l1 = w * (0.12f + g.nextFloat() * 0.18f);
+            float x0 = mx + (float) Math.cos(a0) * l0, y0 = my + (float) Math.sin(a0) * l0;
+            float x1 = mx + (float) Math.cos(a1) * l1, y1 = my + (float) Math.sin(a1) * l1;
+            // 접힌 한쪽 면은 살짝 그늘
+            q.reset();
+            q.moveTo(x0, y0);
+            q.lineTo(mx, my);
+            q.lineTo(x1, y1);
+            q.close();
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(((8 + 3 * lv) << 24) | 0x2A2160);
+            c.drawPath(q, p);
+            p.setStyle(Paint.Style.STROKE);
+            q.reset();
+            q.moveTo(x0, y0);
+            q.lineTo(mx, my);
+            q.lineTo(x1, y1);
+            p.setStrokeWidth(w * 0.012f);
+            p.setColor(0x483C3064);
+            c.drawPath(q, p);
+            q.offset(w * 0.01f, h * 0.01f);
+            p.setStrokeWidth(w * 0.008f);
+            p.setColor(0x58FFFFFF);
+            c.drawPath(q, p);
+        }
+        crumpledCache.put(ck, b);
+        return b;
+    }
+
+    /** 다 펴진 구김이: 주름 없이 웃는 납작한 종이 한 장이 되어 팔랑팔랑 하늘로 날아간다(사라지는 연기·폭발 없음) */
+    private void flatSheet(Canvas c, GameState s, GameState.Corpse k, float age) {
+        float life = (float) GameState.CORPSE_SEC;
+        if (age < 0 || age > life) return;
+        Bitmap b = sprite("px_m_" + k.key);
+        if (b == null) return;
+        float sz = Math.min(64, k.size) * (0.9f - age * 0.15f);
+        float cx = k.x + k.side * age * 26 + (float) Math.sin(age * 6 + k.born) * 7;
+        float cy = GROUND - k.size * 0.45f + k.y - age * 58 - age * age * 20;
+        float al = Math.min(1, (life - age) * 3) * Math.min(1, age * 8 + 0.3f);
+        c.save();
+        c.rotate((float) Math.sin(age * 5 + k.born * 3) * 22 + k.side * age * 30, cx, cy);
+        c.scale(0.35f + 0.65f * Math.abs((float) Math.cos(age * 4.2f)), 1, cx, cy);   // 뒤집히며 팔랑
+        float hw = sz * 0.5f, hh = sz * 0.42f;
+        fill.setShader(null);
+        fill.setColor(((int) (al * 50) << 24) | 0x2A2160);
+        r.set(cx - hw + 1, cy - hh + 2.5f, cx + hw + 1, cy + hh + 2.5f);
+        c.drawRoundRect(r, 1.5f, 1.5f, fill);
+        fill.setColor(((int) (al * 255) << 24) | 0xFFFAF0);
+        r.set(cx - hw, cy - hh, cx + hw, cy + hh);
+        c.drawRoundRect(r, 1.5f, 1.5f, fill);
+        stroke(((int) (al * 60) << 24) | 0x786AAA, 0.5f);
+        c.drawLine(cx, cy - hh, cx, cy + hh, line);
+        c.drawLine(cx - hw, cy, cx + hw, cy, line);
+        // 원래 그려져 있던 그림이 펴져서 드러난다
+        r.set(cx - hh * 0.85f - hw * 0.15f, cy - hh * 0.85f, cx + hh * 0.85f - hw * 0.15f, cy + hh * 0.85f);
+        bmp.setAlpha((int) (al * 235));
+        bmp.setColorFilter(k.golden ? GOLD : null);
+        c.drawBitmap(b, null, r, bmp);
+        bmp.setColorFilter(null);
+        bmp.setAlpha(255);
+        // 웃는 얼굴 도장
+        float fx = cx + hw * 0.62f, fy = cy + hh * 0.5f, u = sz * 0.035f;
+        fill.setColor(((int) (al * 255) << 24) | 0x33325A);
+        c.drawCircle(fx - u * 1.6f, fy - u, u * 0.7f, fill);
+        c.drawCircle(fx + u * 1.6f, fy - u, u * 0.7f, fill);
+        stroke(((int) (al * 255) << 24) | 0x33325A, u * 0.6f);
+        r.set(fx - u * 1.6f, fy - u * 1.6f, fx + u * 1.6f, fy + u * 1.2f);
+        c.drawArc(r, 20, 140, false, line);
+        c.restore();
+    }
+
     private void monster(Canvas c, GameState s, GameState.Mon m, double t) {
         if (t < m.born) return;   // 아직 화면 저편에서 달려오는 중
         float hitK = pulse(t - m.hitAt, 0.2f), atkK = pulse(t - m.atkAt, 0.3f);
@@ -1221,6 +1319,7 @@ public class BattleView extends View {
         bmp.setColorFilter(hit > 0.25f ? FLASH : charging ? CHARGE : m.rage ? RAGE : m.golden ? GOLD : null);
         if (t < m.stunUntil) bmp.setColorFilter(STUN);
         bmp.setFilterBitmap(!pixel || Paper.ON);
+        if (b != null && Paper.ON && pb != null) b = crumpled(pk, b, m.hp / m.max);   // 남은 구김만큼 주름
         if (b != null) c.drawBitmap(b, null, r, bmp);
         bmp.setFilterBitmap(true);
         bmp.setColorFilter(null);

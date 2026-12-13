@@ -109,7 +109,9 @@ public class GameState {
             SFX_FEVER = 128, SFX_DOWN = 256, SFX_SLAM = 512, SFX_GOAL = 1024, SFX_SHOT = 2048,
             // 손맛: 강화 결과·득템 등급·보스 처치 (Sfx가 소리와 진동을 함께 낸다)
             SFX_ENH_OK = 1 << 12, SFX_ENH_BIG = 1 << 13, SFX_ENH_FAIL = 1 << 14, SFX_ENH_BREAK = 1 << 15, SFX_WARD = 1 << 16,
-            SFX_RARE = 1 << 17, SFX_EPIC = 1 << 18, SFX_LEGEND = 1 << 19, SFX_BOSS_WIN = 1 << 20;
+            SFX_RARE = 1 << 17, SFX_EPIC = 1 << 18, SFX_LEGEND = 1 << 19, SFX_BOSS_WIN = 1 << 20,
+            // 톡 콤보 2번마다 맑은 층 (5음계, 최대 5층)
+            SFX_COMBO = 1 << 21;
     public transient int sfx;
     public boolean pixel = true;   // 도트 그래픽. 다이어트 v35부터 늘 켬(끄는 단추 없음, 옛 저장도 load에서 켬). 도트 그림이 없는 것만 원래 그림으로 그린다
     public transient double buffAtkUntil = -1, buffGoldUntil = -1, bossUntil = -1, bossLimit = 30;
@@ -568,7 +570,10 @@ public class GameState {
         public String key; public float x, y, size; public double born, dur; public boolean rise, flip;
     }
 
-    /** 쓰러져서 화면 밖으로 날아가는 몬스터. */
+    /** 다 펴진 구김이가 납작한 종이 한 장이 되어 팔랑 날아가는 시간 */
+    public static final double CORPSE_SEC = 1.3;
+
+    /** 다 펴져서 종이 한 장으로 팔랑 날아가는 구김이. */
     public static class Corpse {
         public String key; public float x, y, vx, vy, size; public double born; public int side; public boolean golden;
         /** 일격에 날아갈 때 더 빨리 돈다 */
@@ -696,7 +701,7 @@ public class GameState {
         if (wardTick(dt) > 0 && ready) pop("마스킹테이프 +1 (" + wards + "장)", 0xFF9FD0FF, WX, false);
         if (dashTo > 0 && stage >= dashTo) dashEnd();
         for (int i = fxs.size() - 1; i >= 0; i--) if (time - fxs.get(i).born > fxs.get(i).dur) fxs.remove(i);
-        for (int i = corpses.size() - 1; i >= 0; i--) if (time - corpses.get(i).born > 0.8) corpses.remove(i);
+        for (int i = corpses.size() - 1; i >= 0; i--) if (time - corpses.get(i).born > CORPSE_SEC) corpses.remove(i);
         for (int i = shots.size() - 1; i >= 0; i--) if (time - shots.get(i).born > shots.get(i).dur) shots.remove(i);
         for (int i = beams.size() - 1; i >= 0; i--) if (time - beams.get(i).born > beamSec(beams.get(i).rar)) beams.remove(i);
         if (level > topLevel) {
@@ -1038,7 +1043,9 @@ public class GameState {
         }
         corpses.add(c);
         if (corpses.size() > 16) corpses.remove(0);
-        if (!m.swarm || rnd.nextInt(3) == 0) fx(m.boss ? "fx_boom" : "fx_poof", (float) m.x, GROUND - (m.boss ? 30 : 20), m.boss ? 96 : m.swarm ? 28 : 40, m.boss ? 0.6 : 0.35, false, false);
+        // 사라지는 연기·폭발 대신 반짝 (큰 구김은 색종이 조각 비)
+        if (!m.swarm || rnd.nextInt(3) == 0) fx("fx_glitter", (float) m.x, GROUND - (m.boss ? 34 : 22), m.boss ? 80 : m.swarm ? 26 : 36, m.boss ? 0.6 : 0.4, false, false);
+        if (m.boss) flashAt = time;
         if (m.boss || m.golden) {
             fx("fx_coins", (float) m.x, GROUND - 30, m.boss ? 44 : 40, 0.7, true, false);
             if (m.golden) fx("fx_glitter", (float) m.x, GROUND - 24, 60, 0.6, false, false);
@@ -1665,7 +1672,7 @@ public class GameState {
 
     // 필드 보스: 2시간마다 정각에 나와 15분 머문다. 그때 화면이 켜져 있으면 직접 잡아 보상 2.5배,
     // 못 봤으면 원정대가 대신 잡아 기본 몫을 챙겨 둔다(방치가 손해가 되지 않게).
-    public static final String[] FBOSS = {"잿불 거신", "서리송곳 마룡", "늪의 어미 히드라", "균열의 군주"};
+    public static final String[] FBOSS = {"잿불 큰 인형", "서리 종이 용", "번진 물감 히드라", "찢긴 틈 큰 구김"};
     static final String[] FBOSS_KEY = {"cyclops", "ancient_dragon", "hydra", "demon_lord"};
     public static final int FB_EVERY_H = 2, FB_MIN = 15;
     static final long FB_PERIOD = FB_EVERY_H * 3600000L;
@@ -1917,6 +1924,7 @@ public class GameState {
         tapCombo = time - tapComboAt < 1.2 ? tapCombo + 1 : 1;
         tapComboAt = time;
         if (tapCombo > tapBest) tapBest = tapCombo;
+        if (tapCombo % 2 == 0) sfx |= SFX_COMBO;
         boolean crit = rnd.nextDouble() < critChance();
         double mult = 0.6 * (1 + 0.1 * Math.min(10, tapCombo - 1));
         fx(tapCombo >= 5 ? "fx_slashx" : "fx_slash", (float) best.x, GROUND - 20, tapCombo >= 5 ? 56 : 40, 0.3, false, rnd.nextBoolean());
