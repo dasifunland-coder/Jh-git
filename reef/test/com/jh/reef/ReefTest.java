@@ -174,21 +174,44 @@ public class ReefTest {
     }
 
     @Test
-    public void synthSounds() {
-        short[] d = ReefSound.drop(760);
-        assertEquals((int) (ReefSound.RATE * 0.2), d.length);
-        int peak = 0;
-        for (short x : d) peak = Math.max(peak, Math.abs(x));
-        assertTrue(peak > 20000 && peak <= 32767);
-        assertTrue("끝은 거의 조용", Math.abs(d[d.length - 1]) < 800);
-        assertEquals((int) (ReefSound.RATE * 0.32), ReefSound.tap(760, 2).length);
-        short[] sea = ReefSound.sea(12);
-        assertEquals(ReefSound.RATE * 12, sea.length);
+    public void synthSoundsWakppu() {
+        // 5 매번 다름: 같은 세기의 변형 4개가 서로 다르고, 찢어지지 않음(0.98 안)
+        for (int lv = 0; lv < ReefSound.TAP_LEVELS; lv++) {
+            short[][] v = new short[ReefSound.TAP_VARIANTS][];
+            for (int k = 0; k < v.length; k++) {
+                v[k] = ReefSound.tap(ReefSound.levelStrength(lv), k);
+                assertTrue(peak(v[k]) <= 32767 * 0.98 + 1 && peak(v[k]) > 20000);
+            }
+            for (int a = 0; a < v.length; a++) for (int b = a + 1; b < v.length; b++) assertFalse(java.util.Arrays.equals(v[a], v[b]));
+        }
+        // 4 힘에 비례: 세면 고역 알갱이 에너지가 더 큼(앞 100ms의 차분 에너지로 비교)
+        assertTrue(hiEnergy(ReefSound.tap(1f, 0)) > hiEnergy(ReefSound.tap(0.35f, 0)));
+        // 6 잘하면 맑아짐: 콤보 2마다 층, 최대 5
+        assertEquals(0, ReefSound.layers(1));
+        assertEquals(1, ReefSound.layers(2));
+        assertEquals(5, ReefSound.layers(10));
+        assertEquals(5, ReefSound.layers(99));
+        assertEquals(1f, ReefSound.noteRate(2), 1e-6);
+        assertTrue(ReefSound.noteRate(4) > ReefSound.noteRate(2));
+        for (int c = 0; c < 80; c++) assertTrue(ReefSound.noteRate(c) >= 1f && ReefSound.noteRate(c) <= 2f);
+        assertEquals(0.35f, ReefSound.strength(1), 1e-6);
+        assertEquals(1f, ReefSound.strength(500), 1e-6);
+        assertEquals(1, ReefSound.releaseGrade(10));
+        assertEquals(3, ReefSound.releaseGrade(90));
+        for (int g = 0; g < 4; g++) assertTrue(peak(ReefSound.release(g)) <= 32767 * 0.98 + 1);
+        short[] sea = ReefSound.sea(8);
+        assertEquals(ReefSound.RATE * 8, sea.length);
         assertTrue("고리 이음매가 튀지 않음", Math.abs(sea[0] - sea[sea.length - 1]) < 3000);
-        byte[] w = ReefSound.wav(d);
-        assertEquals(44 + d.length * 2, w.length);
+        byte[] w = ReefSound.wav(ReefSound.tick());
         assertEquals('R', w[0]);
-        assertTrue(ReefSound.comboRate(1) < ReefSound.comboRate(5));
-        for (int c = 1; c < 60; c++) assertTrue(ReefSound.comboRate(c) >= 0.5f && ReefSound.comboRate(c) <= 2f);
+    }
+
+    private static int peak(short[] s) { int m = 0; for (short x : s) m = Math.max(m, Math.abs(x)); return m; }
+
+    private static double hiEnergy(short[] s) {
+        double e = 0;
+        int n = Math.min(s.length, ReefSound.RATE / 10);
+        for (int i = 1; i < n; i++) { double d = s[i] - s[i - 1]; e += d * d; }
+        return e;
     }
 }
