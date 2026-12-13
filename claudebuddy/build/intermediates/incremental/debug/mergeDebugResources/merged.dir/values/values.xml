@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="icon_bg">#1E2233</color>
-    <string name="app_name">작업 친구</string>
-    <string name="wall_desc">PC의 Claude Code가 지금 하는 일을 도트 친구가 보여 줘요</string>
-</resources>
