@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 아이콘(임시): 종이 물고기 한 마리와 사료 조각. 벡터, 그림 파일 아님 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#33201008" android:pathData="M30,57 l18,-15 h14 l12,15 l-12,15 h-14 z M74,57 l12,-11 v22 z" />
+    <path android:fillColor="#FFF6A6B8" android:pathData="M28,54 l18,-15 h14 l12,15 l-12,15 h-14 z" />
+    <path android:fillColor="#FFFFE3EA" android:pathData="M28,54 l18,-15 h14 l12,15 z" />
+    <path android:fillColor="#FFE7748F" android:pathData="M72,54 l12,-11 v22 z" />
+    <path android:fillColor="#FF5A3C4A" android:pathData="M40,50 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+    <path android:fillColor="#FFFFE08A" android:pathData="M30,30 l6,-2 l1,6 l-6,1 z M40,24 l5,1 l-1,5 l-5,-1 z" />
+</vector>

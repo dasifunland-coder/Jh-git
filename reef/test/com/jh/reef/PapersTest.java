@@ -87,7 +87,7 @@ public class PapersTest {
             @Override String land() { return "next2"; }
             @Override int unfoldCost() { return 45; }
             @Override PaperScene scene(Context x, float dd, boolean pv) { return null; }
-            @Override Class<? extends android.app.Activity> screen() { return com.jh.sea.SeaActivity.class; }
+            @Override Class<? extends android.app.Activity> screen() { return SeaGameActivity.class; }
         };
         assertFalse(Papers.selectable(c, gated));
         App.prefs(c).edit().putBoolean("unf_next2", true).commit();
@@ -176,7 +176,7 @@ public class PapersTest {
     public void paidPaperNeedsUnlock() {
         Paper paid = new Paper("paid", "유료", "시험", "paper_paid", 0) {
             @Override PaperScene scene(Context x, float dd, boolean pv) { return null; }
-            @Override Class<? extends android.app.Activity> screen() { return com.jh.sea.SeaActivity.class; }
+            @Override Class<? extends android.app.Activity> screen() { return SeaGameActivity.class; }
         };
         assertFalse(Shop.owned(c, paid));
         assertFalse(Papers.selectable(c, paid));
@@ -286,7 +286,7 @@ public class PapersTest {
         MainActivity b = Robolectric.buildActivity(MainActivity.class).setup().get();
         assertTrue(b.isFinishing());
         Intent next = Shadows.shadowOf(b).getNextStartedActivity();
-        assertEquals(com.jh.sea.SeaActivity.class.getName(), next.getComponent().getClassName());
+        assertEquals(SeaGameActivity.class.getName(), next.getComponent().getClassName());
         // 게임 화면의 '종이 벽지 고르기'로 들어오면 고르기 화면
         MainActivity s = Robolectric.buildActivity(MainActivity.class, new Intent(c, MainActivity.class).putExtra(MainActivity.EXTRA_SHELF, true)).setup().get();
         assertFalse(s.isFinishing());
@@ -331,7 +331,7 @@ public class PapersTest {
     @Test
     @Config(sdk = 34, qualifiers = "w360dp-h780dp-xxhdpi")
     public void reefScreenRender() throws Exception {
-        com.jh.sea.SeaActivity a = Robolectric.buildActivity(com.jh.sea.SeaActivity.class).setup().visible().get();
+        SeaGameActivity a = Robolectric.buildActivity(SeaGameActivity.class).setup().visible().get();
         full(a, "build/render/reef_screen.png");
     }
 

@@ -27,7 +27,7 @@ public class ReefRenderTest {
     private static final int W = 540, H = 1170;
 
     private ReefScene scene(int sea, int stage, int fishPer, float hour) {
-        com.jh.reef.Font.get(org.robolectric.RuntimeEnvironment.getApplication());  // 앱처럼 주아체로
+        Font.get(org.robolectric.RuntimeEnvironment.getApplication());  // 앱처럼 주아체로
         Reef r = new Reef();
         r.rnd = new Random(3);
         r.sea = sea;
@@ -90,7 +90,7 @@ public class ReefRenderTest {
             s.draw(c);
             if (k == 0) {
                 assertEquals("알약 톡 → 앱", ReefScene.TAP_MENU, s.tap(s.pillRect().centerX(), s.pillRect().centerY()));
-                File th = new File("sea/res/drawable-nodpi/reef_thumb.png");
+                File th = new File("res/drawable-nodpi/reef_thumb.png");
                 Bitmap sm = Bitmap.createScaledBitmap(b, 270, 585, true);
                 try (FileOutputStream out = new FileOutputStream(th)) { sm.compress(Bitmap.CompressFormat.PNG, 100, out); }
             }

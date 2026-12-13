@@ -9,7 +9,8 @@
 ## 0. 역할과 현황판
 
 - 현황판: 저장소 맨 위 `STATUS.md`. 각 프로젝트는 작업이 끝날 때마다 **자기 줄만** 고친다
-- 총괄 본부(프로젝트 "Wallpaper 수족관 게임"): 모음 앱 공통부·수족관 개발·**모음 앱 빌드와 versionCode(여기서만)**·공용 그림/소리 기준·이 규칙
+- 총괄 본부(프로젝트 "Wallpaper 수족관 게임", 화면 이름 "수족관 벽지 (총괄)"): 모음 앱 공통부·다리·paperkit·**모음 앱 빌드와 versionCode(여기서만)**·공용 그림/소리 기준·이 규칙
+- 수족관(종이 바다)은 2026-12-13부터 다른 게임처럼 **종이 바다 프로젝트**가 맨 위 `sea/`에서 만든다(인수인계 `sea/HANDOFF.md`)
 - 게임 프로젝트: 자기 폴더 게임만, 단독 시험 APK만. `reef/`는 건드리지 않는다(맨 위 `STATUS.md` 자기 줄만 예외)
 
 ## 모음 앱 폴더 지도
@@ -17,7 +18,8 @@
 | 위치 | 내용 | 누가 고치나 |
 |---|---|---|
 | `reef/src/com/jh/reef/`, `reef/res/`, `reef/build.gradle`, `reef/AndroidManifest.xml` | 공통부: 고르기 화면(MainActivity), 엔진(ReefWall), Paper·PaperScene·Papers·Shop·App, 종이 UI 부품(PaperUi, public이라 게임 화면도 씀), 벽지 등록(XxxPaper)·화면 덧대기(XxxActivity) | 총괄 본부 |
-| `reef/sea/` (com.jh.sea) | 수족관 종이 바다: 규칙·그림·소리·저장·화면(SeaActivity)·다리(SeaBridge)·테스트·썸네일 | 수족관 작업(총괄 본부). 공통부는 SeaBridge·SeaActivity로만 만난다 |
+| `sea/` (com.jh.sea) | 수족관 종이 바다 원본: 규칙·그림·소리·저장·화면(SeaActivity)·단독 배경화면(SeaWall)·테스트·썸네일 | 종이 바다 프로젝트 |
+| `reef/src/com/jh/sea/SeaBridge.java`, `reef/src/com/jh/reef/SeaGameActivity.java` | 종이 바다 다리·화면 덧대기(지도 단추·ReefWall) | 총괄 본부 |
 | `reef/src/com/jh/bricks/BricksBridge.java` | 벽지 벗기기 다리 | 총괄 본부 |
 | `bricks/` | 벽지 벗기기 원본 | 벽지 벗기기 프로젝트 |
 
@@ -44,7 +46,7 @@
 
 ## 3. 공용 종이 그림·소리
 
-- 스타일: 코드로 그리는 **종이(키리가미) 미니어처 디오라마** — 아래 3-2절 필수 기준. 'Wallpaper = paper' 말장난을 살린다. 도구는 공용 라이브러리 **`paperkit/`**(`com.jh.paperkit.PaperKit`, 사용법 `paperkit/README.md`), 기준 그림은 종이 바다 `reef/sea/src/com/jh/sea/PaperArt.java`
+- 스타일: 코드로 그리는 **종이(키리가미) 미니어처 디오라마** — 아래 3-2절 필수 기준. 'Wallpaper = paper' 말장난을 살린다. 도구는 공용 라이브러리 **`paperkit/`**(`com.jh.paperkit.PaperKit`, 사용법 `paperkit/README.md`), 기준 그림은 종이 바다 `sea/src/com/jh/sea/PaperArt.java`
 - 그림 파일·유료 생성(픽셀랩·AI 이미지)은 쓰지 않는다(돈 드는 일은 사용자에게 먼저 묻기)
 - 글꼴: **주아체(OFL) 하나로 통일**(제목·단추·본문·배경화면 글자). 게임마다 쓰는 글자만 남긴 부분 글꼴을 `assets/<게임>/font/jua.ttf`에 두고 R 없이 이름으로 읽는다(예: `bricks/tools/subset_jua.py`, `com.jh.bricks.Font`). OFL 라이선스 파일 같이
 - 소리: 순수 자바 합성 + SoundPool, **'왁뿌 느낌' 7성질**(겉 바삭·속 둔탁·귀 앞 건조·힘 비례·매번 다름·잘할수록 맑아짐·입력 즉시, 숫자는 `reef/HANDOFF.md`). 무음·진동이면 안 냄. 저절로 나는 소리는 기본 끔

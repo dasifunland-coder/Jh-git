@@ -6,7 +6,8 @@ import android.graphics.Canvas;
 import com.jh.reef.PaperScene;
 
 /**
- * 수족관(종이 바다)을 모음 앱에 잇는 다리. 모음 앱 공통부(com.jh.reef)는 이 클래스와 SeaActivity만 안다.
+ * 수족관(종이 바다)을 모음 앱에 잇는 다리. 총괄(모음 앱) 담당 파일: 게임 원본은 맨 위 sea/ 폴더(종이 바다 프로젝트), 이 파일만 reef/src 에 있다.
+ * 같은 패키지 com.jh.sea 라 게임의 패키지 전용 클래스(ReefScene·Store·ReefAudio)를 그대로 부른다. 모음 앱 공통부(com.jh.reef)는 이 클래스와 SeaActivity만 안다.
  * 규칙 Reef, 그림 ReefScene·PaperArt·FishArt, 소리 ReefAudio·ReefSound, 저장 Store("reef" 파일, 예전 진행 그대로).
  */
 public final class SeaBridge {
@@ -79,7 +80,7 @@ public final class SeaBridge {
 
         Scene(Context c, float density) {
             app = c.getApplicationContext();
-            com.jh.reef.Font.get(app);  // 장면 글자에 주아체
+            Font.get(app);  // 장면 글자에 주아체(종이 바다 자기 글꼴 assets/sea/font)
             s = new ReefScene(Store.reef(app), density);
         }
 

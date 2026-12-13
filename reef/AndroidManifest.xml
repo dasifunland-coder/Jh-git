@@ -26,9 +26,9 @@
             android:exported="false"
             android:screenOrientation="portrait" />
 
-        <!-- 수족관 종이 바다(첫 벽지) 게임 화면: reef/sea/. 새 벽지를 붙이면 그 게임 화면도 여기 등록 -->
+        <!-- 수족관 종이 바다(첫 벽지) 게임 화면: 원본 sea/ 의 SeaActivity + 지도 단추. 새 벽지를 붙이면 그 게임 화면도 여기 등록 -->
         <activity
-            android:name="com.jh.sea.SeaActivity"
+            android:name=".SeaGameActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
 

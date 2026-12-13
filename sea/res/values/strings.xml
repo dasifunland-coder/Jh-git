@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">종이 바다</string>
+    <color name="icon_bg">#FF86DCE4</color>
+    <string name="wall_desc">잠든 거북 등 위 종이 바다. 빈 곳을 톡 하면 종이 사료가 떨어지고 물고기들이 모여 먹어요. 잘 먹으면 새끼를 낳고, 새끼는 천천히 자라요.</string>
+</resources>

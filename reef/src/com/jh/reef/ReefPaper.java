@@ -6,10 +6,9 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
 
-import com.jh.sea.SeaActivity;
 import com.jh.sea.SeaBridge;
 
-/** 첫 벽지 "종이 바다"(수족관). 코드는 reef/sea/ (패키지 com.jh.sea), 여기서는 등록만 한다 */
+/** 첫 벽지 "종이 바다"(수족관). 원본은 맨 위 sea/ (패키지 com.jh.sea, 종이 바다 프로젝트), 다리는 src/com/jh/sea/SeaBridge, 여기서는 등록만 한다 */
 final class ReefPaper extends Paper {
     /** 저장·선택 이름. 바꾸지 않는다 */
     static final String ID = "reef";
@@ -21,7 +20,7 @@ final class ReefPaper extends Paper {
 
     @Override PaperScene scene(Context c, float density, boolean preview) { return SeaBridge.scene(c, density, preview); }
 
-    @Override Class<? extends Activity> screen() { return SeaActivity.class; }
+    @Override Class<? extends Activity> screen() { return SeaGameActivity.class; }
 
     @Override String status(Context c) { return SeaBridge.status(c); }
 

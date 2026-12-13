@@ -72,7 +72,9 @@ cd reef && ANDROID_HOME=/opt/android-sdk gradle --no-daemon -q testDebugUnitTest
   ```
 - 서명 키는 `reef/debug.keystore`(항상 같은 키 → 덮어 설치 가능)
 
-## 코드 지도 (수족관: `reef/sea/src/com/jh/sea/`, 2026-12-13 v8부터. 아래 MainActivity는 공통부 고르기 화면, ReefActivity는 이제 SeaActivity)
+> 2026-12-13: 수족관(종이 바다)은 맨 위 `sea/`로 옮겨 별도 프로젝트가 맡는다. 최신 코드 지도·규칙은 `sea/HANDOFF.md`. 모음 앱 쪽에 남은 것은 다리 `src/com/jh/sea/SeaBridge.java`와 `src/com/jh/reef/SeaGameActivity.java`, 썸네일은 빌드 때 `../sea/res`에서 복사.
+
+## 코드 지도 (옛 기록, 수족관: 지금은 `sea/src/com/jh/sea/`. 아래 MainActivity는 공통부 고르기 화면, ReefActivity는 이제 SeaActivity)
 
 | 파일 | 하는 일 |
 |---|---|

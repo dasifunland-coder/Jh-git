@@ -1,6 +1,6 @@
 # paperkit — Paper World 공용 종이 아트 라이브러리
 
-모든 장소(게임)가 같은 "종이 세계"로 보이게 하는 코드 그림 도구. 기준 그림은 **종이 바다 v10**(`reef/sea/src/com/jh/sea/PaperArt.java`).
+모든 장소(게임)가 같은 "종이 세계"로 보이게 하는 코드 그림 도구. 기준 그림은 **종이 바다 v10**(`sea/src/com/jh/sea/PaperArt.java`).
 그림 파일 없이 코드로만 만들고, 무료·오프라인이다. 클래스 하나: `paperkit/src/com/jh/paperkit/PaperKit.java`(패키지 `com.jh.paperkit`, `R` 안 씀).
 
 ## 쓰는 법 (단독 앱·모음 앱 둘 다)
