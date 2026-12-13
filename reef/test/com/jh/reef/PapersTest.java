@@ -105,6 +105,28 @@ public class PapersTest {
         Robolectric.buildActivity(BricksActivity.class).setup().get();
     }
 
+    /** 네 번째 벽지 종이 정원(꽃 언덕): 템플릿(reef/template)으로 만든 첫 벽지 */
+    @Test
+    public void gardenPaper() throws Exception {
+        Paper p = Papers.byId(GardenPaper.ID);
+        assertEquals("꽃 언덕", p.place());
+        assertEquals("떠돌이 전사 다음, 접힌 땅 앞", Papers.ALL.indexOf(Papers.byId("next")) - 1, Papers.ALL.indexOf(p));
+        assertTrue(Papers.choose(c, p));
+        assertEquals(GardenPaper.ID, Papers.current(c).id);
+        PaperScene s = p.scene(c, 1.5f, false);
+        s.size(540, 1170);
+        s.show();
+        for (int i = 0; i < 40; i++) s.step(0.05, true, false);
+        assertEquals(PaperScene.TAP_ACT, s.tap(540 * 0.5f, 1170 * 0.5f));
+        Bitmap bm = Bitmap.createBitmap(540, 1170, Bitmap.Config.ARGB_8888);
+        s.draw(new Canvas(bm));
+        s.hide();
+        try (FileOutputStream f = new FileOutputStream(new File("build/render/garden_in_world.png"))) { bm.compress(Bitmap.CompressFormat.PNG, 100, f); }
+        assertNotNull(p.status(c));
+        assertNotNull(p.scene(c, 1.5f, true));
+        Robolectric.buildActivity(GardenActivity.class).setup().get();
+    }
+
     @Test
     public void idlewarriorPaper() throws Exception {
         Paper p = Papers.byId(IdlewarriorPaper.ID);

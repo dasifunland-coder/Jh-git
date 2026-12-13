@@ -20,11 +20,12 @@ android {
             manifest.srcFile 'AndroidManifest.xml'
             // src = 모음 앱 공통부(com.jh.reef) · sea/ = 수족관 '종이 바다'(com.jh.sea)
             // ../idlewarrior/src·assets = 세 번째 벽지 '떠돌이 전사'(그림은 코드 종이, assets는 소리·글꼴. 원본은 idlewarrior/ 작업이 관리)
+            // ../garden/src·assets = 네 번째 벽지 '종이 정원'(reef/template 으로 만듦, 원본은 garden/ 작업이 관리)
             // ../bricks/src = 두 번째 벽지 '벽지 벗기기' 원본을 그대로 함께 컴파일(원본은 bricks/ 작업이 관리)
-            java.srcDirs = ['src', 'sea/src', '../bricks/src', '../idlewarrior/src']
+            java.srcDirs = ['src', 'sea/src', '../bricks/src', '../idlewarrior/src', '../garden/src']
             res.srcDirs = ['res', 'sea/res', 'build/generated/paperThumbs']
             // 게임 assets는 게임 id 폴더(assets/<게임>/...)라 겹치지 않는다
-            assets.srcDirs = ['assets', '../bricks/assets', '../idlewarrior/assets']
+            assets.srcDirs = ['assets', '../bricks/assets', '../idlewarrior/assets', '../garden/assets']
         }
         test {
             java.srcDirs = ['test', 'sea/test']
@@ -67,6 +68,7 @@ dependencies {
 tasks.register('paperThumbs', Copy) {
     from('../bricks/res/drawable-nodpi') { include 'bricks_thumb.png' }
     from('../idlewarrior/res/drawable-nodpi') { include 'idlewarrior_thumb.png' }
+    from('../garden/res/drawable-nodpi') { include 'garden_thumb.png' }
     into 'build/generated/paperThumbs/drawable-nodpi'
 }
 preBuild.dependsOn 'paperThumbs'

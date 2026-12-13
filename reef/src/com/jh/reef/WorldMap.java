@@ -444,6 +444,58 @@ final class WorldMap extends View {
         p.setStyle(Paint.Style.FILL);
     }
 
+    /** 종이 정원(꽃 언덕): 두 겹 오린 종이 언덕 + 줄기 긴 꽃 세 송이 + 봉오리 하나 */
+    static void flowerHill(Canvas c, Paint p, RectF r, float d) {
+        float w = r.width(), h = r.height(), l = r.left, t = r.top;
+        Path back = new Path();
+        back.moveTo(l + w * 0.06f, t + h * 0.78f);
+        back.quadTo(l + w * 0.32f, t + h * 0.30f, l + w * 0.62f, t + h * 0.52f);
+        back.quadTo(l + w * 0.82f, t + h * 0.36f, l + w * 0.95f, t + h * 0.62f);
+        back.lineTo(l + w * 0.95f, t + h * 0.78f);
+        back.close();
+        layer(c, p, back, 0xFFCFE8D8, d);
+        Path front = new Path();
+        front.moveTo(l + w * 0.04f, t + h * 0.80f);
+        front.quadTo(l + w * 0.45f, t + h * 0.50f, l + w * 0.96f, t + h * 0.74f);
+        front.lineTo(l + w * 0.96f, t + h * 0.82f);
+        front.lineTo(l + w * 0.04f, t + h * 0.82f);
+        front.close();
+        layer(c, p, front, 0xFFB5DDB9, d);
+        float[][] fl = {{0.30f, 0.62f, 0.30f}, {0.52f, 0.58f, 0.38f}, {0.74f, 0.66f, 0.26f}};
+        int[] cols = {0xFFF6A6B8, 0xFFFFE08A, 0xFFA8E6CF};
+        p.setStrokeCap(Paint.Cap.ROUND);
+        for (int i = 0; i < fl.length; i++) {
+            float[] f = fl[i];
+            float x = l + w * f[0], g = t + h * f[1], top = g - h * f[2], R = Math.min(w, h) * 0.075f;
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(1.8f * d);
+            p.setColor(0xFF8CC49A);
+            c.drawLine(x, g, x, top, p);
+            p.setStyle(Paint.Style.FILL);
+            int col = cols[i];
+            for (int k = 0; k < 5; k++) {
+                double a = Math.PI * 2 * k / 5 - Math.PI / 2;
+                float px = x + (float) Math.cos(a) * R * 0.75f, py = top + (float) Math.sin(a) * R * 0.75f;
+                p.setColor(0x22000000);
+                c.drawCircle(px + 0.8f * d, py + 1.4f * d, R * 0.55f, p);
+                p.setColor(col);
+                c.drawCircle(px, py, R * 0.55f, p);
+            }
+            p.setColor(0xFFF3C766);
+            c.drawCircle(x, top, R * 0.38f, p);
+        }
+        p.setStrokeCap(Paint.Cap.BUTT);
+        // 봉오리
+        float bx = l + w * 0.16f, bg = t + h * 0.72f;
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(1.6f * d);
+        p.setColor(0xFF8CC49A);
+        c.drawLine(bx, bg, bx, bg - h * 0.16f, p);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(0xFFC5B0EE);
+        c.drawOval(bx - 3.5f * d, bg - h * 0.16f - 9 * d, bx + 3.5f * d, bg - h * 0.16f + 2 * d, p);
+    }
+
     /** 다음 장소(접힌 땅): 귀퉁이가 접힌 빈 종이와 물음표 */
     static void foldedLand(Canvas c, Paint p, RectF r, float d) {
         float w = r.width(), h = r.height();

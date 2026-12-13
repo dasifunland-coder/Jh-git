@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 아이콘(임시): 귀퉁이가 접힌 색종이 한 장. 게임에 맞게 바꾼다(벡터, 그림 파일 아님) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#33201008" android:pathData="M33,34 h28 l18,18 v30 h-46 z" />
+    <path android:fillColor="#FFF6A6B8" android:pathData="M30,30 h30 l18,18 v30 h-48 z" />
+    <path android:fillColor="#FFE58FA6" android:pathData="M60,30 l18,18 h-18 z" />
+</vector>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">종이 정원</string>
+    <color name="icon_bg">#FFF7ECD3</color>
+    <string name="wall_desc">오린 종이 꽃과 나무가 홈 화면에서 자라요. 빈 곳을 톡 하면 물을 주고, 콤보가 오르면 꽃이 종이 접기처럼 피어나요.</string>
+</resources>

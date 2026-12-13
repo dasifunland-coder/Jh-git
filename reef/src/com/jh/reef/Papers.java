@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 앱에 담긴 종이 벽지 목록과 지금 고른 벽지.
- * 종이 바다(첫 벽지)·벽지 벗기기(개발 중, 2번째)·떠돌이 전사(3번째). 다음 벽지는 업데이트로 여기에 한 줄씩 붙인다.
+ * 종이 바다(첫 벽지)·벽지 벗기기(2번째)·떠돌이 전사(3번째)·종이 정원(4번째, 템플릿으로 만든 첫 벽지). 다음 벽지는 업데이트로 여기에 한 줄씩 붙인다.
  * 선택은 앱 공용 설정(App.prefs)의 "paper"에 저장. 고를 수 없게 된 벽지(환불 등)면 종이 바다로 돌아간다.
  */
 final class Papers {
@@ -19,6 +19,7 @@ final class Papers {
             new ReefPaper(),
             new BricksPaper(),
             new IdlewarriorPaper(),
+            new GardenPaper(),
             new Paper.Soon("next", "다음 장소", "아직 접혀 있는 땅이에요. 업데이트로 종이를 펼치면 새 장소가 나와요.")
     ));
 

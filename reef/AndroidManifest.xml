@@ -45,6 +45,12 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Material.Wallpaper.NoTitleBar" />
 
+        <!-- 종이 정원(지도 장소 "꽃 언덕") 게임 화면: garden/ 를 GardenActivity로 덧댐 -->
+        <activity
+            android:name=".GardenActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
         <service
             android:name=".ReefWall"
             android:exported="true"

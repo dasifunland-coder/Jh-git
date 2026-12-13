@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">@TITLE@</string>
+    <color name="icon_bg">#FFF7ECD3</color>
+    <string name="wall_desc">@BLURB@</string>
+</resources>
