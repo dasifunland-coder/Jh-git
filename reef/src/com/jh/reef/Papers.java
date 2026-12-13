@@ -20,8 +20,8 @@ final class Papers {
             new BricksPaper(),
             new IdlewarriorPaper(),
             new GardenPaper(),
-            new Paper.Soon("next", "다음 장소", "아직 접혀 있는 땅이에요. 종이 조각을 모아 펼치면 다음 업데이트의 새 장소가 이 자리에 와요.", 20),
-            new Paper.Soon("next2", "먼 장소", "지도 끝에 겹겹이 접힌 땅이에요. 더 많은 종이 조각이 있어야 펼쳐져요.", 45)
+            new Paper.Soon("next", "다음 장소", "아직 접혀 있는 땅이에요. 종이 조각을 모아 펼치면 다음 업데이트의 새 장소가 이 자리에 와요.", 120),
+            new Paper.Soon("next2", "먼 장소", "지도 끝에 겹겹이 접힌 땅이에요. 더 많은 종이 조각이 있어야 펼쳐져요.", 200)
     ));
 
     private Papers() { }
@@ -43,7 +43,9 @@ final class Papers {
 
     /** 모든 장소의 게임 진행을 보고 종이 조각을 정산한다 */
     static void settle(Context c) {
+        Pieces.migrateLands(c);   // 접힌 장소의 게임이 저장을 만들기 전에(Pieces.migrateLands)
         for (Paper p : ALL) {
+            if (p.comingSoon() || !open(c, p)) continue;   // 아직 접힌 장소는 정산하지 않는다(저장도 안 만듦)
             try { p.earnPieces(c); } catch (RuntimeException e) { /* 한 게임이 실패해도 나머지는 정산 */ }
         }
     }

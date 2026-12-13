@@ -304,7 +304,7 @@ final class WorldMap extends View {
     // ── 장소 이름표(테이프), 지금 붙인 곳엔 빨간 압정
     private void label(Canvas c, Paper pp, RectF r, boolean here, boolean open) {
         boolean soon = pp.comingSoon() || !open;
-        String s = !open ? "접힌 땅" : pp.comingSoon() ? "새 장소 터" : pp.place();
+        String s = !open ? (pp.comingSoon() ? "접힌 땅" : pp.place()) : pp.comingSoon() ? "새 장소 터" : pp.place();
         tp.setTextSize(12.5f * d);
         float tw = tp.measureText(s) + 20 * d, th = 21 * d;
         float cx = r.centerX(), y = r.bottom - th * 0.4f;

@@ -39,4 +39,8 @@ final class GardenPaper extends Paper {
     @Override void earnPieces(Context c) { GardenBridge.pieces(c); }
 
     @Override String dev(Context c, String cmd, long arg) { return GardenBridge.dev(c, cmd, arg); }
+
+    /** 첫 출시 규칙(v21~): 바다 마을만 열고 종이 조각 20개에 펼친다. 예전부터 쓰던 사람은 Pieces.migrateLands가 열어 둔다 */
+    @Override String land() { return "land_garden"; }
+    @Override int unfoldCost() { return 20; }
 }

@@ -22,8 +22,8 @@ android {
         applicationId 'com.jh.reef'
         minSdk 26
         targetSdk 34
-        versionCode 20
-        versionName '0.20'
+        versionCode 21
+        versionName '0.21'
         // 개발자 도구(Dev)에 보일 커밋. git이 없으면 '?'
         resValue 'string', 'git_commit', gitCommit()
     }

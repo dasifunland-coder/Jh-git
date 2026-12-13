@@ -95,7 +95,34 @@ public final class Pieces {
 
     /** 이 땅을 펼쳤는지 */
     static synchronized boolean unfolded(Context c, String land) {
-        return land == null || sp(c).getBoolean("unf_" + land, false);
+        if (land == null) return true;
+        migrateLands(c);
+        return sp(c).getBoolean("unf_" + land, false);
+    }
+
+    /** 장소 접기를 처음 적용했는지(v21~). 이 키는 공통부 리셋에서도 남는다(전체 리셋 때만 지워짐) */
+    static final String LAND_MIG = "land_mig1";
+
+    /**
+     * v21부터 첫 출시 규칙: 처음부터 열린 곳은 바다 마을뿐, 나머지 장소는 종이 조각으로 펼친다(사용자 결정 2026-12-13).
+     * 그 전부터 쓰던 사람은 깨지지 않게, 한 번만: 저장이 있거나(들어가 봤거나) 조각을 번 적 있거나 지금 홈 화면인 장소는 펼친 채로 둔다.
+     * 게임이 저장을 새로 만들기 전에 돌아야 하므로 unfolded()·Papers.settle()가 맨 먼저 부른다
+     */
+    static synchronized void migrateLands(Context c) {
+        SharedPreferences p = sp(c);
+        if (p.getBoolean(LAND_MIG, false)) return;
+        Context a = c.getApplicationContext();
+        String cur = p.getString("paper", null);
+        SharedPreferences.Editor e = p.edit();
+        for (Paper pp : Papers.ALL) {
+            if (pp.land() == null || pp.comingSoon()) continue;
+            boolean used = pp.id.equals(cur) || p.getFloat("pc_e_" + pp.id, 0) > 0;
+            for (String k : p.getAll().keySet()) if (k.startsWith("pc_m_" + pp.id + "_")) used = true;
+            for (String k : pp.saveKeys()) if (p.contains(k)) used = true;
+            for (String f : pp.savePrefs()) if (!a.getSharedPreferences(f, Context.MODE_PRIVATE).getAll().isEmpty()) used = true;
+            if (used) e.putBoolean("unf_" + pp.land(), true);
+        }
+        e.putBoolean(LAND_MIG, true).commit();
     }
 
     /** 조각을 내고 땅을 펼친다. 이미 펼쳤거나 조각이 모자라면 false */

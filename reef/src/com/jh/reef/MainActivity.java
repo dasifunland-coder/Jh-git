@@ -157,7 +157,7 @@ public class MainActivity extends Activity {
         LinearLayout mid = new LinearLayout(this);
         mid.setOrientation(LinearLayout.VERTICAL);
         mid.setPadding((int) (12 * d), (int) (4 * d), 0, 0);
-        String where = folded ? "접힌 땅" : p.comingSoon() ? "새 장소 터" : p.place();
+        String where = folded ? (p.comingSoon() ? "접힌 땅" : p.place() + "(접힘)") : p.comingSoon() ? "새 장소 터" : p.place();
         TextView tag = text(where + " · " + (using ? "지금 홈 화면" : folded ? "종이 조각 " + p.unfoldCost() + "개로 펼쳐요" : soon ? "펼쳤어요 · 곧 와요" : !Shop.owned(this, p) ? "영구 해금" : "갈 수 있어요"), 11, INK, true);
         tag.setPadding((int) (12 * d), (int) (3 * d), (int) (12 * d), (int) (4 * d));
         tag.setBackground(PaperUi.tapeLabel(d, using ? 0xCCF6A6B8 : soon ? 0x99D9CBB0 : 0xCCF3D9A4));

@@ -72,7 +72,8 @@ public class PapersTest {
         // 접힌 땅: 펼치기 전엔 열리지 않고, 조각을 내면 열린다
         Paper next = Papers.byId("next");
         assertFalse(Papers.open(c, next));
-        assertEquals(20, next.unfoldCost());
+        assertEquals(120, next.unfoldCost());
+        Pieces.devGrant(c, 100);
         assertTrue(Pieces.unfold(c, next.land(), next.unfoldCost()));
         assertTrue(Papers.open(c, next));
         assertEquals(Pieces.DAILY_CAP + 5 - 20, Pieces.balance(c));
@@ -200,6 +201,7 @@ public class PapersTest {
 
     @Test
     public void bricksPaper() {
+        Pieces.devUnfoldAll(c, true);   // v21~ 처음엔 바다 마을만 열림
         Paper p = Papers.byId(BricksPaper.ID);
         assertTrue(Papers.choose(c, p));
         assertEquals(BricksPaper.ID, Papers.current(c).id);
@@ -220,6 +222,7 @@ public class PapersTest {
     /** 네 번째 벽지 종이 정원(꽃 언덕): 템플릿(reef/template)으로 만든 첫 벽지 */
     @Test
     public void gardenPaper() throws Exception {
+        Pieces.devUnfoldAll(c, true);   // v21~ 처음엔 바다 마을만 열림
         Paper p = Papers.byId(GardenPaper.ID);
         assertEquals("꽃 언덕", p.place());
         assertEquals("떠돌이 전사 다음, 접힌 땅 앞", Papers.ALL.indexOf(Papers.byId("next")) - 1, Papers.ALL.indexOf(p));
@@ -241,6 +244,7 @@ public class PapersTest {
 
     @Test
     public void idlewarriorPaper() throws Exception {
+        Pieces.devUnfoldAll(c, true);   // v21~ 처음엔 바다 마을만 열림
         Paper p = Papers.byId(IdlewarriorPaper.ID);
         assertTrue(Papers.choose(c, p));
         assertEquals(IdlewarriorPaper.ID, Papers.current(c).id);
@@ -309,7 +313,8 @@ public class PapersTest {
     @Test
     @Config(sdk = 34, qualifiers = "w360dp-h780dp-xxhdpi")
     public void unfoldRender() throws Exception {
-        Pieces.earn(c, "reef", 22);
+        Pieces.earn(c, "reef", 30);
+        Pieces.devGrant(c, 92);
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get();
         full(a, "build/render/unfold_0_folded.png");
         Paper next = Papers.byId("next");

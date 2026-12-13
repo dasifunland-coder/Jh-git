@@ -68,4 +68,8 @@ final class IdlewarriorPaper extends Paper {
     @Override String[] saveFiles() { return new String[]{"wall_photo.jpg"}; }
 
     @Override String dev(Context c, String cmd, long arg) { return IdlewarriorBridge.dev(c, cmd, arg); }
+
+    /** 첫 출시 규칙(v21~): 바다 마을만 열고 종이 조각 80개에 펼친다. 예전부터 쓰던 사람은 Pieces.migrateLands가 열어 둔다 */
+    @Override String land() { return "land_idlewarrior"; }
+    @Override int unfoldCost() { return 80; }
 }
