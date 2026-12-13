@@ -1,0 +1,117 @@
+package com.jh.bricks;
+
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+
+import java.io.File;
+import java.io.FileOutputStream;
+
+import static org.junit.Assert.*;
+
+/**
+ * 배경화면 장면을 겹(무늬)·진행별로 그려 build/render/bricks.png 에 나란히 저장한다(홈 화면 아이콘 자리 흰 네모 포함).
+ * 무늬 5종 견본은 build/render/patterns.png. 썸네일 res/drawable-nodpi/brick_thumb.png 도 여기서 만든다.
+ */
+@RunWith(RobolectricTestRunner.class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = 34)
+public class BrickRenderTest {
+    private static final int W = 540, H = 1170;
+
+    private BrickScene scene(int layer, int balls, double sec, long seed) {
+        Bricks g = new Bricks();
+        g.layer = layer;
+        g.ballLvl = balls - 1;
+        g.powLvl = 0;
+        g.scraps = 12_345;
+        g.torn = Bricks.quota(layer) / 4;
+        BrickScene s = new BrickScene(g, 1.5f);
+        s.size(W, H);
+        int n = (int) (sec / 0.04);
+        for (int i = 0; i < n; i++) s.step(0.04);
+        return s;
+    }
+
+    private void icons(Canvas c) {
+        Paint ip = new Paint(Paint.ANTI_ALIAS_FLAG);
+        ip.setColor(0x99FFFFFF);
+        for (int row = 0; row < 2; row++) for (int col = 0; col < 4; col++) {
+            float x = 44 + col * 125, y = row == 0 ? 210 : 1000;
+            c.drawRoundRect(x, y, x + 76, y + 76, 22, 22, ip);
+        }
+    }
+
+    @Test
+    public void renders() throws Exception {
+        Object[][] shots = {
+                {0, 2, 4.0, null},
+                {1, 3, 6.0, null},
+                {2, 3, 5.0, "8시간 동안 종이 조각 3.2만개를 모았어요"},
+                {3, 4, 7.0, null},
+                {4, 5, 8.0, null},
+        };
+        Bitmap all = Bitmap.createBitmap(W * shots.length + 10 * (shots.length - 1), H, Bitmap.Config.ARGB_8888);
+        Canvas big = new Canvas(all);
+        big.drawColor(0xFF222222);
+        for (int k = 0; k < shots.length; k++) {
+            Object[] o = shots[k];
+            BrickScene s = scene((int) o[0], (int) o[1], (double) o[2], k);
+            if (o[3] != null) s.showRecap((String) o[3]);
+            if (k == 1) {
+                // 빈 곳 톡 → 공 하나 더
+                int before = s.b.balls.size();
+                assertEquals(BrickScene.TAP_ACT, s.tap(W * 0.5f, H * 0.58f));
+                assertEquals(before + 1, s.b.balls.size());
+                s.step(0.15);
+            }
+            Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(b);
+            s.draw(c);
+            if (k == 0) {
+                assertEquals("꼬리표 톡 → 앱", BrickScene.TAP_MENU, s.tap(s.tagRect().centerX(), s.tagRect().centerY()));
+                File th = new File("res/drawable-nodpi/brick_thumb.png");
+                th.getParentFile().mkdirs();
+                Bitmap sm = Bitmap.createScaledBitmap(b, 270, 585, true);
+                try (FileOutputStream out = new FileOutputStream(th)) { sm.compress(Bitmap.CompressFormat.PNG, 100, out); }
+            }
+            icons(c);
+            big.drawBitmap(b, k * (W + 10), 0, null);
+        }
+        save(all, "build/render/bricks.png");
+    }
+
+    /** 겹 벗기는 순간(배너·떨어지는 조각) 한 장 */
+    @Test
+    public void layerPeel() throws Exception {
+        BrickScene s = scene(0, 3, 3.0, 9);
+        s.g.torn = Bricks.quota(0) - 1;
+        // 칸 하나를 톡으로 찢어서 겹을 마저 벗김
+        Board.Row row = null;
+        int k = -1;
+        for (Board.Row r : s.b.rows) {
+            if (r.y < s.b.fy) continue;
+            for (int i = 0; i < Board.COLS; i++) if (r.c[i] != null) { row = r; k = i; break; }
+            if (row != null) break;
+        }
+        assertNotNull(row);
+        s.b.damage(row, k, 1e9);
+        assertEquals(1, s.g.layer);
+        for (int i = 0; i < 12; i++) s.step(0.04);
+        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        s.draw(new Canvas(b));
+        save(b, "build/render/peel.png");
+    }
+
+    private static void save(Bitmap b, String path) throws Exception {
+        File f = new File(path);
+        f.getParentFile().mkdirs();
+        try (FileOutputStream o = new FileOutputStream(f)) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
+    }
+}

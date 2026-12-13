@@ -1,0 +1,165 @@
+package com.jh.bricks;
+
+import android.graphics.Bitmap;
+import android.graphics.BitmapShader;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.Shader;
+
+import java.util.Random;
+
+/**
+ * 벽지 무늬 5종을 작은 타일 그림으로 한 번 만들어 두고 BitmapShader로 반복해 칠한다(그림 파일 없음).
+ * 종이 결(잡음)도 타일에 같이 구워서 칸 하나하나가 진짜 종이처럼 보이게.
+ */
+final class Patterns {
+    /** 무늬마다 대표 색: 바탕, 무늬, 찢긴 조각 색으로 씀 */
+    static final int[][] COL = {
+            {0xFFF8E7E3, 0xFFE58FA6, 0xFF9CC9A6},
+            {0xFFE4F3EA, 0xFF9FD8BE, 0xFFFFFFFF},
+            {0xFFEDE8DC, 0xFF9E9584, 0xFF5E584E},
+            {0xFFFCF2CF, 0xFFF0CC6E, 0xFFE3A94A},
+            {0xFFD8CDBE, 0xFFC56F55, 0xFFAD5A44}};
+
+    private final Bitmap[] tile = new Bitmap[Bricks.PATTERNS];
+    private final BitmapShader[] shader = new BitmapShader[Bricks.PATTERNS];
+    final int size;
+
+    Patterns(float d) {
+        size = Math.max(32, Math.round(44 * d));
+        for (int i = 0; i < tile.length; i++) {
+            tile[i] = make(i, size);
+            shader[i] = new BitmapShader(tile[i], Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+        }
+    }
+
+    BitmapShader shader(int layer) { return shader[Bricks.pattern(layer)]; }
+
+    static int base(int layer) { return COL[Bricks.pattern(layer)][0]; }
+    static int ink(int layer) { return COL[Bricks.pattern(layer)][1]; }
+    static int ink2(int layer) { return COL[Bricks.pattern(layer)][2]; }
+
+    private static Bitmap make(int kind, int s) {
+        Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        int[] col = COL[kind];
+        c.drawColor(col[0]);
+        float u = s / 44f;
+        Random g = new Random(17 + kind);
+        switch (kind) {
+            case 0: { // 꽃무늬: 어긋난 격자에 다섯 잎 꽃과 잎사귀
+                float[][] at = {{11, 11}, {33, 33}};
+                for (float[] a : at) {
+                    flower(c, p, a[0] * u, a[1] * u, 5.2f * u, col[1]);
+                    p.setColor(col[2]);
+                    leaf(c, p, (a[0] + 6.5f) * u, (a[1] + 3.5f) * u, 4.2f * u, 0.5f);
+                    leaf(c, p, (a[0] - 6f) * u, (a[1] + 5f) * u, 3.6f * u, 2.4f);
+                }
+                p.setColor(Poly.alpha(col[1], 0.45f));
+                c.drawCircle(33 * u, 9 * u, 1.3f * u, p);
+                c.drawCircle(10 * u, 31 * u, 1.3f * u, p);
+                break;
+            }
+            case 1: { // 민트 줄무늬: 넓은 띠 + 가는 흰 줄 + 아주 연한 점선
+                p.setColor(col[1]);
+                c.drawRect(4 * u, 0, 17 * u, s, p);
+                p.setColor(Poly.alpha(col[2], 0.85f));
+                c.drawRect(24 * u, 0, 25.5f * u, s, p);
+                c.drawRect(36 * u, 0, 37.5f * u, s, p);
+                p.setColor(Poly.alpha(col[1], 0.5f));
+                for (int y = 0; y < 44; y += 6) c.drawCircle(30.5f * u, (y + 3) * u, 0.9f * u, p);
+                break;
+            }
+            case 2: { // 옛날 신문지: 단 나눔 + 글줄(회색 점선 막대) + 가끔 굵은 제목
+                p.setColor(col[1]);
+                for (int colI = 0; colI < 2; colI++) {
+                    float x0 = (2 + colI * 22) * u, x1 = x0 + 19 * u;
+                    for (int line = 0; line < 11; line++) {
+                        float y = (3 + line * 3.8f) * u;
+                        if (colI == 0 && line == 0) {
+                            p.setColor(col[2]);
+                            c.drawRect(x0, y - 1.2f * u, x1 - 3 * u, y + 2.2f * u, p);
+                            p.setColor(col[1]);
+                            continue;
+                        }
+                        float x = x0;
+                        while (x < x1) {
+                            float wd = (2 + g.nextFloat() * 5) * u;
+                            if (x + wd > x1) wd = x1 - x;
+                            p.setAlpha(140 + g.nextInt(90));
+                            c.drawRect(x, y, x + wd, y + 1.3f * u, p);
+                            x += wd + 1.2f * u;
+                        }
+                        p.setAlpha(255);
+                    }
+                }
+                p.setColor(Poly.alpha(col[2], 0.25f));
+                c.drawRect(21.6f * u, 0, 22.2f * u, s, p);
+                break;
+            }
+            case 3: { // 버터 체크(깅엄): 가로·세로 반투명 띠가 겹치는 곳이 진해짐
+                p.setColor(Poly.alpha(col[1], 0.45f));
+                c.drawRect(0, 0, 22 * u, s, p);
+                c.drawRect(0, 0, s, 22 * u, p);
+                p.setColor(Poly.alpha(col[2], 0.25f));
+                c.drawRect(0, 0, 22 * u, 22 * u, p);
+                p.setColor(Poly.alpha(0xFFFFFFFF, 0.5f));
+                for (int i = 0; i < 44; i += 4) { c.drawRect(i * u, 33 * u, (i + 1) * u, 33.6f * u, p); c.drawRect(33 * u, i * u, 33.6f * u, (i + 1) * u, p); }
+                break;
+            }
+            default: { // 빨간 벽돌: 줄눈 위에 엇갈린 벽돌, 벽돌마다 색 조금씩
+                float bh = 11 * u, gap = 1.6f * u;
+                for (int r = 0; r < 4; r++) {
+                    float off = (r % 2) * 11 * u;
+                    for (int k = -1; k < 2; k++) {
+                        float x0 = k * 22 * u + off + gap / 2, y0 = r * bh + gap / 2;
+                        p.setColor(Poly.shade(col[1], 0.88f + g.nextFloat() * 0.22f));
+                        c.drawRoundRect(x0, y0, x0 + 22 * u - gap, y0 + bh - gap, 1.2f * u, 1.2f * u, p);
+                        p.setColor(Poly.alpha(0xFFFFFFFF, 0.10f));
+                        c.drawRect(x0 + u, y0 + u, x0 + 22 * u - gap - u, y0 + 2.4f * u, p);
+                    }
+                }
+                break;
+            }
+        }
+        // 종이 결: 아주 옅은 밝고 어두운 점 + 섬유 실
+        Paint n = new Paint();
+        for (int i = 0; i < s * s / 9; i++) {
+            n.setColor(g.nextBoolean() ? 0x0E000000 : 0x14FFFFFF);
+            c.drawPoint(g.nextFloat() * s, g.nextFloat() * s, n);
+        }
+        n.setAntiAlias(true);
+        n.setStrokeWidth(Math.max(1, 0.5f * u));
+        for (int i = 0; i < 5; i++) {
+            float x = g.nextFloat() * s, y = g.nextFloat() * s, a = g.nextFloat() * 6.28f, l = (3 + g.nextFloat() * 5) * u;
+            n.setColor(0x10000000);
+            c.drawLine(x, y, x + (float) Math.cos(a) * l, y + (float) Math.sin(a) * l, n);
+        }
+        return b;
+    }
+
+    private static final Path P = new Path();
+
+    static void flower(Canvas c, Paint p, float x, float y, float r, int col) {
+        p.setColor(col);
+        for (int i = 0; i < 5; i++) {
+            double a = i * Math.PI * 2 / 5 - Math.PI / 2;
+            c.drawCircle(x + (float) Math.cos(a) * r * 0.55f, y + (float) Math.sin(a) * r * 0.55f, r * 0.42f, p);
+        }
+        p.setColor(0xFFFFE9A8);
+        c.drawCircle(x, y, r * 0.26f, p);
+    }
+
+    static void leaf(Canvas c, Paint p, float x, float y, float l, float ang) {
+        float dx = (float) Math.cos(ang) * l, dy = (float) Math.sin(ang) * l;
+        float nx = -dy * 0.38f, ny = dx * 0.38f;
+        P.rewind();
+        P.moveTo(x - dx / 2, y - dy / 2);
+        P.quadTo(x + nx, y + ny, x + dx / 2, y + dy / 2);
+        P.quadTo(x - nx, y - ny, x - dx / 2, y - dy / 2);
+        P.close();
+        c.drawPath(P, p);
+    }
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">벽지 벗기기</string>
+    <color name="icon_bg">#FFF8E7E3</color>
+    <string name="wall_desc">홈 화면 벽지가 칸칸이 잘려요. 구겨진 종이공이 저절로 튀며 벽지를 찢고, 다 벗기면 밑에 바른 옛 벽지가 나와요. 빈 곳을 톡 하면 공을 하나 더 쏴요.</string>
+</resources>
