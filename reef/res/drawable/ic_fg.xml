@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 아이콘: 로우폴리 거북 등딱지 위 분홍 산호 하나 (코드 그림) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FF96D3BC" android:pathData="M30,70 L36,56 L54,62 Z" />
+    <path android:fillColor="#FF7FC4AE" android:pathData="M36,56 L48,47 L54,62 Z" />
+    <path android:fillColor="#FFA8E0CA" android:pathData="M48,47 L60,47 L54,62 Z" />
+    <path android:fillColor="#FF6FB39E" android:pathData="M60,47 L72,56 L54,62 Z" />
+    <path android:fillColor="#FF5FA28E" android:pathData="M72,56 L78,70 L54,62 Z" />
+    <path android:fillColor="#FF8CCAB4" android:pathData="M30,70 L54,62 L78,70 Z" />
+    <path android:fillColor="#FFF0E2C0" android:pathData="M30,70 h48 v4 h-48 z" />
+    <path android:fillColor="#FFA6D9C4" android:pathData="M78,66 L86,62 L90,68 L84,73 Z" />
+    <path android:fillColor="#FFF6A6B8" android:pathData="M53,47 L55,47 L56,36 L52,36 Z" />
+    <path android:fillColor="#FFF6A6B8" android:pathData="M54,40 L48,32 L50,31 L55,38 Z" />
+    <path android:fillColor="#FFFFB38A" android:pathData="M54,40 L60,30 L62,31 L56,40 Z" />
+    <path android:fillColor="#FFFFF4DE" android:pathData="M44,30 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0" />
+    <path android:fillColor="#FFFFF4DE" android:pathData="M66,26 m-1.5,0 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0" />
+</vector>

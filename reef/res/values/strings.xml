@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">잠든 거북 바다</string>
+    <color name="icon_bg">#FF2E8FB8</color>
+    <string name="wall_desc">홈 화면이 바다가 돼요. 잠든 거북 등에 산호가 자라고, 모은 물고기들이 아이콘 사이를 헤엄쳐요. 빈 곳을 톡 하면 물빛이 모여요.</string>
+</resources>

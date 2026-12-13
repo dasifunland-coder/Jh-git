@@ -1,0 +1,310 @@
+package com.jh.reef;
+
+import java.util.Random;
+
+/**
+ * "잠든 거북 바다" 규칙(순수 자바, 안드로이드 없음 → 단위 테스트·밸런스 시뮬 가능).
+ *
+ * 고리: 톡 → 물빛, 물빛 → 물고기 들이기(물고기는 초당 물빛을 번다), 물빛 → 거북 깨우기 단계(산호가 자라고 새 물고기·꾸미기 칸이 열림),
+ * 마지막 단계 뒤 '새 바다로 이사'(물고기·물빛은 비우고 도감·꾸미기는 남김, 이사한 바다마다 물빛 +30% 영구).
+ * 해류 손님: 몇 시간마다 희귀 물고기가 지나가고, 톡 하면 친구가 됨(도감 + 10분치 물빛).
+ * 저장은 한 줄 문자열(key=value;...).
+ */
+public final class Reef {
+    // ── 바다 ──
+    public static final int SEAS = 4;
+    public static final String[] SEA_NAME = {"햇살 산호초", "다시마 숲", "등불 심해", "오로라 빙하"};
+    /** 바다마다 값이 커지는 배수 */
+    static double seaMul(int s) { return Math.pow(10, s); }
+    /** 값(비용)은 수입보다 조금 더 빨리 커진다 → 뒤 바다일수록 조금 더 오래 */
+    static double costMul(int s) { return Math.pow(22, s); }
+
+    // ── 물고기 36종 (바다 4 × 9) ──
+    public static final int PER_SEA = 9, SPECIES = SEAS * PER_SEA, MAX_COPY = 3;
+    /** 몸 모양: 0 날렵 1 동글 2 높은 지느러미 3 장어 4 해파리 5 가오리 6 복어 */
+    public static final int SLEEK = 0, ROUND = 1, TALL = 2, EEL = 3, JELLY = 4, RAY = 5, PUFF = 6;
+    public static final String[] NAME = {
+            // 햇살 산호초
+            "분홍줄돔", "버터피라미", "솜사탕복어", "민트비늘", "노을꼬리", "리본엔젤", "조약돌가오리", "방울해파리", "무지개가시",
+            // 다시마 숲
+            "이끼고등어", "도토리복어", "물결장어", "잎사귀엔젤", "호박돔", "갈대가오리", "숲해파리", "솔방울비늘", "초록별돔",
+            // 등불 심해
+            "등불눈", "유리해파리", "별빛장어", "먹물복어", "보랏빛엔젤", "유령가오리", "반딧돔", "심해리본", "달조각",
+            // 오로라 빙하
+            "눈송이빙어", "얼음해파리", "오로라연어", "서리가오리", "눈꽃엔젤", "빙하복어", "새벽장어", "진주돔", "북극별"};
+    public static final int[] SHAPE = {
+            SLEEK, SLEEK, PUFF, ROUND, SLEEK, TALL, RAY, JELLY, TALL,
+            SLEEK, PUFF, EEL, TALL, ROUND, RAY, JELLY, ROUND, SLEEK,
+            ROUND, JELLY, EEL, PUFF, TALL, RAY, SLEEK, EEL, ROUND,
+            SLEEK, JELLY, SLEEK, RAY, TALL, PUFF, EEL, ROUND, TALL};
+    /** 몸 색, 등 쪽 무늬 색, 지느러미 색 (파스텔) */
+    public static final int[][] COL = {
+            {0xFFF6A6B8, 0xFFFFE3EA, 0xFFE7748F}, {0xFFFFE08A, 0xFFFFF4C9, 0xFFF2B33D}, {0xFFFBC6E0, 0xFFFFFFFF, 0xFFB9A7E8},
+            {0xFF9FE3CF, 0xFFE4FFF6, 0xFF4FBFA6}, {0xFFFFB38A, 0xFFFFE1C9, 0xFFF07A6A}, {0xFFFFF4DE, 0xFFF6A6B8, 0xFFB9A7E8},
+            {0xFFC9B79C, 0xFFEFE3CC, 0xFF9C8466}, {0xFFCDE8FF, 0xFFFFFFFF, 0xFFF6A6B8}, {0xFFB9A7E8, 0xFF9FE3CF, 0xFFFFE08A},
+
+            {0xFF8CC7A1, 0xFFDDF3C9, 0xFF4E8F6A}, {0xFFD9A066, 0xFFF7DDB8, 0xFF9C6A3A}, {0xFF6FBF8E, 0xFFC9F0B4, 0xFF3F7D5C},
+            {0xFFB8E07A, 0xFFF1FFD6, 0xFF6E9E3A}, {0xFFF2A65A, 0xFFFFE0B8, 0xFFC0702E}, {0xFF9DB58C, 0xFFE3EFD6, 0xFF607A52},
+            {0xFFD6F5C2, 0xFFFFFFFF, 0xFF8CC7A1}, {0xFFB08B5E, 0xFFE8D2B0, 0xFF7A5A36}, {0xFF7FD6B0, 0xFFFFF4C9, 0xFFFFE08A},
+
+            {0xFF4B4F8C, 0xFF8E93D6, 0xFF7FF3FF}, {0xFFBFEFFF, 0xFFFFFFFF, 0xFF7FF3FF}, {0xFF3E3A78, 0xFF7FF3FF, 0xFFB9A7E8},
+            {0xFF2F2B52, 0xFF6C67A8, 0xFFF6A6B8}, {0xFF9A7FE0, 0xFFE0D4FF, 0xFF7FF3FF}, {0xFFDDE4FF, 0xFFFFFFFF, 0xFFB9A7E8},
+            {0xFF5A6AC8, 0xFFB0FFF2, 0xFFFFE08A}, {0xFFE07FD0, 0xFFFFD6F4, 0xFF7FF3FF}, {0xFFFFF0B0, 0xFFFFFFFF, 0xFFFFC857},
+
+            {0xFFE8F6FF, 0xFFFFFFFF, 0xFF9CCBF0}, {0xFFD6F0FF, 0xFFFFFFFF, 0xFFB9A7E8}, {0xFFF6A6B8, 0xFF9FE3CF, 0xFFB9A7E8},
+            {0xFFB9D4E8, 0xFFF0F8FF, 0xFF7FA6C8}, {0xFFFFFFFF, 0xFFCDE8FF, 0xFF9FE3CF}, {0xFFCDE8FF, 0xFFFFFFFF, 0xFF7FA6C8},
+            {0xFFB9A7E8, 0xFFFFE3EA, 0xFF9FE3CF}, {0xFFFFF4DE, 0xFFFFFFFF, 0xFFE8D2B0}, {0xFFFFE08A, 0xFFFFFFFF, 0xFFB9A7E8}};
+    /** 크기 배수(1 = 기본 몸길이) */
+    public static final float[] SIZE = {
+            1f, .8f, .9f, 1f, 1.1f, 1.2f, 1.5f, 1f, 1.3f,
+            1.1f, .9f, 1.6f, 1.2f, 1.1f, 1.6f, 1.1f, 1f, 1.3f,
+            1.2f, 1.2f, 1.7f, 1f, 1.3f, 1.8f, 1f, 1.7f, 1.4f,
+            .9f, 1.2f, 1.4f, 1.8f, 1.3f, 1.1f, 1.8f, 1.3f, 1.5f};
+
+    /** 해류 손님(바다마다 하나, 도감 끝 4칸) */
+    public static final String[] VISITOR = {"은하가오리", "황금잉어왕", "심연의 등불", "오로라 고래상어"};
+    public static final int[] VISITOR_SHAPE = {RAY, TALL, ROUND, SLEEK};
+    public static final int[][] VISITOR_COL = {
+            {0xFF3E3A78, 0xFFFFF4DE, 0xFF7FF3FF}, {0xFFFFC857, 0xFFFFF4C9, 0xFFF07A6A},
+            {0xFF2F2B52, 0xFFB9A7E8, 0xFFFFE08A}, {0xFF9CCBF0, 0xFFFFFFFF, 0xFFF6A6B8}};
+
+    // ── 꾸미기 (능력치 없음, 애착만) ──
+    public static final String[] DECOR = {"분홍 부채산호", "진주 조개", "작은 등대 조각", "해초 정원", "별 모래", "닻 조각", "유리병 편지", "빛나는 말미잘"};
+    public static final int DECORS = DECOR.length;
+    public static long decorCost(int i, int sea) { return (long) (300 * Math.pow(3.2, i) * costMul(sea)); }
+
+    // ── 거북 깨우기 단계 ──
+    public static final int STAGES = 5; // 0~4, 4에서 '깨어나기' 비용을 내면 이사 가능
+    public static final String[] STAGE_NAME = {"깊은 잠", "꿈틀", "숨결", "뒤척임", "눈꺼풀", "깨어남"};
+    /** 단계 k → k+1 비용. 마지막(k=STAGES-1 → 깨어남) 포함 */
+    public static long stageCost(int k, int sea) {
+        double[] base = {120, 1_500, 20_000, 250_000, 2_500_000};
+        return (long) (base[k] * costMul(sea));
+    }
+    /** 이 단계에서 들일 수 있는 바다 안 물고기 수 */
+    public static int unlockedSpecies(int stage) {
+        int[] n = {3, 5, 7, 8, 9, 9};
+        return n[Math.min(stage, 5)];
+    }
+    /** 이 단계에서 열린 꾸미기 칸 수 */
+    public static int decorSlots(int stage) { return Math.min(DECORS, 1 + stage * 2); }
+
+    // 물고기 값: 바다 안 j번째, 복사본 n번째
+    public static long fishCost(int sp, int copy) {
+        int s = sp / PER_SEA, j = sp % PER_SEA;
+        return (long) Math.ceil(15 * Math.pow(2.9, j) * Math.pow(1.7, copy) * costMul(s));
+    }
+    public static double fishRate(int sp) {
+        int s = sp / PER_SEA, j = sp % PER_SEA;
+        return 0.15 * Math.pow(1.85, j) * seaMul(s);
+    }
+
+    public static final double OFFLINE_RATE = 0.5;
+    public static final long OFFLINE_CAP_MS = 8 * 3600_000L;
+    public static final double SEA_BONUS = 0.30;
+    public static final long VISIT_MIN_MS = 2 * 3600_000L, VISIT_MAX_MS = 5 * 3600_000L, VISIT_STAY_MS = 45_000L;
+
+    // ── 상태 ──
+    public double glow;
+    public double glowTotal;
+    public int sea;
+    public int stage;
+    public final int[] fish = new int[SPECIES];
+    /** 도감: 0 모름, 1 봄(들인 적 있음) */
+    public final boolean[] seen = new boolean[SPECIES];
+    public final boolean[] friend = new boolean[SEAS];
+    public final boolean[] decor = new boolean[DECORS];
+    public int moved;
+    public long lastSeen;
+    public long nextVisit;
+    public long taps;
+    public Random rnd = new Random();
+
+    // ── 계산 ──
+    public double bonus() { return 1 + SEA_BONUS * moved + 0.05 * friendCount(); }
+    public int friendCount() { int n = 0; for (boolean b : friend) if (b) n++; return n; }
+
+    public double rate() {
+        double r = 0;
+        for (int i = 0; i < SPECIES; i++) if (fish[i] > 0) r += fish[i] * fishRate(i);
+        return r * bonus();
+    }
+
+    /** 톡 한 번 값: (기본 1 + 단계) × 바다 배수 + 초당 수입의 15% */
+    public double tapValue() { return (1 + stage * 1.5) * seaMul(sea) * (moved > 0 ? bonus() : 1) + rate() * 0.15; }
+
+    public int fishCount() { int n = 0; for (int c : fish) n += c; return n; }
+    public int seenCount() { int n = 0; for (boolean b : seen) if (b) n++; return n + friendCount(); }
+
+    public boolean canBuy(int sp) {
+        return sp / PER_SEA == sea && sp % PER_SEA < unlockedSpecies(stage) && fish[sp] < MAX_COPY;
+    }
+    public long priceOf(int sp) { return fishCost(sp, fish[sp]); }
+
+    public boolean buy(int sp) {
+        if (!canBuy(sp)) return false;
+        long c = priceOf(sp);
+        if (glow < c) return false;
+        glow -= c;
+        fish[sp]++;
+        seen[sp] = true;
+        return true;
+    }
+
+    public boolean awake() { return stage >= STAGES; }
+    public long nextStageCost() { return awake() ? 0 : stageCost(stage, sea); }
+
+    public boolean wake() {
+        if (awake()) return false;
+        long c = nextStageCost();
+        if (glow < c) return false;
+        glow -= c;
+        stage++;
+        return true;
+    }
+
+    public boolean canMove() { return awake() && sea < SEAS - 1; }
+
+    /** 새 바다로 이사: 물고기·물빛·단계는 비우고(첫 물고기 세 마리 값은 선물) 도감·친구·꾸미기·이사 보너스는 남김 */
+    public boolean move() {
+        if (!canMove()) return false;
+        sea++;
+        moved++;
+        stage = 0;
+        java.util.Arrays.fill(fish, 0);
+        glow = fishCost(sea * PER_SEA, 0) * 3; // 이삿날 선물: 첫 물고기 세 마리 값
+        return true;
+    }
+
+    public long decorPrice(int i) { return decorCost(i, 0); }
+    public boolean canDecor(int i) { return !decor[i] && i < decorSlots(Math.max(stage, moved > 0 ? STAGES : 0)); }
+    public boolean buyDecor(int i) {
+        if (!canDecor(i) || glow < decorPrice(i)) return false;
+        glow -= decorPrice(i);
+        decor[i] = true;
+        return true;
+    }
+
+    public double tap() {
+        double v = tapValue();
+        earn(v);
+        taps++;
+        return v;
+    }
+
+    public void earn(double v) { glow += v; glowTotal += v; }
+
+    public void step(double dt) { earn(rate() * dt); }
+
+    // ── 해류 손님 ──
+    public void scheduleVisit(long now) {
+        nextVisit = now + VISIT_MIN_MS + (long) (rnd.nextDouble() * (VISIT_MAX_MS - VISIT_MIN_MS));
+    }
+    /** 지금 손님이 와 있어야 하면 true (보일 때만 장면이 띄움) */
+    public boolean visitorDue(long now) { return nextVisit > 0 && now >= nextVisit; }
+    /** 손님과 친구가 됨: 도감·영구 +5%·10분치 물빛 */
+    public double befriend(long now) {
+        friend[sea] = true;
+        double gift = Math.max(50, rate() * 600);
+        earn(gift);
+        scheduleVisit(now);
+        return gift;
+    }
+    /** 손님이 그냥 지나감 */
+    public void visitorLeft(long now) { scheduleVisit(now); }
+
+    // ── 켤 때 정산 ──
+    /** 안 보던 동안 벌어 둔 물빛(절반, 최대 8시간). 요약 한 줄을 돌려준다(없으면 null) */
+    public String catchUp(long now) {
+        if (nextVisit == 0) scheduleVisit(now);
+        if (lastSeen <= 0) { lastSeen = now; return null; }
+        long away = now - lastSeen;
+        lastSeen = now;
+        if (away < 60_000) return null;
+        long eff = Math.min(away, OFFLINE_CAP_MS);
+        double got = rate() * eff / 1000.0 * OFFLINE_RATE;
+        if (got < 1) return null;
+        earn(got);
+        String t = away >= 3600_000 ? (away / 3600_000) + "시간" : (away / 60_000) + "분";
+        String s = t + " 동안 물고기들이 물빛 " + fmt(got) + "을 모았어요";
+        if (visitorDue(now)) s += " · 해류 손님이 근처에 있어요";
+        return s;
+    }
+
+    public static String fmt(double v) {
+        if (v < 1000) return String.valueOf((long) v);
+        String[] u = {"천", "만", "억", "조"};
+        double[] d = {1e3, 1e4, 1e8, 1e12};
+        for (int i = d.length - 1; i >= 0; i--) {
+            if (v >= d[i]) {
+                double x = v / d[i];
+                return (x >= 100 ? String.valueOf((long) x) : String.format(java.util.Locale.US, "%.1f", x).replace(".0", "")) + u[i];
+            }
+        }
+        return String.valueOf((long) v);
+    }
+
+    /** 바로 다음에 할 만한 일 한 줄 (앱·배경화면 안내) */
+    public String hint() {
+        if (canMove()) return "거북이 깨어났어요! 새 바다로 이사할 수 있어요";
+        long sc = nextStageCost();
+        long best = Long.MAX_VALUE;
+        for (int i = sea * PER_SEA; i < (sea + 1) * PER_SEA; i++) if (canBuy(i)) best = Math.min(best, priceOf(i));
+        if (best != Long.MAX_VALUE && best < sc * 0.35) return "물빛 " + fmt(best) + "이면 새 물고기를 들일 수 있어요";
+        return awake() ? "거북이 깨어났어요" : "물빛 " + fmt(sc) + "이면 거북이 " + STAGE_NAME[stage + 1] + " 단계로";
+    }
+
+    // ── 저장 ──
+    public String save() {
+        StringBuilder b = new StringBuilder();
+        b.append("v=1;g=").append(glow).append(";gt=").append(glowTotal).append(";sea=").append(sea).append(";st=").append(stage)
+                .append(";mv=").append(moved).append(";ls=").append(lastSeen).append(";nv=").append(nextVisit).append(";tp=").append(taps);
+        b.append(";f=");
+        for (int i = 0; i < SPECIES; i++) { if (i > 0) b.append(','); b.append(fish[i]); }
+        b.append(";sn=").append(bits(seen)).append(";fr=").append(bits(friend)).append(";dc=").append(bits(decor));
+        return b.toString();
+    }
+
+    public static Reef load(String s) {
+        Reef r = new Reef();
+        if (s == null || s.isEmpty()) return r;
+        try {
+            for (String kv : s.split(";")) {
+                int e = kv.indexOf('=');
+                if (e < 0) continue;
+                String k = kv.substring(0, e), v = kv.substring(e + 1);
+                switch (k) {
+                    case "g": r.glow = Double.parseDouble(v); break;
+                    case "gt": r.glowTotal = Double.parseDouble(v); break;
+                    case "sea": r.sea = Math.max(0, Math.min(SEAS - 1, Integer.parseInt(v))); break;
+                    case "st": r.stage = Math.max(0, Math.min(STAGES, Integer.parseInt(v))); break;
+                    case "mv": r.moved = Integer.parseInt(v); break;
+                    case "ls": r.lastSeen = Long.parseLong(v); break;
+                    case "nv": r.nextVisit = Long.parseLong(v); break;
+                    case "tp": r.taps = Long.parseLong(v); break;
+                    case "f": {
+                        String[] p = v.split(",");
+                        for (int i = 0; i < Math.min(p.length, SPECIES); i++) r.fish[i] = Math.max(0, Math.min(MAX_COPY, Integer.parseInt(p[i])));
+                        break;
+                    }
+                    case "sn": unbits(v, r.seen); break;
+                    case "fr": unbits(v, r.friend); break;
+                    case "dc": unbits(v, r.decor); break;
+                    default: break;
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // 망가진 저장은 읽은 데까지만 쓴다
+        }
+        return r;
+    }
+
+    private static String bits(boolean[] a) {
+        StringBuilder b = new StringBuilder();
+        for (boolean x : a) b.append(x ? '1' : '0');
+        return b.toString();
+    }
+    private static void unbits(String v, boolean[] a) {
+        for (int i = 0; i < Math.min(v.length(), a.length); i++) a[i] = v.charAt(i) == '1';
+    }
+}
