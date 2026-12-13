@@ -23,7 +23,7 @@
 - 다음 할 일(추천 순): APK 빌드 v1 → 폰에서 톡·배터리 확인 → 크레용 낙서 몬스터 보스(10겹마다) → 강화 +7·공 종류(종이학 관통·딱지 묵직·종이별 갈라짐)·환생 → 밸런스 시뮬
 
 파일: Bricks(진행·저장·오프라인), Board(물리·칸·톡), BrickScene(그림), Patterns(벽지 무늬), BrickWall(엔진, reef 복사), MainActivity(메뉴), PaperSound/BrickAudio(소리), Store, Poly
-- 첫 세션은 기본 환경이라 SDK를 못 받아 APK를 빌드하지 못함. 프로젝트 환경을 jh-git으로 바꿨으니 새 세션에서 위 빌드 명령 그대로 실행
+- APK v1 빌드 완료(2026-12-13, versionCode 2, 수정 없이 컴파일·테스트 9개 통과): /mnt/project-files/bricks-proto-v1.apk. 다음 빌드는 versionCode 3부터
 - 그 세션의 미리보기는 자바 그래픽 대용으로 뽑음(/mnt/project-files/bricks/art-*.png). 진짜 렌더는 BrickRenderTest(Robolectric)로 build/render/에 나옴. 썸네일 res/drawable-nodpi/brick_thumb.png도 그 테스트가 다시 만듦
 - BoardTest 7개는 통과 확인(공이 판 밖으로 안 나감·큰 프레임에도 안 뚫림·겹 벗김·톡·밀려남·저장/오프라인·강화)
 
