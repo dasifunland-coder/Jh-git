@@ -32,8 +32,8 @@ abstract class Paper {
     /** 아직 만드는 중이라 고르기 화면에 '곧 나와요'로만 보인다 */
     boolean comingSoon() { return false; }
 
-    /** 배경화면 장면을 만든다(배경화면 엔진 하나에 하나) */
-    abstract PaperScene scene(Context c, float density);
+    /** 배경화면 장면을 만든다(배경화면 엔진 하나에 하나). preview = 배경화면 고르기 미리보기 엔진 */
+    abstract PaperScene scene(Context c, float density, boolean preview);
 
     /** 이 벽지의 게임 화면 */
     abstract Class<? extends Activity> screen();
@@ -45,7 +45,7 @@ abstract class Paper {
     static final class Soon extends Paper {
         Soon(String id, String title, String blurb) { super(id, title, blurb, null, 0); }
         @Override boolean comingSoon() { return true; }
-        @Override PaperScene scene(Context c, float density) { throw new UnsupportedOperationException(id + "는 아직 준비 중"); }
+        @Override PaperScene scene(Context c, float density, boolean preview) { throw new UnsupportedOperationException(id + "는 아직 준비 중"); }
         @Override Class<? extends Activity> screen() { return MainActivity.class; }
     }
 }

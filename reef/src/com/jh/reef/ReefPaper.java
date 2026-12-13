@@ -16,7 +16,7 @@ final class ReefPaper extends Paper {
                 null, R.drawable.reef_thumb);
     }
 
-    @Override PaperScene scene(Context c, float density) { return new Scene(c, density); }
+    @Override PaperScene scene(Context c, float density, boolean preview) { return new Scene(c, density); }
 
     @Override Class<? extends Activity> screen() { return ReefActivity.class; }
 

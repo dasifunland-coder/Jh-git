@@ -11,7 +11,7 @@
 ## 지금 상태
 
 - 시제품 v1 완성, 실제 폰 확인은 아직 안 함
-- 2026-12-13 1주 차 코드: 톡 콤보·소리(왁뿌 느낌 기준 97ba70c)·실기 확인 모드·프레임 25/15, 종이 바다 전체(PaperArt), 몽환·부드러움(7a76322). jh-git 환경에서 gradle 빌드 성공, 테스트 11개 통과, reef-proto-v5.apk(versionCode 5) 전달. **reef-proto-v6.apk(versionCode 6, 종이 벽지 모음 구조) 전달, 실기 확인 대기**. 다음 빌드는 versionCode 7
+- 2026-12-13 1주 차 코드: 톡 콤보·소리(왁뿌 느낌 기준 97ba70c)·실기 확인 모드·프레임 25/15, 종이 바다 전체(PaperArt), 몽환·부드러움(7a76322). jh-git 환경에서 gradle 빌드 성공, 테스트 11개 통과, reef-proto-v5.apk(versionCode 5) 전달. reef-proto-v6.apk(모음 구조). **reef-proto-v7.apk(versionCode 7, 앱 이름 수족관 벽지 + 벽지 벗기기) 전달, 실기 확인 대기**. 다음 빌드는 versionCode 8
 - 저장소 `dasifunland-coder/jh-git`, 브랜치 `ccr-077fec4d-ffuwm2`, 폴더 `reef/` (커밋 f6a0074)
 - 패키지 `com.jh.reef`, versionCode 1, APK 135KB
 - 기획 문서(경쟁작 조사·재미 구조·아트·4주 계획): https://claude.ai/artifact/N2NNaTBRBXNYoa8Eng2CFP
@@ -25,6 +25,7 @@
 - `MainActivity` = 입구·벽지 고르기 화면(처음 켤 때만 보이고 이후엔 고른 벽지의 게임 화면으로 바로). 종이 바다 게임 화면은 `ReefActivity`(예전 MainActivity), 위쪽 "종이 벽지 고르기" 단추
 - 새 벽지 붙이기: Paper 상속 클래스 + 게임 화면 Activity(매니페스트 등록) + `Papers.ALL`에 한 줄. 저장은 벽지마다 따로. 종이 바다 저장은 예전 "reef" 그대로
 - 원칙: 광고는 앱 화면 안 보상형만(배경화면·잠금화면 위 금지), 결제는 벽지 영구 해금 일회성
+- 2026-12-13 versionCode 7: 앱 이름 **'수족관 벽지'**(수족관을 앞에). 두 번째 벽지 **'벽지 벗기기'**(bricks/) 붙임: build.gradle이 `../bricks/src`를 함께 컴파일(원본 안 건드림), 다리는 `reef/src/com/jh/bricks/BricksBridge.java`(BrickWall 엔진 일을 옮김), 등록 `BricksPaper`, 화면 `BricksActivity`(bricks MainActivity 상속 + '종이 벽지' 단추, '배경화면으로 지정하기'를 ReefWall로 돌림). 썸네일은 bricks/res의 brick_thumb.png 복사본. **bricks의 BrickScene·Store·BrickAudio·Photo API가 바뀌면 BricksBridge도 맞춰야 reef 빌드가 됨**
 - 테스트 `PapersTest`(목록·선택·해금·입구 길·고르기 화면 그림 build/render/shelf.png)
 
 ## 사용자 규칙

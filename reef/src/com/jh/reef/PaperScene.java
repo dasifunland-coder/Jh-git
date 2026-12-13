@@ -4,9 +4,10 @@ import android.graphics.Canvas;
 
 /**
  * 라이브 배경화면 엔진(ReefWall)이 벽지 하나를 움직이는 약속.
+ * 다른 패키지의 게임(예: com.jh.bricks)도 구현할 수 있게 public.
  * 엔진은 프레임·보임/안 보임·터치·페이지 넘김만 맡고, 그림·규칙·저장·소리는 벽지가 맡는다.
  */
-interface PaperScene {
+public interface PaperScene {
     int TAP_NONE = 0, TAP_ACT = 1, TAP_MENU = 2;
 
     void size(int w, int h);

@@ -63,7 +63,7 @@ public class PapersTest {
     @Test
     public void paidPaperNeedsUnlock() {
         Paper paid = new Paper("paid", "유료", "시험", "paper_paid", 0) {
-            @Override PaperScene scene(Context x, float dd) { return null; }
+            @Override PaperScene scene(Context x, float dd, boolean pv) { return null; }
             @Override Class<? extends android.app.Activity> screen() { return ReefActivity.class; }
         };
         assertFalse(Shop.owned(c, paid));
@@ -76,7 +76,7 @@ public class PapersTest {
 
     @Test
     public void reefSceneThroughPaperApi() {
-        PaperScene s = Papers.current(c).scene(c, 1.5f);
+        PaperScene s = Papers.current(c).scene(c, 1.5f, false);
         s.size(540, 1170);
         s.offset(0.3f);
         for (int i = 0; i < 20; i++) s.step(0.05, true, false);
@@ -87,6 +87,25 @@ public class PapersTest {
         Bitmap bm = Bitmap.createBitmap(540, 1170, Bitmap.Config.ARGB_8888);
         s.draw(new Canvas(bm));
         assertNotNull(Papers.current(c).status(c));
+    }
+
+    @Test
+    public void bricksPaper() {
+        Paper p = Papers.byId(BricksPaper.ID);
+        assertTrue(Papers.choose(c, p));
+        assertEquals(BricksPaper.ID, Papers.current(c).id);
+        PaperScene s = p.scene(c, 1.5f, false);
+        s.size(540, 1170);
+        s.show();
+        for (int i = 0; i < 40; i++) s.step(0.05, true, false);
+        s.tap(540 * 0.5f, 1170 * 0.75f);
+        Bitmap bm = Bitmap.createBitmap(540, 1170, Bitmap.Config.ARGB_8888);
+        s.draw(new Canvas(bm));
+        s.hide();
+        assertNotNull(p.status(c));
+        // 미리보기 엔진도 만들어진다
+        assertNotNull(p.scene(c, 1.5f, true));
+        Robolectric.buildActivity(BricksActivity.class).setup().get();
     }
 
     @Test

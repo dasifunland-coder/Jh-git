@@ -85,7 +85,7 @@ public class ReefWall extends WallpaperService {
         private void ensureScene() {
             Paper p = Papers.current(ReefWall.this);
             if (scene != null && p.id.equals(sceneId)) return;
-            scene = p.scene(ReefWall.this, getResources().getDisplayMetrics().density);
+            scene = p.scene(ReefWall.this, getResources().getDisplayMetrics().density, isPreview());
             sceneId = p.id;
             scene.offset(xOff);
             if (w > 0) scene.size(w, hgt);

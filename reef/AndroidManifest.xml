@@ -26,6 +26,12 @@
             android:exported="false"
             android:screenOrientation="portrait" />
 
+        <!-- 벽지 벗기기(두 번째 벽지) 게임 화면 -->
+        <activity
+            android:name=".BricksActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
         <service
             android:name=".ReefWall"
             android:exported="true"

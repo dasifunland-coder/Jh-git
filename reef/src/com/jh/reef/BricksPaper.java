@@ -1,0 +1,22 @@
+package com.jh.reef;
+
+import android.app.Activity;
+import android.content.Context;
+
+import com.jh.bricks.BricksBridge;
+
+/** 두 번째 벽지 "벽지 벗기기": 벽지를 겹겹이 찢어 벗기는 방치형 벽돌깨기. 코드는 bricks/ 폴더(BricksBridge로 연결) */
+final class BricksPaper extends Paper {
+    static final String ID = "bricks";
+
+    BricksPaper() {
+        super(ID, "벽지 벗기기", "구겨진 종이공이 저절로 튀며 벽지를 찢어요. 한 겹 벗기면 밑에서 옛 벽지가 나와요. 빈 곳을 톡 하면 공이 하나 더.",
+                null, R.drawable.brick_thumb);
+    }
+
+    @Override PaperScene scene(Context c, float density, boolean preview) { return BricksBridge.scene(c, density, preview); }
+
+    @Override Class<? extends Activity> screen() { return BricksActivity.class; }
+
+    @Override String status(Context c) { return BricksBridge.status(c); }
+}

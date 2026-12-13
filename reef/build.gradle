@@ -11,14 +11,15 @@ android {
         applicationId 'com.jh.reef'
         minSdk 26
         targetSdk 34
-        versionCode 6
-        versionName '0.6'
+        versionCode 7
+        versionName '0.7'
     }
 
     sourceSets {
         main {
             manifest.srcFile 'AndroidManifest.xml'
-            java.srcDirs = ['src']
+            // ../bricks/src: 두 번째 벽지 '벽지 벗기기' 원본을 그대로 함께 컴파일(원본은 bricks/ 작업이 관리)
+            java.srcDirs = ['src', '../bricks/src']
             res.srcDirs = ['res']
         }
         test {

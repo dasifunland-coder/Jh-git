@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 앱에 담긴 종이 벽지 목록과 지금 고른 벽지.
- * 첫 출시는 종이 바다 하나만 고를 수 있고, 다음 벽지는 업데이트로 여기에 한 줄씩 붙인다.
+ * 종이 바다(첫 벽지)·벽지 벗기기(개발 중, 2번째). 다음 벽지는 업데이트로 여기에 한 줄씩 붙인다.
  * 선택은 앱 공용 설정(Store.prefs)의 "paper"에 저장. 고를 수 없게 된 벽지(환불 등)면 종이 바다로 돌아간다.
  */
 final class Papers {
@@ -17,6 +17,7 @@ final class Papers {
 
     static final List<Paper> ALL = Collections.unmodifiableList(Arrays.asList(
             new ReefPaper(),
+            new BricksPaper(),
             new Paper.Soon("next", "다음 종이 벽지", "새 종이 벽지가 업데이트로 찾아와요. 같은 앱에서 바로 바꿔 붙일 수 있어요.")
     ));
 
