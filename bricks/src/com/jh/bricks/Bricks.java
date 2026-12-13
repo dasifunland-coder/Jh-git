@@ -22,12 +22,21 @@ public final class Bricks {
     public int torn;
     public int ballLvl, powLvl, spdLvl;
     public int bestLayer;
+    /** 낙서 대장 남은 체력(없으면 -1) */
+    public double bossHp = -1;
     /** 보이는 동안 초당 번 조각(지수 평균) — 오프라인 정산용 */
     public double rate;
     public long lastSeen;
 
     public static int pattern(int layer) { return Math.floorMod(layer, PATTERNS); }
-    public static String layerName(int layer) { return (layer + 1) + "겹째 · " + PATTERN[pattern(layer)]; }
+    public static String layerName(int layer) { return (layer + 1) + "겹째 · " + (isBoss(layer) ? "크레용 낙서 대장" : PATTERN[pattern(layer)]); }
+
+    /** 10겹째, 20겹째…: 낙서 대장 겹 */
+    public static boolean isBoss(int layer) { return layer % 10 == 9; }
+    /** 낙서 대장 체력: 보통 겹을 절반쯤 찢는 만큼 */
+    public static double bossHp(int layer) { return cellHp(layer) * quota(layer) * 0.5; }
+    /** 쓰러뜨리면 받는 조각: 보통 겹 하나의 1.5배 */
+    public static double bossValue(int layer) { return cellValue(layer) * quota(layer) * 1.5; }
 
     /** 겹 하나를 벗기려면 찢어야 할 칸 수 */
     public static int quota(int layer) { return 28 + 3 * Math.min(layer, 24); }
@@ -109,7 +118,7 @@ public final class Bricks {
 
     public String save() {
         return "v=1;scraps=" + scraps + ";layer=" + layer + ";torn=" + torn + ";ball=" + ballLvl + ";pow=" + powLvl
-                + ";spd=" + spdLvl + ";best=" + bestLayer + ";rate=" + rate + ";seen=" + lastSeen;
+                + ";spd=" + spdLvl  + ";best=" + bestLayer + ";boss=" + bossHp + ";rate=" + rate + ";seen=" + lastSeen;
     }
 
     public static Bricks load(String s) {
@@ -128,6 +137,7 @@ public final class Bricks {
                     case "pow": b.powLvl = Integer.parseInt(v); break;
                     case "spd": b.spdLvl = Math.min(MAX_SPD_LVL, Integer.parseInt(v)); break;
                     case "best": b.bestLayer = Integer.parseInt(v); break;
+                    case "boss": b.bossHp = Double.parseDouble(v); break;
                     case "rate": b.rate = Double.parseDouble(v); break;
                     case "seen": b.lastSeen = Long.parseLong(v); break;
                     default: break;

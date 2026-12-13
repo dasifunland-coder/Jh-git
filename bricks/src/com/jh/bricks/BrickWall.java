@@ -192,6 +192,7 @@ public class BrickWall extends WallpaperService {
                 }
                 scene.step(dt);
                 if (scene.tornNow > 0 && !scene.locked) BrickAudio.get(BrickWall.this).tear(scene.tornNow, (float) (scene.b.boatX / Math.max(1, scene.w)));
+                else if (scene.hitNow > 0 && !scene.locked) BrickAudio.get(BrickWall.this).hit((float) (scene.b.boatX / Math.max(1, scene.w)));
                 if (scene.layerNow && !scene.locked) BrickAudio.get(BrickWall.this).layer();
                 if (now - lastSave > 10000) { lastSave = now; Store.save(BrickWall.this); }
             } else {

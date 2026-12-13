@@ -5,6 +5,7 @@ import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.RadialGradient;
 import android.graphics.Shader;
 
 import java.util.Random;
@@ -24,6 +25,8 @@ final class Patterns {
 
     private final Bitmap[] tile = new Bitmap[Bricks.PATTERNS];
     private final BitmapShader[] shader = new BitmapShader[Bricks.PATTERNS];
+    /** 화면 전체에 덮는 종이 결(얼룩·섬유·티끌). 투명 바탕, 이음매 없이 반복 */
+    final BitmapShader grain;
     final int size;
 
     Patterns(float d) {
@@ -32,6 +35,50 @@ final class Patterns {
             tile[i] = make(i, size);
             shader[i] = new BitmapShader(tile[i], Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
         }
+        grain = new BitmapShader(grain(Math.max(160, Math.round(150 * d))), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+    }
+
+    /** 종이 결 타일: 큰 얼룩(밝고 어둡게) + 섬유 실 + 티끌. 가장자리 넘는 것은 반대편에도 그려 이음매를 없앤다 */
+    static Bitmap grain(int s) {
+        Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        Random g = new Random(99);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        float u = s / 240f;
+        for (int i = 0; i < 26; i++) {
+            float x = g.nextFloat() * s, y = g.nextFloat() * s, r = (18 + g.nextFloat() * 46) * u;
+            int col = g.nextInt(3) == 0 ? 0x07FFFFFF : 0x093A2410;
+            for (int ox = -1; ox <= 1; ox++) for (int oy = -1; oy <= 1; oy++) {
+                p.setShader(new RadialGradient(x + ox * s, y + oy * s, r, col, col & 0x00FFFFFF, Shader.TileMode.CLAMP));
+                c.drawCircle(x + ox * s, y + oy * s, r, p);
+            }
+        }
+        p.setShader(null);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        Path fp = new Path();
+        for (int i = 0; i < 150; i++) {
+            float x = g.nextFloat() * s, y = g.nextFloat() * s, a = g.nextFloat() * 6.28f, l = (4 + g.nextFloat() * 14) * u;
+            float bend = (g.nextFloat() - 0.5f) * l * 0.6f;
+            boolean light = g.nextInt(3) == 0;
+            p.setColor(light ? 0x14FFFFFF : 0x123A2410);
+            p.setStrokeWidth(Math.max(0.6f, (0.4f + g.nextFloat() * 0.5f) * u));
+            float dx = (float) Math.cos(a) * l, dy = (float) Math.sin(a) * l;
+            for (int ox = -1; ox <= 1; ox++) for (int oy = -1; oy <= 1; oy++) {
+                float sx = x + ox * s, sy = y + oy * s;
+                fp.rewind();
+                fp.moveTo(sx, sy);
+                fp.quadTo(sx + dx / 2 - dy / l * bend, sy + dy / 2 + dx / l * bend, sx + dx, sy + dy);
+                c.drawPath(fp, p);
+            }
+        }
+        p.setStyle(Paint.Style.FILL);
+        for (int i = 0; i < 70; i++) {
+            float x = g.nextFloat() * s, y = g.nextFloat() * s, r = (0.4f + g.nextFloat() * 0.9f) * u;
+            p.setColor(g.nextInt(4) == 0 ? 0x2A5A4630 : 0x14FFFFFF);
+            c.drawCircle(x, y, r, p);
+        }
+        return b;
     }
 
     BitmapShader shader(int layer) { return shader[Bricks.pattern(layer)]; }

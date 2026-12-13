@@ -23,7 +23,12 @@
 - 다음 할 일(추천 순): APK 빌드 v1 → 폰에서 톡·배터리 확인 → 크레용 낙서 몬스터 보스(10겹마다) → 강화 +7·공 종류(종이학 관통·딱지 묵직·종이별 갈라짐)·환생 → 밸런스 시뮬
 
 파일: Bricks(진행·저장·오프라인), Board(물리·칸·톡), BrickScene(그림), Patterns(벽지 무늬), BrickWall(엔진, reef 복사), MainActivity(메뉴), PaperSound/BrickAudio(소리), Store, Poly
-- APK v1 빌드 완료(2026-12-13, versionCode 2, 수정 없이 컴파일·테스트 9개 통과): /mnt/project-files/bricks-proto-v1.apk. 다음 빌드는 versionCode 3부터
+- APK v1 빌드 완료(2026-12-13, versionCode 2, 수정 없이 컴파일·테스트 9개 통과): /mnt/project-files/bricks-proto-v1.apk. 
+- v2(versionCode 3, 0.2): 퀄업 + 크레용 낙서 보스. /mnt/project-files/bricks-proto-v2.apk. 다음 빌드는 versionCode 4부터
+  - 그림: 화면 전체 종이 결(Patterns.grain), 벽지 이음매, 칸 2겹 그림자·구김 자국·맞으면 번쩍, 둥글게 말린 모서리(원통 그라데이션), 찢긴 변 흰 섬유층, 띠 안쪽 그늘·풀 자국, 공 잔상, 연필 타격선·찢김 번쩍·섬유 실, 글자 튀어나옴
+  - 겹 벗김: 옛 벽지 한 장이 위에서 말리며 벗겨지는 1.6초 연출(BrickScene.peelSheet)
+  - 소리(VER p2): 톡·찢김에 종이 몸통 소리, 겹 벗김 오르골, 맞음 소리 hit 새로(찢김 소리와 같은 조건)
+  - 보스: 10겹째마다(Bricks.isBoss: layer%10==9). 스케치북 종이에 크레용 몬스터(선 떨림, 눈이 공을 봄), 맞을수록 선이 지워짐, 체력 bossHp 저장. 바닥 선 닿으면 밀려 올라가고 10% 회복. 쓰러뜨리면 조각 = 보통 겹 1.5배, 종이째 찢겨 흩어지고 다음 겹. 체력 = 보통 겹 절반 분량(밸런스 미검증)
 - 그 세션의 미리보기는 자바 그래픽 대용으로 뽑음(/mnt/project-files/bricks/art-*.png). 진짜 렌더는 BrickRenderTest(Robolectric)로 build/render/에 나옴. 썸네일 res/drawable-nodpi/brick_thumb.png도 그 테스트가 다시 만듦
 - BoardTest 7개는 통과 확인(공이 판 밖으로 안 나감·큰 프레임에도 안 뚫림·겹 벗김·톡·밀려남·저장/오프라인·강화)
 

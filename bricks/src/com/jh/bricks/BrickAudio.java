@@ -16,15 +16,16 @@ import java.io.FileOutputStream;
  */
 final class BrickAudio {
     private static BrickAudio inst;
-    private static final String VER = "p1";
+    private static final String VER = "p2";
 
     private final Context app;
     private final AudioManager am;
     private SoundPool pool;
-    private final int[] sTap = new int[3], sTear = new int[3];
+    private final int[] sTap = new int[3], sTear = new int[3], sHit = new int[3];
     private int sLayer, nextTap, nextTear;
-    private long lastTear;
-    private final boolean[] loaded = new boolean[16];
+    private long lastTear, lastHit;
+    private int nextHit;
+    private final boolean[] loaded = new boolean[32];
 
     static synchronized BrickAudio get(Context c) {
         if (inst == null) inst = new BrickAudio(c.getApplicationContext());
@@ -58,6 +59,7 @@ final class BrickAudio {
         for (int v = 0; v < 3; v++) sTap[v] = pool.load(file("tap" + v, PaperSound.tap(v)), 1);
         for (int v = 0; v < 3; v++) sTear[v] = pool.load(file("tear" + v, PaperSound.tear(v)), 1);
         sLayer = pool.load(file("layer", PaperSound.layer()), 1);
+        for (int v = 0; v < 3; v++) sHit[v] = pool.load(file("hit" + v, PaperSound.hit(v)), 1);
     }
 
     private String file(String name, short[] pcm) {
@@ -105,6 +107,19 @@ final class BrickAudio {
         nextTear = (nextTear + 1) % sTear.length;
         float[] lr = pan(x, Math.min(0.7f, 0.35f + count * 0.08f));
         if (ready(id)) pool.play(id, lr[0], lr[1], 1, 0, 0.9f + (float) Math.random() * 0.25f);
+    }
+
+    /** 칸을 맞혔는데 안 찢어짐. 0.09초에 한 번까지, 찢김 소리와 같은 조건 */
+    synchronized void hit(float x) {
+        long now = SystemClock.uptimeMillis();
+        if (now - lastHit < 90 || now - lastTear < 60) return;
+        if (!(autoOn(app) || sfxOn(app) && now - lastTapAt() < 1500) || !audible()) return;
+        lastHit = now;
+        ensure();
+        int id = sHit[nextHit];
+        nextHit = (nextHit + 1) % sHit.length;
+        float[] lr = pan(x, 0.32f);
+        if (ready(id)) pool.play(id, lr[0], lr[1], 1, 0, 0.92f + (float) Math.random() * 0.2f);
     }
 
     private long tapAt;

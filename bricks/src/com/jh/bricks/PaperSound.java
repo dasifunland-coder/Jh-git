@@ -33,6 +33,8 @@ final class PaperSound {
             ph += 2 * Math.PI * hz * (1 + 0.6 * Math.exp(-t / 0.01)) / RATE;
             a[i] += (float) (Math.sin(ph) * Math.exp(-t / 0.028) * 0.55);
         }
+        // 종이공 몸통이 부딪는 둔탁한 '퍽'(낮게 거른 잡음)
+        body(a, 0, (int) (RATE * 0.06), 0.55f, 0.06, 0.012, g);
         int grains = 6 + g.nextInt(4);
         double pos = 0.002;
         for (int k = 0; k < grains; k++) {
@@ -47,7 +49,10 @@ final class PaperSound {
         int n = (int) (RATE * len);
         float[] a = new float[n];
         Random g = new Random(41 + variant * 7);
-        double pos = 0;
+        // 처음 '툭' 끊어지는 소리 + 찢기는 동안 깔리는 '쉬익' 몸통
+        crackle(a, 0, (int) (RATE * 0.006), 1.1f, 0.35, g);
+        body(a, (int) (RATE * 0.004), (int) (RATE * (len - 0.03)), 0.32f, 0.10, len * 0.35, g);
+        double pos = 0.004;
         while (pos < len - 0.01) {
             double k = pos / len;
             // 앞쪽은 촘촘하고 크게, 끝으로 갈수록 성기고 작게
@@ -68,17 +73,52 @@ final class PaperSound {
             crackle(a, (int) (RATE * pos), (int) (RATE * (0.002 + g.nextDouble() * 0.006)), (float) (env * 0.5), 0.5 + g.nextDouble() * 0.35, g);
             pos += 0.0015 + g.nextDouble() * 0.003;
         }
+        body(a, 0, (int) (RATE * 0.8), 0.35f, 0.07, 0.3, g);
+        // 큰 종이가 '휘릭' 넘어가는 바람 소리
+        body(a, (int) (RATE * 0.55), (int) (RATE * 0.35), 0.3f, 0.025, 0.12, g);
+        // 오르골 같은 4음(배음 조금, 살짝 어긋난 두 줄로 따뜻하게)
         int[] notes = {0, 4, 7, 12};
         for (int k = 0; k < notes.length; k++) {
-            int st = (int) (RATE * (0.62 + 0.08 * k));
-            double hz = 660 * Math.pow(2, notes[k] / 12.0), ph = 0;
+            int st = (int) (RATE * (0.66 + 0.09 * k));
+            double hz = 784 * Math.pow(2, notes[k] / 12.0), ph = 0, ph2 = 0;
             for (int i = 0; st + i < n; i++) {
                 double t = (double) i / RATE;
                 ph += 2 * Math.PI * hz / RATE;
-                a[st + i] += (float) (Math.sin(ph) * Math.min(1, t / 0.003) * Math.exp(-t / 0.18) * 0.32);
+                ph2 += 2 * Math.PI * hz * 1.003 / RATE;
+                double v = Math.sin(ph) + 0.25 * Math.sin(2 * ph) + 0.08 * Math.sin(3 * ph) + 0.5 * Math.sin(ph2);
+                a[st + i] += (float) (v * Math.min(1, t / 0.002) * Math.exp(-t / 0.22) * 0.2);
             }
         }
         return pcm(a, 0.8f);
+    }
+
+    /** 칸을 맞혔는데 안 찢어짐: 짧고 묵직한 '툭' + 바스락 두어 알 */
+    static short[] hit(int variant) {
+        int n = (int) (RATE * 0.12);
+        float[] a = new float[n];
+        Random g = new Random(9 + variant * 23);
+        body(a, 0, (int) (RATE * 0.05), 0.8f, 0.09 + variant * 0.02, 0.01, g);
+        double ph = 0;
+        for (int i = 0; i < n; i++) {
+            double t = (double) i / RATE;
+            ph += 2 * Math.PI * (150 + variant * 20) * (1 + Math.exp(-t / 0.006)) / RATE;
+            a[i] += (float) (Math.sin(ph) * Math.exp(-t / 0.018) * 0.4);
+        }
+        for (int k = 0; k < 3; k++) crackle(a, (int) (RATE * (0.004 + k * 0.011)), (int) (RATE * 0.004), 0.3f, 0.6, g);
+        return pcm(a, 0.6f);
+    }
+
+    /** 낮게 거른 잡음 덩어리(종이 몸통·바람). lp 작을수록 둔하게, decay(초)로 줄어듦 */
+    static void body(float[] a, int at, int len, float gain, double lp, double decay, Random g) {
+        double y = 0, y2 = 0;
+        for (int i = 0; i < len && at + i < a.length; i++) {
+            double t = (double) i / RATE;
+            y += (g.nextDouble() * 2 - 1 - y) * lp;
+            y2 += (y - y2) * lp;
+            double env = Math.min(1, t / 0.002) * Math.exp(-t / decay);
+            if (i > len - RATE * 0.01) env *= (len - i) / (RATE * 0.01);
+            a[at + i] += (float) (y2 * env * gain * 6);
+        }
     }
 
     /** 띠로 거른 짧은 잡음 알갱이. bright 0~1: 클수록 사각사각 */

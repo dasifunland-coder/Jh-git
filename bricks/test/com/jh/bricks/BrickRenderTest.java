@@ -103,10 +103,37 @@ public class BrickRenderTest {
         assertNotNull(row);
         s.b.damage(row, k, 1e9);
         assertEquals(1, s.g.layer);
-        for (int i = 0; i < 12; i++) s.step(0.04);
+        for (int i = 0; i < 24; i++) s.step(0.04);
         Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
         s.draw(new Canvas(b));
         save(b, "build/render/peel.png");
+    }
+
+    /** 낙서 대장: 갓 나왔을 때 / 많이 지워졌을 때 나란히, 쓰러뜨리면 다음 겹 */
+    @Test
+    public void bossRender() throws Exception {
+        BrickScene s = scene(9, 3, 3.0, 3);
+        assertNotNull("10겹째엔 낙서 대장", s.b.boss);
+        assertTrue(s.b.rows.isEmpty());
+        Bitmap all = Bitmap.createBitmap(W * 2 + 10, H, Bitmap.Config.ARGB_8888);
+        Canvas big = new Canvas(all);
+        big.drawColor(0xFF222222);
+        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        s.draw(new Canvas(b));
+        big.drawBitmap(b, 0, 0, null);
+        s.g.bossHp = s.b.boss.max * 0.35;
+        s.b.damageBoss(1e-9, s.b.boss.x, s.b.boss.y + s.b.boss.h / 2);
+        for (int i = 0; i < 3; i++) s.step(0.04);
+        b.eraseColor(0);
+        s.draw(new Canvas(b));
+        big.drawBitmap(b, W + 10, 0, null);
+        save(all, "build/render/boss.png");
+        double before = s.g.scraps;
+        assertTrue(s.b.damageBoss(1e12, s.b.boss.x, s.b.boss.y));
+        assertEquals(10, s.g.layer);
+        assertNull(s.b.boss);
+        assertTrue(s.g.scraps > before);
+        assertFalse(s.b.rows.isEmpty());
     }
 
     private static void save(Bitmap b, String path) throws Exception {

@@ -43,12 +43,20 @@ final class Board {
 
     /** 그림 쪽에 알리는 일: 찢김(조각 날림)·맞음·겹 벗김·밀려남 */
     static final class Ev {
-        static final int TEAR = 0, HIT = 1, LAYER = 2, PUSH = 3, BOUNCE = 4;
+        static final int TEAR = 0, HIT = 1, LAYER = 2, PUSH = 3, BOUNCE = 4, BOSS_HIT = 5, BOSS_DOWN = 6, BOSS_IN = 7;
         int type, kind, seed, layer;
         float x, y, w, h;
         double value;
     }
 
+    /** 10겹마다: 벽지에 크레용으로 그린 낙서가 살아나 천천히 내려옴. 체력은 g.bossHp(저장됨) */
+    static final class Boss {
+        float x, y, w, h, vx, shake;
+        int seed;
+        double max;
+    }
+
+    Boss boss;
     final Bricks g;
     final List<Row> rows = new ArrayList<>();
     final List<Ball> balls = new ArrayList<>();
@@ -83,7 +91,13 @@ final class Board {
         ballR = Math.max(4, cellW * 0.13f);
         boatW = cellW * 1.25f;
         boatY = fy + fh - cellH * 0.55f;
-        if (first || rows.isEmpty()) {
+        if (Bricks.isBoss(g.layer)) {
+            rows.clear();
+            float rel = boss != null && oldH > 0 ? (boss.y - oldTop) / oldH : Float.NaN;
+            spawnBoss(false);
+            if (!Float.isNaN(rel)) boss.y = fy + rel * cellH;
+            if (first) boatX = fx + fw / 2;
+        } else if (first || rows.isEmpty()) {
             rows.clear();
             // 처음엔 띠 위쪽 절반 정도가 벽지로 덮여 있게
             int n = Math.max(3, (int) ((fh * 0.62f) / cellH));
@@ -98,6 +112,58 @@ final class Board {
     }
 
     float dangerY() { return boatY - cellH * 0.9f; }
+
+    private void spawnBoss(boolean fromTop) {
+        Boss bs = new Boss();
+        bs.w = cellW * 4.2f;
+        bs.h = cellH * 3.7f;
+        bs.x = fx + fw / 2;
+        bs.y = fromTop ? fy - bs.h : fy + fh * 0.05f;
+        bs.vx = cellW * 0.45f;
+        bs.seed = g.layer * 977 + 13;
+        bs.max = Bricks.bossHp(g.layer);
+        if (!(g.bossHp > 0) || g.bossHp > bs.max) g.bossHp = bs.max;
+        boss = bs;
+    }
+
+    private void stepBoss(float dt) {
+        Boss bs = boss;
+        float rest = fy + fh * 0.05f;
+        // 처음엔 띠 위에서 쑥 내려오고, 그다음엔 아주 천천히 내려오며 좌우로 어슬렁
+        bs.y += (bs.y < rest ? cellH * 2.2f : cellH / (DESCEND_SEC * 2.5f)) * dt;
+        bs.x += bs.vx * dt;
+        float lo = fx + bs.w / 2, hi = fx + fw - bs.w / 2;
+        if (bs.x < lo) { bs.x = lo; bs.vx = Math.abs(bs.vx); }
+        if (bs.x > hi) { bs.x = hi; bs.vx = -Math.abs(bs.vx); }
+        if (bs.shake > 0) bs.shake = Math.max(0, bs.shake - dt);
+        if (bs.y + bs.h > dangerY()) {
+            // 바닥 선까지 내려옴: 위로 밀려 올라가고 조금 회복(약한 벌칙)
+            bs.y = Math.max(fy - bs.h * 0.3f, dangerY() - bs.h - cellH * 2.5f);
+            g.bossHp = Math.min(bs.max, g.bossHp + bs.max * 0.1);
+        }
+    }
+
+    /** 낙서 대장에 피해. 쓰러뜨리면 true */
+    boolean damageBoss(double dmg, float hx, float hy) {
+        Boss bs = boss;
+        if (bs == null) return false;
+        g.bossHp -= dmg;
+        bs.shake = 0.2f;
+        if (g.bossHp > 0) {
+            Ev e = ev(Ev.BOSS_HIT, hx, hy, null, 0);
+            e.layer = g.layer;
+            return false;
+        }
+        double v = Bricks.bossValue(g.layer);
+        g.scraps += v;
+        earned += v;
+        Ev e = ev(Ev.BOSS_DOWN, bs.x - bs.w / 2, bs.y, null, v);
+        e.w = bs.w; e.h = bs.h; e.layer = g.layer; e.seed = bs.seed;
+        boss = null;
+        g.bossHp = -1;
+        peelLayer();
+        return true;
+    }
 
     private Row newRow(float y) {
         Row r = new Row();
@@ -166,7 +232,7 @@ final class Board {
             for (Row r : rows) r.y += m;
             drop -= m;
         }
-        topUp();
+        if (boss != null) stepBoss(dt); else topUp();
         // 바닥 선에 닿은 줄: 떨어져 나가고 조금 밀려 올라감
         for (int i = rows.size() - 1; i >= 0; i--) {
             Row r = rows.get(i);
@@ -233,6 +299,13 @@ final class Board {
             b.vy = -(float) Math.cos(ang) * sp;
             ev(Ev.BOUNCE, b.x, b.y, null, 0);
         }
+        if (boss != null) {
+            Boss bs = boss;
+            if (hitRect(b, bs.x - bs.w / 2, bs.y, bs.x + bs.w / 2, bs.y + bs.h)) {
+                damageBoss(g.power() * (b.tap ? 1.5 : 1), b.x, b.y);
+                return;
+            }
+        }
         // 칸과 부딪힘: 겹치는 칸 하나만
         int col0 = (int) Math.floor((b.x - r - fx) / cellW), col1 = (int) Math.floor((b.x + r - fx) / cellW);
         for (Row row : rows) {
@@ -270,6 +343,35 @@ final class Board {
                 return;
             }
         }
+    }
+
+    /** 공과 네모가 겹치면 밀어내고 튕김 */
+    private boolean hitRect(Ball b, float x0, float y0, float x1, float y1) {
+        float r = ballR;
+        float cx = Math.max(x0, Math.min(x1, b.x)), cy = Math.max(y0, Math.min(y1, b.y));
+        float dx = b.x - cx, dy = b.y - cy, d2 = dx * dx + dy * dy;
+        if (d2 >= r * r) return false;
+        float nx, ny;
+        if (d2 > 1e-6f) {
+            float d = (float) Math.sqrt(d2);
+            nx = dx / d; ny = dy / d;
+            b.x = cx + nx * r; b.y = cy + ny * r;
+        } else {
+            float l = b.x - x0, rr = x1 - b.x, u = b.y - y0, dd = y1 - b.y;
+            float m = Math.min(Math.min(l, rr), Math.min(u, dd));
+            if (m == l) { nx = -1; ny = 0; b.x = x0 - r; }
+            else if (m == rr) { nx = 1; ny = 0; b.x = x1 + r; }
+            else if (m == u) { nx = 0; ny = -1; b.y = y0 - r; }
+            else { nx = 0; ny = 1; b.y = y1 + r; }
+        }
+        float vn = b.vx * nx + b.vy * ny;
+        if (vn < 0) { b.vx -= 2 * vn * nx; b.vy -= 2 * vn * ny; }
+        float sp = (float) Math.hypot(b.vx, b.vy);
+        if (Math.abs(b.vy) < sp * 0.18f) {
+            b.vy = (b.vy >= 0 ? 1 : -1) * sp * 0.18f;
+            b.vx = (b.vx >= 0 ? 1 : -1) * (float) Math.sqrt(Math.max(0, sp * sp - b.vy * b.vy));
+        }
+        return true;
     }
 
     /** 칸에 피해. 찢겼으면 true */
@@ -322,6 +424,15 @@ final class Board {
         e.layer = g.layer;
         g.nextLayer();
         rows.clear();
+        if (Bricks.isBoss(g.layer)) {
+            g.bossHp = -1;
+            spawnBoss(true);
+            drop = 0;
+            descendT = 0;
+            Ev in = ev(Ev.BOSS_IN, fx, fy, null, 0);
+            in.layer = g.layer;
+            return;
+        }
         int n = Math.max(3, (int) ((fh * 0.55f) / cellH));
         for (int i = 0; i < n; i++) rows.add(newRow(0));
         // 새 겹은 띠 위에서 스르륵 내려오게
@@ -348,6 +459,10 @@ final class Board {
         if (x < fx || x > fx + fw || y < fy - cellH || y > fy + fh) return TAP_NONE;
         combo = t - lastTapAt < 1.2 ? combo + 1 : 1;
         lastTapAt = t;
+        if (boss != null && x >= boss.x - boss.w / 2 && x <= boss.x + boss.w / 2 && y >= boss.y && y <= boss.y + boss.h) {
+            damageBoss(g.power() * 0.6 * (1 + Math.min(10, combo) * 0.1), x, y);
+            return TAP_HIT;
+        }
         int k = (int) ((x - fx) / cellW);
         for (Row r : rows) {
             if (y >= r.y && y < r.y + cellH && k >= 0 && k < COLS && r.c[k] != null) {
