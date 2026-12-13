@@ -86,6 +86,78 @@ public class ReefTest {
         assertEquals(0, r.youngCount());
     }
 
+    /** 색 유전자: 종은 엄마, 무늬·지느러미는 근처 다른 종 짝. 도감 칸·선물, 다 자라면 섞인 어른(mx), 저장·옛 저장·다리 {종} 호환 */
+    @Test
+    public void colorGenes() {
+        Reef r = new Reef();
+        r.rnd = new Random(1);
+        r.fish[0] = 1; r.fish[3] = 1; r.fish[Reef.PER_SEA] = 1;   // 다른 바다 물고기는 짝이 못 됨
+        long now = 1_000_000L;
+        for (int i = 0; i < Reef.BREED_FEED; i++) r.eat(0, now, 3);
+        assertEquals(1, r.youngCount());
+        int[] y = r.youngSp.get(0);
+        assertEquals("종은 엄마", 0, y[0]);
+        assertEquals("짝은 근처 다른 종", 3, Reef.mateOf(y));
+        assertTrue(r.mxs[Reef.mixSlot(0, 3)]);
+        assertTrue("새 칸이면 물빛 선물", r.lastMixNew >= 1 && r.lastMixGift > 0 && r.glow >= r.lastMixGift);
+        // 같은 칸은 두 번 선물하지 않음
+        r.youngSp.clear(); r.youngBorn.clear(); r.rnd = new Random(1);
+        for (int i = 0; i < Reef.BREED_FEED; i++) r.eat(0, now, 3);
+        assertEquals(0, r.lastMixNew);
+        // 다른 바다 짝·없는 짝 → 순종
+        r.youngSp.clear(); r.youngBorn.clear();
+        for (int i = 0; i < Reef.BREED_FEED; i++) r.eat(0, now, Reef.PER_SEA);
+        assertEquals(0, Reef.mateOf(r.youngSp.get(0)));
+        // 다 자라면 섞인 어른으로
+        r.youngSp.clear(); r.youngBorn.clear();
+        r.youngSp.add(new int[]{0, 3, 0}); r.youngBorn.add(new long[]{now});
+        r.youngSp.add(new int[]{3}); r.youngBorn.add(new long[]{now});   // 다리가 만든 새끼 = 순종
+        r.grow(now + Reef.GROW_MS);
+        assertEquals(2, r.fish[0]);
+        assertEquals(1, r.mx.size());
+        assertEquals(1, r.mixOf(0));
+        assertEquals("순종 새끼는 mx에 안 남음", 0, r.mixOf(3));
+        assertEquals("fishCount는 섞여도 같은 셈(1+1+1+자란 2)", 5, r.fishCount());
+        // 저장 왕복
+        r.youngSp.add(new int[]{3, 0, 1}); r.youngBorn.add(new long[]{now + 5});
+        r.youngSp.add(new int[]{0}); r.youngBorn.add(new long[]{now + 6});
+        Reef b = Reef.load(r.save());
+        assertEquals(r.save(), b.save());
+        assertEquals(1, b.mx.size());
+        assertTrue(Reef.rareOf(b.youngSp.get(0)));
+        assertEquals(1, b.youngSp.get(1).length);
+        assertEquals(r.mixSeen(), b.mixSeen());
+        // 옛 저장(yg=종:시각)도 읽힘
+        Reef old = Reef.load("v=1;f=2,0,0;yg=0:123,1:456");
+        assertEquals(2, old.youngCount());
+        assertEquals(0, Reef.mateOf(old.youngSp.get(0)));
+        assertEquals(456, old.youngBorn.get(1)[0]);
+        // 섞인 어른은 그 종 어른 수를 넘지 않음
+        Reef bad = Reef.load("v=1;f=1;mx=0:3:0,0:4:0");
+        assertEquals(1, bad.mx.size());
+        // 이사하면 섞인 어른도 비움(도감은 남음)
+        r.glow = 1e12; while (!r.awake()) r.wake();
+        assertTrue(r.move());
+        assertEquals(0, r.mx.size());
+        assertTrue(r.mxs[Reef.mixSlot(0, 3)]);
+    }
+
+    /** 물감 번짐은 약 3% */
+    @Test
+    public void rareChance() {
+        Reef r = new Reef();
+        r.rnd = new Random(9);
+        r.fish[0] = 1; r.fish[3] = 1;
+        int rare = 0, n = 4000;
+        for (int k = 0; k < n; k++) {
+            r.youngSp.clear(); r.youngBorn.clear();
+            r.fed = Reef.BREED_FEED - 1;
+            r.eat(0, 1, 3);
+            if (Reef.rareOf(r.youngSp.get(0))) rare++;
+        }
+        assertEquals(Reef.RARE_CHANCE, rare / (double) n, 0.012);
+    }
+
     @Test
     public void saveLoadRoundTrip() {
         Reef r = new Reef();

@@ -237,6 +237,27 @@ public class SeaActivity extends Activity {
         root.addView(text("해류 손님은 몇 시간마다 배경화면을 지나가요. 지나갈 때 톡 하면 친구가 돼요(물빛 +5% 영구).", 12, SUB, false));
         gap(18);
 
+        // 섞인 색 도감: 이 바다에서 본 종마다 9칸(같은 바다 다른 8종과 섞인 색 + 자기 자리 = 물감 번짐)
+        root.addView(sec("섞인 색 도감 " + r.mixSeen() + "/" + Reef.MIX_TOTAL));
+        gap(4);
+        root.addView(text("새끼는 몸은 엄마를, 무늬와 지느러미 색은 곁에 있던 다른 물고기를 닮아요. 가끔 물감이 번진 새끼도 태어나요. 새 칸을 채우면 물빛 선물.", 12, SUB, false));
+        gap(6);
+        int mc = (int) ((getResources().getDisplayMetrics().widthPixels - 36 * d) / Reef.MIX_SLOTS);
+        for (int sp = r.sea * Reef.PER_SEA; sp < (r.sea + 1) * Reef.PER_SEA; sp++) {
+            if (!r.seen[sp]) continue;
+            root.addView(text(Reef.NAME[sp] + "  " + r.mixSeen(sp) + "/" + Reef.MIX_SLOTS, 12, INK, true));
+            LinearLayout mr = new LinearLayout(this);
+            mr.setOrientation(LinearLayout.HORIZONTAL);
+            for (int j = 0; j < Reef.MIX_SLOTS; j++) {
+                int mate = r.sea * Reef.PER_SEA + j;
+                boolean known = r.mxs[Reef.mixSlot(sp, mate)];
+                mr.addView(new FishIcon(this, Reef.SHAPE[sp], FishArt.mixCol(sp, mate, mate == sp), known), new LinearLayout.LayoutParams(mc, (int) (30 * d)));
+            }
+            root.addView(mr);
+            gap(4);
+        }
+        gap(14);
+
         // 소리·확인
         root.addView(sec("소리와 실기 확인"));
         root.addView(text("휴대폰이 무음·진동이면 소리가 나지 않아요. 확인 모드를 켜면 배경화면 가운데에 페이지 넘김·톡 경로·fps가 보여요.", 12, SUB, false));

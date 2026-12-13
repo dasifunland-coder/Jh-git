@@ -23,7 +23,9 @@ final class FishArt {
     private static final Path BODY = new Path(), PART = new Path();
     private static final Paint GLOW = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static final int SOFT_SHADOW = 0x22061224, SHADOW = 0x40061224, CREAM = 0xFFFFF4DE, INK = 0xFF22233A;
-    private static float sdx;                             // 그림자 가로 방향: 좌우 반전돼도 늘 오른쪽 아래
+    private static float sdx;
+    /** 섞인 물고기: 무늬 모양(-1이면 유전자대로)과 물감 번짐 색(0이면 없음) */
+    private static int patOverride = -1, bleed;                             // 그림자 가로 방향: 좌우 반전돼도 늘 오른쪽 아래
 
     // 모양별 기본 몸 높이(몸길이 비율)
     private static final float[] HEIGHT = {0.30f, 0.44f, 0.50f, 0.13f, 0, 0, 0.56f};
@@ -34,6 +36,28 @@ final class FishArt {
         h ^= h >>> 15; h *= 0x2C1B3C6D; h ^= h >>> 12; h *= 0x297A2D39; h ^= h >>> 15;
         return h;
     }
+    /**
+     * 색 유전자로 섞인 물고기 색: {몸(엄마), 무늬(짝), 지느러미(짝), 번짐 색(0이면 없음), 엄마 종 유전자}.
+     * 몸 모양(꼬리·코·등지느러미)은 엄마 종 그대로이고 무늬 모양만 섞인 색에서 나온다. 순종이면 Reef.COL 그대로
+     */
+    static int[] mixCol(int sp, int mate, boolean rare) {
+        int[] a = Reef.COL[sp], b = Reef.COL[mate];
+        if (mate == sp && !rare) return a;
+        // 번짐 색: 섞였으면 짝의 몸 색, 순종이거나 몸 색과 비슷하면 파스텔 물감 가운데 몸 색과 가장 먼 것
+        int bleed = 0;
+        if (rare) {
+            bleed = mate != sp && dist(b[0], a[0]) > 110 ? b[0] : BLEEDS[0];
+            if (bleed != b[0] || mate == sp) for (int c : BLEEDS) if (dist(c, a[0]) > dist(bleed, a[0])) bleed = c;
+        }
+        return new int[]{a[0], b[1], b[2], bleed, gene(Reef.SHAPE[sp], a)};
+    }
+
+    private static final int[] BLEEDS = {0xFFB9A7E8, 0xFF9FE3CF, 0xFF9CCBF0, 0xFFF6A6B8, 0xFFFFE08A, 0xFFFFB38A};
+    private static double dist(int x, int y) {
+        int dr = ((x >> 16) & 255) - ((y >> 16) & 255), dg = ((x >> 8) & 255) - ((y >> 8) & 255), db = (x & 255) - (y & 255);
+        return Math.sqrt(dr * dr + dg * dg + db * db);
+    }
+
     static int tailOf(int g) { return (g & 3); }
     static int patternOf(int g) { return ((g >>> 2) & 0x7FFF) % 6; }
     private static float unit(int g, int shift) { return ((g >>> shift) & 255) / 255f; }
@@ -58,7 +82,9 @@ final class FishArt {
                 c.drawCircle(0, 0, L * (0.35f + 0.22f * i), GLOW);
             }
         }
-        int g = gene(shape, col);
+        int g = col.length >= 5 ? col[4] : gene(shape, col);
+        patOverride = col.length >= 5 ? patternOf(gene(shape, col)) : -1;
+        bleed = col.length >= 4 ? col[3] : 0;
         sdx = 0.03f * L * (dir < 0 ? -1 : 1);
         switch (shape) {
             case Reef.JELLY: jelly(c, p, col, L, ph); break;
@@ -112,7 +138,7 @@ final class FishArt {
         outline(shape, L, ph, g);
         int base = col[0], pat = col[1], fin = col[2];
         int tail = shape == Reef.EEL ? -1 : tailOf(g);
-        int pattern = patternOf(g);
+        int pattern = patOverride >= 0 ? patOverride : patternOf(g);
         float dorsal = shape == Reef.TALL ? 1f : shape == Reef.EEL ? 0.15f : 0.2f + 0.6f * unit(g, 4);
         float fold = 0.42f + 0.16f * unit(g, 20);
         float H = YB[N / 2] - YT[N / 2];
@@ -166,6 +192,17 @@ final class FishArt {
         bodyPath(BODY, 0, false);
         p.setColor(base);
         c.drawPath(BODY, p);
+        if (bleed != 0) {
+            // 물감 번짐: 꼬리 쪽에서 머리 쪽으로 다른 색이 물들어 번진 종이(가장자리 둥근 얼룩 몇 겹)
+            c.save();
+            c.clipPath(BODY);
+            for (int k = 0; k < 5; k++) {
+                float cx = X[0] + (X[N] - X[0]) * (0.08f + k * 0.13f), rr = H * (0.95f - k * 0.1f);
+                p.setColor(Poly.alpha(bleed, 0.78f - k * 0.12f));
+                c.drawCircle(cx, (YT[N / 2] + YB[N / 2]) * 0.5f + H * 0.12f * (k % 2 == 0 ? 1 : -1), rr, p);
+            }
+            c.restore();
+        }
         bodyPath(PART, fold, true);
         p.setColor(Poly.shade(base, 0.88f));
         c.drawPath(PART, p);

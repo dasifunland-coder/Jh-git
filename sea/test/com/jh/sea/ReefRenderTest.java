@@ -207,6 +207,44 @@ public class ReefRenderTest {
         assertEquals("50% 넘으면 혼자", 0, s.youngWithMom());
     }
 
+    /** 섞인 색 시안: 순종·섞인 색·물감 번짐 물고기를 나란히(build/render/genes.png), 장면이 mx대로 어른 색을 입히는지 */
+    @Test
+    public void genesRender() throws Exception {
+        int sp0 = 0;
+        int cw = 200, chh = 120, cols = Reef.PER_SEA;
+        int rows = 4;
+        Bitmap b = Bitmap.createBitmap(cols * cw, rows * chh, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        c.drawColor(0xFF2A6A8E);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG), tp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        tp.setColor(0xFFFFF4DE);
+        tp.setTextSize(13);
+        tp.setTextAlign(Paint.Align.CENTER);
+        int[] moms = {0, 3, 5, 1};
+        for (int row = 0; row < rows; row++) {
+            int sp = moms[row];
+            for (int j = 0; j < cols; j++) {
+                int mate = j;
+                boolean rare = mate == sp;
+                float x = j * cw + cw / 2f, y = row * chh + chh * 0.42f;
+                FishArt.draw(c, p, Reef.SHAPE[sp], FishArt.mixCol(sp, mate, rare), x, y, Reef.SHAPE[sp] == Reef.JELLY ? 70 : 96, 1, 1.0f, 0);
+                c.drawText(rare ? Reef.NAME[sp] + " 번짐" : Reef.NAME[sp] + "×" + Reef.NAME[mate], x, row * chh + chh - 12, tp);
+            }
+        }
+        save(b, "build/render/genes.png");
+
+        ReefScene s = scene(0, 4, 2, 11f);
+        s.r.mx.add(new int[]{sp0, 3, 0});
+        s.r.mx.add(new int[]{1, 1, 1});
+        s.step(0.05);
+        assertEquals("mx대로 섞인 어른 2마리", 2, s.mixedAdultsOnScreen());
+        s.step(0.05);
+        assertEquals("다시 맞춰도 그대로", 2, s.mixedAdultsOnScreen());
+        s.r.youngSp.add(new int[]{3, 0, 0}); s.r.youngBorn.add(new long[]{s.clock - ReefScene.EGG_FRESH_MS - 5});
+        s.step(0.05);
+        assertEquals("섞인 새끼", 1, s.mixedYoungOnScreen());
+    }
+
     /** 화면을 새로 켰을 때: 갓 생긴 새끼(가게 선물 등)는 알로, 오래된 새끼는 바로 물고기로 */
     @Test
     public void freshYoungShowsAsEggOnResume() {

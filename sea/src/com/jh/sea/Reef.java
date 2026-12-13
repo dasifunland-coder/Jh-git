@@ -110,6 +110,10 @@ public final class Reef {
     public static final int MAX_YOUNG = 4;
     /** 새끼가 다 자라는 데 걸리는 시간(배경화면을 꺼 둔 시간도 셈) */
     public static final long GROW_MS = 3 * 3600_000L;
+    /** 색 유전자: 새끼가 '물감 번짐'(몸이 두 색으로 번짐)일 확률 */
+    public static final double RARE_CHANCE = 0.03;
+    /** 섞인 색 도감: 종마다 9칸(같은 바다 다른 8종과 섞인 색 + 자기 자리 = 물감 번짐) */
+    public static final int MIX_SLOTS = PER_SEA, MIX_TOTAL = SPECIES * MIX_SLOTS;
 
     public static final double OFFLINE_RATE = 0.5;
     public static final long OFFLINE_CAP_MS = 8 * 3600_000L;
@@ -136,6 +140,16 @@ public final class Reef {
     /** 자라는 새끼: 종 번호와 태어난 시각(ms) */
     public final java.util.ArrayList<int[]> youngSp = new java.util.ArrayList<>();
     public final java.util.ArrayList<long[]> youngBorn = new java.util.ArrayList<>();
+    /**
+     * 색 유전자. youngSp 한 칸은 {종} 또는 {종, 짝 종, 물감 번짐 0/1}: 종(모양·이름·크기)은 엄마, 무늬·지느러미 색은 짝.
+     * {종}만 있으면(모음 앱 다리가 만든 새끼 등) 순종. 다 자란 섞인 어른은 mx에 {종, 짝, 번짐}으로 남고 fish[] 개수에도 그대로 들어간다
+     */
+    public final java.util.ArrayList<int[]> mx = new java.util.ArrayList<>();
+    /** 섞인 색 도감: [종 × 9 + 짝의 바다 안 번호], 자기 번호 자리는 물감 번짐 */
+    public final boolean[] mxs = new boolean[MIX_TOTAL];
+    /** 마지막 eat에서 새로 채운 도감 칸 수와 그 선물 물빛(장면 알림용) */
+    public int lastMixNew;
+    public double lastMixGift;
 
     // ── 계산 ──
     public double bonus() { return 1 + SEA_BONUS * moved + 0.05 * friendCount(); }
@@ -152,6 +166,18 @@ public final class Reef {
 
     public int fishCount() { int n = 0; for (int c : fish) n += c; return n; }
     public int youngCount() { return youngSp.size(); }
+    public static int mateOf(int[] y) { return y.length > 1 ? y[1] : y[0]; }
+    public static boolean rareOf(int[] y) { return y.length > 2 && y[2] == 1; }
+    public static boolean mixed(int[] y) { return mateOf(y) != y[0] || rareOf(y); }
+    /** 도감 칸 번호 */
+    public static int mixSlot(int sp, int mate) { return sp * MIX_SLOTS + mate % PER_SEA; }
+    public int mixSeen() { int n = 0; for (boolean b : mxs) if (b) n++; return n; }
+    public int mixSeen(int sp) { int n = 0; for (int i = 0; i < MIX_SLOTS; i++) if (mxs[sp * MIX_SLOTS + i]) n++; return n; }
+    /** 이 종 어른 가운데 섞인 개체 수 */
+    public int mixOf(int sp) { int n = 0; for (int[] m : mx) if (m[0] == sp) n++; return n; }
+    /** 새 도감 칸 하나의 선물: 물고기 수입 30초 + 톡 10번 */
+    public double mixGift() { return rate() * 30 + tapValue() * 10; }
+
     public int youngOf(int sp) { int n = 0; for (int[] y : youngSp) if (y[0] == sp) n++; return n; }
 
     /** 새끼 i가 자란 정도 0~1 */
@@ -170,7 +196,15 @@ public final class Reef {
      * 먹은 물고기 종이 낳을 수 있으면 그 종, 아니면 낳을 수 있는 다른 종(같은 종이 둘 이상인 부모 우선).
      * 태어난 새끼의 종 번호, 없으면 -1
      */
-    public int eat(int sp, long now) {
+    public int eat(int sp, long now) { return eat(sp, now, -1); }
+
+    /**
+     * mate: 먹은 물고기 근처의 같은 바다 다른 종 어른(장면이 고름, 없으면 -1 → 순종).
+     * 다른 종이 대신 낳으면 먹은 물고기가 짝이 된다. RARE_CHANCE로 물감 번짐
+     */
+    public int eat(int sp, long now, int mate) {
+        lastMixNew = 0;
+        lastMixGift = 0;
         fed++;
         if (fed < BREED_FEED) return -1;
         int pick = -1;
@@ -181,10 +215,29 @@ public final class Reef {
         }
         if (pick < 0) { fed = BREED_FEED; return -1; }   // 꽉 참: 다음 한 알에 다시 봄
         fed = 0;
-        youngSp.add(new int[]{pick});
+        int m = validMate(pick, mate) ? mate : validMate(pick, sp) ? sp : pick;
+        int rare = rnd.nextDouble() < RARE_CHANCE ? 1 : 0;
+        youngSp.add(new int[]{pick, m, rare});
         youngBorn.add(new long[]{now});
         seen[pick] = true;
+        if (m != pick) markMix(pick, m);
+        if (rare == 1) markMix(pick, pick);
         return pick;
+    }
+
+    private boolean validMate(int sp, int mate) {
+        return mate >= 0 && mate < SPECIES && mate != sp && mate / PER_SEA == sp / PER_SEA && fish[mate] > 0;
+    }
+
+    private void markMix(int sp, int mate) {
+        int k = mixSlot(sp, mate);
+        if (mxs[k]) return;
+        mxs[k] = true;
+        double g = mixGift();
+        glow += g;
+        glowTotal += g;
+        lastMixNew++;
+        lastMixGift += g;
     }
 
     /** 다 자란 새끼를 어른으로 옮긴다. 자란 새끼들의 종 번호(없으면 빈 배열) */
@@ -196,9 +249,11 @@ public final class Reef {
         int k = 0;
         for (int i = youngSp.size() - 1; i >= 0; i--) {
             if (now - youngBorn.get(i)[0] < GROW_MS) continue;
-            int sp = youngSp.get(i)[0];
+            int[] y = youngSp.get(i);
+            int sp = y[0];
             out[k++] = sp;
             fish[sp] = Math.min(MAX_BRED, fish[sp] + 1);
+            if (mixed(y) && mixOf(sp) < fish[sp]) mx.add(new int[]{sp, mateOf(y), rareOf(y) ? 1 : 0});
             youngSp.remove(i);
             youngBorn.remove(i);
         }
@@ -244,6 +299,7 @@ public final class Reef {
         java.util.Arrays.fill(fish, 0);
         youngSp.clear();
         youngBorn.clear();
+        mx.clear();
         fed = 0;
         glow = fishCost(sea * PER_SEA, 0) * 3; // 이삿날 선물: 첫 물고기 세 마리 값
         return true;
@@ -365,7 +421,15 @@ public final class Reef {
         b.append(";f=");
         for (int i = 0; i < SPECIES; i++) { if (i > 0) b.append(','); b.append(fish[i]); }
         b.append(";yg=");
-        for (int i = 0; i < youngSp.size(); i++) { if (i > 0) b.append(','); b.append(youngSp.get(i)[0]).append(':').append(youngBorn.get(i)[0]); }
+        for (int i = 0; i < youngSp.size(); i++) {
+            int[] y = youngSp.get(i);
+            if (i > 0) b.append(',');
+            b.append(y[0]).append(':').append(youngBorn.get(i)[0]);
+            if (mixed(y)) b.append(':').append(mateOf(y)).append(':').append(rareOf(y) ? 1 : 0);
+        }
+        b.append(";mx=");
+        for (int i = 0; i < mx.size(); i++) { int[] m = mx.get(i); if (i > 0) b.append(','); b.append(m[0]).append(':').append(m[1]).append(':').append(m[2]); }
+        b.append(";mxs=").append(bits(mxs));
         b.append(";sn=").append(bits(seen)).append(";fr=").append(bits(friend)).append(";dc=").append(bits(decor));
         return b.toString();
     }
@@ -390,15 +454,29 @@ public final class Reef {
                     case "fd": r.fed = Math.max(0, Integer.parseInt(v)); break;
                     case "yg": {
                         for (String y : v.split(",")) {
-                            int c = y.indexOf(':');
-                            if (c < 0 || r.youngSp.size() >= MAX_YOUNG) continue;
-                            int sp = Integer.parseInt(y.substring(0, c));
+                            String[] q = y.split(":");
+                            if (q.length < 2 || r.youngSp.size() >= MAX_YOUNG) continue;
+                            int sp = Integer.parseInt(q[0]);
                             if (sp < 0 || sp >= SPECIES) continue;
-                            r.youngSp.add(new int[]{sp});
-                            r.youngBorn.add(new long[]{Long.parseLong(y.substring(c + 1))});
+                            int mate = q.length >= 4 ? Integer.parseInt(q[2]) : sp;
+                            if (mate < 0 || mate >= SPECIES || mate / PER_SEA != sp / PER_SEA) mate = sp;
+                            int rare = q.length >= 4 && "1".equals(q[3]) ? 1 : 0;
+                            r.youngSp.add(q.length >= 4 ? new int[]{sp, mate, rare} : new int[]{sp});
+                            r.youngBorn.add(new long[]{Long.parseLong(q[1])});
                         }
                         break;
                     }
+                    case "mx": {
+                        for (String m : v.split(",")) {
+                            String[] q = m.split(":");
+                            if (q.length < 3) continue;
+                            int sp = Integer.parseInt(q[0]), mate = Integer.parseInt(q[1]);
+                            if (sp < 0 || sp >= SPECIES || mate < 0 || mate >= SPECIES || mate / PER_SEA != sp / PER_SEA) continue;
+                            r.mx.add(new int[]{sp, mate, "1".equals(q[2]) ? 1 : 0});
+                        }
+                        break;
+                    }
+                    case "mxs": unbits(v, r.mxs); break;
                     case "f": {
                         String[] p = v.split(",");
                         for (int i = 0; i < Math.min(p.length, SPECIES); i++) r.fish[i] = Math.max(0, Math.min(MAX_BRED, Integer.parseInt(p[i])));
@@ -413,6 +491,8 @@ public final class Reef {
         } catch (RuntimeException ignored) {
             // 망가진 저장은 읽은 데까지만 쓴다
         }
+        // 섞인 어른은 그 종 어른 수를 넘지 않게
+        for (int i = r.mx.size() - 1; i >= 0; i--) { int sp = r.mx.get(i)[0]; if (r.mixOf(sp) > r.fish[sp]) r.mx.remove(i); }
         return r;
     }
 
