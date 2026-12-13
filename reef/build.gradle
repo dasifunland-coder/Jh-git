@@ -11,19 +11,20 @@ android {
         applicationId 'com.jh.reef'
         minSdk 26
         targetSdk 34
-        versionCode 12
-        versionName '0.12'
+        versionCode 13
+        versionName '0.13'
     }
 
     sourceSets {
         main {
             manifest.srcFile 'AndroidManifest.xml'
             // src = 모음 앱 공통부(com.jh.reef) · sea/ = 수족관 '종이 바다'(com.jh.sea)
+            // ../idlewarrior/src·assets = 세 번째 벽지 '떠돌이 전사'(그림은 코드 종이, assets는 소리·글꼴. 원본은 idlewarrior/ 작업이 관리)
             // ../bricks/src = 두 번째 벽지 '벽지 벗기기' 원본을 그대로 함께 컴파일(원본은 bricks/ 작업이 관리)
-            java.srcDirs = ['src', 'sea/src', '../bricks/src']
+            java.srcDirs = ['src', 'sea/src', '../bricks/src', '../idlewarrior/src']
             res.srcDirs = ['res', 'sea/res', 'build/generated/paperThumbs']
             // 게임 assets는 게임 id 폴더(assets/<게임>/...)라 겹치지 않는다
-            assets.srcDirs = ['assets', '../bricks/assets']
+            assets.srcDirs = ['assets', '../bricks/assets', '../idlewarrior/assets']
         }
         test {
             java.srcDirs = ['test', 'sea/test']
@@ -65,6 +66,7 @@ dependencies {
 // 다른 게임 폴더의 썸네일을 빌드 때마다 가져온다(원본에서 바로, 복사본을 저장소에 두지 않음)
 tasks.register('paperThumbs', Copy) {
     from('../bricks/res/drawable-nodpi') { include 'bricks_thumb.png' }
+    from('../idlewarrior/res/drawable-nodpi') { include 'idlewarrior_thumb.png' }
     into 'build/generated/paperThumbs/drawable-nodpi'
 }
 preBuild.dependsOn 'paperThumbs'

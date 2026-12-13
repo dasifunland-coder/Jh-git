@@ -106,6 +106,43 @@ public class PapersTest {
     }
 
     @Test
+    public void idlewarriorPaper() throws Exception {
+        Paper p = Papers.byId(IdlewarriorPaper.ID);
+        assertTrue(Papers.choose(c, p));
+        assertEquals(IdlewarriorPaper.ID, Papers.current(c).id);
+        PaperScene s = p.scene(c, 2.625f, false);
+        s.size(1080, 2340);
+        s.offset(0.25f);
+        s.show();
+        for (int i = 0; i < 60; i++) s.step(0.05, true, false);
+        s.tap(1080 * 0.5f, 2340 * 0.57f);
+        // 위쪽 상태 막대 톡은 메뉴(WallMenuActivity)를 바로 연다
+        s.tap(1080 * 0.5f, 2340 * 0.035f);
+        Bitmap bm = Bitmap.createBitmap(1080, 2340, Bitmap.Config.ARGB_8888);
+        s.draw(new Canvas(bm));
+        try (FileOutputStream f = new FileOutputStream("build/render/idlewarrior_scene.png")) { bm.compress(Bitmap.CompressFormat.PNG, 90, f); }
+        s.hide();
+        assertTrue(p.status(c), p.status(c).contains("STAGE"));
+        // 저장은 게임 id 이름(idlewarrior)으로 따로
+        assertTrue(c.getSharedPreferences("idlewarrior", Context.MODE_PRIVATE).getAll().size() > 0);
+        assertNotNull(p.scene(c, 2.625f, true));
+        // 지도 장소 그림
+        Bitmap pl = Bitmap.createBitmap(300, 220, Bitmap.Config.ARGB_8888);
+        Canvas pc = new Canvas(pl);
+        pc.drawColor(0xFFF3E6CC);
+        p.drawPlace(pc, new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG), new android.graphics.RectF(0, 0, 300, 220), 2.625f);
+        try (FileOutputStream f = new FileOutputStream("build/render/idlewarrior_place.png")) { pl.compress(Bitmap.CompressFormat.PNG, 100, f); }
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w360dp-h780dp-xxhdpi")
+    public void idlewarriorScreenRender() throws Exception {
+        IdlewarriorActivity a = Robolectric.buildActivity(IdlewarriorActivity.class).setup().visible().get();
+        full(a, "build/render/idlewarrior_screen.png");
+        Robolectric.buildActivity(com.jh.idlewarrior.WallMenuActivity.class).setup().get();
+    }
+
+    @Test
     public void entryRoutes() {
         // 처음: 고르기 화면을 보여 준다
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();

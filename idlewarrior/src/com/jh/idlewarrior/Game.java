@@ -170,15 +170,21 @@ public final class Game {
     }
 
     static void vibrate(Context c, long ms) {
-        if (!state(c).haptic) return;   // 메뉴의 '진동 끔'
+        if (!state(c).haptic || !canVibrate(c)) return;   // 메뉴의 '진동 끔'
         android.media.AudioManager am = c.getSystemService(android.media.AudioManager.class);
         if (am != null && am.getRingerMode() == android.media.AudioManager.RINGER_MODE_SILENT) return;
         Vibrator v = c.getSystemService(Vibrator.class);
         if (v != null && v.hasVibrator()) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
     }
 
-    /** 앱이 꺼져 있어도 15분마다 상태를 확인하도록 예약한다. */
+    /** 진동 권한이 있는 앱인지. 모음 앱(Paper World)은 권한을 안 받으므로 진동 없이 소리만 */
+    static boolean canVibrate(Context c) {
+        return c.checkSelfPermission(android.Manifest.permission.VIBRATE) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** 앱이 꺼져 있어도 15분마다 상태를 확인하도록 예약한다. 알림을 안 쓰는 곳(모음 앱)에선 예약하지 않는다 */
     static void schedule(Context c) {
+        if (notiIcon(c) == 0) return;
         AlarmManager am = c.getSystemService(AlarmManager.class);
         PendingIntent pi = PendingIntent.getBroadcast(c, 0, new Intent(c, AlarmReceiver.class),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);

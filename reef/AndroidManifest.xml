@@ -32,6 +32,19 @@
             android:exported="false"
             android:screenOrientation="portrait" />
 
+        <!-- 떠돌이 전사(세 번째 벽지) 게임 화면 + 상태 막대를 누르면 배경화면 위에 뜨는 메뉴(원본 idlewarrior/ 그대로) -->
+        <activity
+            android:name=".IdlewarriorActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name="com.jh.idlewarrior.WallMenuActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:screenOrientation="portrait"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Material.Wallpaper.NoTitleBar" />
+
         <service
             android:name=".ReefWall"
             android:exported="true"
