@@ -1865,7 +1865,7 @@ public class GameState {
             if (dietWas < 3) gold += bagRefund(in.get("bag")) + bagRefund(in.get("mkList"));
             diet = DIET;
             pixel = true;
-            dark = true;
+            dark = false;
             if (scrollMode > 1) scrollMode = 0;   // 옛 저주 주문서 모드
         } catch (IllegalAccessException e) {
             throw new RuntimeException(e);
@@ -2374,8 +2374,8 @@ public class GameState {
 
     // ---------- 더 리니지스럽게: 바닥 드랍 줍기, 축복 주문서, 물약 단계, 버프 ----------
 
-    /** 어두운 중세 색감. 다이어트 v36부터 늘 켬(끄는 단추 없음, 옛 저장도 load에서 켬) */
-    public boolean dark = true;
+    /** 어두운 중세 색감. 12/13 Paper World 밝은 파스텔로 바꾸며 늘 끔(옛 저장도 load에서 끔) */
+    public boolean dark = false;
 
     // ----- 바닥에 떨어진 아이템: 잠깐 바닥에 놓였다가 전사에게 빨려 들어온다 (자동 줍기) -----
     public static class Loot { public String art; public float x, dy, vx; public int rar; public double born; }

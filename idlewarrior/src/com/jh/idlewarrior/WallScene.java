@@ -96,7 +96,7 @@ final class WallScene {
         field.state = s;
         field.battle = battle;
         field.scene = true;
-        field.darkWall = true;
+        field.darkWall = false;   // 밝은 파스텔 땅이라 그림자·고리는 어둡게
         back = new WallBack(c);
     }
 
@@ -247,7 +247,7 @@ final class WallScene {
     private int leafW, leafH, leafReg = -1;
     private final Path leafPath = new Path();
     /** 지역마다 앞 풀잎 색: 초원·숲 풀빛, 사막 마른 풀, 설원 서리 풀, 화산 그을린 풀 */
-    private static final int[] LEAF = {0xFF2E4A2A, 0xFF1E3A2C, 0xFF7A6A3A, 0xFF8FA6BE, 0xFF2A2024};
+    private static final int[] LEAF = {0xFF5E8A58, 0xFF4E7E68, 0xFFA89A60, 0xFFA8BCD4, 0xFF7A6070};
 
     /** 맨 앞 풀잎 한 무더기를 아주 작게 그려 둔다(초점 흐림). 크기·지역이 바뀔 때만 */
     private void makeLeaf(int reg) {

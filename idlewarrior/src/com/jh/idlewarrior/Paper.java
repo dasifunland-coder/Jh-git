@@ -108,14 +108,14 @@ final class Paper {
 
     /** 하늘 위·아래, 해/달 색, 층 색(먼 → 가까운) */
     private static final int[][] SKY = {
-            {0xFF8FB0C6, 0xFFE4E6D6, 0xFFFFF1C8}, {0xFF6F8C88, 0xFFC9D6C4, 0xFFF4F0D6}, {0xFFE0A274, 0xFFF8E0B8, 0xFFFFF4D8},
-            {0xFF9AB6D8, 0xFFEAF0F8, 0xFFFFFFFF}, {0xFF2A1418, 0xFF7A3024, 0xFFFFB070}};
+            {0xFFA8D4EC, 0xFFF4EEDC, 0xFFFFF1C8}, {0xFF9CCFC4, 0xFFE6F0DC, 0xFFFFF6DC}, {0xFFF4C2A4, 0xFFFFEBD0, 0xFFFFF4D8},
+            {0xFFB8D4F0, 0xFFF2F6FC, 0xFFFFFFFF}, {0xFFB89CC8, 0xFFF4C8C0, 0xFFFFD0A0}};   // 밝은 파스텔(Paper World 종이 바다에 맞춤, 12/13)
     private static final int[][] LAYER = {
-            {0xFF8698AC, 0xFF6C8C6A, 0xFF557C4C, 0xFF41683C},
-            {0xFF5C766E, 0xFF42604F, 0xFF2F4A3D, 0xFF213A2F},
-            {0xFFC9845A, 0xFFB86A40, 0xFFD69860, 0xFFC4814A},
-            {0xFF9FB3CE, 0xFFC9D6E6, 0xFFE2EAF4, 0xFFF4F8FC},
-            {0xFF4A2A2A, 0xFF3A2224, 0xFF2C1A1C, 0xFF201214}};
+            {0xFFB4C4DC, 0xFF9CC49A, 0xFF8CBC88, 0xFF7EB07A},
+            {0xFF9CC0B8, 0xFF7EAE98, 0xFF6C9E88, 0xFF5E907A},
+            {0xFFE8B090, 0xFFE2A07E, 0xFFEEBC94, 0xFFE8AC86},
+            {0xFFBCCCE4, 0xFFD6E2F0, 0xFFE6EEF8, 0xFFF4F8FC},
+            {0xFF9C7C9C, 0xFF8E6E88, 0xFF84647C, 0xFF7A5A72}};
 
     /**
      * Paper World 공용 종이 붓(paperkit). 배경 캐시를 그리는 동안만 쓴다(물감 번짐·종이 섬유·흰 단면·번지는 그림자).
@@ -126,7 +126,7 @@ final class Paper {
     private static int fw, fh;
 
     private static void useBrush(float d) {
-        if (brush == null || brush.d != d) { brush = new com.jh.paperkit.PaperKit.Brush(d); brush.fiberAlpha(120); }
+        if (brush == null || brush.d != d) { brush = new com.jh.paperkit.PaperKit.Brush(d); brush.fiberAlpha(100); }   // 밝은 파스텔은 90~110
         brush.reset();
     }
 
@@ -171,7 +171,7 @@ final class Paper {
             path.addCircle(cx - k * 1.1f, cy + k * 0.35f, k * 0.7f, Path.Direction.CW);
             path.addCircle(cx + k * 1.15f, cy + k * 0.3f, k * 0.75f, Path.Direction.CW);
             path.addRect(cx - k * 1.8f, cy + k * 0.3f, cx + k * 1.9f, cy + k * 1.05f, Path.Direction.CW);
-            sheet(c, p, path, reg == 4 ? 0xFF4A2C2C : mixC(sky[1], 0xFFFFFFFF, 0.55f), 2.2f * u, cy - k, cy + k);
+            sheet(c, p, path, reg == 4 ? 0xFFC8B0C4 : mixC(sky[1], 0xFFFFFFFF, 0.55f), 2.2f * u, cy - k, cy + k);
         }
         switch (reg) {
             case 0: {   // 초원: 먼 산 → 성이 선 언덕 → 들판 두 겹

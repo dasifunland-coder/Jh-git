@@ -29,15 +29,15 @@ final class WallBack {
     boolean lite;
     /** 시각: 0 낮, 1 저녁, 2 밤, 3 새벽 */
     static final int DAY = 0, DUSK = 1, NIGHT = 2, DAWN = 3;
-    private static final float[] LAND_DARK = {0, 0.30f, 0.55f, 0.22f};
-    private static final int[] LAND_TINT = {0, 0xFF3A2440, 0xFF0A1020, 0xFF4A3A60};
+    private static final float[] LAND_DARK = {0, 0.18f, 0.36f, 0.14f};   // 밝은 파스텔: 밤도 라벤더빛으로 살짝만
+    private static final int[] LAND_TINT = {0, 0xFFB07AA0, 0xFF3A3A70, 0xFFA090C0};
     /** 땅 색 4단계(어두움→밝음)와 길 색 3단계, 지역마다 (v37 픽셀랩 배경에 맞춤) */
     private static final int[][] GROUND = {
-            {0xFF0E2A16, 0xFF153620, 0xFF1D4428, 0xFF275430, 0xFF3A3024, 0xFF4A3C2C, 0xFF5C4C38},
-            {0xFF0A1614, 0xFF0F1F1C, 0xFF152A25, 0xFF1D362E, 0xFF231E1A, 0xFF2E2620, 0xFF3A3028},
-            {0xFF8C4E28, 0xFFA05C30, 0xFFB46C3A, 0xFFC67E48, 0xFF7E4626, 0xFF8E5430, 0xFF9E623A},
-            {0xFF9FB8D4, 0xFFB4C8E0, 0xFFC8D8EC, 0xFFDCE8F6, 0xFF8494AC, 0xFF96A4BA, 0xFFA8B6C8},
-            {0xFF140A0C, 0xFF1C1012, 0xFF261616, 0xFF321E1C, 0xFF24181A, 0xFF2E201E, 0xFF3A2824},
+            {0xFF7FA878, 0xFF8DB884, 0xFF9CC690, 0xFFAAD29C, 0xFFD9C3A0, 0xFFE3CFAE, 0xFFEEDDBE},
+            {0xFF5E8E7A, 0xFF6C9C86, 0xFF7BAA92, 0xFF8AB89E, 0xFFC9B494, 0xFFD4C0A2, 0xFFE0CDB0},
+            {0xFFE0A884, 0xFFE8B490, 0xFFF0C29E, 0xFFF6CEAA, 0xFFD69C7C, 0xFFE2AA88, 0xFFEEB896},
+            {0xFFB9CCE4, 0xFFC8D8EC, 0xFFD6E2F2, 0xFFE4ECF8, 0xFFA8B8D0, 0xFFB6C4DA, 0xFFC4D0E2},
+            {0xFF8C6A7E, 0xFF9A788A, 0xFFA88696, 0xFFB694A2, 0xFFA07A84, 0xFFAE8892, 0xFFBC96A0},
     };
     /** 소품마다 땅에서 차지하는 크기 배율 (작은 풀·꽃은 작게) */
     private static final int PROPS = 16;
@@ -333,7 +333,7 @@ final class WallBack {
 
     private void vignette(Canvas c) {
         float rad = (float) Math.hypot(w, h) * 0.62f;
-        g.setShader(new RadialGradient(w / 2f, h * 0.55f, rad, new int[]{0x00000000, 0x00000000, 0x780E0805},
+        g.setShader(new RadialGradient(w / 2f, h * 0.55f, rad, new int[]{0x00000000, 0x00000000, 0x305A4060},
                 new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, w, h, g);
         g.setShader(null);

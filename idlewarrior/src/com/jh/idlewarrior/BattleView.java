@@ -80,10 +80,20 @@ public class BattleView extends View {
         text.setTypeface(Game.pixelFont(getContext(), true));
         // 나무 판자 틀 + 금 징, 안쪽은 어두운 바탕 (보스는 붉게, 피버는 주황빛)
         int inner = s.boss ? 0xF2401A1A : s.frenzy ? 0xF2501810 : 0xF21E150E;
-        plate(c, 0, 0, PILL_W, PILL_H, s.pixel);
-        fill.setColor(inner);
-        if (s.pixel) { c.drawRect(3, 3, PILL_W - 3, PILL_H - 3, fill); }
-        else { r.set(3, 3, PILL_W - 3, PILL_H - 3); c.drawRoundRect(r, 5, 5, fill); }
+        if (Paper.ON) {   // Paper World 밝은 파스텔: 크림색 종이 쪽지(그림자 살짝, 마스킹테이프는 WallScene이 붙인다)
+            inner = s.boss ? 0xFFF8D8D2 : s.frenzy ? 0xFFFBE4CC : 0xFFFFF6E6;
+            fill.setColor(0x26402030);
+            r.set(1, 2, PILL_W + 1, PILL_H + 2); c.drawRoundRect(r, 7, 7, fill);
+            fill.setColor(0xFFE9DCC4);
+            r.set(0, 0, PILL_W, PILL_H); c.drawRoundRect(r, 7, 7, fill);
+            fill.setColor(inner);
+            r.set(1.2f, 1.2f, PILL_W - 1.2f, PILL_H - 1.2f); c.drawRoundRect(r, 6, 6, fill);
+        } else {
+            plate(c, 0, 0, PILL_W, PILL_H, s.pixel);
+            fill.setColor(inner);
+            if (s.pixel) { c.drawRect(3, 3, PILL_W - 3, PILL_H - 3, fill); }
+            else { r.set(3, 3, PILL_W - 3, PILL_H - 3); c.drawRoundRect(r, 5, 5, fill); }
+        }
         // 윗줄: 지역·스테이지·진행
         String label = s.dead ? "쓰러짐… 곧 일어나요" : GameState.ZONE[s.zone()] + " " + s.stage
                 + (s.boss ? "  BOSS" : s.travel ? "  이동 중" : s.frenzy ? "  폭젠 " + frenzyClock() : "  " + s.kills + "/" + s.killsNeed());
@@ -97,7 +107,7 @@ public class BattleView extends View {
         // 자리가 모자라면 지역 이름부터 뺀다 (스테이지·진행 수는 남긴다)
         if (text.measureText(shown) > right - 8 - pw && shown.startsWith(GameState.ZONE[s.zone()] + " ")) shown = "STAGE " + shown.substring(GameState.ZONE[s.zone()].length() + 1);
         while (shown.length() > 4 && text.measureText(shown) > right - 8 - pw) shown = shown.substring(0, shown.length() - 1);
-        text.setColor(s.boss ? 0xFFFFB3A0 : Ui.GOLD_LT);
+        text.setColor(Paper.ON ? (s.boss ? 0xFFB04A3A : 0xFF5B4B3A) : s.boss ? 0xFFFFB3A0 : Ui.GOLD_LT);
         c.drawText(shown, 8, 12.5f, text);
         text.setTextAlign(Paint.Align.CENTER);
         // 체력 막대: 금테 홈 안에 칸 나뉜 막대
@@ -136,9 +146,9 @@ public class BattleView extends View {
 
     /** 게이지: 어두운 홈에 금빛 테두리, 칸 나눔(seg>0)과 윗빛 한 줄 */
     private void gauge(Canvas c, float l, float t, float rr, float b, float k, int col, int seg, boolean px) {
-        fill.setColor(Ui.sdk());
+        fill.setColor(Paper.ON ? 0xFFC9B494 : Ui.sdk());
         if (px) c.drawRect(l - 0.8f, t - 0.8f, rr + 0.8f, b + 0.8f, fill); else { r.set(l - 0.8f, t - 0.8f, rr + 0.8f, b + 0.8f); c.drawRoundRect(r, 2, 2, fill); }
-        fill.setColor(0xFF120C08);
+        fill.setColor(Paper.ON ? 0xFFEDE2CE : 0xFF120C08);
         c.drawRect(l, t, rr, b, fill);
         float w = (rr - l) * k;
         if (w > 0) {
@@ -150,7 +160,7 @@ public class BattleView extends View {
             c.drawRect(l, b - (b - t) * 0.22f, l + w, b, fill);
         }
         if (seg > 0) {
-            fill.setColor(0x88120C08);
+            fill.setColor(Paper.ON ? 0x66FFFFFF : 0x88120C08);
             float sw = (rr - l) / seg;
             for (int i = 1; i < seg; i++) c.drawRect(l + i * sw - 0.35f, t, l + i * sw + 0.35f, b, fill);
         }

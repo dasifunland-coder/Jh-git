@@ -129,7 +129,7 @@ final class KiriProp {
             int body, top = 0;
             boolean moss = v == 1 || v == 3 || v == 4, snow = v >= 9 && v <= 12, lava = v == 17 || v == 18;
             if (v >= 5 && v <= 8) body = SAND_DK;
-            else if (v >= 13) body = 0xFF2E2A30;
+            else if (v >= 13) body = 0xFF6A5A6E;
             else if (v >= 9) body = 0xFF4A5468;
             else body = 0xFF6A6E66;
             float w = v == 0 || v == 7 || v == 15 ? 14 : 20, h = v == 4 || v == 8 ? 26 : v == 14 ? 30 : 22;
@@ -205,7 +205,7 @@ final class KiriProp {
 
         void stump(int v) {
             boolean burnt = v >= 2;
-            int bark = burnt ? 0xFF2A2224 : BARK, top = burnt ? 0xFF4A3A34 : 0xFFC9A070;
+            int bark = burnt ? 0xFF5A4A50 : BARK, top = burnt ? 0xFF7A6A64 : 0xFFC9A070;
             shadow(18);
             float h = v == 3 ? 30 : 20;
             s.poly(bark, 2, 16, B, 19, B - h, 45, B - h, 48, B, 40, B - 4, 32, B, 24, B - 4);
@@ -346,7 +346,7 @@ final class KiriProp {
             boolean horned = v == 0 || v == 3, dragon = v == 1;
             shadow(18);
             if (v == 2 || v == 4) {   // 해골 무더기 / 해골과 뼈
-                for (int i = 0; i < 3; i++) s.sheet(blob(18 + i * 14, B, 9, 7, 5), 0xFF2E2A30, 1.2f);
+                for (int i = 0; i < 3; i++) s.sheet(blob(18 + i * 14, B, 9, 7, 5), 0xFF6A5A6E, 1.2f);
             }
             if (v == 4) s.rrect(10, B - 5, 54, B - 2, 1.5f, BONE, 1);
             if (dragon) {
@@ -501,7 +501,7 @@ final class KiriProp {
         }
 
         void mound(int v) {
-            int col = v == 2 ? 0xFF3A2A28 : SNOW;
+            int col = v == 2 ? 0xFF6A5458 : SNOW;
             shadow(22);
             s.sheet(blob(32, B, 24, v == 1 ? 16 : 12, 8), v == 2 ? col : 0xFFE4ECF4, 1.6f);
             s.sheet(blob(30, B - 2, 18, v == 1 ? 12 : 9, 6), col, 0);
@@ -510,7 +510,7 @@ final class KiriProp {
 
         void volcano() {
             shadow(24);
-            s.poly(0xFF3A2E30, 2, 8, B, 26, B - 30, 38, B - 30, 56, B);
+            s.poly(0xFF6A5A6E, 2, 8, B, 26, B - 30, 38, B - 30, 56, B);
             s.poly(LAVA, 0, 26, B - 30, 38, B - 30, 35, B - 18, 33, B - 6, 30, B - 20);
             s.oval(25, B - 33, 39, B - 27, LAVA_LT, 0.6f);
             s.circle(28, B - 38, 2, LAVA, 0.6f);
@@ -518,13 +518,13 @@ final class KiriProp {
         }
 
         void tree(int v) {
-            int col = 0xFF3A2C28;
+            int col = 0xFF5A4A50;
             shadow(14);
             s.poly(col, 2, 28, B, 30, B - 30, 26, B - 44, 30, B - 46, 33, B - 34, 38, B - 48, 41, B - 46, 35, B - 28, 36, B);
             s.poly(col, 1.2f, 30, B - 28, 16, B - 38, 15, B - 36, 30, B - 24);
             if (v == 1) s.poly(col, 1.2f, 35, B - 20, 50, B - 30, 52, B - 28, 35, B - 16);
             else s.poly(col, 1.2f, 34, B - 36, 46, B - 40, 47, B - 38, 34, B - 33);
-            s.oval(20, B - 3, 44, B + 1, 0xFF2A2224, 0);
+            s.oval(20, B - 3, 44, B + 1, 0xFF5A4A50, 0);
         }
     }
 
