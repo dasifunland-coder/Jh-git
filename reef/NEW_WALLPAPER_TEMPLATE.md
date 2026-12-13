@@ -83,6 +83,11 @@ cd <id> && ANDROID_HOME=/opt/android-sdk gradle --no-daemon -q testDebugUnitTest
 
 맨 위 `STATUS.md` 표에 한 줄: `| <벽지 이름> | <id>/ · com.jh.<id> | <맡은 곳> | 상태 | (이 줄을 쓴 커밋) | 다음 할 일 | 막힌 것 | 날짜 |` (칸 안에 `|` 금지). 그 뒤로는 각 프로젝트가 자기 줄만 고친다.
 
+## 6-1. 총괄에 보고 (작업 끝날 때마다)
+
+- `reports/TEMPLATE.md`를 복사해 `reports/<id>/YYYY-MM-DD-<짧은-제목>.md`로 채우고, STATUS 자기 줄과 함께 push(직전 `git fetch` + `rebase`). 커밋 첫 줄 `[보고] <id>: <제목>`
+- 작업을 시작할 때는 `reports/hq/`에 총괄 답장이 새로 왔는지 먼저 본다. 규칙 전체는 `reports/README.md`
+
 ## 7. 새 프로젝트로 이어 갈 때
 
 게임 하나를 따로 오래 만들 거면 프로젝트를 새로 만들고 `<id>/HANDOFF.md`의 "새 프로젝트 시작 안내"를 첫 메시지로 붙여 넣는다(예: `garden/HANDOFF.md`).

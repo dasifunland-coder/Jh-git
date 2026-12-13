@@ -3,6 +3,7 @@
 모음 앱 **"Paper World"**(종이 세계, 예전 이름 수족관 벽지, 폴더 `reef/`)와 그 안의 장소(종이 벽지 게임)들의 현황. 게임 하나 = 세계 지도 위 장소 하나. 세계관·공통 재화 "종이 조각"은 `reef/WORLD.md`, 규칙은 `reef/WALLPAPER_SPEC.md`, 새 벽지 만드는 순서는 `reef/NEW_WALLPAPER_TEMPLATE.md`.
 
 **고치는 법**: 각 프로젝트는 작업을 끝낼 때마다 **자기 줄만** 고친다(다른 줄·다른 폴더는 안 건드림). 칸 안에 `|`는 쓰지 않는다.
+**보고**: 같은 때 보고서 한 장을 `reports/<게임id>/YYYY-MM-DD-<짧은-제목>.md`로 올린다(틀 `reports/TEMPLATE.md`, 규칙 `reports/README.md`). 총괄 답장은 `reports/hq/`.
 push 전 `git fetch` + `rebase` 필수(여러 작업이 같은 브랜치 `ccr-077fec4d-ffuwm2`를 쓴다).
 
 | 게임 | 폴더 · 패키지 | 맡은 곳 | 상태 | 마지막 커밋 | 다음 할 일 | 막힌 것 | 고친 날 |
