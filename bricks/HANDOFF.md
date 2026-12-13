@@ -1,0 +1,95 @@
+# 몬스터 벽돌(가제): 인수인계 (2026-12-13)
+
+방치형 벽돌깨기 라이브 배경화면 게임. '떠돌이 전사' 프로젝트에서 파생해 새 프로젝트에서 만든다.
+이 문서 하나만 읽으면 시작할 수 있게 썼다. 아직 코드는 없다(검토만 끝남).
+
+## 한 줄
+
+홈 화면 가운데 띠에서 도트 몬스터 대열이 벽돌처럼 한 줄씩 내려오고, 아래의 전사가 쏜 빛구슬이 저절로 튕기며 깬다.
+톡하면 그쪽으로 구슬을 하나 더 쏜다. 앱 메뉴에서 구슬 수·공격력·강화(+7 안전선)·구슬 종류를 올린다.
+
+- 검토 문서(재사용 표·경쟁작·기간·비용): https://claude.ai/artifact/CLYRVD8vDLMfYnp2yyGN6T
+- 장르만 참고. BALL x PIT의 공 합치기·기지 짓기, Idle Brick Breaker류의 숫자만 있는 벽돌 화면은 가져오지 않는다
+
+## 사용자 규칙
+
+- 한국어로, 결론 먼저 짧게, 선택지가 있으면 추천안 하나 먼저
+- 돈 드는 일(픽셀랩·유료 API·유료 에셋·크레딧)은 하기 전에 반드시 묻기
+- 회사 업무 자료·회사 프로젝트 에셋·코드는 가져오지 않기
+- PR은 요청할 때만. 브랜치 `ccr-077fec4d-ffuwm2`에만 푸시(다른 폴더는 다른 작업이 같이 쓰니 push 전 fetch·rebase)
+- 사용자는 새 빌드를 기존 앱 위에 덮어 설치한다 → 빌드할 때마다 versionCode 올리기
+
+## 시작 방법 (추천)
+
+- 같은 저장소 `dasifunland-coder/jh-git`, 새 폴더 `bricks/`, 패키지 `com.jh.bricks` (떠돌이 전사·reef와 따로 깔리고 저장이 섞이지 않음)
+- 뼈대는 `reef/`(잠든 거북 바다)를 복사해서 시작: build.gradle, debug.keystore, ReefWall(엔진), Store(저장), ReefSound/ReefAudio(소리 합성), 테스트 구조. reef는 작고 깨끗하다(파일 10개, 약 2,900줄)
+- `idlewarrior/`(떠돌이 전사)에서는 아래 조각만 가져온다. GameState(2,600줄)를 통째로 복사하지 말 것
+
+| 가져올 것 | 위치(idlewarrior/) | 메모 |
+|---|---|---|
+| 도트 몬스터 | res/drawable-nodpi/px_m_* (767장, 132종, 3.5MB) | 그림은 왼쪽 보기 기준. 처음엔 20~30종만 넣어 APK 작게 |
+| 보스 키우기 | BattleView.bossSprite (Scale2x) | 72칸 미만 그림을 2배로 |
+| 효과·아이템 | fx_* 26장, px_it_* 60장 | 깨질 때 번쩍임·보상 |
+| 배경 | WallBack.java + bg_* 5장 + px_g_* 80장 | 지역 5종, 시간대 하늘 |
+| 강화 규칙 | GameState.enhance / enhChance / enhMult, SAFE_ENH=7 | 구슬 강화에 그대로 |
+| 오프라인 정산 | GameState.catchUp, reef Reef.java | 50%, 최대 8시간 |
+| 초기화 방식 | GameState.resetProgress, KEEP_ON_RESET | 객체를 새로 만들지 말고 제자리 비우기 |
+| 화면 틀 | Ui.java(무쇠 테두리), res/font Galmuri11(OFL, licenses/ 같이) | 글꼴은 tools/subset_font.py로 쓰는 글자만 |
+| 소리 | Sfx.java, tools/make_sfx.py, res/raw/s_*.ogg(CC0, CREDITS.md 같이) | 튕김 소리는 ReefSound식 음계 합성 |
+| 띠 위치 | WallScene band(위·가운데·아래), 위쪽 막대 톡 → 메뉴 | 아이콘 줄에 안 가리게 |
+| 밸런스 시뮬 방식 | test/BalanceSimTest (SIM=1, 환경변수로 수치) | 봇은 새로 |
+
+가져오지 않을 것: BattleView 전투 그리기, 리니지 요소(변신·혈맹·공성), m_* 큰 그림(14MB, 안 씀).
+
+## 게임 규칙 초안
+
+1. 판: 화면 가운데 띠(기본 0.30~0.62h). 위에 몬스터 벽돌, 바닥에 전사
+2. 구슬이 바닥에 닿으면 전사가 받아서 다시 쏜다(공을 잃지 않음, 홈 화면에선 조작 못 하니까)
+3. 톡: 빈 곳 → 그쪽으로 구슬 추가 발사(잠깐 살다 사라짐), 연속 톡 콤보로 음이 오름. 벽돌 직접 톡 → 작은 피해
+4. 몬스터 대열이 몇 초마다 한 줄씩 내려옴. 바닥 선에 닿으면 스테이지 하나 후퇴(벌칙 약하게). 10스테이지마다 보스
+5. 앱 메뉴: 골드로 구슬 수·공격력·속도, 구슬 강화 +7 안전선, 구슬 종류(관통·폭발·갈라짐·얼음), 환생(영구 배율)
+6. 오프라인 50% 최대 8시간, 켤 때 요약
+7. 배터리: 보일 때만 약 25fps, 구슬 30개 넘으면 덩어리로 묶어 그림, 프레임을 잘게 나눠 충돌(벽 뚫림 방지)
+8. 잠금화면은 톡 무시·요약만
+
+## 빌드 (reef와 같음)
+
+```
+cd bricks && ANDROID_HOME=/opt/android-sdk gradle --no-daemon -q testDebugUnitTest assembleDebug
+```
+
+- 클라우드 환경 "jh-git"(dl.google.com 허용). 세션마다 SDK가 없으면:
+  - dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip → /opt/android-sdk/cmdline-tools/latest
+  - `sdkmanager --sdk_root=/opt/android-sdk "platforms;android-34" "build-tools;34.0.0" "platform-tools"` (약 1분)
+- gradle 플러그인 받다 429가 나면 ~/.gradle/init.gradle에 구글 메이븐 미러를 맨 앞에(이름 'gmirror'로 만들어 remove 후 addFirst):
+  ```
+  def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+  settingsEvaluated { s ->
+    [s.pluginManagement.repositories, s.dependencyResolutionManagement.repositories].each { repos ->
+      def r = repos.maven { name = 'gmirror'; url = mirror }
+      repos.remove(r); repos.addFirst(r)
+    }
+  }
+  ```
+- 렌더 확인 그림은 Robolectric 테스트로 build/render/에 뽑아 사용자에게 보여 주기(reef의 ReefRenderTest 참고)
+- APK는 /mnt/project-files/에 `bricks-proto-vN.apk` 이름으로
+
+## 4주 계획
+
+1. 시제품(1~2일): 엔진·물리·몬스터 벽돌·톡·저장·렌더 → APK
+2. 1주: 사용자 폰(삼성 One UI)에서 톡·배터리 1시간 측정, 튕김 소리, 보스 벽돌
+3. 2주: 구슬 강화·종류·환생, 밸런스 시뮬(첫 보스 5분, 첫 환생 하루 안쪽)
+4. 3주: 첫 3분 안내, 출시 직전 AdMob(보상형·광고 제거), 스토어 그림
+5. 4주: 비공개 테스트 12명 × 14일. 통과 D1 40%, D7 15%, 배경화면 지정 70%, 하루 배터리 5% 이하
+
+## 돈 드는 것
+
+- 그림 재사용이면 0원. 새 그림(구슬·발사 자세 전사·벽돌 틀)을 픽셀랩으로 하면 약 $0.1~0.3(잔액 약 $1.45) → 먼저 물어볼 것. 코드로 그려도 됨
+- 플레이 개발자 등록 $25(이미 했으면 0) — 확인 필요
+- 픽셀랩 그림 상업 이용은 출시 전 약관 확인
+
+## 떠돌이 전사 쪽에서 알아 둔 것
+
+- 삼성 런처는 배경화면 xOffset을 안 바꿔 주는 경우가 있다 → 가로 넘김 손짓으로 직접 셈(엔진에 있음)
+- 삼성 One UI에서 TAP 명령이 안 오는 경우 → setTouchEventsEnabled(true) + onTouchEvent로 직접 판정, 0.35초 중복 제거(엔진에 있음)
+- 접근성 서비스가 든 APK는 Play 프로텍트가 설치를 막는다 → 특별한 권한 넣지 않기. 홈 화면 아이콘 위치는 알 수 없으니 아이콘을 벽돌로 쓰는 생각은 버린다
