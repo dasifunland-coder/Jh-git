@@ -423,7 +423,7 @@ public final class PaperUi {
             this.title = title;
             this.sub = sub;
             d = c.getResources().getDisplayMetrics().density;
-            tp.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+            tp.setTypeface(Font.get(c));
             tp.setTextAlign(Paint.Align.CENTER);
         }
 
@@ -489,10 +489,10 @@ public final class PaperUi {
             tp.setTextSize(27 * d);
             c.drawText(title, cx, top + 44 * d, tp);
             tp.setTextSize(12.5f * d);
-            tp.setTypeface(Typeface.DEFAULT);
+            tp.setTypeface(Font.loaded());
             tp.setColor(SUB);
             c.drawText(sub, cx, top + 68 * d, tp);
-            tp.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+            tp.setTypeface(Font.loaded());
             // 꼬리표 아래 점선(오려 내는 선)
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(1.2f * d);

@@ -27,6 +27,7 @@ public class ReefRenderTest {
     private static final int W = 540, H = 1170;
 
     private ReefScene scene(int sea, int stage, int fishPer, float hour) {
+        com.jh.reef.Font.get(org.robolectric.RuntimeEnvironment.getApplication());  // 앱처럼 주아체로
         Reef r = new Reef();
         r.rnd = new Random(3);
         r.sea = sea;

@@ -305,7 +305,7 @@ public class SeaActivity extends Activity {
         t.setText(s);
         t.setTextSize(sp);
         t.setTextColor(color);
-        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTypeface(com.jh.reef.Font.get(this));
         t.setLineSpacing(0, 1.15f);
         return t;
     }
@@ -316,7 +316,7 @@ public class SeaActivity extends Activity {
         b.setAllCaps(false);
         b.setTextColor(0xFF14304A);
         b.setTextSize(15);
-        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setTypeface(com.jh.reef.Font.get(this));
         b.setBackground(com.jh.reef.PaperUi.button(d, color));
         b.setStateListAnimator(null);
         b.setOnClickListener(l);
@@ -332,7 +332,7 @@ public class SeaActivity extends Activity {
         b.setAllCaps(false);
         b.setTextColor(0xFF14304A);
         b.setTextSize(13);
-        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setTypeface(com.jh.reef.Font.get(this));
         b.setBackground(com.jh.reef.PaperUi.button(d, color));
         b.setStateListAnimator(null);
         b.setMinWidth((int) (76 * d));

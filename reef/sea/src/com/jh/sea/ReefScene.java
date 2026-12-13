@@ -75,7 +75,7 @@ final class ReefScene {
     ReefScene(Reef r, float density) {
         this.r = r;
         this.d = density;
-        tp.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+        tp.setTypeface(com.jh.reef.Font.loaded());  // 주아체(SeaBridge가 먼저 읽어 둠)
         tp.setTextAlign(Paint.Align.CENTER);
     }
 

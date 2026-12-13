@@ -11,7 +11,7 @@
 ## 지금 상태
 
 - 시제품 v1 완성, 실제 폰 확인은 아직 안 함
-- 2026-12-13 1주 차 코드: 톡 콤보·소리(왁뿌 느낌 기준 97ba70c)·실기 확인 모드·프레임 25/15, 종이 바다 전체(PaperArt), 몽환·부드러움(7a76322). jh-git 환경에서 gradle 빌드 성공, reef-proto-v5.apk(versionCode 5). v6(모음 구조), v7(이름·벽지 벗기기), v8(앱 화면 종이 디자인 PaperUi). reef-proto-v9.apk(수족관 분리 + PaperUi). reef-proto-v10.apk(v10 그림 + bricks assets). **reef-proto-v11.apk(versionCode 11, Paper World 지도·이름·아이콘) 전달, 실기 확인 대기**. 다음 빌드는 versionCode 12. bricks assets는 build.gradle assets.srcDirs로 함께 들어감
+- 2026-12-13 1주 차 코드: 톡 콤보·소리(왁뿌 느낌 기준 97ba70c)·실기 확인 모드·프레임 25/15, 종이 바다 전체(PaperArt), 몽환·부드러움(7a76322). jh-git 환경에서 gradle 빌드 성공, reef-proto-v5.apk(versionCode 5). v6(모음 구조), v7(이름·벽지 벗기기), v8(앱 화면 종이 디자인 PaperUi). reef-proto-v9.apk(수족관 분리 + PaperUi). reef-proto-v10.apk(v10 그림 + bricks assets). reef-proto-v11.apk(Paper World). **reef-proto-v12.apk(versionCode 12, 주아체 통일) 전달, 실기 확인 대기**. 다음 빌드는 versionCode 13. bricks assets는 build.gradle assets.srcDirs로 함께 들어감
 - 저장소 `dasifunland-coder/jh-git`, 브랜치 `ccr-077fec4d-ffuwm2`, 폴더 `reef/` (커밋 f6a0074)
 - 패키지 `com.jh.reef`, versionCode 1, APK 135KB
 - 기획 문서(경쟁작 조사·재미 구조·아트·4주 계획): https://claude.ai/artifact/N2NNaTBRBXNYoa8Eng2CFP
@@ -31,6 +31,7 @@
 - 2026-12-13 versionCode 8: 앱 화면을 종이 키리가미로 다듬음. `PaperUi.java`(종이결 바탕·그림자 진 카드+테이프·말린 모서리·두께 있는 종이 단추·테이프 꼬리표·형광펜 제목·종이 스위치·물결 종이 머리 그림)를 MainActivity(고르기 화면: 머리 그림, 폴라로이드 썸네일, 고른 벽지는 분홍 점선+말린 모서리)와 ReefActivity(어두운 바다 종이)에 적용. 단추 문구 '배경화면으로 지정하기'로 통일. 렌더 build/render/shelf.png·reef_screen.png(PapersTest, xxhdpi 전체 길이)
 - 2026-12-13 versionCode 9: **수족관 코드를 공통부와 분리**. 수족관(종이 바다)은 `reef/sea/`(패키지 com.jh.sea: Reef·ReefScene·FishArt·PaperArt·Poly·ReefSound·ReefAudio·Store·SeaActivity·SeaBridge, 테스트 sea/test, 썸네일 sea/res). 공통부(`reef/src/com/jh/reef/`)는 SeaBridge·SeaActivity만 안다 → 수족관은 sea/ 안에서만 고치면 됨. 공용 설정은 App.prefs(파일 "reef" 그대로). 벽지 벗기기 썸네일은 빌드 때 ../bricks에서 복사(paperThumbs 작업). 현황판은 저장소 맨 위 `STATUS.md`
 - 2026-12-13 versionCode 11: **Paper World 컨셉**(사용자 요청). 앱 이름 'Paper World'(런처), 스토어 제목 추천 'Paper World: 종이 바다 수족관 배경화면'. 입구 화면 = 접힌 종이 세계 지도(`WorldMap`: 4칸 접힘·점선 길·압정·나침반·제목 꼬리표), 벽지 하나 = 장소 하나(`Paper.place()`·`drawPlace()`: 바다 마을·벽지 골목·접힌 땅). 게임 화면의 돌아가기 단추 글자 `MainActivity.SHELF_LABEL`('Paper World 지도'). 아이콘 = 접힌 지도 위 바다 섬과 압정. 렌더 build/render/shelf.png·icon.png
+- 2026-12-13 versionCode 12: **글꼴 주아체로 통일**(사용자 결정, 제목·단추·본문·배경화면 글자 전부). 공통부·종이 바다용 부분 글꼴 `reef/assets/reef/font/jua.ttf`(OFL, reef/licenses/Jua-OFL.md), 읽기 `com.jh.reef.Font.get(c)`/`loaded()`, 글자 다시 고르기 `reef/tools/subset_jua.py <Jua-Regular.ttf>`(원본: 구글 폰트 css2?family=Jua의 gstatic ttf). 새 문구 넣으면 스크립트 다시 돌리기. 벽지 벗기기는 자기 글꼴(assets/bricks)
 - 다른 게임을 붙이는 규칙: `reef/WALLPAPER_SPEC.md`(다른 프로젝트에 붙여 넣을 안내 문구 포함)
 
 ## 사용자 규칙

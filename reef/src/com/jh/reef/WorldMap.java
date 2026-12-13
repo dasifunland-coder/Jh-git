@@ -49,7 +49,7 @@ final class WorldMap extends View {
         d = c.getResources().getDisplayMetrics().density;
         hit = new RectF[Math.min(papers.size(), SLOTS.length)];
         for (int i = 0; i < hit.length; i++) hit[i] = new RectF();
-        tp.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+        tp.setTypeface(Font.get(c));
         tp.setTextAlign(Paint.Align.CENTER);
     }
 
@@ -478,7 +478,7 @@ final class WorldMap extends View {
         c.drawPath(flap, p);
         Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
         tp.setTextAlign(Paint.Align.CENTER);
-        tp.setTypeface(Typeface.DEFAULT_BOLD);
+        tp.setTypeface(Font.loaded());
         tp.setTextSize(Math.min(in.height() * 0.5f, 28 * d));
         tp.setColor(0xFFC9B48C);
         c.drawText("?", in.centerX(), in.centerY() + tp.getTextSize() * 0.35f, tp);

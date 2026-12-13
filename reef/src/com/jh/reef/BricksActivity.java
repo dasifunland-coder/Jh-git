@@ -26,7 +26,7 @@ public class BricksActivity extends com.jh.bricks.MainActivity {
         shelf.setText(MainActivity.SHELF_LABEL);
         shelf.setAllCaps(false);
         shelf.setTextSize(13);
-        shelf.setTypeface(Typeface.DEFAULT_BOLD);
+        shelf.setTypeface(Font.get(this));
         shelf.setTextColor(0xFF5B4B3A);
         GradientDrawable g = new GradientDrawable();
         g.setColor(0xFFF6DD8E);

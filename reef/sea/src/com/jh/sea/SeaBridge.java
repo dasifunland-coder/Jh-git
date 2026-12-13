@@ -32,6 +32,7 @@ public final class SeaBridge {
 
         Scene(Context c, float density) {
             app = c.getApplicationContext();
+            com.jh.reef.Font.get(app);  // 장면 글자에 주아체
             s = new ReefScene(Store.reef(app), density);
         }
 

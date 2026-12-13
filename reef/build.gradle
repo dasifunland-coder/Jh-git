@@ -11,8 +11,8 @@ android {
         applicationId 'com.jh.reef'
         minSdk 26
         targetSdk 34
-        versionCode 11
-        versionName '0.11'
+        versionCode 12
+        versionName '0.12'
     }
 
     sourceSets {
@@ -23,7 +23,7 @@ android {
             java.srcDirs = ['src', 'sea/src', '../bricks/src']
             res.srcDirs = ['res', 'sea/res', 'build/generated/paperThumbs']
             // 게임 assets는 게임 id 폴더(assets/<게임>/...)라 겹치지 않는다
-            assets.srcDirs = ['../bricks/assets']
+            assets.srcDirs = ['assets', '../bricks/assets']
         }
         test {
             java.srcDirs = ['test', 'sea/test']
