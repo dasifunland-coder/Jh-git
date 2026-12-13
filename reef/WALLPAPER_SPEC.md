@@ -4,6 +4,7 @@
 세계관: 게임 하나 = Paper World 지도 위 **장소** 하나(예: 종이 바다 = 바다 마을, 벽지 벗기기 = 벽지 골목). 스토어 제목은 검색용으로 "Paper World: 종이 바다 수족관 배경화면"처럼 수족관을 함께 둔다.
 각 게임은 자기 폴더에서 **혼자 깔리는 앱으로 계속 개발**하고, 모음 앱은 원본을 건드리지 않고 그 소스를 함께 컴파일해 붙인다.
 실제 예: `bricks/`(벽지 벗기기) → `reef/src/com/jh/bricks/BricksBridge.java`.
+**새 벽지는 템플릿으로 시작한다**: 순서·체크리스트 `reef/NEW_WALLPAPER_TEMPLATE.md`, 뼈대 생성 `python3 reef/tools/new_wallpaper.py ...`(첫 예: `garden/` 종이 정원).
 
 ## 0. 역할과 현황판
 
