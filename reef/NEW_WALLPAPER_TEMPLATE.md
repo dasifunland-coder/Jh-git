@@ -29,7 +29,7 @@ python3 reef/tools/new_wallpaper.py <id> <Class> "<벽지 이름>" "<장소 이�
 |---|---|---|
 | `<id>/src/.../<Class>.java` | 규칙·진행·저장(순수 자바) | **여기부터 게임 규칙으로** |
 | `<Class>Scene.java` | 배경화면 한 장면(약속: size·xOff·step·draw·lively·tap 0/1/2·locked·probe·showRecap) | 그림·톡 반응 |
-| `PaperKit.java` | 공용 종이 그림(종이결·그림자 층·물결 언덕·테이프·색 섞기) | 그대로 |
+| (복사 안 함) `../paperkit/` | 공용 종이 아트 라이브러리 `com.jh.paperkit.PaperKit`(build.gradle srcDirs에 이미 들어감, `paperkit/README.md`) | 고치지 않음(총괄만) |
 | `<Class>Sound.java` / `<Class>Audio.java` | 왁뿌 7성질 합성 + SoundPool(톡·5음계 층·해방음) | 재질만(물방울·나뭇잎…) |
 | `<Class>Wall.java` | 단독 시험용 라이브 배경화면 엔진 | 저절로 나는 소리 한 줄 정도 |
 | `MainActivity.java` | 게임 화면("배경화면으로 지정하기" 단추) | 카드 내용 |
@@ -46,10 +46,16 @@ python3 reef/tools/new_wallpaper.py <id> <Class> "<벽지 이름>" "<장소 이�
 
 ## 3. 그림·소리 채우기
 
-- 그림은 코드로만(그림 파일·유료 생성 금지). 오린 종이 층 + 아래로 번진 그림자(`PaperKit.layer`) + 종이결(`grainOver` 알파 20~30) + 접힘선(한쪽 반 살짝 어둡게)
+- 그림은 코드로만(그림 파일·유료 생성 금지). **필수 종이 아트 기준(WALLPAPER_SPEC 3-2)** 체크리스트 — 템플릿 `TmplScene`에 기본으로 들어 있다:
+  - [ ] 배경 층·큰 소품은 `brush.sheet`(흰 단면·번지는 그림자·물감 번짐·섬유)
+  - [ ] 가장 먼 층은 `Focus` 초점 흐림(섬유 끄고), 맨 앞 흐린 잎·소품 하나
+  - [ ] 색은 `PaperKit.dream`, 빛 쪽 크림 번짐 + 노을, 매 프레임 `Bokeh`
+  - [ ] 물·숲·햇빛이 있으면 `Caustics` 일렁이는 빛
+  - [ ] 마지막 `brush.grainOver`, 밝은 화면은 `fiberAlpha(90~110)`
+  - [ ] 렌더 그림을 종이 바다 썸네일과 나란히 놓고 같은 세계로 보이는지 눈으로
 - 배경은 크기·계절이 바뀔 때만 비트맵으로 미리 그리고, 매 프레임은 움직이는 것만. 홈 화면 아이콘 줄(위 18%·아래 12%)은 비우고 가운데 띠에 놀이
 - `lively()`는 움직임이 있을 때만 true(아니면 엔진이 5fps로 쉼). 최대 25fps
-- 글자는 주아체만. 새 문구를 넣었으면 `python3 <id>/tools/subset_jua.py <Jua-Regular.ttf>` 다시
+- 글자는 주아체만(시스템 기본·도트 글꼴·시스템 토스트 금지, 알림은 `Font.toast`). 새 문구를 넣었으면 `python3 <id>/tools/subset_jua.py <Jua-Regular.ttf>` 다시
 - 소리는 `<Class>Sound.tap()`의 재질만 바꾼다. 무음·진동이면 안 냄, 저절로 나는 소리 기본 끔
 
 ## 4. 단독 시험 앱
@@ -81,4 +87,4 @@ cd <id> && ANDROID_HOME=/opt/android-sdk gradle --no-daemon -q testDebugUnitTest
 ## 템플릿 고치기
 
 - 템플릿 원본: `reef/template/game/`(단독 앱, 글자 `Tmpl`/`tmpl`/`@TITLE@`/`@PLACE@`/`@BLURB@`가 바뀜), `reef/template/collection/`(모음 앱 쪽 세 파일)
-- 공용 부품(PaperKit·Sound·Audio·Wall)을 고치면 템플릿에도 반영해 다음 벽지가 따라오게 한다. 벽지가 4개를 넘으면 공용 모듈로 묶기를 검토(WALLPAPER_SPEC 3절)
+- 종이 그림은 공용 `paperkit/` 하나라 고치면 모든 벽지가 따라온다(복사본 없음). 복사해 쓰는 부품(Sound·Audio·Wall·Font)을 고치면 템플릿에도 반영한다

@@ -44,12 +44,27 @@
 
 ## 3. 공용 종이 그림·소리
 
-- 스타일: 코드로 그리는 **종이(키리가미)** — 오린 종이 층 + 층마다 번지는 그림자, 종이결, 접힘선(위 밝음/아래 어두움), 마스킹테이프·말린 모서리. 'Wallpaper = paper' 말장난을 살린다. 팔레트·그리는 법은 `reef/HANDOFF.md` 아트 규칙, `reef/src/com/jh/reef/PaperArt.java` 참고
+- 스타일: 코드로 그리는 **종이(키리가미) 미니어처 디오라마** — 아래 3-2절 필수 기준. 'Wallpaper = paper' 말장난을 살린다. 도구는 공용 라이브러리 **`paperkit/`**(`com.jh.paperkit.PaperKit`, 사용법 `paperkit/README.md`), 기준 그림은 종이 바다 `reef/sea/src/com/jh/sea/PaperArt.java`
 - 그림 파일·유료 생성(픽셀랩·AI 이미지)은 쓰지 않는다(돈 드는 일은 사용자에게 먼저 묻기)
 - 글꼴: **주아체(OFL) 하나로 통일**(제목·단추·본문·배경화면 글자). 게임마다 쓰는 글자만 남긴 부분 글꼴을 `assets/<게임>/font/jua.ttf`에 두고 R 없이 이름으로 읽는다(예: `bricks/tools/subset_jua.py`, `com.jh.bricks.Font`). OFL 라이선스 파일 같이
 - 소리: 순수 자바 합성 + SoundPool, **'왁뿌 느낌' 7성질**(겉 바삭·속 둔탁·귀 앞 건조·힘 비례·매번 다름·잘할수록 맑아짐·입력 즉시, 숫자는 `reef/HANDOFF.md`). 무음·진동이면 안 냄. 저절로 나는 소리는 기본 끔
-- 공용 코드는 지금은 **복사해서 쓴다**(패키지가 다르므로). 공용 모듈로 묶는 건 벽지가 3개 넘을 때 검토
+- 공용 종이 그림은 **복사하지 않고 `paperkit/`을 가리킨다**: 단독 앱 `build.gradle`에 `java.srcDirs = ['src', '../paperkit/src']`(모음 앱은 이미 넣음). `paperkit/`은 총괄 본부만 고친다. 소리·Font·Store는 아직 게임마다 복사(패키지가 다르므로)
 - 배터리: 보일 때만 그림, 최대 25fps, 안 보이면 저장하고 멈춤
+
+## 3-2. 필수 종이 아트 기준 (모든 장소, 2026-12-13~)
+
+종이 바다 v10에서 다듬은 느낌을 모든 장소가 같이 쓴다. 지도에서 장소를 옮겨 다녀도 같은 종이 세계로 보여야 한다.
+
+1. **종이 한 장 = `PaperKit.Brush.sheet`**: 번지는 그림자 5겹 + 위 가장자리 **흰 종이 단면**(두께) + 위 밝고 아래 어두운 면 + **물감 번짐** + **종이 섬유**. 배경 층·큰 소품은 전부 이것으로(직접 칠한 모양은 `Brush.texture`)
+2. **미니어처 디오라마 깊이**: 가장 먼 층은 `PaperKit.Focus`(k≈0.16)로 초점 흐림, 맨 앞에 흐린 잎·소품 하나(k≈0.08, 패럴랙스 가장 큼)
+3. **몽환 파스텔·은은한 빛**: 바탕·층 색은 `PaperKit.dream(col, 1)`, 빛 쪽 크림색 번짐 + 반대쪽 분홍/라벤더 노을, 화면 위 빛 알갱이 `PaperKit.Bokeh`
+4. **일렁이는 빛**(물·숲·햇빛이 있는 장소): `PaperKit.Caustics` 세기 0.05~0.19
+5. **종이결**: 마지막에 `Brush.grainOver`(티끌), 밝은 파스텔 화면은 `brush.fiberAlpha(90~110)`
+6. **글꼴은 주아체 하나**: 제목·단추·본문·배경화면 글자·알림까지. 시스템 기본 글꼴(`Typeface.DEFAULT`·`DEFAULT_BOLD`·`MONOSPACE`)과 다른 글꼴(도트 글꼴 등) 금지. 시스템 토스트도 기기 글꼴이라 쓰지 않는다(`Font.toast` 또는 장면 안 알림). 새 문구 넣으면 부분 글꼴 다시 만들기
+7. **배터리**(하루 5% 이하): 1·2·3의 무거운 그리기는 배경 캐시를 다시 그릴 때만. 매 프레임은 캐시 붙이기 + Bokeh·Caustics·Focus.draw만(할당 없음)
+8. 그림 파일·유료 생성 금지(그대로)
+
+확인: 렌더 시험 그림(`build/render/*.png`)을 종이 바다 썸네일과 나란히 놓고 볼 때 같은 세계로 보이는지. 체크리스트는 `reef/NEW_WALLPAPER_TEMPLATE.md` 3절.
 
 ## 3-1. 세계관·공통 재화 (모음 앱만 한다)
 
@@ -73,4 +88,4 @@
 
 ## 다른 프로젝트 Claude에게 붙여 넣을 안내
 
-> 이 게임은 모음 앱 "Paper World"(종이 세계)에 한 장소로 '종이 벽지'로 들어가. 총괄은 "Wallpaper 수족관 게임" 프로젝트가 하고, 여기는 이 게임만 만들어. 저장소 jh-git 브랜치 ccr-077fec4d-ffuwm2에서 시작할 때 맨 위 `STATUS.md`와 `reef/WALLPAPER_SPEC.md`를 먼저 읽고 그 규칙대로 해 줘. 핵심: 자기 폴더·패키지 `com.jh.<게임>`로 혼자 깔리는 앱을 계속 만들되 자바 코드에서 R 쓰지 않기, 장면 클래스가 size·xOff·step·draw·tap(0/1/2)·lively·locked·showRecap을 갖기, 저장 파일 이름은 게임 id, 종이 조각 정산용으로 줄지 않는 누적 진행 숫자를 public으로 두기(재화 코드는 안 넣음, reef/WORLD.md), 게임 화면은 public MainActivity에 "배경화면으로 지정하기" 단추, 썸네일 `<게임>_thumb.png`, 권한·광고·결제 코드 넣지 않기. APK는 단독 시험용만(모음 앱 빌드·versionCode는 총괄이 함). `reef/` 폴더는 건드리지 말고, 작업이 끝날 때마다 `STATUS.md`의 자기 줄(상태·마지막 커밋·다음 할 일·막힌 것·고친 날)만 고쳐. push 전엔 fetch·rebase.
+> 이 게임은 모음 앱 "Paper World"(종이 세계)에 한 장소로 '종이 벽지'로 들어가. 총괄은 "Wallpaper 수족관 게임" 프로젝트가 하고, 여기는 이 게임만 만들어. 저장소 jh-git 브랜치 ccr-077fec4d-ffuwm2에서 시작할 때 맨 위 `STATUS.md`와 `reef/WALLPAPER_SPEC.md`를 먼저 읽고 그 규칙대로 해 줘. 핵심: 자기 폴더·패키지 `com.jh.<게임>`로 혼자 깔리는 앱을 계속 만들되 자바 코드에서 R 쓰지 않기, 장면 클래스가 size·xOff·step·draw·tap(0/1/2)·lively·locked·showRecap을 갖기, 저장 파일 이름은 게임 id, 종이 조각 정산용으로 줄지 않는 누적 진행 숫자를 public으로 두기(재화 코드는 안 넣음, reef/WORLD.md), 게임 화면은 public MainActivity에 "배경화면으로 지정하기" 단추, 썸네일 `<게임>_thumb.png`, 권한·광고·결제 코드 넣지 않기. 그림은 공용 종이 아트 라이브러리 `paperkit/`(build.gradle srcDirs에 `'../paperkit/src'`, 사용법 `paperkit/README.md`)로 3-2절 필수 기준(Brush.sheet 종이·먼 층 흐림·맨 앞 흐린 잎·dream 파스텔·Bokeh 빛 알갱이)을 지키고, 글꼴은 주아체 하나(시스템 기본·도트 글꼴·시스템 토스트 금지). APK는 단독 시험용만(모음 앱 빌드·versionCode는 총괄이 함). `reef/` 폴더는 건드리지 말고, 작업이 끝날 때마다 `STATUS.md`의 자기 줄(상태·마지막 커밋·다음 할 일·막힌 것·고친 날)만 고쳐. push 전엔 fetch·rebase.
