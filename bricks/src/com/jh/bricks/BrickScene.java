@@ -92,7 +92,8 @@ final class BrickScene {
     private final Matrix gm = new Matrix();
 
     static final class Fx {
-        /** 0 벽지 조각 1 잔부스러기 2 글자 3 연필 동그라미 4 연필 타격선 5 찢김 번쩍 6 종이 섬유 실 */
+        /** 0 벽지 조각 1 잔부스러기 2 글자 3 연필 동그라미 4 연필 타격선 5 찢김 번쩍 6 종이 섬유 실 7 크레용 가루
+         *  8 물 얼룩 번짐 9 물방울 10 튕겨 나간 압정 11 뜯김 충격(압정·딱지) 12 별 반짝 14 낙서 종이 반쪽 */
         int kind, layer, seed;
         float x, y, vx, vy, rot, vr, sw, sh, t, life, ph;
         String s;
@@ -306,7 +307,7 @@ final class BrickScene {
         for (int i = fx.size() - 1; i >= 0; i--) {
             Fx f = fx.get(i);
             f.t += fdt;
-            if (f.kind <= 1 || f.kind >= 6) {
+            if (f.kind <= 1 || f.kind == 6 || f.kind == 7) {
                 // 팔랑팔랑: 좌우로 흔들리며 천천히, 공기 저항
                 f.vy += (f.kind == 0 ? 260 : f.kind == 6 ? 150 : 420) * d * fdt;
                 f.vy *= (float) Math.pow(f.kind == 1 ? 0.4 : 0.18, fdt);
@@ -316,6 +317,12 @@ final class BrickScene {
                 f.rot += f.vr * fdt;
             } else if (f.kind == 2) {
                 f.y -= 22 * d * fdt;
+            } else if (f.kind == 9 || f.kind == 10 || f.kind == 14) {
+                f.vy += (f.kind == 9 ? 520 : f.kind == 10 ? 760 : 300) * d * fdt;
+                if (f.kind == 14) f.vx *= (float) Math.pow(0.6, fdt);
+                f.x += f.vx * fdt;
+                f.y += f.vy * fdt;
+                f.rot += f.vr * fdt;
             }
             if (f.t >= f.life || f.y > h + 40 * d) fx.remove(i);
         }
@@ -345,6 +352,13 @@ final class BrickScene {
                 f.life = 6;
                 fx.add(f);
                 f.vy = -(50 + 110 * rnd.nextFloat()) * d;
+                if (!Float.isNaN(e.ox)) {
+                    // 압정이 터져 뜯긴 칸: 터진 곳 반대쪽으로 확 날아감
+                    float dx = f.x - e.ox, dy = f.y - e.oy, l = (float) Math.hypot(dx, dy) + 1;
+                    f.vx = dx / l * 300 * d + (rnd.nextFloat() - 0.5f) * 60 * d;
+                    f.vy = dy / l * 220 * d - 120 * d;
+                    f.vr *= 2.2f;
+                }
                 for (int i = 0; i < 5; i++) bit(e.x + rnd.nextFloat() * e.w, e.y + rnd.nextFloat() * e.h, e.layer);
                 if (fx.size() < 64) {
                     Fx fl = new Fx();
@@ -382,6 +396,7 @@ final class BrickScene {
             }
             case Board.Ev.HIT:
                 hitNow++;
+                if (e.ball == Bricks.DDAKJI && fx.size() < 70) burst(e.x + e.w / 2, e.y + e.h * 0.7f, e.h * 0.9f, 0.3f);
                 if (fx.size() < 60) {
                     bit(e.x + e.w / 2, e.y + e.h / 2, e.layer);
                     Fx f = new Fx();
@@ -417,6 +432,58 @@ final class BrickScene {
                     }
                 }
                 break;
+            case Board.Ev.WATER: {
+                // 물 얼룩이 터짐: 수채 물감이 번지는 동그라미 + 물방울 몇 개 똑똑
+                Fx f = new Fx();
+                f.kind = 8;
+                f.seed = e.seed;
+                f.x = e.x + e.w / 2;
+                f.y = e.y + e.h / 2;
+                f.sw = e.w * 1.25f;
+                f.life = 1.3f;
+                fx.add(f);
+                for (int i = 0; i < 3 && fx.size() < 90; i++) {
+                    Fx dr = new Fx();
+                    dr.kind = 9;
+                    dr.x = e.x + e.w * (0.2f + rnd.nextFloat() * 0.6f);
+                    dr.y = e.y + e.h;
+                    dr.vx = (rnd.nextFloat() - 0.5f) * 30 * d;
+                    dr.vy = rnd.nextFloat() * 40 * d;
+                    dr.sw = (2.2f + rnd.nextFloat() * 1.6f) * d;
+                    dr.life = 0.9f + rnd.nextFloat() * 0.4f;
+                    fx.add(dr);
+                }
+                break;
+            }
+            case Board.Ev.PIN: {
+                // 압정이 '팅' 튕겨 나가고 둘레가 뜯기는 충격
+                Fx f = new Fx();
+                f.kind = 10;
+                f.x = e.x + e.w * 0.5f;
+                f.y = e.y + e.h * 0.45f;
+                f.sw = e.h * 0.2f;
+                f.vx = (rnd.nextFloat() - 0.5f) * 220 * d;
+                f.vy = -(260 + rnd.nextFloat() * 120) * d;
+                f.vr = (rnd.nextBoolean() ? 1 : -1) * (500 + rnd.nextFloat() * 400);
+                f.life = 1.5f;
+                fx.add(f);
+                burst(e.x + e.w / 2, e.y + e.h / 2, e.w * 1.6f, 0.45f);
+                break;
+            }
+            case Board.Ev.SPLIT:
+                for (int i = 0; i < 2; i++) {
+                    Fx f = new Fx();
+                    f.kind = 12;
+                    f.seed = rnd.nextInt();
+                    f.x = e.x; f.y = e.y;
+                    f.sw = (10 + i * 6) * d;
+                    f.life = 0.45f + i * 0.1f;
+                    fx.add(f);
+                }
+                break;
+            case Board.Ev.PIERCE:
+                if (fx.size() < 70) for (int i = 0; i < 2; i++) bit(e.x, e.y, g.layer);
+                break;
             case Board.Ev.BOSS_IN:
                 banner = "크레용 낙서가 살아났어요!";
                 bannerHead = "앗, 벽에 낙서가…";
@@ -442,6 +509,24 @@ final class BrickScene {
                     f.life = 6;
                     fx.add(f);
                 }
+                // 낙서 종이가 가운데서 둘로 쫙 찢겨 양쪽으로 떨어짐
+                for (int sd = -1; sd <= 1; sd += 2) {
+                    Fx hf = new Fx();
+                    hf.kind = 14;
+                    hf.seed = e.seed;
+                    hf.layer = e.layer;
+                    hf.x = e.x + e.w / 2;
+                    hf.y = e.y + e.h / 2;
+                    hf.sw = e.w;
+                    hf.sh = e.h;
+                    hf.ph = sd;
+                    hf.vx = sd * 90 * d;
+                    hf.vy = -70 * d;
+                    hf.vr = sd * 70;
+                    hf.life = 1.8f;
+                    fx.add(hf);
+                }
+                burst(e.x + e.w / 2, e.y + e.h / 2, e.w * 0.9f, 0.5f);
                 Fx tx = new Fx();
                 tx.kind = 2;
                 tx.x = e.x + e.w / 2;
@@ -464,6 +549,17 @@ final class BrickScene {
             default:
                 break;
         }
+    }
+
+    /** 종이가 뜯기는 충격: 들쭉날쭉한 선이 퍼지는 동그라미 */
+    private void burst(float x, float y, float r, float life) {
+        Fx f = new Fx();
+        f.kind = 11;
+        f.seed = rnd.nextInt();
+        f.x = x; f.y = y;
+        f.sw = r;
+        f.life = life;
+        fx.add(f);
     }
 
     private void bit(float x, float y, int layer) {
@@ -661,6 +757,14 @@ final class BrickScene {
         fill.setShader(s);
         c.drawPath(path, fill);
         fill.setShader(null);
+        // 물 얼룩이 번져 젖은 칸: 파란 물이 스며들고 가장자리가 진해짐(수채 테두리)
+        if (cell.wet > 0) {
+            fill.setColor(Poly.alpha(0xFF7FB6E0, 0.32f * cell.wet));
+            c.drawPath(path, fill);
+            line.setColor(Poly.alpha(0xFF4F86BF, 0.35f * cell.wet));
+            line.setStrokeWidth(2.2f * d);
+            c.drawPath(path, line);
+        }
         // 맞을수록 구김 자국이 늘어남, 맞은 순간 하얗게 번쩍
         if (dmg > 0.2) creases(c, x0, y0, x1, y1, cell.seed, dmg);
         if (cell.shake > 0) {
@@ -905,10 +1009,14 @@ final class BrickScene {
             if (i == 0) bodyPath.moveTo(px, py); else bodyPath.lineTo(px, py);
         }
         bodyPath.close();
-        if (frac > 0) {
+        // 등장: 크레용이 선을 하나씩 그려 나감(1.6초), 다 그리면 빗금 칠이 스며듦
+        float reveal = Math.min(1, bs.age / 1.6f);
+        float pen = reveal * bossLines.length;
+        float hatch = Math.max(0, Math.min(1, (bs.age - 1.6f) / 0.5f));
+        if (frac > 0 && hatch > 0) {
             c.save();
             c.clipPath(bodyPath);
-            crayon.setColor(Poly.alpha(col, 0.32f * frac + 0.05f));
+            crayon.setColor(Poly.alpha(col, (0.32f * frac + 0.05f) * hatch));
             crayon.setStrokeWidth(2.4f * d);
             for (float s = -H; s < W + H; s += 7 * d) c.drawLine(x0 + s, y0 + H, x0 + s + H * 0.7f, y0, crayon);
             c.restore();
@@ -917,11 +1025,26 @@ final class BrickScene {
         for (int li = 0; li < bossLines.length; li++) {
             float[] pl = bossLines[li];
             boolean on = li < visible;
+            if (reveal < 1 && li >= pen) break;
+            int pts = pl.length / 2;
+            float part = reveal < 1 && li == (int) pen ? pen - li : 1;
+            float upto = 1 + (pts - 1) * part;
             path.rewind();
-            for (int i = 0; i < pl.length; i += 2) {
-                float px = x0 + pl[i] * W + (jr.nextFloat() - 0.5f) * jit, py = y0 + pl[i + 1] * H + (jr.nextFloat() - 0.5f) * jit;
+            float tipX = 0, tipY = 0;
+            for (int i = 0; i < pts; i++) {
+                float px = x0 + pl[i * 2] * W + (jr.nextFloat() - 0.5f) * jit, py = y0 + pl[i * 2 + 1] * H + (jr.nextFloat() - 0.5f) * jit;
+                if (i > upto) break;
+                if (i + 1 > upto && i > 0) {
+                    // 마지막 점은 중간까지만
+                    float q = upto - (i - 1);
+                    float[] lp = {x0 + pl[i * 2 - 2] * W, y0 + pl[i * 2 - 1] * H};
+                    px = lp[0] + (px - lp[0]) * q;
+                    py = lp[1] + (py - lp[1]) * q;
+                }
                 if (i == 0) path.moveTo(px, py); else path.lineTo(px, py);
+                tipX = px; tipY = py;
             }
+            if (part < 1) crayonTip(c, tipX, tipY, col);
             if (on) {
                 crayon.setColor(Poly.alpha(col, 0.92f));
                 crayon.setStrokeWidth(3.4f * d);
@@ -940,7 +1063,7 @@ final class BrickScene {
             }
         }
         // 눈동자: 가장 가까운 종이공을 쳐다봄, 가끔 깜빡
-        if (visible > 2) {
+        if (visible > 2 && reveal >= 1) {
             Board.Ball near = null;
             float bd = Float.MAX_VALUE;
             for (Board.Ball ball : b.balls) {
@@ -975,6 +1098,25 @@ final class BrickScene {
         c.restore();
     }
 
+    /** 낙서를 그리는 크레용 한 자루(종이 띠를 두름) */
+    private void crayonTip(Canvas c, float x, float y, int col) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(-35);
+        float L = 26 * d, W2 = 3.4f * d;
+        fill.setColor(0x33201008);
+        c.drawRect(2 * d, -W2 + 3 * d, L + 2 * d, W2 + 3 * d, fill);
+        Poly.tri(c, fill, 0, 0, 5 * d, -W2, 5 * d, W2, Poly.shade(col, 0.8f));
+        fill.setColor(col);
+        c.drawRect(5 * d, -W2, L, W2, fill);
+        fill.setColor(0xFFFBF6EA);
+        c.drawRect(9 * d, -W2, L - 4 * d, W2, fill);
+        line.setColor(Poly.alpha(col, 0.6f));
+        line.setStrokeWidth(Math.max(1, 0.8f * d));
+        c.drawLine(11 * d, 0, L - 6 * d, 0, line);
+        c.restore();
+    }
+
     /** 종이배: 접은 면마다 밝기를 달리, 살짝 흔들림 */
     private void boat(Canvas c) {
         float x = b.boatX, y = b.boatY, bw = b.boatW, bh = bw * 0.42f;
@@ -993,6 +1135,27 @@ final class BrickScene {
         line.setStrokeWidth(Math.max(1, 0.8f * d));
         c.drawLine(x - bw * 0.5f, y - bh * 0.12f, x + bw * 0.5f, y - bh * 0.12f, line);
         c.drawLine(x, y - bh * 1.05f, x, y, line);
+        int e = g.boatEnh;
+        if (e > 0) {
+            // 강화한 배: 돛에 색 띠(단계만큼), 돛대 끝에 작은 깃발과 +숫자
+            int col = e >= 7 ? 0xFFF2C14E : e >= 4 ? 0xFFB9A7E8 : 0xFF9FE3CF;
+            for (int i = 0; i < Math.min(3, (e + 2) / 3); i++) {
+                float k = 0.25f + i * 0.2f, half = bw * 0.26f * (1 - k);
+                line.setColor(Poly.alpha(col, 0.85f));
+                line.setStrokeWidth(Math.max(1, 1.4f * d));
+                c.drawLine(x - half, y - bh * 1.05f * k, x + half, y - bh * 1.05f * k, line);
+            }
+            float mt = y - bh * 1.05f, fh = bh * 0.32f;
+            line.setColor(0x66000000);
+            c.drawLine(x, mt, x, mt - fh * 1.3f, line);
+            float wave = (float) Math.sin(t * 6) * fh * 0.15f;
+            Poly.tri(c, fill, x, mt - fh * 1.3f, x, mt - fh * 0.5f, x + fh * 1.3f, mt - fh * 0.9f + wave, col);
+            tp.setTextAlign(Paint.Align.LEFT);
+            tp.setTextSize(10 * d);
+            tp.setColor(INK);
+            c.drawText("+" + e, x + fh * 1.5f, mt - fh * 0.5f, tp);
+            tp.setTextAlign(Paint.Align.CENTER);
+        }
         c.restore();
     }
 
@@ -1000,7 +1163,19 @@ final class BrickScene {
     private void balls(Canvas c) {
         float r = b.ballR;
         for (Board.Ball ball : b.balls) {
-            float a = ball.tap ? Math.min(1, ball.life / 0.6f) : 1;
+            float a = ball.life >= 0 ? Math.min(1, ball.life / 0.6f) : 1;
+            if (!ball.tap && !ball.shard && g.ballEnh > 0) enhGlow(c, ball.x, ball.y, r);
+            if (ball.kind != Bricks.BALL || ball.shard) {
+                for (int i = 3; i >= 1; i--) {
+                    float k = i * 0.016f;
+                    fill.setColor(Poly.alpha(0xFFFFFDF6, 0.14f * a * (4 - i) / 3f));
+                    c.drawCircle(ball.x - ball.vx * k, ball.y - ball.vy * k, r * (1 - 0.14f * i), fill);
+                }
+                if (ball.kind == Bricks.CRANE) crane(c, ball, r, a);
+                else if (ball.kind == Bricks.DDAKJI) ddakji(c, ball, r, a);
+                else star(c, ball, ball.shard ? r * 0.7f : r * 1.25f, a);
+                continue;
+            }
             // 빠르게 날 때 남는 잔상(연한 종이 빛)
             for (int i = 3; i >= 1; i--) {
                 float k = i * 0.016f;
@@ -1038,6 +1213,114 @@ final class BrickScene {
             line.setColor(Poly.alpha(0xFF5B4B3A, 0.22f * a));
             c.drawCircle(ball.x, ball.y, r * 0.98f, line);
         }
+    }
+
+    /** 강화한 공 둘레 빛: +1~3 민트, +4~6 라벤더, +7 금박(반짝이 돎) */
+    private void enhGlow(Canvas c, float x, float y, float r) {
+        int e = g.ballEnh;
+        int col = e >= 7 ? 0xFFF2C14E : e >= 4 ? 0xFFB9A7E8 : 0xFF9FE3CF;
+        float pulse = 1.32f + 0.08f * (float) Math.sin(t * 5);
+        fill.setColor(Poly.alpha(col, 0.16f + 0.03f * e));
+        c.drawCircle(x, y, r * pulse, fill);
+        line.setColor(Poly.alpha(col, 0.55f));
+        line.setStrokeWidth(Math.max(1, (0.6f + 0.15f * e) * d));
+        c.drawCircle(x, y, r * 1.12f, line);
+        if (e >= 7) {
+            for (int i = 0; i < 2; i++) {
+                double an = t * 3 + i * Math.PI;
+                twinkle(c, x + (float) Math.cos(an) * r * 1.5f, y + (float) Math.sin(an) * r * 1.5f, 2.6f * d, 0xFFFFF3B8, 0.9f);
+            }
+        }
+    }
+
+    /** 네 갈래 반짝이 */
+    private void twinkle(Canvas c, float x, float y, float s, int col, float a) {
+        path.rewind();
+        path.moveTo(x, y - s * 1.6f);
+        path.quadTo(x, y, x + s * 1.6f, y);
+        path.quadTo(x, y, x, y + s * 1.6f);
+        path.quadTo(x, y, x - s * 1.6f, y);
+        path.quadTo(x, y, x, y - s * 1.6f);
+        path.close();
+        fill.setColor(Poly.alpha(col, a));
+        c.drawPath(path, fill);
+    }
+
+    /** 종이학: 날아가는 쪽을 보고 날개를 파닥임. 분홍 색종이, 면마다 밝기 다르게 */
+    private void crane(Canvas c, Board.Ball ball, float r, float a) {
+        float ang = (float) Math.toDegrees(Math.atan2(ball.vy, ball.vx));
+        float flap = (float) Math.sin(t * 16 + ball.spin);
+        int col = 0xFFF08CA4;
+        c.save();
+        c.translate(ball.x, ball.y);
+        fill.setColor(Poly.alpha(0xFF201008, 0.18f * a));
+        c.drawOval(-r * 0.9f + r * 0.4f, r * 0.5f, r * 0.9f + r * 0.4f, r * 1.1f, fill);
+        c.rotate(ang);
+        float s = r * 1.45f;
+        // 꼬리·목(뒤·앞으로 뾰족)
+        Poly.tri(c, fill, -s * 0.5f, 0, -s * 1.5f, -s * 0.55f, -s * 0.2f, s * 0.12f, Poly.alpha(Poly.shade(col, 0.92f), a));
+        Poly.tri(c, fill, s * 0.5f, 0, s * 1.25f, -s * 0.6f, s * 0.25f, s * 0.12f, Poly.alpha(Poly.shade(col, 0.95f), a));
+        Poly.tri(c, fill, s * 1.25f, -s * 0.6f, s * 1.55f, -s * 0.48f, s * 1.18f, -s * 0.42f, Poly.alpha(Poly.shade(col, 0.8f), a));
+        // 몸통(마름모 두 면)
+        Poly.tri(c, fill, -s * 0.7f, 0, s * 0.7f, 0, 0, -s * 0.32f, Poly.alpha(Poly.shade(col, 1.06f), a));
+        Poly.tri(c, fill, -s * 0.7f, 0, s * 0.7f, 0, 0, s * 0.32f, Poly.alpha(Poly.shade(col, 0.86f), a));
+        // 날개: 위로 접었다 폈다(한쪽은 위, 한쪽은 아래로 보이게 납작하게)
+        float wy = -s * (0.25f + 1.05f * (0.5f + 0.5f * flap));
+        Poly.tri(c, fill, -s * 0.35f, -s * 0.05f, s * 0.35f, -s * 0.05f, -s * 0.1f, wy, Poly.alpha(Poly.shade(col, 1.12f), a));
+        Poly.tri(c, fill, -s * 0.1f, wy, s * 0.35f, -s * 0.05f, s * 0.05f, wy * 0.6f, Poly.alpha(Poly.shade(col, 0.97f), a));
+        Poly.tri(c, fill, -s * 0.35f, s * 0.05f, s * 0.35f, s * 0.05f, -s * 0.05f, -wy * 0.55f, Poly.alpha(Poly.shade(col, 0.78f), a));
+        line.setColor(Poly.alpha(0xFF8A4A5A, 0.35f * a));
+        line.setStrokeWidth(Math.max(1, 0.6f * d));
+        c.drawLine(-s * 0.7f, 0, s * 0.7f, 0, line);
+        if (ball.pierce > 0) {
+            fill.setColor(Poly.alpha(0xFFFFFFFF, 0.8f * a));
+            c.drawCircle(s * 1.1f, -s * 0.5f, s * 0.07f, fill);
+        }
+        c.restore();
+    }
+
+    /** 딱지: 두 색 종이를 엇갈려 접은 네모. 천천히 돌고 그림자가 짙음 */
+    private void ddakji(Canvas c, Board.Ball ball, float r, float a) {
+        float s = r * 1.05f;
+        c.save();
+        c.translate(ball.x, ball.y);
+        fill.setColor(Poly.alpha(0xFF201008, 0.28f * a));
+        c.drawRect(-s + r * 0.4f, -s + r * 0.6f, s + r * 0.4f, s + r * 0.6f, fill);
+        c.rotate((float) Math.toDegrees(ball.spin * 0.35f));
+        int A = 0xFF7FA7E0, B = 0xFFE58F8F;
+        Poly.tri(c, fill, 0, 0, -s, -s, s, -s, Poly.alpha(Poly.shade(A, 1.08f), a));
+        Poly.tri(c, fill, 0, 0, s, -s, s, s, Poly.alpha(Poly.shade(B, 0.98f), a));
+        Poly.tri(c, fill, 0, 0, s, s, -s, s, Poly.alpha(Poly.shade(A, 0.84f), a));
+        Poly.tri(c, fill, 0, 0, -s, s, -s, -s, Poly.alpha(Poly.shade(B, 1.1f), a));
+        line.setColor(Poly.alpha(0xFF3A3050, 0.35f * a));
+        line.setStrokeWidth(Math.max(1, 0.7f * d));
+        c.drawLine(-s, -s, s, s, line);
+        c.drawLine(s, -s, -s, s, line);
+        line.setColor(Poly.alpha(0xFFFFFFFF, 0.55f * a));
+        c.drawRect(-s * 0.94f, -s * 0.94f, s * 0.94f, s * 0.94f, line);
+        line.setColor(Poly.alpha(0xFF3A3050, 0.3f * a));
+        c.drawRect(-s, -s, s, s, line);
+        c.restore();
+    }
+
+    /** 종이별: 다섯 뿔 색종이 별, 뿔마다 밝은 면·어두운 면 */
+    private void star(Canvas c, Board.Ball ball, float r, float a) {
+        int col = ball.shard ? 0xFFFFE08A : 0xFFF6D86B;
+        c.save();
+        c.translate(ball.x, ball.y);
+        fill.setColor(Poly.alpha(0xFF201008, 0.18f * a));
+        c.drawCircle(r * 0.35f, r * 0.5f, r * 0.75f, fill);
+        c.rotate((float) Math.toDegrees(ball.spin));
+        for (int i = 0; i < 5; i++) {
+            double ao = -Math.PI / 2 + i * Math.PI * 2 / 5;
+            double al = ao - Math.PI / 5, ar = ao + Math.PI / 5;
+            float ox = (float) Math.cos(ao) * r, oy = (float) Math.sin(ao) * r;
+            float lx = (float) Math.cos(al) * r * 0.45f, ly = (float) Math.sin(al) * r * 0.45f;
+            float rx = (float) Math.cos(ar) * r * 0.45f, ry = (float) Math.sin(ar) * r * 0.45f;
+            Poly.tri(c, fill, 0, 0, lx, ly, ox, oy, Poly.alpha(Poly.shade(col, 1.08f), a));
+            Poly.tri(c, fill, 0, 0, ox, oy, rx, ry, Poly.alpha(Poly.shade(col, 0.86f), a));
+        }
+        c.restore();
     }
 
     /** 띠 둘레 점선(오려 내는 선) + 왼쪽 위 가위 */
@@ -1183,6 +1466,74 @@ final class BrickScene {
                 line.setStrokeWidth(Math.max(1, 0.8f * d));
                 c.drawPath(path, line);
                 c.restore();
+            } else if (f.kind == 8) {
+                // 수채 물 얼룩: 겹친 동그라미가 퍼지며 옅어지고, 가장자리가 진하게 남음
+                float k = f.t / f.life, e = 1 - (1 - k) * (1 - k);
+                float rr = f.sw * (0.3f + 0.7f * e);
+                Random g2 = new Random(f.seed);
+                for (int i = 0; i < 5; i++) {
+                    float ox = (g2.nextFloat() - 0.5f) * rr * 0.6f, oy = (g2.nextFloat() - 0.5f) * rr * 0.4f;
+                    float q = rr * (0.55f + g2.nextFloat() * 0.35f);
+                    fill.setColor(Poly.alpha(0xFF7FB6E0, 0.22f * (1 - k)));
+                    c.drawCircle(f.x + ox, f.y + oy, q, fill);
+                    line.setColor(Poly.alpha(0xFF4F86BF, 0.28f * (1 - k)));
+                    line.setStrokeWidth(Math.max(1, 1.3f * d));
+                    c.drawCircle(f.x + ox, f.y + oy, q, line);
+                }
+            } else if (f.kind == 9) {
+                // 물방울: 떨어지며 길쭉해짐
+                float st = Math.min(2.2f, 1 + f.vy / (300 * d));
+                fill.setColor(Poly.alpha(0xFF6FA6D8, 0.75f * a));
+                c.drawOval(f.x - f.sw * 0.7f, f.y - f.sw * st, f.x + f.sw * 0.7f, f.y + f.sw * 0.6f, fill);
+                fill.setColor(Poly.alpha(0xFFFFFFFF, 0.7f * a));
+                c.drawCircle(f.x - f.sw * 0.25f, f.y - f.sw * 0.2f, f.sw * 0.22f, fill);
+            } else if (f.kind == 10) {
+                // 튕겨 나간 압정: 빙글빙글, 바늘이 반짝
+                c.save();
+                c.translate(f.x, f.y);
+                c.rotate(f.rot);
+                line.setColor(Poly.alpha(0xFFB8BEC6, a));
+                line.setStrokeWidth(Math.max(1, 1.2f * d));
+                c.drawLine(0, 0, 0, f.sw * 2.4f, line);
+                c.restore();
+                c.save();
+                c.translate(f.x, f.y);
+                pin(c, 0, 0, f.sw);
+                c.restore();
+            } else if (f.kind == 11) {
+                // 뜯김 충격: 들쭉날쭉 종이 결이 바깥으로 퍼짐
+                float k = f.t / f.life;
+                Random g2 = new Random(f.seed);
+                line.setColor(Poly.alpha(0xFFFFFDF6, 0.9f * (1 - k)));
+                line.setStrokeWidth((2.6f - 1.6f * k) * d);
+                int n = 11;
+                path.rewind();
+                for (int i = 0; i <= n; i++) {
+                    double an = i * Math.PI * 2 / n;
+                    float rr = f.sw * (0.25f + 0.6f * k) * (i % 2 == 0 ? 1 : 0.78f + g2.nextFloat() * 0.1f);
+                    float px = f.x + (float) Math.cos(an) * rr, py = f.y + (float) Math.sin(an) * rr;
+                    if (i == 0) path.moveTo(px, py); else path.lineTo(px, py);
+                }
+                c.drawPath(path, line);
+                line.setColor(Poly.alpha(INK, 0.45f * (1 - k)));
+                line.setStrokeWidth(1.3f * d);
+                for (int i = 0; i < 8; i++) {
+                    double an = i * Math.PI / 4 + g2.nextFloat() * 0.4f;
+                    float r0 = f.sw * (0.35f + 0.55f * k), r1 = r0 + f.sw * 0.14f;
+                    c.drawLine(f.x + (float) Math.cos(an) * r0, f.y + (float) Math.sin(an) * r0,
+                            f.x + (float) Math.cos(an) * r1, f.y + (float) Math.sin(an) * r1, line);
+                }
+            } else if (f.kind == 12) {
+                // 종이별이 갈라질 때 반짝
+                float k = f.t / f.life;
+                Random g2 = new Random(f.seed);
+                for (int i = 0; i < 4; i++) {
+                    double an = i * Math.PI / 2 + g2.nextFloat();
+                    float rr = f.sw * k;
+                    twinkle(c, f.x + (float) Math.cos(an) * rr, f.y + (float) Math.sin(an) * rr, 2.4f * d * (1 - k * 0.5f), 0xFFFFE9A0, 1 - k);
+                }
+            } else if (f.kind == 14) {
+                doodleHalf(c, f, a);
             } else if (f.kind == 3) {
                 // 연필로 그린 동그라미가 퍼짐
                 float k = f.t / f.life;
@@ -1191,6 +1542,57 @@ final class BrickScene {
                 c.drawCircle(f.x, f.y, (6 + 18 * k) * d, line);
             }
         }
+    }
+
+    /** 낙서 대장을 쓰러뜨렸을 때 둘로 찢긴 종이 반쪽: 크레용 그림 반쪽이 남아 있고 구겨지며 떨어짐 */
+    private void doodleHalf(Canvas c, Fx f, float a) {
+        if (bossBuilt != f.seed) buildBoss(f.seed);
+        float W = f.sw, H = f.sh, sd = f.ph, k = f.t / f.life;
+        float sc = 1 - 0.35f * k;
+        int col = CRAYON[(f.layer / 10) % CRAYON.length];
+        c.save();
+        c.translate(f.x, f.y);
+        c.rotate(f.rot);
+        c.scale(sc, sc);
+        // 반쪽 모양: 가운데 찢긴 변은 들쭉날쭉
+        Random g2 = new Random(f.seed * 7L);
+        path.rewind();
+        float outer = sd * W / 2;
+        path.moveTo(0, -H / 2);
+        path.lineTo(outer, -H / 2);
+        path.lineTo(outer, H / 2);
+        path.lineTo(0, H / 2);
+        int n = 12;
+        for (int i = n - 1; i > 0; i--) path.lineTo((g2.nextFloat() - 0.5f) * 10 * d + sd * 3 * d, -H / 2 + H * i / n);
+        path.close();
+        c.save();
+        c.translate(3 * d, 5 * d);
+        fill.setColor(Poly.alpha(0xFF201008, 0.2f * a));
+        c.drawPath(path, fill);
+        c.restore();
+        fill.setColor(Poly.alpha(0xFFFBF6EA, a));
+        c.drawPath(path, fill);
+        c.save();
+        c.clipPath(path);
+        crayon.setColor(Poly.alpha(col, 0.85f * a));
+        crayon.setStrokeWidth(3.2f * d);
+        for (float[] pl : bossLines) {
+            path.rewind();
+            for (int i = 0; i < pl.length; i += 2) {
+                float px = (pl[i] - 0.5f) * W, py = (pl[i + 1] - 0.5f) * H;
+                if (i == 0) path.moveTo(px, py); else path.lineTo(px, py);
+            }
+            c.drawPath(path, crayon);
+        }
+        c.restore();
+        // 구김 선이 점점 늘어남
+        line.setColor(Poly.alpha(0xFF000000, 0.18f * a * k));
+        line.setStrokeWidth(Math.max(1, 0.8f * d));
+        for (int i = 0; i < 4; i++) {
+            float y1 = (g2.nextFloat() - 0.5f) * H, y2 = (g2.nextFloat() - 0.5f) * H;
+            c.drawLine(0, y1, outer, y2, line);
+        }
+        c.restore();
     }
 
     /** 겹 통째 벗김: 옛 벽지 한 장이 위에서부터 둥글게 말리며 벗겨지고 그 밑에 새 무늬가 드러남 */

@@ -137,6 +137,87 @@ public class BrickRenderTest {
         assertFalse(s.b.rows.isEmpty());
     }
 
+    /** 칸 하나를 골라 종류를 바꾸고 찢음(가운데쯤, 이웃이 있는 칸) */
+    private static boolean blowCell(BrickScene s, int kind, int col0) {
+        java.util.List<Board.Row> rows = s.b.rows;
+        for (int dc = 0; dc < 5; dc++) for (int ri = 1; ri < rows.size() - 1; ri++) {
+            int col = 1 + Math.floorMod(col0 - 1 + dc, Board.COLS - 2);
+            Board.Row r = rows.get(ri);
+            if (r.y < s.b.fy + s.b.cellH) continue;
+            Board.Cell c = r.c[col];
+            if (c == null || r.c[col - 1] == null || r.c[col + 1] == null) continue;
+            c.kind = kind;
+            return s.b.damage(r, col, 1e9);
+        }
+        return false;
+    }
+
+    /** v7: 공 종류·강화, 물 얼룩·압정, 낙서 대장 등장·퇴장, 새 무늬 → build/render/v7.png, 무늬 9종 → patterns.png */
+    @Test
+    public void v7Render() throws Exception {
+        Bitmap all = Bitmap.createBitmap(W * 4 + 30, H, Bitmap.Config.ARGB_8888);
+        Canvas big = new Canvas(all);
+        big.drawColor(0xFF222222);
+        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+
+        // 1) 공 종류 넷 + 강화 +7/+5, 물 얼룩·압정 터지는 순간
+        Font.get(org.robolectric.RuntimeEnvironment.getApplication());
+        Bricks g = new Bricks();
+        g.layer = 13; g.bestLayer = 13; g.ballLvl = 6; g.powLvl = 2; g.scraps = 98_765;
+        g.kinds = 0b1111; g.ballEnh = 7; g.boatEnh = 5;
+        BrickScene s = new BrickScene(g, 1.5f);
+        s.size(W, H);
+        for (int i = 0; i < 100; i++) s.step(0.04);
+        int kinds = 0;
+        for (Board.Ball ball : s.b.balls) kinds |= 1 << ball.kind;
+        assertEquals("공 종류 넷이 다 날아요", 0b1111, kinds);
+        assertTrue(blowCell(s, Board.WATER, 2));
+        for (int i = 0; i < 4; i++) s.step(0.04);
+        assertTrue(blowCell(s, Board.PIN, 5));
+        for (int i = 0; i < 3; i++) s.step(0.04);
+        s.draw(new Canvas(b));
+        big.drawBitmap(b, 0, 0, null);
+
+        // 2) 낙서 대장이 그려지는 중
+        s = scene(19, 3, 1.0, 5);
+        assertNotNull(s.b.boss);
+        s.b.boss.age = 0.95f;
+        b.eraseColor(0);
+        s.draw(new Canvas(b));
+        big.drawBitmap(b, W + 10, 0, null);
+
+        // 3) 낙서 대장이 둘로 찢겨 떨어짐
+        assertTrue(s.b.damageBoss(1e15, s.b.boss.x, s.b.boss.y));
+        for (int i = 0; i < 9; i++) s.step(0.04);
+        b.eraseColor(0);
+        s.draw(new Canvas(b));
+        big.drawBitmap(b, (W + 10) * 2, 0, null);
+
+        // 4) 새 무늬(넝쿨 잎)
+        s = scene(6, 4, 6.0, 6);
+        b.eraseColor(0);
+        s.draw(new Canvas(b));
+        big.drawBitmap(b, (W + 10) * 3, 0, null);
+        save(all, "build/render/v7.png");
+
+        Patterns pt = new Patterns(3f);
+        int ts = pt.size * 3;
+        Bitmap grid = Bitmap.createBitmap(ts * 3 + 40, ts * 3 + 40, Bitmap.Config.ARGB_8888);
+        Canvas gc = new Canvas(grid);
+        gc.drawColor(0xFFF3ECDD);
+        Paint fp = new Paint();
+        for (int i = 0; i < Bricks.PATTERNS; i++) {
+            android.graphics.BitmapShader sh = new android.graphics.BitmapShader(pt.tile(i), android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT);
+            fp.setShader(sh);
+            float x = 10 + (i % 3) * (ts + 10), y = 10 + (i / 3) * (ts + 10);
+            gc.save();
+            gc.translate(x, y);
+            gc.drawRect(0, 0, ts, ts, fp);
+            gc.restore();
+        }
+        save(grid, "build/render/patterns.png");
+    }
+
     /** 블럭 뒤 사진: 가짜 풍경 사진을 넣고 찢긴 자리로 보이는지 */
     @Test
     public void photoRender() throws Exception {
@@ -166,6 +247,8 @@ public class BrickRenderTest {
     @Test
     @Config(sdk = 34, qualifiers = "w360dp-h780dp-xxhdpi")
     public void appRender() throws Exception {
+        Bricks g = Store.bricks(org.robolectric.RuntimeEnvironment.getApplication());
+        g.scraps = 5_000; g.bestLayer = 9; g.layer = 9; g.seen = 0b1011_1111; g.bossDown = 1; g.ballEnh = 3; g.boatEnh = 1; g.kinds = 0b11;
         MainActivity a = org.robolectric.Robolectric.buildActivity(MainActivity.class).setup().visible().get();
         android.view.ViewGroup content = a.findViewById(android.R.id.content);
         android.view.View sv = content.getChildAt(0);

@@ -25,8 +25,8 @@ final class Board {
     static final class Cell {
         int kind, seed, layer;
         double hp, max;
-        /** 맞은 직후 흔들림(초) */
-        float shake;
+        /** 맞은 직후 흔들림(초), 물 얼룩이 번져 젖은 정도(1→0) */
+        float shake, wet;
     }
 
     static final class Row {
@@ -41,19 +41,28 @@ final class Board {
         /** 음수면 영구 공. 양수면 남은 수명(초) */
         float life = -1;
         boolean tap;
+        /** 종류(Bricks.BALL…), 종이학이 더 뚫을 수 있는 칸 수, 종이별이 갈라진 작은 별 */
+        int kind, pierce;
+        boolean shard;
     }
 
     /** 그림 쪽에 알리는 일: 찢김(조각 날림)·맞음·겹 벗김·밀려남 */
     static final class Ev {
-        static final int TEAR = 0, HIT = 1, LAYER = 2, PUSH = 3, BOUNCE = 4, BOSS_HIT = 5, BOSS_DOWN = 6, BOSS_IN = 7;
+        static final int TEAR = 0, HIT = 1, LAYER = 2, PUSH = 3, BOUNCE = 4, BOSS_HIT = 5, BOSS_DOWN = 6, BOSS_IN = 7,
+                WATER = 8, PIN = 9, SPLIT = 10, PIERCE = 11;
         int type, kind, seed, layer;
+        /** 친 공 종류(없으면 -1) */
+        int ball = -1;
         float x, y, w, h;
+        /** 압정이 터져 뜯긴 칸: 터진 곳(조각이 그 반대로 날아감). 아니면 NaN */
+        float ox = Float.NaN, oy = Float.NaN;
         double value;
     }
 
     /** 10겹마다: 벽지에 크레용으로 그린 낙서가 살아나 천천히 내려옴. 체력은 g.bossHp(저장됨) */
     static final class Boss {
-        float x, y, w, h, vx, shake;
+        /** age: 나타난 뒤 지난 시간(초) — 크레용 선이 그려지는 연출 */
+        float x, y, w, h, vx, shake, age;
         int seed;
         double max;
     }
@@ -64,6 +73,14 @@ final class Board {
     final List<Ball> balls = new ArrayList<>();
     final List<Ev> events = new ArrayList<>();
     private final Random rnd;
+    /** 물 얼룩이 조금 늦게 옆 칸으로 번짐 */
+    private static final class Seep { Row row; int k; float wait; int lay; }
+    private final List<Seep> seeps = new ArrayList<>();
+    static final float SEEP_SEC = 0.22f;
+    /** 지금 칸을 친 공(이벤트에 종류를 붙이려고), 압정 터진 곳 */
+    private Ball hitter;
+    private float blastX = Float.NaN, blastY;
+    static final int MAX_SHARDS = 8;
 
     /** 판 위치(px) */
     float fx, fy, fw, fh;
@@ -91,7 +108,7 @@ final class Board {
         cellW = w / COLS;
         cellH = cellW * 0.62f;
         ballR = Math.max(4, cellW * 0.13f);
-        boatW = cellW * 1.25f;
+        boatW = cellW * 1.25f * g.boatWide();
         boatY = fy + fh - cellH * 0.55f;
         if (Bricks.isBoss(g.layer)) {
             rows.clear();
@@ -124,12 +141,14 @@ final class Board {
         bs.vx = cellW * 0.45f;
         bs.seed = g.layer * 977 + 13;
         bs.max = Bricks.bossHp(g.layer);
+        bs.age = fromTop ? 0 : 9;
         if (!(g.bossHp > 0) || g.bossHp > bs.max) g.bossHp = bs.max;
         boss = bs;
     }
 
     private void stepBoss(float dt) {
         Boss bs = boss;
+        bs.age += dt;
         float rest = fy + fh * 0.05f;
         // 처음엔 띠 위에서 쑥 내려오고, 그다음엔 아주 천천히 내려오며 좌우로 어슬렁
         bs.y += (bs.y < rest ? cellH * 2.2f : cellH / (DESCEND_SEC * 2.5f)) * dt;
@@ -156,7 +175,7 @@ final class Board {
             e.layer = g.layer;
             return false;
         }
-        double v = Bricks.bossValue(g.layer);
+        double v = Bricks.bossValue(g.layer) * g.boatGain();
         g.scraps += v;
         earned += v;
         Ev e = ev(Ev.BOSS_DOWN, bs.x - bs.w / 2, bs.y, null, v);
@@ -199,20 +218,42 @@ final class Board {
         }
     }
 
+    private static boolean perm(Ball b) { return !b.tap && !b.shard; }
+
     void syncBalls() {
         int want = g.balls(), have = 0;
-        for (Ball b : balls) if (!b.tap) have++;
+        for (Ball b : balls) if (perm(b)) have++;
         while (have < want) { balls.add(launch(boatX, boatY - ballR * 2, (rnd.nextFloat() - 0.5f) * 1.6f, false)); have++; }
-        for (int i = balls.size() - 1; i >= 0 && have > want; i--) if (!balls.get(i).tap) { balls.remove(i); have--; }
+        for (int i = balls.size() - 1; i >= 0 && have > want; i--) if (perm(balls.get(i))) { balls.remove(i); have--; }
+        // 공 종류: 편 종류를 차례로(앱에서 새로 펴면 바로 바뀜)
+        int i = 0;
+        for (Ball b : balls) if (perm(b)) {
+            int k = g.ballKind(i++);
+            if (b.kind != k) { b.kind = k; if (k == Bricks.CRANE) b.pierce = 3; }
+        }
+        boatW = cellW * 1.25f * g.boatWide();
     }
 
     float speed() { return fw * 0.85f * g.speedMul(); }
+
+    /** 공 종류에 따른 빠르기 */
+    float speedOf(Ball b) {
+        float k = b.shard ? 1.2f : b.kind == Bricks.DDAKJI ? 0.82f : b.kind == Bricks.CRANE ? 1.08f : 1f;
+        return speed() * k * (b.tap ? 1.15f : 1f);
+    }
+
+    /** 공 한 번 맞힐 때 피해 */
+    double dmgOf(Ball b) {
+        double k = b.shard ? 0.5 : b.kind == Bricks.DDAKJI ? 2.4 : b.kind == Bricks.CRANE ? 0.9 : 1;
+        return g.power() * g.enhPower() * k * (b.tap ? 1.5 : 1);
+    }
 
     /** angle: 0 = 바로 위, 라디안(양수 오른쪽) */
     private Ball launch(float x, float y, float angle, boolean tap) {
         Ball b = new Ball();
         b.x = x; b.y = y;
-        float sp = speed() * (tap ? 1.15f : 1f);
+        b.tap = tap;
+        float sp = speedOf(b);
         b.vx = (float) Math.sin(angle) * sp;
         b.vy = -(float) Math.cos(angle) * sp;
         b.tap = tap;
@@ -236,6 +277,23 @@ final class Board {
             drop -= m;
         }
         if (boss != null) stepBoss(dt); else topUp();
+        // 번질 차례가 된 것만 먼저 빼 둠(번지다 겹이 벗겨지면 목록이 비워지므로)
+        List<Seep> due = null;
+        for (int i = seeps.size() - 1; i >= 0; i--) {
+            Seep sp = seeps.get(i);
+            sp.wait -= dt;
+            if (sp.wait > 0) continue;
+            seeps.remove(i);
+            if (due == null) due = new ArrayList<>();
+            due.add(sp);
+        }
+        if (due != null) for (Seep sp : due) {
+            if (g.layer != sp.lay || !rows.contains(sp.row)) continue;
+            Cell c = sp.row.c[sp.k];
+            if (c == null) continue;
+            c.wet = 1;
+            damage(sp.row, sp.k, c.max * 0.6);
+        }
         // 바닥 선에 닿은 줄: 떨어져 나가고 조금 밀려 올라감
         for (int i = rows.size() - 1; i >= 0; i--) {
             Row r = rows.get(i);
@@ -253,7 +311,10 @@ final class Board {
         }
         while (rows.size() > 40) rows.remove(rows.size() - 1);
 
-        for (Row r : rows) for (Cell c : r.c) if (c != null && c.shake > 0) c.shake = Math.max(0, c.shake - dt);
+        for (Row r : rows) for (Cell c : r.c) if (c != null) {
+            if (c.shake > 0) c.shake = Math.max(0, c.shake - dt);
+            if (c.wet > 0) c.wet = Math.max(0, c.wet - dt / 2.5f);
+        }
 
         // 공: 한 번에 반지름의 절반 이하로 움직이게 잘게 나눔
         float maxV = 1;
@@ -264,7 +325,7 @@ final class Board {
         for (int i = balls.size() - 1; i >= 0; i--) {
             Ball b = balls.get(i);
             b.spin += dt * (b.vx >= 0 ? 4 : -4);
-            if (b.tap) { b.life -= dt; if (b.life <= 0) balls.remove(i); }
+            if (b.life >= 0) { b.life -= dt; if (b.life <= 0) balls.remove(i); }
         }
         // 종이배는 가장 먼저 내려올 공 쪽으로
         Ball target = null;
@@ -297,15 +358,18 @@ final class Board {
             float off = Math.max(-1, Math.min(1, (b.x - boatX) / (boatW * 0.5f + cellW)));
             float ang = off * 0.9f + (rnd.nextFloat() - 0.5f) * 0.35f;
             ang = Math.max(-1.1f, Math.min(1.1f, ang));
-            float sp = speed() * (b.tap ? 1.15f : 1f);
+            float sp = speedOf(b);
             b.vx = (float) Math.sin(ang) * sp;
             b.vy = -(float) Math.cos(ang) * sp;
+            if (b.kind == Bricks.CRANE) b.pierce = 3;
             ev(Ev.BOUNCE, b.x, b.y, null, 0);
         }
         if (boss != null) {
             Boss bs = boss;
             if (hitRect(b, bs.x - bs.w / 2, bs.y, bs.x + bs.w / 2, bs.y + bs.h)) {
-                damageBoss(g.power() * (b.tap ? 1.5 : 1), b.x, b.y);
+                hitter = b;
+                damageBoss(dmgOf(b), b.x, b.y);
+                hitter = null;
                 return;
             }
         }
@@ -320,6 +384,16 @@ final class Board {
                 float cx = Math.max(x0, Math.min(x1, b.x)), cy = Math.max(y0, Math.min(y1, b.y));
                 float dx = b.x - cx, dy = b.y - cy, d2 = dx * dx + dy * dy;
                 if (d2 >= r * r) continue;
+                double dmg = dmgOf(b);
+                hitter = b;
+                if (b.kind == Bricks.CRANE && !b.shard && b.pierce > 0 && c.hp <= dmg) {
+                    // 종이학: 찢을 수 있는 칸은 튕기지 않고 뚫고 지나감
+                    b.pierce--;
+                    ev(Ev.PIERCE, b.x, b.y, null, 0);
+                    damage(row, k, dmg);
+                    hitter = null;
+                    return;
+                }
                 float nx, ny;
                 if (d2 > 1e-6f) {
                     float d = (float) Math.sqrt(d2);
@@ -342,10 +416,35 @@ final class Board {
                     b.vy = (b.vy >= 0 ? 1 : -1) * sp * 0.18f;
                     b.vx = (b.vx >= 0 ? 1 : -1) * (float) Math.sqrt(Math.max(0, sp * sp - b.vy * b.vy));
                 }
-                damage(row, k, g.power() * (b.tap ? 1.5 : 1));
+                b.x = Math.max(fx + r, Math.min(fx + fw - r, b.x));
+                b.y = Math.max(fy + r, Math.min(boatY - r, b.y));
+                boolean torn = damage(row, k, dmg);
+                hitter = null;
+                if (torn && b.kind == Bricks.STAR && !b.shard) split(b);
                 return;
             }
         }
+    }
+
+    /** 종이별: 작은 별 둘로 갈라져 잠깐 날아다님 */
+    private void split(Ball src) {
+        int n = 0;
+        for (Ball b : balls) if (b.shard) n++;
+        if (n > MAX_SHARDS - 2) return;
+        float base = (float) Math.atan2(src.vx, -src.vy);
+        for (int s = -1; s <= 1; s += 2) {
+            Ball b = new Ball();
+            b.shard = true;
+            b.kind = Bricks.STAR;
+            b.x = src.x; b.y = src.y;
+            b.life = 1.6f;
+            float a = base + s * 0.65f, sp = speedOf(b);
+            b.vx = (float) Math.sin(a) * sp;
+            b.vy = -(float) Math.cos(a) * sp;
+            b.spin = rnd.nextFloat() * 6.28f;
+            balls.add(b);
+        }
+        ev(Ev.SPLIT, src.x, src.y, null, 0);
     }
 
     /** 공과 네모가 겹치면 밀어내고 튕김 */
@@ -367,6 +466,8 @@ final class Board {
             else if (m == u) { nx = 0; ny = -1; b.y = y0 - r; }
             else { nx = 0; ny = 1; b.y = y1 + r; }
         }
+        b.x = Math.max(fx + r, Math.min(fx + fw - r, b.x));
+        b.y = Math.max(fy + r, Math.min(boatY - r, b.y));
         float vn = b.vx * nx + b.vy * ny;
         if (vn < 0) { b.vx -= 2 * vn * nx; b.vy -= 2 * vn * ny; }
         float sp = (float) Math.hypot(b.vx, b.vy);
@@ -385,16 +486,31 @@ final class Board {
         c.shake = 0.18f;
         if (c.hp > 0) { ev(Ev.HIT, fx + k * cellW, row.y, c, 0); return false; }
         row.c[k] = null;
-        double v = Bricks.cellValue(c.layer) * (c.kind == PLAIN ? 1 : 2.5);
+        double v = Bricks.cellValue(c.layer) * (c.kind == PLAIN ? 1 : 2.5) * g.boatGain();
         earned += v;
         ev(Ev.TEAR, fx + k * cellW, row.y, c, v);
         boolean done = g.tore(v);
         int ri = rows.indexOf(row), lay = g.layer;
         if (c.kind == WATER) {
-            // 물 얼룩: 좌우·위아래 칸이 최대 체력의 60%만큼 상함
-            spread(ri, k, 1, false, 0.6, lay);
+            // 물 얼룩: 잠깐 뒤 좌우·위아래 칸으로 번져 최대 체력의 60%만큼 상함
+            Ev w = ev(Ev.WATER, fx + k * cellW, row.y, c, 0);
+            w.layer = lay;
+            for (int[] dd : new int[][]{{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) {
+                int r2 = ri + dd[0], k2 = k + dd[1];
+                if (ri < 0 || r2 < 0 || r2 >= rows.size() || k2 < 0 || k2 >= COLS || rows.get(r2).c[k2] == null) continue;
+                Seep sp = new Seep();
+                sp.row = rows.get(r2); sp.k = k2; sp.lay = lay;
+                sp.wait = SEEP_SEC * (0.8f + rnd.nextFloat() * 0.5f);
+                seeps.add(sp);
+            }
         } else if (c.kind == PIN) {
+            // 압정: 터지며 주변 3×3이 바깥으로 뜯겨 나감
+            ev(Ev.PIN, fx + k * cellW, row.y, c, 0);
+            float bx = blastX, by = blastY;
+            blastX = fx + (k + 0.5f) * cellW;
+            blastY = row.y + cellH / 2;
             spread(ri, k, 1, true, 0, lay);
+            blastX = bx; blastY = by;
         }
         if (done && g.torn >= Bricks.quota(g.layer)) peelLayer();
         return true;
@@ -427,6 +543,7 @@ final class Board {
         e.layer = g.layer;
         g.nextLayer();
         rows.clear();
+        seeps.clear();
         if (Bricks.isBoss(g.layer)) {
             g.bossHp = -1;
             spawnBoss(true);
@@ -452,6 +569,8 @@ final class Board {
         e.x = x; e.y = y; e.w = cellW; e.h = cellH;
         if (c != null) { e.kind = c.kind; e.seed = c.seed; e.layer = c.layer; }
         e.value = v;
+        if (hitter != null) e.ball = hitter.shard ? Bricks.STAR : hitter.kind;
+        if (type == Ev.TEAR && !Float.isNaN(blastX)) { e.ox = blastX; e.oy = blastY; }
         if (events.size() < 200) events.add(e);
         return e;
     }
@@ -463,13 +582,13 @@ final class Board {
         combo = t - lastTapAt < 1.2 ? combo + 1 : 1;
         lastTapAt = t;
         if (boss != null && x >= boss.x - boss.w / 2 && x <= boss.x + boss.w / 2 && y >= boss.y && y <= boss.y + boss.h) {
-            damageBoss(g.power() * 0.6 * (1 + Math.min(10, combo) * 0.1), x, y);
+            damageBoss(g.power() * g.enhPower() * 0.6 * (1 + Math.min(10, combo) * 0.1), x, y);
             return TAP_HIT;
         }
         int k = (int) ((x - fx) / cellW);
         for (Row r : rows) {
             if (y >= r.y && y < r.y + cellH && k >= 0 && k < COLS && r.c[k] != null) {
-                damage(r, k, g.power() * 0.6 * (1 + Math.min(10, combo) * 0.1));
+                damage(r, k, g.power() * g.enhPower() * 0.6 * (1 + Math.min(10, combo) * 0.1));
                 return TAP_HIT;
             }
         }

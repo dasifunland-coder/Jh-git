@@ -105,6 +105,25 @@ public class MainActivity extends Activity {
         root.addView(up);
         gap(14);
 
+        LinearLayout en = card();
+        en.addView(text("종이 조각으로 +7 강화", 18, INK, true));
+        en.addView(text("+7까지는 늘 성공해요. 단계가 오를수록 빛과 깃발 색이 바뀌어요(민트 → 라벤더 → 금박).", 13, SUB, false));
+        enhance(en, g, 0, "종이공 강화", PINK, () -> "종이공 +" + g.ballEnh + " · 힘 ×" + String.format(java.util.Locale.US, "%.2f", g.enhPower()));
+        enhance(en, g, 1, "종이배 강화", MINT, () -> "종이배 +" + g.boatEnh + " · 배 넓이 ×" + String.format(java.util.Locale.US, "%.2f", g.boatWide())
+                + " · 조각 ×" + String.format(java.util.Locale.US, "%.2f", g.boatGain()));
+        root.addView(en);
+        gap(14);
+
+        LinearLayout kd = card();
+        kd.addView(text("공 종류", 18, INK, true));
+        kd.addView(text("편 종류는 두 번째 공부터 차례로 섞여 날아요.", 13, SUB, false));
+        for (int k = 1; k < Bricks.KINDS; k++) kind(kd, g, k, k == 1 ? PINK : k == 2 ? LAV : BUTTER);
+        root.addView(kd);
+        gap(14);
+
+        root.addView(dex(g));
+        gap(14);
+
         LinearLayout ph = card();
         ph.addView(text("블럭 뒤 사진", 18, INK, true));
         boolean has = Photo.has(this);
@@ -180,6 +199,100 @@ public class MainActivity extends Activity {
         info.setLayoutParams(lp);
         parent.addView(info);
         parent.addView(bt);
+    }
+
+    private void enhance(LinearLayout parent, Bricks g, int which, String name, int color, Label now) {
+        TextView info = text("", 13, SUB, false);
+        Button bt = button("", color, null);
+        bt.setOnClickListener(v -> {
+            if (g.enhance(which)) {
+                Store.save(this);
+                int e = which == 0 ? g.ballEnh : g.boatEnh;
+                Font.toast(this, name.replace(" 강화", "") + " +" + e + " 강화 성공!");
+                for (Runnable r : live) r.run();
+            }
+        });
+        live.add(() -> {
+            long cost = g.enhCost(which);
+            info.setText(now.get());
+            bt.setText(cost < 0 ? name + " · +7 최대" : name + " · 조각 " + Bricks.fmt(cost));
+            bt.setEnabled(cost >= 0 && g.scraps >= cost);
+            bt.setAlpha(bt.isEnabled() ? 1 : 0.5f);
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = (int) (10 * d);
+        info.setLayoutParams(lp);
+        parent.addView(info);
+        parent.addView(bt);
+    }
+
+    private void kind(LinearLayout parent, Bricks g, int k, int color) {
+        TextView info = text(Bricks.KIND_NAME[k] + " · " + Bricks.KIND_INFO[k], 13, SUB, false);
+        Button bt = button("", color, null);
+        bt.setOnClickListener(v -> {
+            if (g.unlock(k)) {
+                Store.save(this);
+                Font.toast(this, Bricks.KIND_NAME[k] + (k == 2 ? "를" : "을") + " 폈어요. 홈 화면에서 날아요");
+                for (Runnable r : live) r.run();
+            }
+        });
+        live.add(() -> {
+            if (g.hasKind(k)) bt.setText(Bricks.KIND_NAME[k] + " · 펼침");
+            else if (!g.kindOpen(k)) bt.setText((Bricks.kindNeed(k) + 1) + "겹째까지 가면 펼 수 있어요");
+            else bt.setText(Bricks.KIND_NAME[k] + " 펴기 · 조각 " + Bricks.fmt(Bricks.kindCost(k)));
+            bt.setEnabled(!g.hasKind(k) && g.kindOpen(k) && g.scraps >= Bricks.kindCost(k));
+            bt.setAlpha(bt.isEnabled() || g.hasKind(k) ? 1 : 0.5f);
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = (int) (10 * d);
+        info.setLayoutParams(lp);
+        parent.addView(info);
+        parent.addView(bt);
+    }
+
+    private Patterns pat;
+
+    /** 벗긴 벽지 도감: 끝까지 벗겨 본 무늬는 견본이 붙고, 아직이면 물음표 */
+    private View dex(Bricks g) {
+        if (pat == null) pat = new Patterns(d);
+        LinearLayout box = card();
+        int n = 0;
+        for (int i = 0; i < Bricks.PATTERNS; i++) if (g.seenPattern(i)) n++;
+        box.addView(text("벗긴 벽지 도감 · " + n + "/" + Bricks.PATTERNS, 18, INK, true));
+        box.addView(text(g.bossDown > 0 ? "크레용 낙서 대장을 " + g.bossDown + "번 찢었어요" : "10겹째마다 크레용 낙서 대장이 나와요", 13, SUB, false));
+        LinearLayout row = null;
+        for (int i = 0; i < Bricks.PATTERNS; i++) {
+            if (i % 3 == 0) {
+                row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                rl.topMargin = (int) (10 * d);
+                box.addView(row, rl);
+            }
+            boolean seen = g.seenPattern(i);
+            LinearLayout cell = new LinearLayout(this);
+            cell.setOrientation(LinearLayout.VERTICAL);
+            View sw = new View(this);
+            if (seen) {
+                android.graphics.drawable.BitmapDrawable bd = new android.graphics.drawable.BitmapDrawable(getResources(), pat.tile(i));
+                bd.setTileModeXY(android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT);
+                sw.setBackground(bd);
+            } else {
+                GradientDrawable kraft = round(0xFFE2D3BA, 3);
+                kraft.setStroke(Math.max(1, (int) d), 0x33000000);
+                sw.setBackground(kraft);
+            }
+            sw.setRotation(((i * 37) % 5 - 2) * 0.8f);
+            cell.addView(sw, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (int) (56 * d)));
+            TextView name = text(seen ? Bricks.PATTERN[i] : "?", 12, seen ? INK : SUB, false);
+            name.setGravity(android.view.Gravity.CENTER);
+            cell.addView(name);
+            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+            int m = (int) (4 * d);
+            cl.setMargins(m, 0, m, 0);
+            row.addView(cell, cl);
+        }
+        return box;
     }
 
     private View toggle(String label, String key, boolean def) {

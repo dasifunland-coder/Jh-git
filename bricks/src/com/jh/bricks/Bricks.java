@@ -8,12 +8,22 @@ package com.jh.bricks;
  * 오프라인: 보이는 동안 번 속도(rate)의 50%, 최대 8시간. 저장은 한 줄 문자열(key=value;...).
  */
 public final class Bricks {
-    /** 겹 무늬 5종을 돌려 쓴다(깊이 숫자는 계속 오름) */
-    public static final String[] PATTERN = {"꽃무늬 벽지", "민트 줄무늬", "옛날 신문지", "버터 체크", "빨간 벽돌"};
+    /** 겹 무늬 9종을 돌려 쓴다(깊이 숫자는 계속 오름). 벽돌이 맨 밑 */
+    public static final String[] PATTERN = {"꽃무늬 벽지", "민트 줄무늬", "옛날 신문지", "버터 체크", "물방울 땡땡이",
+            "모눈종이", "넝쿨 잎", "구름 하늘", "빨간 벽돌"};
     public static final int PATTERNS = PATTERN.length;
     public static final double OFFLINE_SHARE = 0.5;
     public static final long OFFLINE_MAX_MS = 8L * 3600_000L;
     public static final int MAX_BALL_LVL = 24, MAX_SPD_LVL = 15;
+    /** 강화: +7까지 늘 성공(idlewarrior SAFE_ENH 방식에서 실패 구간은 뺌) */
+    public static final int ENH_MAX = 7;
+    /** 공 종류: 0 종이공 1 종이학(관통) 2 딱지(묵직) 3 종이별(갈라짐) */
+    public static final int BALL = 0, CRANE = 1, DDAKJI = 2, STAR = 3, KINDS = 4;
+    public static final String[] KIND_NAME = {"종이공", "종이학", "딱지", "종이별"};
+    public static final String[] KIND_INFO = {"구겨진 종이공", "찢은 칸을 뚫고 지나가요(받을 때마다 3칸)", "느리지만 힘이 세요(×2.4)", "칸을 찢으면 작은 별 둘로 갈라져요"};
+    /** 종류를 펴려면 내려가 본 겹(bestLayer)과 조각 */
+    static final int[] KIND_NEED = {0, 3, 8, 13};
+    static final long[] KIND_COST = {0, 400, 6_000, 60_000};
 
     public double scraps;
     /** 지금 겹(0부터) */
@@ -22,6 +32,13 @@ public final class Bricks {
     public int torn;
     public int ballLvl, powLvl, spdLvl;
     public int bestLayer;
+    /** 강화 단계: 종이공(힘), 종이배(넓이·조각) */
+    public int ballEnh, boatEnh;
+    /** 편 공 종류(비트) */
+    public int kinds = 1;
+    /** 도감: 끝까지 벗겨 본 무늬(비트), 찢은 낙서 대장 수 */
+    public int seen;
+    public int bossDown;
     /** 낙서 대장 남은 체력(없으면 -1) */
     public double bossHp = -1;
     /** 보이는 동안 초당 번 조각(지수 평균) — 오프라인 정산용 */
@@ -33,8 +50,8 @@ public final class Bricks {
 
     /** 10겹째, 20겹째…: 낙서 대장 겹 */
     public static boolean isBoss(int layer) { return layer % 10 == 9; }
-    /** 낙서 대장 체력: 보통 겹을 절반쯤 찢는 만큼 */
-    public static double bossHp(int layer) { return cellHp(layer) * quota(layer) * 0.5; }
+    /** 낙서 대장 체력: 큰 과녁이라 모든 공이 계속 맞힘 → 시뮬(BalanceSim)로 싸움이 30초~2분쯤 되게 맞춤 */
+    public static double bossHp(int layer) { return cellHp(layer) * quota(layer) * 7 * Math.pow(0.955, Math.max(0, layer - 40)); }
     /** 쓰러뜨리면 받는 조각: 보통 겹 하나의 1.5배 */
     public static double bossValue(int layer) { return cellValue(layer) * quota(layer) * 1.5; }
 
@@ -46,6 +63,44 @@ public final class Bricks {
     public static double cellValue(int layer) { return Math.pow(1.15, layer); }
 
     public int balls() { return 1 + ballLvl; }
+    /** 종이공 강화 배율 */
+    public double enhPower() { return 1 + 0.15 * ballEnh; }
+    /** 종이배 강화: 넓이 배율, 조각 배율 */
+    public float boatWide() { return 1 + 0.07f * boatEnh; }
+    public double boatGain() { return 1 + 0.06 * boatEnh; }
+    /** 0 종이공 1 종이배. 최대면 -1 */
+    public long enhCost(int which) {
+        int e = which == 0 ? ballEnh : boatEnh;
+        return e >= ENH_MAX ? -1 : (long) Math.ceil((which == 0 ? 150 : 220) * Math.pow(6, e));
+    }
+    public boolean enhance(int which) {
+        long cost = enhCost(which);
+        if (cost < 0 || scraps < cost) return false;
+        scraps -= cost;
+        if (which == 0) ballEnh++; else boatEnh++;
+        return true;
+    }
+    public boolean hasKind(int k) { return (kinds & (1 << k)) != 0; }
+    /** 펼 수 있는 깊이에 왔나 */
+    public boolean kindOpen(int k) { return bestLayer >= KIND_NEED[k]; }
+    public static int kindNeed(int k) { return KIND_NEED[k]; }
+    public static long kindCost(int k) { return KIND_COST[k]; }
+    public boolean unlock(int k) {
+        if (hasKind(k) || !kindOpen(k) || scraps < KIND_COST[k]) return false;
+        scraps -= KIND_COST[k];
+        kinds |= 1 << k;
+        return true;
+    }
+    /** i번째 영구 공의 종류: 첫 공은 종이공, 그다음부터 편 종류를 차례로 돌림 */
+    public int ballKind(int i) {
+        int n = 0;
+        int[] list = new int[KINDS];
+        for (int k = 1; k < KINDS; k++) if (hasKind(k)) list[n++] = k;
+        if (i == 0 || n == 0) return BALL;
+        int j = (i - 1) % (n + 1);
+        return j < n ? list[j] : BALL;
+    }
+    public boolean seenPattern(int p) { return (seen & (1 << p)) != 0; }
     public double power() { return Math.pow(1.25, powLvl); }
     public float speedMul() { return 1f + 0.06f * spdLvl; }
 
@@ -72,6 +127,8 @@ public final class Bricks {
     }
 
     void nextLayer() {
+        if (isBoss(layer)) bossDown++;
+        else seen |= 1 << pattern(layer);
         layer++;
         torn = 0;
         bestLayer = Math.max(bestLayer, layer);
@@ -118,7 +175,8 @@ public final class Bricks {
 
     public String save() {
         return "v=1;scraps=" + scraps + ";layer=" + layer + ";torn=" + torn + ";ball=" + ballLvl + ";pow=" + powLvl
-                + ";spd=" + spdLvl  + ";best=" + bestLayer + ";boss=" + bossHp + ";rate=" + rate + ";seen=" + lastSeen;
+                + ";spd=" + spdLvl  + ";best=" + bestLayer + ";boss=" + bossHp
+                + ";be=" + ballEnh + ";we=" + boatEnh + ";kinds=" + kinds + ";dex=" + seen + ";bd=" + bossDown + ";rate=" + rate + ";seen=" + lastSeen;
     }
 
     public static Bricks load(String s) {
@@ -139,6 +197,11 @@ public final class Bricks {
                     case "best": b.bestLayer = Integer.parseInt(v); break;
                     case "boss": b.bossHp = Double.parseDouble(v); break;
                     case "rate": b.rate = Double.parseDouble(v); break;
+                    case "be": b.ballEnh = Math.max(0, Math.min(ENH_MAX, Integer.parseInt(v))); break;
+                    case "we": b.boatEnh = Math.max(0, Math.min(ENH_MAX, Integer.parseInt(v))); break;
+                    case "kinds": b.kinds = Integer.parseInt(v) | 1; break;
+                    case "dex": b.seen = Integer.parseInt(v); break;
+                    case "bd": b.bossDown = Integer.parseInt(v); break;
                     case "seen": b.lastSeen = Long.parseLong(v); break;
                     default: break;
                 }

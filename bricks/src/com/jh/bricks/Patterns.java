@@ -11,7 +11,7 @@ import android.graphics.Shader;
 import java.util.Random;
 
 /**
- * 벽지 무늬 5종을 작은 타일 그림으로 한 번 만들어 두고 BitmapShader로 반복해 칠한다(그림 파일 없음).
+ * 벽지 무늬 9종을 작은 타일 그림으로 한 번 만들어 두고 BitmapShader로 반복해 칠한다(그림 파일 없음).
  * 종이 결(잡음)도 타일에 같이 구워서 칸 하나하나가 진짜 종이처럼 보이게.
  */
 final class Patterns {
@@ -21,6 +21,10 @@ final class Patterns {
             {0xFFE4F3EA, 0xFF9FD8BE, 0xFFFFFFFF},
             {0xFFEDE8DC, 0xFF9E9584, 0xFF5E584E},
             {0xFFFCF2CF, 0xFFF0CC6E, 0xFFE3A94A},
+            {0xFFFFF0EA, 0xFFF7BCBC, 0xFF9FD8BE},
+            {0xFFF7F6EE, 0xFFA9C4D8, 0xFFE9A1A1},
+            {0xFFEFF0E0, 0xFF8DB27A, 0xFFC9A6D9},
+            {0xFFDCEBF7, 0xFFFFFFFF, 0xFFB7D3EE},
             {0xFFD8CDBE, 0xFFC56F55, 0xFFAD5A44}};
 
     private final Bitmap[] tile = new Bitmap[Bricks.PATTERNS];
@@ -80,6 +84,9 @@ final class Patterns {
         }
         return b;
     }
+
+    /** 무늬 타일 그림(도감 견본용) */
+    Bitmap tile(int kind) { return tile[kind]; }
 
     BitmapShader shader(int layer) { return shader[Bricks.pattern(layer)]; }
 
@@ -156,6 +163,68 @@ final class Patterns {
                 c.drawRect(0, 0, 22 * u, 22 * u, p);
                 p.setColor(Poly.alpha(0xFFFFFFFF, 0.5f));
                 for (int i = 0; i < 44; i += 4) { c.drawRect(i * u, 33 * u, (i + 1) * u, 33.6f * u, p); c.drawRect(33 * u, i * u, 33.6f * u, (i + 1) * u, p); }
+                break;
+            }
+            case 4: { // 물방울 땡땡이: 어긋난 큰 점 + 작은 분홍 점
+                p.setColor(col[1]);
+                c.drawCircle(11 * u, 11 * u, 4.6f * u, p);
+                c.drawCircle(33 * u, 33 * u, 4.6f * u, p);
+                p.setColor(Poly.alpha(0xFFFFFFFF, 0.55f));
+                c.drawCircle(9.6f * u, 9.4f * u, 1.4f * u, p);
+                c.drawCircle(31.6f * u, 31.4f * u, 1.4f * u, p);
+                p.setColor(col[2]);
+                c.drawCircle(33 * u, 11 * u, 1.8f * u, p);
+                c.drawCircle(11 * u, 33 * u, 1.8f * u, p);
+                break;
+            }
+            case 5: { // 모눈종이: 가는 칸 + 4칸마다 굵은 선 + 왼쪽 빨간 여백선 느낌
+                p.setColor(Poly.alpha(col[1], 0.55f));
+                for (int i = 0; i < 44; i += 11) {
+                    c.drawRect(i * u, 0, i * u + Math.max(1, 0.5f * u), s, p);
+                    c.drawRect(0, i * u, s, i * u + Math.max(1, 0.5f * u), p);
+                }
+                p.setColor(Poly.alpha(col[1], 0.9f));
+                c.drawRect(0, 0, Math.max(1, 0.9f * u), s, p);
+                c.drawRect(0, 0, s, Math.max(1, 0.9f * u), p);
+                p.setColor(Poly.alpha(col[2], 0.5f));
+                c.drawRect(38 * u, 0, 38.7f * u, s, p);
+                break;
+            }
+            case 6: { // 넝쿨 잎: 물결 줄기에 잎이 엇갈려 달리고 작은 보라 열매
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(1.1f * u);
+                p.setColor(Poly.shade(col[1], 0.85f));
+                Path vp = new Path();
+                vp.moveTo(22 * u, -2 * u);
+                vp.cubicTo(30 * u, 10 * u, 14 * u, 24 * u, 22 * u, 46 * u);
+                c.drawPath(vp, p);
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(col[1]);
+                leaf(c, p, 27 * u, 7 * u, 7 * u, -0.5f);
+                leaf(c, p, 16 * u, 18 * u, 7 * u, 3.6f);
+                leaf(c, p, 25 * u, 30 * u, 6.5f * u, -0.3f);
+                leaf(c, p, 17 * u, 40 * u, 6 * u, 3.4f);
+                p.setColor(col[2]);
+                c.drawCircle(6 * u, 9 * u, 1.6f * u, p);
+                c.drawCircle(8 * u, 11.5f * u, 1.4f * u, p);
+                c.drawCircle(38 * u, 27 * u, 1.6f * u, p);
+                c.drawCircle(36 * u, 29.5f * u, 1.4f * u, p);
+                break;
+            }
+            case 7: { // 구름 하늘: 하늘색 바탕에 몽실 구름 + 작은 별
+                p.setColor(Poly.alpha(col[2], 0.45f));
+                c.drawRect(0, 30 * u, s, s, p);
+                p.setColor(col[1]);
+                for (float[] cl : new float[][]{{12, 13, 1f}, {35, 34, 0.8f}}) {
+                    float x = cl[0] * u, y = cl[1] * u, k = cl[2] * u;
+                    c.drawCircle(x - 4.5f * k, y + 1 * k, 3.6f * k, p);
+                    c.drawCircle(x, y - 1.5f * k, 4.8f * k, p);
+                    c.drawCircle(x + 4.8f * k, y + 0.8f * k, 3.4f * k, p);
+                    c.drawRect(x - 4.5f * k, y + 1 * k, x + 4.8f * k, y + 4.2f * k, p);
+                }
+                p.setColor(0xFFFFF3B8);
+                c.drawCircle(34 * u, 9 * u, 1.2f * u, p);
+                c.drawCircle(6 * u, 34 * u, 1f * u, p);
                 break;
             }
             default: { // 빨간 벽돌: 줄눈 위에 엇갈린 벽돌, 벽돌마다 색 조금씩

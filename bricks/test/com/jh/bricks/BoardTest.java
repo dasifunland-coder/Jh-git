@@ -129,4 +129,91 @@ public class BoardTest {
         assertEquals("1.2만", Bricks.fmt(12_345));
         assertEquals("999", Bricks.fmt(999.9));
     }
+
+    @Test
+    public void enhanceUpToSevenAndSaveRoundTrip() {
+        Bricks g = new Bricks();
+        g.scraps = 1e12;
+        for (int i = 0; i < 10; i++) { g.enhance(0); g.enhance(1); }
+        assertEquals(Bricks.ENH_MAX, g.ballEnh);
+        assertEquals(Bricks.ENH_MAX, g.boatEnh);
+        assertEquals(-1, g.enhCost(0));
+        g.bestLayer = 20;
+        assertTrue(g.unlock(Bricks.CRANE));
+        assertTrue(g.unlock(Bricks.STAR));
+        assertFalse("두 번 펴지 않음", g.unlock(Bricks.CRANE));
+        g.seen = 0b101; g.bossDown = 2; g.lastSeen = 1234567890123L;
+        Bricks h = Bricks.load(g.save());
+        assertEquals(7, h.ballEnh);
+        assertEquals(7, h.boatEnh);
+        assertEquals(g.kinds, h.kinds);
+        assertEquals(0b101, h.seen);
+        assertEquals(2, h.bossDown);
+        assertEquals(1234567890123L, h.lastSeen);
+        // 공 종류 돌림: 첫 공은 종이공, 다음부터 편 종류
+        assertEquals(Bricks.BALL, h.ballKind(0));
+        assertEquals(Bricks.CRANE, h.ballKind(1));
+        assertEquals(Bricks.STAR, h.ballKind(2));
+        assertEquals(Bricks.BALL, h.ballKind(3));
+    }
+
+    @Test
+    public void peelingFillsCollection() {
+        Bricks g = new Bricks();
+        Board b = board(g);
+        b.peelLayer();
+        assertTrue(g.seenPattern(0));
+        g.layer = 9;
+        g.nextLayer();
+        assertEquals(1, g.bossDown);
+    }
+
+    @Test
+    public void waterSeepsLaterAndPinBlastsAround() {
+        Bricks g = new Bricks();
+        Board b = board(g);
+        Board.Row row = null;
+        int ri = -1;
+        for (int i = 1; i < b.rows.size() - 1; i++) {
+            Board.Row r = b.rows.get(i);
+            if (r.y < b.fy) continue;
+            if (r.c[3] != null && r.c[2] != null) { row = r; ri = i; break; }
+        }
+        assertNotNull(row);
+        Board.Cell left = row.c[2];
+        row.c[3].kind = Board.WATER;
+        b.damage(row, 3, 1e9);
+        assertEquals("바로는 안 번짐", left.max, left.hp, 1e-9);
+        for (int i = 0; i < 10; i++) b.step(0.04);
+        assertTrue("잠깐 뒤 번짐", left.hp < left.max || row.c[2] == null);
+        assertTrue(b.events.stream().anyMatch(e -> e.type == Board.Ev.WATER));
+    }
+
+    @Test
+    public void craneAndStarBehave() {
+        Bricks g = new Bricks();
+        g.ballLvl = 3;
+        g.bestLayer = 20;
+        g.kinds = 0b1111;
+        g.powLvl = 30; // 한 번에 찢기게
+        Board b = board(g);
+        boolean pierced = false, split = false;
+        for (int i = 0; i < 25 * 60 && !(pierced && split); i++) {
+            b.step(0.04);
+            for (Board.Ev e : b.events) {
+                if (e.type == Board.Ev.PIERCE) pierced = true;
+                if (e.type == Board.Ev.SPLIT) split = true;
+            }
+            b.events.clear();
+            for (Board.Ball ball : b.balls) {
+                assertTrue(ball.x >= b.fx - 0.5f && ball.x <= b.fx + b.fw + 0.5f);
+                assertTrue(ball.y >= b.fy - 0.5f && ball.y <= b.boatY + 0.5f);
+            }
+        }
+        assertTrue("종이학이 뚫고 지나감", pierced);
+        assertTrue("종이별이 갈라짐", split);
+        int shards = 0;
+        for (Board.Ball ball : b.balls) if (ball.shard) shards++;
+        assertTrue(shards <= Board.MAX_SHARDS);
+    }
 }
