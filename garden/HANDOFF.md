@@ -5,7 +5,7 @@ Paper World 네 번째 장소 **"꽃 언덕"**의 종이 벽지. 홈 화면 벽�
 
 ## 지금 상태 (2026-12-13, 뼈대 v1)
 
-- 패키지 `com.jh.garden`, 단독 versionCode 1. 모음 앱에 연결됨(reef v15, `GardenBridge`·`GardenPaper`·`GardenActivity`)
+- 패키지 `com.jh.garden`, 단독 versionCode 2(garden-proto-v2.apk). 모음 앱에 연결됨(reef v15, `GardenBridge`·`GardenPaper`·`GardenActivity`)
 - 규칙 `Garden.java`: 꽃밭 5칸, 씨앗→싹→봉오리→핌(보일 때 12분), 빈 곳 톡 = 물 주기(콤보마다 조금 더), 콤보 12마다 꽃비, 핀 꽃이 꽃잎(재화) 모음, 3분 뒤 이웃 꽃과 교배한 씨앗을 남김, 처음 본 품종은 도감. 꺼진 시간 절반 속도·최대 8시간 정산
 - 꽃 유전자 `Garden.Gene`: int 하나(꽃잎 4~9·모양 동글/별/하트/프릴·색 12·가운데 8·무늬 4·크기·키·잎 수). 이름 자동("점박이 분홍 프릴꽃"). 품종 수백 가지
 - 그림 `FlowerArt`(꽃: 접힘선 꽃잎, 종이 접기처럼 한 장씩 펴짐)·`GardenScene`(계절 4색 하늘·언덕, 밤 19~6시 남색 하늘·달·별·반딧불이, 종이 물방울, 위쪽 꼬리표 → 게임 화면)
