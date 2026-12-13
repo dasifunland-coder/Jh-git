@@ -70,7 +70,6 @@ public final class Game {
         state.lastSeen = System.currentTimeMillis();
         resetGen++;
         save(c);
-        try { WarriorWidget.update(c); } catch (RuntimeException ignored) { }
     }
 
     public static synchronized void save(Context c) {

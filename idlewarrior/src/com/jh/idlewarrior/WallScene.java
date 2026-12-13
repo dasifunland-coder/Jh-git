@@ -263,7 +263,6 @@ final class WallScene {
             comboBadge(c);
             mobBadge(c);
             // 채팅창: 전장 아래 왼쪽
-            if (s.chatOn) battle.chatBox(c, s, w * 0.05f, Math.min(h - 110 * d, spY + 64 * su), w * 0.9f, 11.5f * d, 4);
             coach(c);
         }
     }

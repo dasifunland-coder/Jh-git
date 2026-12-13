@@ -100,7 +100,7 @@ public class TradeTest {
         assertEquals(0, s.myListings().size());
         assertTrue(s.gold > g);
         assertEquals(1, s.mkSales);
-        assertTrue(s.chats.toString(), s.journal.contains("판매"));
+        assertTrue(s.journal, s.journal.contains("판매"));
         assertTrue(s.ledgerText(7).contains("판매"));
         assertTrue(s.worthText().contains("총자산"));
     }

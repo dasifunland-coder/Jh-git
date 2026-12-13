@@ -12,7 +12,7 @@ import java.util.Random;
 
 /**
  * 효과음과 손맛 진동. 전투가 모아 둔 신호(GameState.sfx)를 한 번에 꺼내 소리와 진동으로 바꾼다.
- * 떠 있는 창(WarriorService)·배경화면(WarriorWall)·메뉴(WallMenuActivity)가 함께 쓴다.
+ * 배경화면(WarriorWall)·메뉴(WallMenuActivity)가 함께 쓴다.
  *
  * 규칙
  *  - 소리는 GameState.sound가 켜져 있고 폰이 무음·진동 모드가 아닐 때만.

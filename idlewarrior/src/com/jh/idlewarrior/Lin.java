@@ -69,9 +69,8 @@ public final class Lin {
     public static long weekId(long localMs) { return Math.floorDiv(localMs - 4 * DAY, WEEK); }
 
     // ----- 채팅창 -----
-    /** 월드 채팅에 흐르는 가상의 모험가 이름 */
+    /** 거래소에 나오는 가상의 모험가 이름 */
     public static final String[] WORLD_NICK = {"검은달", "새벽칼날", "핏빛장미", "은빛기사", "광전사곰", "바람의궁수", "얼음마녀", "철벽방패", "고독한늑대", "붉은용", "그림자손", "성기사엘", "독수리눈", "망치왕", "푸른불꽃", "밤의주인"};
-    public static final String[] CLAN_TALK = {"오늘 사냥 잘 되시나요?", "물약 넉넉히 챙기세요!", "주말에 공성 가요~", "방금 희귀 떴어요 ㅎㅎ", "+8 도전합니다… 기도해 주세요", "필드 보스 시간 다가와요", "버프 걸고 갑시다!", "다들 수고 많으세요", "카오틱 조심하세요", "혈비 모아서 성 먹자!"};
 
     // ----- 몬스터 이름 (도감 이름) -----
     private static java.util.HashMap<String, String> monName;

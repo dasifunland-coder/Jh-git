@@ -100,8 +100,7 @@ public class GameState {
     // 실시간 전투용 (저장하지 않음)
     public transient double hp, time, atkAnim = -9, hurtAnim = -9, comboAt = -9, shakeAt = -9;
     public transient ArrayList<Mon> mons = new ArrayList<>();
-    /** 바탕화면 전장(화면 전체에서 몬스터가 튀어나오는 연출)을 쓸지. fieldLive는 지금 실제로 보이는 중인지, fieldPts는 튀어나올 자리들. */
-    public boolean field = true;
+    /** fieldLive는 바탕화면 전장이 지금 실제로 보이는 중인지, fieldPts는 몬스터가 튀어나올 자리들. */
     public transient boolean fieldLive;
     public transient float[] fieldPts;
 
@@ -475,9 +474,6 @@ public class GameState {
 
     private void setEnh(int slot, int v) { if (slot == 0) enhW = v; else if (slot == 1) enhA = v; else enhC = v; }
 
-    /** 강화 결과 한 줄을 채팅창·돌려줄 문구로 */
-    private String enhSay(String text, int color) { chat(text, color); return text; }
-
     public String enhance(int slot) {
         if (itemRarity(slot) < 0) return SLOT[slot] + "이(가) 없어요. 장비를 주운 뒤에 강화할 수 있어요";
         double c = enhCost(slot);
@@ -502,12 +498,12 @@ public class GameState {
                 if (ready) { flashAt = time; fx("fx_levelup", WX, GROUND - 34, 80, 0.9, true, false); pop(SLOT[slot] + " +" + (e0 + 2) + "!", 0xFFC080FF, WX, true); }
                 if (e0 + 2 >= 8) log(nm + " 저주 주문서로 +" + (e0 + 2) + "!");
                 sfx |= SFX_ENH_BIG;
-                return enhSay(nm + "이(가) 검붉게 빛나며 힘이 솟구칩니다. (+" + (e0 + 2) + ")", 0xFFC080FF);
+                return nm + "이(가) 검붉게 빛나며 힘이 솟구칩니다. (+" + (e0 + 2) + ")";
             }
             setEnh(slot, Math.max(0, e0 - 1));
             if (ready) { shakeAt = time; fx("fx_poof", WX + 14, GROUND - 30, 50, 0.4, false, false); }
             sfx |= SFX_ENH_FAIL;
-            return enhSay(nm + "이(가) 검게 물들며 힘을 조금 잃습니다. (+" + enh(slot) + ")", CH_WARN);
+            return nm + "이(가) 검게 물들며 힘을 조금 잃습니다. (+" + enh(slot) + ")";
         }
         if (bless && !risky) {
             // 축복 주문서: 안전선 아래에서는 한 번에 +1~3 (안전선까지)
@@ -516,7 +512,7 @@ public class GameState {
             setEnh(slot, enh(slot) + up);
             if (ready) { fx("fx_glitter", WX, GROUND - 30, 70, 0.6, false, false); fx("fx_levelup", WX, GROUND - 34, 70, 0.8, true, false); sfx |= SFX_GOAL; }
             sfx |= SFX_ENH_OK;
-            return enhSay(nm + "이(가) 한순간 눈부시게 빛납니다. 축복의 힘으로 +" + up + "! (+" + enh(slot) + ")", 0xFFFFF0A0);
+            return nm + "이(가) 한순간 눈부시게 빛납니다. 축복의 힘으로 +" + up + "! (+" + enh(slot) + ")";
         }
         double rate = enhRate(slot);
         if (bless) blessScrolls--;
@@ -530,7 +526,6 @@ public class GameState {
                 if (e > SAFE_ENH) { flashAt = time; fx("fx_levelup", WX, GROUND - 34, 80, 0.9, true, false); pop(SLOT[slot] + " +" + e + "!", enhColor(e), WX, true); }
             }
             if (e >= 8) log(nm + " +" + e + " 강화 성공!");
-            chat(nm + "이(가) 한순간 " + enhWord(e) + "으로 빛납니다. (+" + e + ")", enhColor(e));
             return SLOT[slot] + " +" + e + " 강화 성공!" + (e == SAFE_ENH ? " 여기부터는 실패할 수 있어요" : e > SAFE_ENH ? " (" + SLOT[slot] + " 효과 ×" + String.format(java.util.Locale.US, "%.2f", enhMult(e)) + ")" : "");
         }
         enhPity++;
@@ -539,7 +534,6 @@ public class GameState {
             sfx |= SFX_WARD;
             if (ready) fx("fx_shock", WX, GROUND - 30, 50, 0.4, false, false);
             log(nm + " +" + (enh(slot) + 1) + " 강화 실패 (수호 주문서가 막음)");
-            chat(nm + "이(가) 잠시 검게 빛나다 수호의 힘으로 원래대로 돌아옵니다.", CH_INFO);
             return "강화 실패… 수호 주문서가 지켜 줬어요 (+" + enh(slot) + " 그대로 · 남은 주문서 " + wards + "장 · 다음 확률 +5%)";
         }
         if (hardEnh) {
@@ -547,11 +541,10 @@ public class GameState {
             sfx |= SFX_ENH_BREAK;
             return "강화 실패… " + nm + "이(가) 증발했어요 (하드코어 강화)";
         }
-        if (rnd.nextBoolean()) { sfx |= SFX_ENH_FAIL; chat(nm + "이(가) 잠시 떨리다 잠잠해집니다.", CH_INFO); return "강화 실패… 다행히 +" + enh(slot) + " 그대로예요 (다음 확률 +5%)"; }
+        if (rnd.nextBoolean()) { sfx |= SFX_ENH_FAIL; return "강화 실패… 다행히 +" + enh(slot) + " 그대로예요 (다음 확률 +5%)"; }
         sfx |= SFX_ENH_BREAK;
         int lost = enh(slot) - SAFE_ENH;
         log(nm + " +" + (enh(slot) + 1) + " 강화 실패… +" + SAFE_ENH + "로 떨어짐");
-        chat(nm + "이(가) 거세게 떨리더니 힘을 잃습니다. (+" + SAFE_ENH + ")", CH_WARN);
         setEnh(slot, SAFE_ENH);
         if (ready) { shakeAt = time; fx("fx_poof", WX + 14, GROUND - 30, 60, 0.5, false, false); pop("강화 파괴! +" + SAFE_ENH, 0xFFFF6B6B, WX, true); }
         return "강화 실패! 힘이 흩어져 +" + SAFE_ENH + "로 떨어졌어요 (-" + lost + "단계) · 수호 주문서가 있으면 막아 줘요";
@@ -772,7 +765,6 @@ public class GameState {
         frenzyTick();
         siegeTick();
         clanTick(dt);
-        chatTick(dt);
         buffTick(dt);
         for (int i = loots.size() - 1; i >= 0; i--) if (time - loots.get(i).born > LOOT_LIE + LOOT_FLY) loots.remove(i);
         for (int i = orbs.size() - 1; i >= 0; i--) if (time - orbs.get(i).born > ORB_POP + ORB_FLY) orbs.remove(i);
@@ -1125,8 +1117,7 @@ public class GameState {
                 if (rnd.nextDouble() < 0.3) { addRes(1); pop("부활 주문서 +1", 0xFFFFF0A0, WX, false); }
                 if (rnd.nextDouble() < 0.15) { if (rnd.nextBoolean()) gainPoly(0, true); else gainDoll(0, true); }
                 log("지역 돌파! " + ZONE[zone()] + " (스테이지 " + stage + ")");
-                chat("[알림] " + ZONE[zone()] + "에 들어섰습니다.", CH_SYS);
-                if (rnd.nextDouble() < 0.25) { blessScrolls = Math.min(SCROLL_MAX, blessScrolls + 1); chat("축복받은 강화 주문서를 얻었습니다.", 0xFFFFF0A0); }
+                if (rnd.nextDouble() < 0.25) { blessScrolls = Math.min(SCROLL_MAX, blessScrolls + 1); log("축복받은 강화 주문서를 얻었다"); }
                 pop("지역 돌파! " + ZONE[zone()], 0xFFFFE14D, WX, true);
                 fx("fx_levelup", WX, GROUND - 34, 90, 0.9, true, false);
                 fx("fx_coins", WX, GROUND - 40, 60, 0.9, true, false);
@@ -1162,7 +1153,6 @@ public class GameState {
             sfx |= SFX_LEVEL;
             if (ready) { hp = maxHp(); fx("fx_levelup", WX, GROUND - 34, 66, 0.9, true, false); pop("LEVEL UP!", 0xFF7CE0FF, WX, true); say(Lines.LEVEL_UP); }
             if (level / 10 > before / 10) log("레벨 " + level / 10 * 10 + " 달성!");
-            if (ready) chat("레벨이 올랐습니다. (Lv." + level + ")", CH_SYS);
         }
     }
 
@@ -1191,7 +1181,6 @@ public class GameState {
         boolean keep = !better && rar >= RARE && bagAdd(new Trade.Item(slot, rar, stage, 0, rollIns(rar)));
         if (show) {
             lootDrop(x, slot, rar);
-            chat(Items.NAME[slot][rar][stage % 8] + "을(를) 얻었습니다." + (better ? "" : keep ? " (가방에 · 거래소에 팔 수 있어요)" : " (팔아서 골드로)"), rar >= RARE ? RARITY_COLOR[rar] : CH_INFO);
         }
         if (keep) return false;
         if (better) {
@@ -1715,7 +1704,6 @@ public class GameState {
         spawnT = 2.5;
         fx("fx_levelup", WX, GROUND - 34, 70, 0.8, true, false);
         pop("귀환! 정비하고 돌아와요", 0xFF9FD0FF, WX, true);
-        chat("마을로 귀환합니다. 잡화상에서 " + POT_NAME[potTier()] + "을(를) 채웁니다.", CH_SYS);
     }
 
     // 필드 보스: 2시간마다 정각에 나와 15분 머문다. 그때 화면이 켜져 있으면 직접 잡아 보상 2.5배,
@@ -1790,7 +1778,6 @@ public class GameState {
         flashAt = time; shakeAt = time;
         fx("fx_warning", WX, 46, 44, 1.4, false, false);
         pop("필드 보스 「" + fbName(id) + "」 출현!", 0xFFFF7A4D, WX, true);
-        chat("[공지] 필드 보스 「" + fbName(id) + "」가 나타났습니다! 15분 동안 머뭅니다.", CH_NOTICE);
         say(Lines.BOSS_START);
     }
 
@@ -1867,7 +1854,7 @@ public class GameState {
     /** 처음부터 다시: 이 객체를 새로 만든 것과 같게 되돌린다 (설정은 남김).
      *  배경화면 엔진·떠 있는 창·메뉴가 모두 같은 객체를 들고 있으므로, 새 객체로 바꾸지 않고 그 자리에서 지운다. */
     public static final String[] KEEP_ON_RESET = {"roam", "sound", "haptic", "potKeep", "potAt", "backAt",
-            "chatOn", "scrollMode", "hardEnh", "autoHaste", "autoBrave", "dark", "mkAsk",
+            "scrollMode", "hardEnh", "autoHaste", "autoBrave", "mkAsk",
             // 함께하기: 이름·혈맹과 이번 주 공성 기록은 서버에도 있으므로 처음부터 다시 해도 이어 간다
             "nick", "clan", "clanName", "netWeek", "netPts", "netSent", "netTier", "netPct"};
 
@@ -1940,6 +1927,7 @@ public class GameState {
             if (dietWas < 2 && in.get("level") != null) gold += trainRefund(in);
             diet = DIET;
             pixel = true;
+            dark = true;
         } catch (IllegalAccessException e) {
             throw new RuntimeException(e);
         }
@@ -2243,7 +2231,6 @@ public class GameState {
             resScrolls--; resUsed++;
             pop("부활 주문서가 지켜 줬다 (" + resScrolls + "장)", 0xFFFFF0A0, WX, false);
             log("쓰러졌지만 부활 주문서로 무사히 일어났다");
-            chat("부활 주문서가 빛나며 몸을 감쌉니다. (손실 없음)", CH_SYS);
             return;
         }
         double k = (1 - 0.5 * lawK()) * (1 + 0.5 * chaosK());
@@ -2257,7 +2244,6 @@ public class GameState {
         }
         pop(m, 0xFFFF8A8A, WX, false);
         log("쓰러졌다… " + m);
-        chat("[경고] 쓰러졌습니다. " + m, CH_WARN);
     }
 
     // ----- 장비 세트·각인 -----
@@ -2437,7 +2423,6 @@ public class GameState {
         sfx |= SFX_BOSS; flashAt = time; shakeAt = time;
         fx("fx_warning", WX, 46, 44, 1.4, false, false);
         pop("공성전! 「" + m.title + "」", 0xFFFFB070, WX, true);
-        chat("[공지] " + clanTitle() + "이(가) 「" + m.title + "」의 성을 공격합니다!", CH_NOTICE);
         return "공성전 시작! 혈맹원 " + Lin.CLAN.length + "명이 함께 싸워요 (" + (int) Lin.SIEGE_SEC + "초 · 남은 성벽 " + Math.round(m.hp / m.max * 100) + "%)";
     }
 
@@ -2519,7 +2504,7 @@ public class GameState {
     /** 처치 한 번마다: 성향, 혈맹 기여 */
     private void linKill() {
         alignBy(1);
-        if (rnd.nextDouble() < 0.002 * (1 + 3 * chaosK())) { curseScrolls = Math.min(SCROLL_MAX, curseScrolls + 1); chat("저주받은 강화 주문서를 얻었습니다.", 0xFFC080FF); }
+        if (rnd.nextDouble() < 0.002 * (1 + 3 * chaosK())) { curseScrolls = Math.min(SCROLL_MAX, curseScrolls + 1); log("저주받은 강화 주문서를 얻었다"); }
         if (++clanKills % 1000 == 0) clanXp(1);
     }
 
@@ -2534,47 +2519,13 @@ public class GameState {
         for (int i = 0; i < bossN; i++) if (rnd.nextDouble() < 0.04) { if (rnd.nextBoolean()) gainPoly(0, false); else gainDoll(0, false); cards++; }
     }
 
-    // ---------- 더 리니지스럽게: 채팅창 시스템 메시지, 바닥 드랍 줍기, 축복·저주 주문서, 하드코어 강화, 물약 단계, 버프 ----------
+    // ---------- 더 리니지스럽게: 바닥 드랍 줍기, 축복·저주 주문서, 하드코어 강화, 물약 단계, 버프 ----------
 
-    /** 채팅창 한 줄 */
-    public static class Chat { public String text; public int color; public double born; }
-    public transient ArrayList<Chat> chats = new ArrayList<>();
-    public static final int CH_SYS = 0xFFFFE08A, CH_INFO = 0xFFEDEDED, CH_WORLD = 0xFFFF9AD8, CH_CLAN = 0xFF8CF08C, CH_WARN = 0xFFFF7A6A, CH_NOTICE = 0xFFFFB060;
-    public static final int CHAT_MAX = 6;
-    /** 채팅창 보이기 (설정) */
-    public boolean chatOn = true;
-    /** 어두운 중세 색감 (설정, 기본 켬) */
+    /** 어두운 중세 색감. 다이어트 v36부터 늘 켬(끄는 단추 없음, 옛 저장도 load에서 켬) */
     public boolean dark = true;
-    private transient double worldT = 25, clanChatT = 70;
 
-    public void chat(String text, int color) {
-        Chat c = new Chat();
-        c.text = text; c.color = color; c.born = time;
-        chats.add(c);
-        while (chats.size() > CHAT_MAX) chats.remove(0);
-    }
 
     /** 가끔 다른 모험가들의 소식이 월드 채팅으로 흐른다 (가상의 이름) */
-    private void chatTick(double dt) {
-        worldT -= dt;
-        if (worldT <= 0) {
-            worldT = 35 + rnd.nextDouble() * 50;
-            String who = Lin.WORLD_NICK[rnd.nextInt(Lin.WORLD_NICK.length)];
-            int k = rnd.nextInt(4);
-            int slot = rnd.nextInt(3), rar = 2 + rnd.nextInt(3);
-            String item = Items.NAME[slot][rar][rnd.nextInt(8)];
-            if (k == 0) chat("[월드] " + who + "님이 +" + (8 + rnd.nextInt(5)) + " " + item + " 강화에 성공했습니다!", CH_WORLD);
-            else if (k == 1) chat("[월드] " + who + "님이 " + item + "을(를) 획득했습니다.", CH_WORLD);
-            else if (k == 2) chat("[월드] " + who + "님의 +" + (9 + rnd.nextInt(3)) + " " + item + "이(가) 증발했습니다…", CH_WORLD);
-            else chat("[월드] " + who + "님이 필드 보스 「" + FBOSS[rnd.nextInt(FBOSS.length)] + "」를 쓰러뜨렸습니다.", CH_WORLD);
-        }
-        clanChatT -= dt;
-        if (clanChatT <= 0) {
-            clanChatT = 60 + rnd.nextDouble() * 60;
-            chat("[혈맹] " + Lin.CLAN[rnd.nextInt(Lin.CLAN.length)] + ": " + Lin.CLAN_TALK[rnd.nextInt(Lin.CLAN_TALK.length)], CH_CLAN);
-        }
-    }
-
     // ----- 바닥에 떨어진 아이템: 잠깐 바닥에 놓였다가 전사에게 빨려 들어온다 (자동 줍기) -----
     public static class Loot { public String art; public float x, dy, vx; public int rar; public double born; }
     public transient ArrayList<Loot> loots = new ArrayList<>();
@@ -2619,7 +2570,6 @@ public class GameState {
         setEnh(slot, 0); setIns(slot, 0);
         evaporated++;
         log(nm + "이(가) 강렬하게 빛나더니 증발했다…");
-        chat(nm + "이(가) 강렬하게 빛나더니 증발되어 사라집니다.", CH_WARN);
         if (ready) { shakeAt = time; flashAt = time; fx("fx_boom", WX + 14, GROUND - 30, 70, 0.5, false, false); pop("증발!", 0xFFFF5A4A, WX, true); }
     }
 
@@ -2645,7 +2595,7 @@ public class GameState {
         double c = hasteCost();
         if (gold < c) return "골드가 부족해요 (가속 물약 " + fmt(c) + "G)";
         gold -= c; hasteUntil = Math.max(hasteUntil, time) + BUFF_SEC;
-        if (ready) { fx("fx_glitter", WX, GROUND - 20, 50, 0.6, false, false); chat("몸이 빨라지는 것을 느낍니다. (가속 " + (int) ((hasteUntil - time) / 60) + "분)", CH_SYS); }
+        if (ready) { fx("fx_glitter", WX, GROUND - 20, 50, 0.6, false, false); }
         return "가속 물약! 5분 동안 공격속도 ×1.33";
     }
 
@@ -2653,7 +2603,7 @@ public class GameState {
         double c = braveCost();
         if (gold < c) return "골드가 부족해요 (용기의 주문 " + fmt(c) + "G)";
         gold -= c; braveUntil = Math.max(braveUntil, time) + BUFF_SEC;
-        if (ready) { fx("fx_levelup", WX, GROUND - 34, 60, 0.6, true, false); chat("용기가 솟아오릅니다. (용기 " + (int) ((braveUntil - time) / 60) + "분)", CH_SYS); }
+        if (ready) { fx("fx_levelup", WX, GROUND - 34, 60, 0.6, true, false); }
         return "용기의 주문! 5분 동안 공격력 +15%";
     }
 
@@ -2729,7 +2679,6 @@ public class GameState {
             flashAt = time; shakeAt = time;
             fx("fx_warning", WX, 46, 40, 1.1, false, false);
             pop("폭젠! 몬스터가 몰려온다", 0xFFFF5A3C, WX, true);
-            chat("[알림] " + HUNT[huntNow()] + "에 마물이 쏟아집니다! (5분)", CH_NOTICE);
             spawnT = 0;
         } else if (!open && frenzy) {
             frenzy = false;
@@ -2743,7 +2692,7 @@ public class GameState {
         }
         if (!open && frenzyForce == 0 && ready && time >= frenzyNotiT) {
             long left = frenzyLeft(now);
-            if (left <= 60000 && left > 50000) { frenzyNotiT = time + 30; chat("[알림] 1분 뒤 " + HUNT[huntNow()] + "에 폭젠이 시작됩니다.", CH_NOTICE); }
+            if (left <= 60000 && left > 50000) { frenzyNotiT = time + 30; }
         }
     }
 
@@ -2892,7 +2841,6 @@ public class GameState {
         mkProfit -= l.price;
         mkSel = bagItems().size() - 1;
         sfx |= SFX_COIN;
-        chat("[거래] " + l.who + "님에게서 " + l.it.title() + "을(를) " + fmt(l.price) + "G에 샀습니다.", CH_NOTICE);
         return "샀어요! 가방에 넣었어요. 강화해서 비싸게 되팔 수도 있어요";
     }
 
@@ -2940,7 +2888,6 @@ public class GameState {
             it.enh++;
             bagSet(it);
             sfx |= it.enh > SAFE_ENH ? SFX_ENH_BIG : SFX_ENH_OK;
-            if (it.enh >= 8) chat("[거래] +" + it.enh + " " + it.name() + " 강화 성공! 값이 뛰었습니다.", CH_NOTICE);
             return "강화 성공! +" + it.enh + " · 시세 " + fmt(before) + " → " + fmt(Trade.fair(it, wallNow())) + "G";
         }
         if (wards > 0) { wards--; sfx |= SFX_WARD; return "강화 실패… 수호 주문서가 막아 줬어요 (+" + it.enh + " 그대로, " + wards + "장 남음)"; }
@@ -3026,7 +2973,6 @@ public class GameState {
             log((away ? "💤 " : "") + "💰 " + l.it.title() + " 판매 +" + fmt(g) + "G (" + who + ")");
             if (away) { pendSold++; pendSoldGold += g; }
             else {
-                chat("[거래] " + who + "님이 " + l.it.title() + "을(를) " + fmt(l.price) + "G에 사 갔습니다!", CH_NOTICE);
                 if (ready) pop("💰 판매 완료 +" + fmt(g) + "G", 0xFFFFE14D, WX, true);
                 sfx |= l.it.rar >= EPIC ? SFX_EPIC : SFX_COIN;
             }

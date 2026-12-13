@@ -80,9 +80,6 @@ public class WallMenuActivity extends Activity implements MenuPanel.Host {
                 s.haptic = !s.haptic;
                 m = s.haptic ? "진동을 켰어요 (강화·득템·보스 처치 때 손맛)" : "진동을 껐어요";
                 break;
-            case MenuPanel.FIELD:
-                m = "배경화면판에서는 늘 바탕화면 전체가 전장이에요";
-                break;
             case MenuPanel.REBIRTH:
                 // 되돌릴 수 없으므로 4초 안에 두 번 눌러야 실행한다
                 if (s.rebirthGain() > 0 && SystemClock.uptimeMillis() - rebirthAskedAt > 4000) {
@@ -102,7 +99,6 @@ public class WallMenuActivity extends Activity implements MenuPanel.Host {
         Ui.pixel = s.pixel;
         Game.save(this);
         Game.clearIfFine(this);
-        WarriorWidget.update(this);
         menu.refresh(s, m);
         quietUntil = SystemClock.uptimeMillis() + 4000;
     }

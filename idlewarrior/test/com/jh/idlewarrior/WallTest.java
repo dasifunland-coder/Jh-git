@@ -149,21 +149,9 @@ public class WallTest {
         w.draw(new Canvas(b));
         save(b, "wall_lock.png");
 
-        Game.state(ctx).stage = 61; Game.state(ctx).level = 130; Game.state(ctx).gold = 1.23e7;
-        android.widget.FrameLayout host = new android.widget.FrameLayout(ctx);
-        android.view.View v = WarriorWidget.views(ctx).apply(ctx, host);
-        int ww = Math.round(320 * ctx.getResources().getDisplayMetrics().density), wh = Math.round(76 * ctx.getResources().getDisplayMetrics().density);
-        v.measure(android.view.View.MeasureSpec.makeMeasureSpec(ww, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(wh, android.view.View.MeasureSpec.EXACTLY));
-        v.layout(0, 0, ww, wh);
-        Bitmap wb = Bitmap.createBitmap(ww + 20, wh + 20, Bitmap.Config.ARGB_8888);
-        Canvas wc = new Canvas(wb);
-        wc.drawColor(0xFF3C5A3A);
-        wc.translate(10, 10);
-        v.draw(wc);
-        save(wb, "widget.png");
     }
 
-    /** 안내·성장 기운·절전 그래픽·자랑 카드 그림 */
+    /** 안내·성장 기운·절전 그래픽 그림 */
     @Test
     public void extras() throws Exception {
         Context ctx = RuntimeEnvironment.getApplication();
@@ -192,7 +180,6 @@ public class WallTest {
             oc.drawText(cap[i], i * PW + PW / 2f, PH + 20, lb);
         }
         save(out, "wall_extras.png");
-        save(ShareCard.make(ctx, make(41)), "share_card.png");
 
     }
 

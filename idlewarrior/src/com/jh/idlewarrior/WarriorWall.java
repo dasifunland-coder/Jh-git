@@ -18,20 +18,13 @@ import android.view.SurfaceHolder;
  * 라이브 배경화면판: 게임 자체가 움직이는 배경화면이 된다. 다른 앱 위에 그리는 권한·접근성 권한이 필요 없다.
  * 아이콘 뒤에 그려지고, 홈 화면이 가려지면 안드로이드가 보이지 않음을 알려 주므로 그때는 멈추고 저장한다(방치 보상은 다시 보일 때 계산).
  * 빈 곳을 톡 치면 공격·전사 부르기, 위쪽 상태 막대를 치면 메뉴가 열린다.
- * 매니페스트는 wall/AndroidManifest.xml (gradle assembleWall) 에만 있다.
+ * 다이어트 v36부터 앱은 이 배경화면판 하나뿐이다(떠 있는 창 판은 없앰).
  */
 public class WarriorWall extends WallpaperService {
     /** 지금 게임을 진행시키는 화면 (미리보기와 실제 배경화면이 겹칠 때 두 번 진행하지 않게) */
     private static Engine active;
-
-    public static boolean available(Context c) {
-        try {
-            c.getPackageManager().getServiceInfo(new ComponentName(c, WarriorWall.class), 0);
-            return true;
-        } catch (PackageManager.NameNotFoundException e) {
-            return false;
-        }
-    }
+    /** 배경화면이 지금 보이며 진행 중인지 (알람이 방치 보상을 겹쳐 주지 않게) */
+    static volatile boolean live;
 
     /** 지금 이 앱이 배경화면으로 설정돼 있는지 */
     public static boolean isSet(Context c) {
@@ -68,7 +61,7 @@ public class WarriorWall extends WallpaperService {
         private WallScene scene;
         private GameState s;
         private boolean visible, running;
-        private long lastFrame, lastSave, lockAt, widgetAt;
+        private long lastFrame, lastSave, lockAt;
         private int seenGen;
         private final Runnable loop = new Runnable() {
             @Override public void run() {
@@ -195,6 +188,7 @@ public class WarriorWall extends WallpaperService {
             // 하루 첫 화면이면 출석 보상
             if (s.attend(System.currentTimeMillis()) != null) Game.save(WarriorWall.this);
             running = true;
+            live = true;
             lastFrame = SystemClock.uptimeMillis();
             h.post(loop);
         }
@@ -202,11 +196,11 @@ public class WarriorWall extends WallpaperService {
         private void stop() {
             if (!running) return;
             running = false;
+            if (active == this) live = false;
             h.removeCallbacks(loop);
             s.fieldLive = false;
             s.lastSeen = System.currentTimeMillis();
             Game.save(WarriorWall.this);
-            WarriorWidget.update(WarriorWall.this);
         }
 
         private long powerAt;
@@ -216,9 +210,7 @@ public class WarriorWall extends WallpaperService {
             android.content.SharedPreferences pr = Game.prefs(WarriorWall.this);
             scene.setBand(pr.getInt("wallBand", 1));
             scene.tut = pr.getInt("wallTut", 0);
-            int fixed = pr.getInt("wallTheme", -1);
-            if (fixed >= 0 && fixed < WallBack.REGION.length) scene.back.order = new int[]{fixed};
-            else scene.back.order = new int[]{0, 1, 2, 3, 4};
+            scene.back.order = new int[]{0, 1, 2, 3, 4};
         }
 
         private void savePrefs() {
@@ -267,7 +259,6 @@ public class WarriorWall extends WallpaperService {
                 android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE);
                 scene.locked = km != null && km.isKeyguardLocked();
             }
-            if (now - widgetAt > 60000) { widgetAt = now; WarriorWidget.update(WarriorWall.this); }
         }
 
         private void draw() {

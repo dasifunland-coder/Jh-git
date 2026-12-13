@@ -1,27 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<!-- 떠돌이 전사: 게임이 움직이는 라이브 배경화면(WarriorWall). 특별한 권한이 필요 없다.
+     다이어트 v36부터 떠 있는 창(오버레이) 판은 없애고 이 판 하나만 만든다(gradle assembleDebug).
+     패키지·서명 키가 예전 판들과 같아서 덮어 설치하면 저장 데이터(레벨·골드 등)가 그대로 이어진다. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- 함께하기(랭킹·혈맹 공성) 서버와 주고받기 -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <queries>
-        <intent>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.HOME" />
-        </intent>
-        <!-- 아이콘 던전: 앱 서랍의 앱 이름표·범주로 어떤 아이콘인지 알아낸다 (아이콘 연동판) -->
-        <intent>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.LAUNCHER" />
-        </intent>
-    </queries>
+    <uses-feature android:name="android.software.live_wallpaper" android:required="true" />
 
     <application
         android:allowBackup="true"
@@ -40,14 +29,25 @@
         </activity>
 
         <service
-            android:name=".WarriorService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="floating_idle_game_overlay" />
+            android:name=".WarriorWall"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/warrior_wall" />
         </service>
 
+        <activity
+            android:name=".WallMenuActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:screenOrientation="portrait"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Material.Wallpaper.NoTitleBar" />
 
         <!-- 이름·혈맹 이름·가입 코드 한 줄 받기 -->
         <activity
@@ -57,19 +57,6 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:windowSoftInputMode="stateVisible" />
-
-        <!-- 홈 화면 위젯: 스테이지·골드·환생 보상, 누르면 메뉴 -->
-        <receiver
-            android:name=".WarriorWidget"
-            android:exported="true"
-            android:label="@string/widget_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/warrior_widget" />
-        </receiver>
 
         <receiver
             android:name=".AlarmReceiver"

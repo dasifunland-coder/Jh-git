@@ -20,14 +20,14 @@ public class MenuPanel extends LinearLayout {
         void close();
     }
 
-    public static final int REBIRTH = 5, ROAM = 7, SOUND = 8, HAPTIC = 39, FIELD = 35, ENH0 = 40, JOB0 = 10,
+    public static final int REBIRTH = 5, ROAM = 7, SOUND = 8, HAPTIC = 39, ENH0 = 40, JOB0 = 10,
             ELIX0 = 60,
             HUNT0 = 100, POT_BUY = 110, POT_KEEP = 111, POT_AT = 112, BACK_AT = 113,
             NET_B0 = 120, NET_NICK = 123, NET_A = 124, NET_B = 125, NET_C = 126,
             POLY0 = 160, POLY_DRAW = 170, DOLL0 = 180, DOLL_DRAW = 190, SIEGE = 191, WAY = 192, RES_BUY = 193, INS0 = 194,
             MK_BUY0 = 220, MK_BAG0 = 230, MK_LIST0 = 244, MK_ENH = 250, MK_ASK = 251, MK_SELL = 252, MK_NPC = 253, MK_ROLL = 254,
-            HASTE = 200, BRAVE = 201, AUTO_HASTE = 202, AUTO_BRAVE = 203, SCROLL = 204, HARD = 205, CHAT = 206, DARK = 207;
-    private TextView hasteBtn, braveBtn, autoHasteBtn, autoBraveBtn, buffInfo, scrollBtn, hardBtn, chatBtn, darkBtn;
+            HASTE = 200, BRAVE = 201, AUTO_HASTE = 202, AUTO_BRAVE = 203, SCROLL = 204, HARD = 205;
+    private TextView hasteBtn, braveBtn, autoHasteBtn, autoBraveBtn, buffInfo, scrollBtn, hardBtn;
     static final int TABS = 9, NET_TAB = 6, LIN_TAB = 7, MK_TAB = 8;
     private final TextView[] polyBtn = new TextView[Lin.POLY.length], dollBtn = new TextView[Lin.DOLL.length], insBtn = new TextView[3];
     private TextView polyHead, dollHead, polyDrawBtn, dollDrawBtn, clanInfo, siegeInfo, siegeBtn, logList, alignInfo, wayBtn, resInfo, resBtn, setInfo;
@@ -44,7 +44,7 @@ public class MenuPanel extends LinearLayout {
     private int lastElix;
     private final TextView[] tab = new TextView[TABS], huntBtn = new TextView[GameState.HUNT.length], jobBtn = new TextView[4];
     private TextView lvInfo, enhHead, fbInfo, huntInfo, potInfo, potBuyBtn, potKeepBtn, potAtBtn, backAtBtn;
-    private TextView jobInfo, soundBtn, hapticBtn, fieldBtn, goal;
+    private TextView jobInfo, soundBtn, hapticBtn, goal;
     private final TextView[] quest = new TextView[3];
     private final TextView[] skillLabel = new TextView[GameState.SKILL.length];
     // 설명 창: 기술 그림을 누르면 무엇인지 보여 준다
@@ -257,25 +257,6 @@ public class MenuPanel extends LinearLayout {
         hapticBtn = button(rsnd, HAPTIC, Ui.BTN_MOSS);
         hapticBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
         page[2].addView(rsnd, top(6));
-        LinearLayout rdk = row();
-        TextView dkl = label(12, Ui.MUTED, true);
-        dkl.setText("어두운 중세 색감 · 채팅창");
-        rdk.addView(dkl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.2f));
-        darkBtn = button(rdk, DARK, Ui.BTN_STEEL);
-        darkBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
-        chatBtn = button(rdk, CHAT, Ui.BTN);
-        chatBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
-        page[2].addView(rdk, top(6));
-        LinearLayout rfd = row();
-        TextView fl = label(12, Ui.MUTED, true);
-        fl.setText("바탕화면 전장");
-        rfd.addView(fl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.2f));
-        fieldBtn = button(rfd, FIELD, Ui.BTN_SKY);
-        fieldBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
-        page[2].addView(rfd, top(6));
-        // 배경화면판: 늘 바탕화면 전체가 전장이다
-        boolean wall = WarriorWall.available(c);
-        if (wall) rfd.setVisibility(GONE);
         // 사냥: 필드 보스 시간표, 사냥터 고르기, 물약·귀환 세팅
         pg = page[3];
         pg.addView(section("필드 보스 (2시간마다 정각에 15분 · 화면을 켜 두면 직접 잡아요)"), top(2));
@@ -477,8 +458,6 @@ public class MenuPanel extends LinearLayout {
         goal.setText("다음 목표 · " + s.nextGoal());
         refreshNet(s);
         refreshMarket(s);
-        fieldBtn.setText(s.field ? "전장 켬" : "전장 끔");
-        fieldBtn.setAlpha(s.field ? 1f : 0.55f);
         soundBtn.setText(s.sound ? "효과음 켬" : "효과음 끔");
         soundBtn.setAlpha(s.sound ? 1f : 0.55f);
         hapticBtn.setText(s.haptic ? "진동 켬" : "진동 끔");
@@ -552,10 +531,6 @@ public class MenuPanel extends LinearLayout {
         scrollBtn.setText("주문서: " + GameState.SCROLL[s.scrollMode] + "\n축복 " + s.blessScrolls + " · 저주 " + s.curseScrolls + "장");
         hardBtn.setText(s.hardEnh ? "하드코어 강화 켬\n실패하면 증발 · 확률 +10%" : "하드코어 강화 끔\n켜면 증발 위험 · 확률 +10%");
         hardBtn.setAlpha(s.hardEnh ? 1f : 0.6f);
-        darkBtn.setText(s.dark ? "중세 색감 켬" : "중세 색감 끔");
-        darkBtn.setAlpha(s.dark ? 1f : 0.6f);
-        chatBtn.setText(s.chatOn ? "채팅창 켬" : "채팅창 끔");
-        chatBtn.setAlpha(s.chatOn ? 1f : 0.6f);
         for (int i = 0; i < 3; i++) {
             boolean ok = s.itemRarity(i) >= GameState.RARE;
             insBtn[i].setText(GameState.SLOT[i] + " 각인\n" + (ok ? GameState.fmt(s.insCost(i)) + " G" : "희귀부터"));

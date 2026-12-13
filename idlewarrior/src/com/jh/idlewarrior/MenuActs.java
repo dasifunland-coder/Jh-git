@@ -1,7 +1,7 @@
 package com.jh.idlewarrior;
 
 /**
- * 메뉴 단추가 하는 일 가운데 게임 상태만 바꾸는 것들. 떠 있는 창(WarriorService)과 배경화면판 메뉴(WallMenuActivity)가 함께 쓴다.
+ * 메뉴 단추가 하는 일 가운데 게임 상태만 바꾸는 것들. 배경화면판 메뉴(WallMenuActivity)가 함께 쓴다.
  * 권한 화면 열기·창 옮기기처럼 그 자리에서만 할 수 있는 일은 각자 처리한다.
  */
 final class MenuActs {
@@ -23,8 +23,6 @@ final class MenuActs {
             case MenuPanel.AUTO_BRAVE: s.autoBrave = !s.autoBrave; return s.autoBrave ? "용기의 주문을 알아서 써요 (골드가 비용의 5배 이상일 때)" : "용기의 주문 자동 사용을 껐어요";
             case MenuPanel.SCROLL: return s.cycleScroll();
             case MenuPanel.HARD: return s.toggleHard();
-            case MenuPanel.CHAT: s.chatOn = !s.chatOn; return s.chatOn ? "채팅창을 켰어요" : "채팅창을 껐어요";
-            case MenuPanel.DARK: s.dark = !s.dark; return s.dark ? "어두운 중세 색감을 켰어요" : "원래 밝은 색감으로 돌아왔어요";
             case MenuPanel.DOLL_DRAW: return s.drawDoll();
             case MenuPanel.SIEGE: return s.startSiege();
             case MenuPanel.WAY: return s.toggleWay();

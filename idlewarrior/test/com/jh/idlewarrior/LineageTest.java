@@ -287,7 +287,6 @@ public class LineageTest {
         s.enhance(0);
         assertTrue(s.enhW >= 1 && s.enhW <= 3);
         assertEquals(2, s.blessScrolls);
-        assertTrue(s.chats.get(s.chats.size() - 1).text.contains("축복"));
         // 저주: +2 또는 -1
         s.scrollMode = 2; s.curseScrolls = 1;
         int e0 = s.enhW;
@@ -306,7 +305,7 @@ public class LineageTest {
     }
 
     @Test
-    public void potionTiersBuffsAndChat() {
+    public void potionTiersAndBuffs() {
         GameState s = make(30);
         assertEquals(0, s.potTier());
         s.bestStage = 120;
@@ -316,15 +315,9 @@ public class LineageTest {
         s.useHaste(); s.useBrave();
         assertTrue(s.atkInterval() < i0);
         assertTrue(s.atk() > a0);
-        // 월드·혈맹 채팅이 흐른다
-        for (int k = 0; k < 20 * 130; k++) s.update(0.05);
-        boolean world = false, clan = false;
-        for (GameState.Chat c : s.chats) { world |= c.text.startsWith("[월드]"); clan |= c.text.startsWith("[혈맹]"); }
-        assertTrue(world || clan);
-        assertTrue(s.chats.size() <= GameState.CHAT_MAX);
     }
 
-    /** 어두운 색감·채팅창·바닥 드랍·피 튐·몬스터 이름·귀환 마을 */
+    /** 어두운 색감·바닥 드랍·피 튐·몬스터 이름·귀환 마을 */
     @Test
     public void renderMood() throws Exception {
         Context ctx = RuntimeEnvironment.getApplication();
@@ -336,9 +329,6 @@ public class LineageTest {
             g.dark = k != 5;
             g.backAt = 0;
             for (int i = 0; i < 60; i++) g.update(0.05);
-            g.chat("[월드] 검은달님이 +10 용린 대검 강화에 성공했습니다!", GameState.CH_WORLD);
-            g.chat("은빛 장검이(가) 한순간 보랏빛으로 빛납니다. (+9)", GameState.enhColor(9));
-            g.chat("[혈맹] 붉은매: 물약 넉넉히 챙기세요!", GameState.CH_CLAN);
             GameState.Loot l = new GameState.Loot();
             l.art = "i_w2"; l.x = 140; l.rar = 3; l.born = g.time - 0.5;
             g.loots.add(l);

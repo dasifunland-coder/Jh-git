@@ -28,15 +28,13 @@ public class MainActivity extends Activity {
     private long resetAskedAt;
     private float d;
     // 라이브 배경화면판이면 '다른 앱 위에 표시' 대신 배경화면 설정·사진 고르기·메뉴 단추를 보여 준다
-    private boolean wall;
-    private TextView bandBtn, lockBtn, widgetBtn, shareBtn, themeBtn, liteBtn;
+    private TextView bandBtn, lockBtn, liteBtn;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         new java.io.File(getFilesDir(), "wall_photo.jpg").delete();   // 사진 배경은 다이어트 v35에서 뺌: 앱 안에 복사해 둔 사진을 지운다
         d = getResources().getDisplayMetrics().density;
-        wall = WarriorWall.available(this);
         Game.channels(this);
         Game.schedule(this);
 
@@ -70,8 +68,7 @@ public class MainActivity extends Activity {
         overlayBtn = button(root, Ui.BTN_GOLD);
         overlayBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
-                if (wall) { WarriorWall.pick(MainActivity.this); return; }
-                startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
+                WarriorWall.pick(MainActivity.this);
             }
         });
         notiBtn = button(root, Ui.BTN_GOLD);
@@ -89,32 +86,10 @@ public class MainActivity extends Activity {
         toggleBtn = button(root, Ui.BTN_SKY);
         toggleBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
-                if (wall) startActivity(new Intent(MainActivity.this, WallMenuActivity.class));
-                else toggle();
+                startActivity(new Intent(MainActivity.this, WallMenuActivity.class));
             }
         });
-        if (wall) {
-            shareBtn = button(root, Ui.BTN_GOLD);
-            shareBtn.setText("📸 자랑하기 (내 전투 카드 공유)");
-            shareBtn.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    String err = ShareCard.share(MainActivity.this, Game.state(MainActivity.this));
-                    if (err != null) status.setText(err);
-                }
-            });
-            themeBtn = button(root, Ui.BTN_SKY);
-            themeBtn.setTextSize(14);
-            themeBtn.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    // 자동(페이지마다) → 지역을 하나씩 고정 → 다시 자동
-                    android.content.SharedPreferences pr = Game.prefs(MainActivity.this);
-                    int cur = pr.getInt("wallTheme", -1), next = cur + 1 < WallBack.REGION.length ? cur + 1 : -1;
-                    pr.edit().putInt("wallTheme", next).apply();
-                    WarriorWall.photoGen++;
-                    refresh();
-                    status.setText(next < 0 ? "페이지마다 다른 지역이 나와요" : "배경을 '" + WallBack.REGION[next] + "'으로 고정했어요");
-                }
-            });
+        {
             liteBtn = button(root, Ui.BTN_MOSS);
             liteBtn.setTextSize(13);
             liteBtn.setOnClickListener(new View.OnClickListener() {
@@ -133,20 +108,6 @@ public class MainActivity extends Activity {
                     status.setText("적용할 때 '홈 화면 및 잠금화면'을 고르면 폰을 켜자마자 전사가 보여요. 그 선택지가 없으면 이 폰은 잠금화면에 움직이는 배경화면을 못 써요");
                 }
             });
-            widgetBtn = button(root, Ui.BTN_SKY);
-            widgetBtn.setTextSize(14);
-            widgetBtn.setText("홈 화면에 현황 위젯 놓기");
-            widgetBtn.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    android.appwidget.AppWidgetManager am = getSystemService(android.appwidget.AppWidgetManager.class);
-                    boolean ok = false;
-                    try {
-                        ok = am != null && am.isRequestPinAppWidgetSupported()
-                                && am.requestPinAppWidget(new android.content.ComponentName(MainActivity.this, WarriorWidget.class), null, null);
-                    } catch (RuntimeException ignored) { }
-                    status.setText(ok ? "홈 화면에 놓을지 묻는 창에서 '추가'를 눌러 주세요" : "홈 화면을 길게 누르고 위젯 > 떠돌이 전사에서 놓아 주세요");
-                }
-            });
             bandBtn = button(root, Ui.BTN_SKY);
             bandBtn.setTextSize(14);
             bandBtn.setOnClickListener(new View.OnClickListener() {
@@ -161,10 +122,9 @@ public class MainActivity extends Activity {
         }
 
 
-        TextView tip = text(wall ? "게임이 움직이는 배경화면이 돼요. 권한은 필요 없어요.\n"
+        TextView tip = text("게임이 움직이는 배경화면이 돼요. 권한은 필요 없어요.\n"
                 + "전사는 배경화면 위에서 알아서 몬스터와 싸워요. 빈 곳을 톡 치면 가까운 몬스터를 베고, 싸움이 없을 땐 그쪽으로 달려가요. 위쪽 상태 막대를 누르면 메뉴가 열려요.\n"
-                + "홈 화면 페이지를 넘기면 전장도 옆으로 이어져요. 다른 앱을 쓰는 동안엔 멈추고, 돌아오면 그동안의 보상이 쌓여 있어요(최대 8시간)." : "전사는 화면 위에서 알아서 몬스터와 싸워요. 전사를 누르면 성장·장비·사냥 메뉴가 나오고, 끌어서 옮길 수도 있어요.\n"
-                + "몬스터 무리를 잡으면 보스가 나오고, 보스를 이기면 다음 스테이지로 가요. 화면을 꺼 둬도 최대 8시간치 보상이 쌓이고 스테이지도 올라가요.", 13, Ui.INK2, false);
+                + "홈 화면 페이지를 넘기면 전장도 옆으로 이어져요. 다른 앱을 쓰는 동안엔 멈추고, 돌아오면 그동안의 보상이 쌓여 있어요(최대 8시간).", 13, Ui.INK2, false);
         tip.setGravity(Gravity.CENTER);
         tip.setBackground(new Ui.Frame(Ui.PLAQUE, Ui.PARCH, dp(2)));
         tip.setPadding(dp(14), dp(12), dp(14), dp(12));
@@ -204,7 +164,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (!WarriorService.fighting) Game.catchUp(this);
+        Game.catchUp(this);
         if (!Game.state(this).ready) Game.state(this).update(0);
         preview.state = Game.state(this);
         preview.invalidate();
@@ -223,20 +183,10 @@ public class MainActivity extends Activity {
 
     private void refresh() {
         GameState s = Game.state(this);
-        boolean overlay = Settings.canDrawOverlays(this);
         String need = s.need();
         status.setText("Lv." + s.level + " · STAGE " + s.stage + " · " + GameState.fmt(s.gold) + "G\n"
                 + (s.hasPending() ? s.takePending() : need != null ? need : "열심히 싸우는 중이에요 ⚔️"));
-        if (wall) { wallRefresh(s); fillDex(s); return; }
-        overlayBtn.setText(overlay ? "① 다른 앱 위에 표시: 허용됨 ✓" : "① 다른 앱 위에 표시 허용하기");
-        overlayBtn.setAlpha(overlay ? 0.5f : 1f);
-        notiBtn.setText(notiOk() ? "② 알림: 허용됨 ✓" : "② 알림 허용하기");
-        notiBtn.setAlpha(notiOk() ? 0.5f : 1f);
-        toggleBtn.setText(WarriorService.running ? "전사 숨기기" : "전사 화면에 불러내기");
-        toggleBtn.setAlpha(overlay ? 1f : 0.5f);
-        Ui.pixel = s.pixel;
-        if (pixel == null || pixel != s.pixel) { pixel = s.pixel; redraw(root); }
-        if (resetAskedAt == 0 || android.os.SystemClock.uptimeMillis() - resetAskedAt > 5000) resetBtn.setText("처음부터 다시 하기 (테스트용 초기화)");
+        wallRefresh(s);
         fillDex(s);
     }
 
@@ -277,39 +227,16 @@ public class MainActivity extends Activity {
         long now = android.os.SystemClock.uptimeMillis();
         if (now - resetAskedAt > 5000) {
             resetAskedAt = now;
-            resetBtn.setText("정말 처음부터 다시 할까요? 레벨·영혼석·엘릭서·도감이 모두 지워져요(설정·사진 배경은 남아요).\n한 번 더 누르면 초기화합니다");
+            resetBtn.setText("정말 처음부터 다시 할까요? 레벨·영혼석·엘릭서·도감이 모두 지워져요(설정은 남아요).\n한 번 더 누르면 초기화합니다");
             return;
         }
         resetAskedAt = 0;
-        // 떠 있는 전사는 옛 기록을 들고 있으므로 내렸다가 새 기록으로 다시 띄운다
-        boolean was = WarriorService.running;
-        Intent i = new Intent(this, WarriorService.class);
-        if (was) { stopService(i); WarriorService.running = false; }
         Game.reset(this);
         Game.state(this).update(0);
         preview.state = Game.state(this);
         preview.invalidate();
-        if (was && Settings.canDrawOverlays(this)) { startForegroundService(i); WarriorService.running = true; }
         refresh();
         status.setText("처음부터 다시 시작했어요! Lv.1 · STAGE 1");
-    }
-
-    private void toggle() {
-        if (!Settings.canDrawOverlays(this)) {
-            status.setText("먼저 ①번 권한을 허용해 주세요!");
-            return;
-        }
-        Intent i = new Intent(this, WarriorService.class);
-        if (WarriorService.running) {
-            stopService(i);
-            WarriorService.running = false;
-            Game.prefs(this).edit().putBoolean("enabled", false).apply();
-        } else {
-            startForegroundService(i);
-            WarriorService.running = true;
-            Game.prefs(this).edit().putBoolean("enabled", true).apply();
-        }
-        refresh();
     }
 
     // ---------- 뷰 만들기 ----------
@@ -321,9 +248,6 @@ public class MainActivity extends Activity {
         overlayBtn.setAlpha(set ? 0.6f : 1f);
         if (!set && !s.hasPending()) status.setText("처음이세요? 위 미리보기처럼 전사가 내 배경화면에서 싸워요.\n아래 금색 단추 하나만 누르면 시작돼요!");
         android.content.SharedPreferences pr = Game.prefs(this);
-        int fixed = pr.getInt("wallTheme", -1);
-        if (fixed >= WallBack.REGION.length) fixed = -1;   // 옛 계절 테마
-        themeBtn.setText("🎨 배경 테마: " + (fixed < 0 ? "자동 (페이지마다)" : WallBack.REGION_ICON[fixed] + " " + WallBack.REGION[fixed]));
         liteBtn.setText(pr.getBoolean("liteGfx", false) ? "🔋 절전 그래픽: 늘 켬 (누르면 자동)" : "🔋 절전 그래픽: 자동 (절전 모드·발열 때만)");
         notiBtn.setText(notiOk() ? "② 알림: 허용됨 ✓" : "② 알림 허용하기");
         notiBtn.setAlpha(notiOk() ? 0.5f : 1f);

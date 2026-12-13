@@ -3,6 +3,4 @@
     <string name="app_name">떠돌이 전사</string>
     <color name="icon_bg">#FF4AA8FF</color>
     <string name="wall_desc">전사가 배경화면 위를 돌아다니며 몬스터와 싸워요. 빈 곳을 톡 치면 베기, 위쪽 막대를 누르면 메뉴.</string>
-    <string name="widget_desc">스테이지·골드·환생 보상을 보여 주고, 누르면 메뉴가 열려요</string>
-    <string name="widget_label">떠돌이 전사 현황</string>
 </resources>

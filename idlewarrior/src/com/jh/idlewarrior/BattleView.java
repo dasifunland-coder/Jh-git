@@ -61,16 +61,6 @@ public class BattleView extends View {
             postInvalidateDelayed(state.boss ? 120 : 250);
             return;
         }
-        if (mini) {
-            float mu = Math.min(getWidth(), getHeight()) / 40f;
-            c.save();
-            c.scale(mu, mu);
-            mini(c, state);
-            c.restore();
-            // 배터리: 싸울 때만 자주, 졸거나 쓰러져 있을 때는 느긋하게 다시 그린다
-            postInvalidateDelayed(miniCalm ? 90 : 45);
-            return;
-        }
         float u = Math.min(getWidth() / W, getHeight() / H);
         c.save();
         c.scale(u, u);
@@ -79,7 +69,7 @@ public class BattleView extends View {
         postInvalidateDelayed(33);
     }
 
-    /** 상태 막대: 전투가 바탕화면에서 벌어지는 동안 창은 이 작은 막대가 된다 (누르면 메뉴, 끌면 옮기기, 꾹 누르면 접기). */
+    /** 상태 막대: 전투가 바탕화면에서 벌어지는 동안 창은 이 작은 막대가 된다 (배경화면판 맨 위, 누르면 메뉴). */
     public boolean pill;
     public static final float PILL_W = 132, PILL_H = 30;
 
@@ -156,144 +146,6 @@ public class BattleView extends View {
             float sw = (rr - l) / seg;
             for (int i = 1; i < seg; i++) c.drawRect(l + i * sw - 0.35f, t, l + i * sw + 0.35f, b, fill);
         }
-    }
-
-    /** 작게 접은 모습: 동그란 아이콘 안에서 전사가 계속 싸우고(움직이고), 테두리 고리가 체력을 보여 준다. */
-    public boolean mini;
-    private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final android.graphics.Path miniClip = new android.graphics.Path();
-
-    private boolean miniCalm;
-    // 알림 배지: 보스가 나타나거나 레벨이 오르면 테두리 위로 톡 튀어나온다
-    private int miniLevel = -1;
-    private boolean miniBoss;
-    private double badgeAt = -99;
-    private int badgeKind;   // 0 보스, 1 레벨 업
-
-    private void mini(Canvas c, GameState s) {
-        double t = s.time;
-        boolean boss = false;
-        for (GameState.Mon m : s.mons) if (m.boss) boss = true;
-        if (miniLevel >= 0 && s.level > miniLevel) { badgeAt = t; badgeKind = 1; }
-        if (boss && !miniBoss) { badgeAt = t; badgeKind = 0; }
-        miniLevel = s.level; miniBoss = boss;
-        // 쉬는 중: 2.5초 넘게 칼을 안 휘둘렀고 걷거나 쓰러진 것도 아닐 때
-        boolean rest = !s.dead && !s.travel && t - s.atkAnim > 2.5;
-        miniCalm = s.dead || rest;
-
-        fill.setColor(s.feverOn() ? 0xF05A3A1E : boss ? 0xF04A2430 : 0xF0283044);
-        c.drawCircle(20, 20, 19, fill);
-        ring.setStyle(Paint.Style.STROKE);
-        ring.setStrokeCap(Paint.Cap.ROUND);
-        ring.setStrokeWidth(2.4f);
-        ring.setColor(0x50FFFFFF);
-        c.drawCircle(20, 20, 17.8f, ring);
-        // 체력 고리: 넉넉하면 초록, 반 아래면 노랑, 위험하면 빨갛게 깜빡인다
-        float hp = (float) Math.max(0, Math.min(1, s.hp / s.maxHp()));
-        int hc = s.dead ? 0xFFE05050 : hp > 0.5f ? 0xFF4CD080 : hp > 0.25f ? 0xFFF2C440 : 0xFFFF5A4A;
-        if (!s.dead && hp <= 0.25f && Math.sin(t * 14) < 0) hc = 0xFFFFB0A0;
-        ring.setColor(hc);
-        r.set(2.2f, 2.2f, 37.8f, 37.8f);
-        c.drawArc(r, -90, 360 * hp, false, ring);
-        ring.setStrokeCap(Paint.Cap.BUTT);
-
-        c.save();
-        miniClip.rewind();
-        miniClip.addCircle(20, 20, 16.4f, android.graphics.Path.Direction.CW);
-        c.clipPath(miniClip);
-        final float k = 0.5f;
-        c.save();
-        c.translate(21 - WX * k, 34 - GROUND * k);
-        c.scale(k, k);
-        // 졸 때는 꾸벅꾸벅 고개를 떨군다
-        if (rest) c.rotate(5 + 5 * (float) Math.sin(t * 1.7), WX, GROUND);
-        bmp.setAlpha(255);
-        warrior(c, s, t);
-        c.restore();
-        // 싸우는 중: 칼 끝을 따라 하얀 칼바람이 번쩍인다
-        float a = (float) ((t - s.atkAnim) / ATK_DUR);
-        if (!s.dead && a > 0.3f && a < 0.75f) {
-            float f = (a - 0.3f) / 0.45f;
-            int al = (int) (255 * (1 - f * f));
-            r.set(15, 9, 33, 27);
-            stroke(Color.argb(al / 2, 0x2B, 0x25, 0x40), 3.4f * (1 - f) + 1.4f);
-            c.drawArc(r, -95 + 40 * f, 95, false, line);
-            stroke(Color.argb(al, 0xFF, 0xF6, 0xC8), 2.4f * (1 - f) + 0.8f);
-            c.drawArc(r, -95 + 40 * f, 95, false, line);
-        }
-        c.restore();
-
-        if (rest) miniZzz(c, t, s.pixel);
-        if (s.dead) miniStars(c, t);
-        miniBadge(c, s, t, boss);
-    }
-
-    /** 졸 때: 작은 Z가 머리 위로 하나씩 떠올랐다가 사라진다. */
-    private void miniZzz(Canvas c, double t, boolean pixel) {
-        text.setTypeface(pixel ? Game.pixelFont(getContext(), true) : Typeface.DEFAULT_BOLD);
-        text.setStyle(Paint.Style.FILL);
-        for (int i = 0; i < 3; i++) {
-            float f = (float) ((t * 0.4 + i / 3.0) % 1);
-            text.setTextSize(4.5f + f * 4.5f);
-            int al = (int) (255 * Math.min(1, Math.min(f * 4, (1 - f) * 2.5f)));
-            float x = 25 + f * 8 + (float) Math.sin(f * 6) * 1.2f, y = 14 - f * 9;
-            text.setColor(Color.argb(al, 0x2B, 0x25, 0x40));
-            c.drawText("Z", x + 0.5f, y + 0.5f, text);
-            text.setColor(Color.argb(al, 0xE4, 0xEE, 0xFF));
-            c.drawText("Z", x, y, text);
-        }
-    }
-
-    /** 쓰러졌을 때: 누운 머리 위로 노란 별 세 개가 빙글빙글 돈다. */
-    private void miniStars(Canvas c, double t) {
-        float cx = 13, cy = 21;
-        for (int i = 0; i < 3; i++) {
-            double ang = t * 4 + i * Math.PI * 2 / 3;
-            float x = cx + (float) Math.cos(ang) * 6, y = cy + (float) Math.sin(ang) * 2.2f;
-            float sz = 2.1f + 0.6f * (float) Math.sin(ang);   // 앞쪽에 올 때 조금 크게
-            star(c, x, y, sz, 0xFFFFE14D);
-        }
-    }
-
-    private void star(Canvas c, float x, float y, float rr, int col) {
-        path.rewind();
-        for (int i = 0; i < 10; i++) {
-            double a = -Math.PI / 2 + i * Math.PI / 5;
-            float d = i % 2 == 0 ? rr : rr * 0.45f;
-            float px = x + (float) Math.cos(a) * d, py = y + (float) Math.sin(a) * d;
-            if (i == 0) path.moveTo(px, py); else path.lineTo(px, py);
-        }
-        path.close();
-        stroke(INK, 0.7f);
-        c.drawPath(path, line);
-        fill.setColor(col);
-        c.drawPath(path, fill);
-    }
-
-    /** 오른쪽 위 배지: 보스가 있는 동안은 빨간 '!', 레벨이 오르면 잠깐 노란 'UP'. 나타날 때 톡 튀어나온다. */
-    private void miniBadge(Canvas c, GameState s, double t, boolean boss) {
-        double age = t - badgeAt;
-        boolean up = badgeKind == 1 && age < 2.6;
-        if (!up && !boss) return;
-        int kind = up ? 1 : 0;
-        float sc;
-        if (age < 0.12) sc = (float) (age / 0.12) * 1.35f;              // 톡 튀어나와서
-        else if (age < 0.3) sc = 1.35f - 0.35f * ease((float) ((age - 0.12) / 0.18));   // 제자리로
-        else sc = 1 + (kind == 0 ? 0.06f * (float) Math.sin(t * 7) : 0);  // 보스는 계속 두근거린다
-        if (up && age > 2.2) sc *= (float) (2.6 - age) / 0.4f;             // 레벨 업 배지는 쏙 들어간다
-        if (sc <= 0.02f) return;
-        c.save();
-        c.translate(31.5f, 8.5f);
-        c.scale(sc, sc);
-        fill.setColor(INK);
-        c.drawCircle(0, 0.5f, 6.2f, fill);
-        fill.setColor(kind == 0 ? 0xFFE8434A : 0xFFFFC53D);
-        c.drawCircle(0, 0, 5.4f, fill);
-        text.setTypeface(s.pixel ? Game.pixelFont(getContext(), true) : Typeface.DEFAULT_BOLD);
-        text.setColor(kind == 0 ? 0xFFFFFFFF : 0xFF5A3200);
-        text.setTextSize(kind == 0 ? 8.5f : 4.6f);
-        c.drawText(kind == 0 ? "!" : "UP", 0, kind == 0 ? 3.1f : 1.7f, text);
-        c.restore();
     }
 
     /**
@@ -424,7 +276,6 @@ public class BattleView extends View {
             c.restore();
         }
 
-        if (!field && s.chatOn) chatBox(c, s, 3, H - 2.5f, 86, 4.6f, 3);
 
 
         // 혈맹원이 쏜 화살과 마법
@@ -1514,42 +1365,6 @@ public class BattleView extends View {
         }
     }
 
-    /**
-     * 채팅창: 반투명 검은 상자에 최근 시스템 메시지를 아래에서 위로. (left, bottom)은 상자 왼쪽 아래, 단위는 그리는 캔버스 그대로.
-     * 오래된 줄(14초)은 흐려진다.
-     */
-    void chatBox(Canvas c, GameState s, float left, float bottom, float width, float size, int lines) {
-        int n = Math.min(lines, s.chats.size());
-        if (n == 0) return;
-        double t = s.time;
-        double newest = s.chats.get(s.chats.size() - 1).born;
-        float fadeAll = (float) Math.max(0, Math.min(1, 1 - (t - newest - 20) / 4));
-        if (fadeAll <= 0) return;
-        float lh = size * 1.32f, pad = size * 0.45f;
-        r.set(left, bottom - n * lh - pad * 2, left + width, bottom);
-        fill.setColor(((int) (120 * fadeAll) << 24));
-        c.drawRoundRect(r, size * 0.4f, size * 0.4f, fill);
-        text.setTextAlign(Paint.Align.LEFT);
-        text.setTextSize(size);
-        for (int i = 0; i < n; i++) {
-            GameState.Chat ch = s.chats.get(s.chats.size() - n + i);
-            float age = (float) (t - ch.born);
-            float al = Math.max(0.35f, Math.min(1, 1 - (age - 14) / 6)) * fadeAll;
-            String str = ch.text;
-            int fit = text.breakText(str, true, width - pad * 2, null);
-            if (fit < str.length()) str = str.substring(0, Math.max(0, fit - 1)) + "…";
-            float y = bottom - pad - (n - 1 - i) * lh - size * 0.22f;
-            text.setStyle(Paint.Style.FILL);
-            text.setColor(0xFF000000);
-            text.setAlpha((int) (200 * al));
-            c.drawText(str, left + pad + size * 0.08f, y + size * 0.08f, text);
-            text.setColor(ch.color);
-            text.setAlpha((int) (255 * al));
-            c.drawText(str, left + pad, y, text);
-        }
-        text.setAlpha(255);
-        text.setTextAlign(Paint.Align.CENTER);
-    }
 
     /** 귀환: 잠깐 마을(지붕 집·우물·등불·잡화상)이 보이고 전사가 정비한다 */
     private void village(Canvas c, GameState s, double t, boolean field) {
