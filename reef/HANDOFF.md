@@ -11,7 +11,7 @@
 ## 지금 상태
 
 - 시제품 v1 완성, 실제 폰 확인은 아직 안 함
-- 2026-12-13 1주 차 코드: 톡 콤보·소리 합성(ASMR 강조 cddb834)·실기 확인 모드·프레임 25/15 전환, 종이 바다 전체(PaperArt 88ba8d5). jh-git 환경에서 gradle 빌드 성공(a322e24 기준), 테스트 11개 통과, **reef-proto-v3.apk(versionCode 3) 전달, 실기 확인 대기**. 다음 빌드는 versionCode 4
+- 2026-12-13 1주 차 코드: 톡 콤보·소리 합성(ASMR 강조)·실기 확인 모드·프레임 25/15, 종이 바다 전체(PaperArt), 몽환·부드러움(7a76322). jh-git 환경에서 gradle 빌드 성공, 테스트 11개 통과, **reef-proto-v4.apk(versionCode 4) 전달, 실기 확인 대기**. 다음 빌드는 versionCode 5
 - 저장소 `dasifunland-coder/jh-git`, 브랜치 `ccr-077fec4d-ffuwm2`, 폴더 `reef/` (커밋 f6a0074)
 - 패키지 `com.jh.reef`, versionCode 1, APK 135KB
 - 기획 문서(경쟁작 조사·재미 구조·아트·4주 계획): https://claude.ai/artifact/N2NNaTBRBXNYoa8Eng2CFP
