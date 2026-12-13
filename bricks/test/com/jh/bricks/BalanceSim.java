@@ -43,7 +43,7 @@ public class BalanceSim {
             }
             b.events.clear();
             if (g.layer != lastLayer) {
-                res.log.append(String.format(Locale.US, "%6.1f분  %2d겹 끝  (%4.0f초)  공%d 힘%d 속%d 강화%d/%d 종류%s 조각 %s%n",
+                res.log.append(String.format(Locale.US, "%6.1f분  %2d겹 끝  (%4.0f초)  공%d 힘%d 속%d 강화%d/%d 종류%s 껍질 %s%n",
                         t / 60, lastLayer + 1, t - layerStart, g.balls(), g.powLvl, g.spdLvl, g.ballEnh, g.boatEnh,
                         Integer.toBinaryString(g.kinds), Bricks.fmt(g.scraps)));
                 lastLayer = g.layer;

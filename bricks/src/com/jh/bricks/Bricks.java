@@ -152,7 +152,7 @@ public final class Bricks {
         double gain = rate * (ms / 1000.0) * OFFLINE_SHARE;
         if (gain < 1 || ms < 60_000) return null;
         scraps += gain;
-        return away(ms) + " 동안 종이 조각 " + fmt(gain) + "개를 모았어요";
+        return away(ms) + " 동안 벽지 껍질 " + fmt(gain) + "장을 모았어요";
     }
 
     static String away(long ms) {

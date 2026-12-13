@@ -91,8 +91,8 @@ public class MainActivity extends Activity {
         st.addView(rate);
         live.add(() -> {
             layer.setText(Bricks.layerName(g.layer) + "  ·  " + g.torn + "/" + Bricks.quota(g.layer) + "칸");
-            scraps.setText("종이 조각 " + Bricks.fmt(g.scraps));
-            rate.setText("보일 때 1분에 약 " + Bricks.fmt(g.rate * 60) + "개  ·  꺼져 있으면 절반(최대 8시간)");
+            scraps.setText("벽지 껍질 " + Bricks.fmt(g.scraps));
+            rate.setText("보일 때 1분에 약 " + Bricks.fmt(g.rate * 60) + "장  ·  꺼져 있으면 절반(최대 8시간)");
         });
         root.addView(st);
         gap(14);
@@ -106,11 +106,11 @@ public class MainActivity extends Activity {
         gap(14);
 
         LinearLayout en = card();
-        en.addView(text("종이 조각으로 +7 강화", 18, INK, true));
+        en.addView(text("벽지 껍질로 +7 강화", 18, INK, true));
         en.addView(text("+7까지는 늘 성공해요. 단계가 오를수록 빛과 깃발 색이 바뀌어요(민트 → 라벤더 → 금박).", 13, SUB, false));
         enhance(en, g, 0, "종이공 강화", PINK, () -> "종이공 +" + g.ballEnh + " · 힘 ×" + String.format(java.util.Locale.US, "%.2f", g.enhPower()));
         enhance(en, g, 1, "종이배 강화", MINT, () -> "종이배 +" + g.boatEnh + " · 배 넓이 ×" + String.format(java.util.Locale.US, "%.2f", g.boatWide())
-                + " · 조각 ×" + String.format(java.util.Locale.US, "%.2f", g.boatGain()));
+                + " · 껍질 ×" + String.format(java.util.Locale.US, "%.2f", g.boatGain()));
         root.addView(en);
         gap(14);
 
@@ -190,7 +190,7 @@ public class MainActivity extends Activity {
         live.add(() -> {
             long cost = which == 0 ? g.ballCost() : which == 1 ? g.powCost() : g.spdCost();
             info.setText(now.get());
-            bt.setText(cost < 0 ? name + " · 최대" : name + " · 조각 " + Bricks.fmt(cost));
+            bt.setText(cost < 0 ? name + " · 최대" : name + " · 껍질 " + Bricks.fmt(cost));
             bt.setEnabled(cost >= 0 && g.scraps >= cost);
             bt.setAlpha(bt.isEnabled() ? 1 : 0.5f);
         });
@@ -215,7 +215,7 @@ public class MainActivity extends Activity {
         live.add(() -> {
             long cost = g.enhCost(which);
             info.setText(now.get());
-            bt.setText(cost < 0 ? name + " · +7 최대" : name + " · 조각 " + Bricks.fmt(cost));
+            bt.setText(cost < 0 ? name + " · +7 최대" : name + " · 껍질 " + Bricks.fmt(cost));
             bt.setEnabled(cost >= 0 && g.scraps >= cost);
             bt.setAlpha(bt.isEnabled() ? 1 : 0.5f);
         });
@@ -239,7 +239,7 @@ public class MainActivity extends Activity {
         live.add(() -> {
             if (g.hasKind(k)) bt.setText(Bricks.KIND_NAME[k] + " · 펼침");
             else if (!g.kindOpen(k)) bt.setText((Bricks.kindNeed(k) + 1) + "겹째까지 가면 펼 수 있어요");
-            else bt.setText(Bricks.KIND_NAME[k] + " 펴기 · 조각 " + Bricks.fmt(Bricks.kindCost(k)));
+            else bt.setText(Bricks.KIND_NAME[k] + " 펴기 · 껍질 " + Bricks.fmt(Bricks.kindCost(k)));
             bt.setEnabled(!g.hasKind(k) && g.kindOpen(k) && g.scraps >= Bricks.kindCost(k));
             bt.setAlpha(bt.isEnabled() || g.hasKind(k) ? 1 : 0.5f);
         });

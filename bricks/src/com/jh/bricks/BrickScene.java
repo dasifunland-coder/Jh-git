@@ -1661,7 +1661,7 @@ final class BrickScene {
         c.drawText(Bricks.layerName(g.layer), tag.left + 14 * d, tag.top + 21 * d, tp);
         tp.setTextAlign(Paint.Align.RIGHT);
         tp.setColor(0xFF8A6A4A);
-        c.drawText("조각 " + Bricks.fmt(g.scraps), tag.right - 14 * d, tag.top + 21 * d, tp);
+        c.drawText("껍질 " + Bricks.fmt(g.scraps), tag.right - 14 * d, tag.top + 21 * d, tp);
         tp.setTextAlign(Paint.Align.CENTER);
         // 진행: 남은 부분은 점선, 찢은 만큼은 실선
         float k = b.boss != null ? (float) Math.max(0, Math.min(1, 1 - g.bossHp / b.boss.max)) : Math.min(1, g.torn / (float) Bricks.quota(g.layer));
