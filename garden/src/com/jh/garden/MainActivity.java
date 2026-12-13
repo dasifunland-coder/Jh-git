@@ -89,9 +89,9 @@ public class MainActivity extends Activity {
         root.addView(st);
         gap(14);
         LinearLayout bed = card();
-        bed.addView(text("꽃밭", 18, INK));
         String[] stage = {"씨앗·싹", "봉오리", "피는 중", "활짝"};
-        for (int i = 0; i < Garden.SLOTS; i++) {
+        bed.addView(text("꽃밭 " + g.open + "칸", 18, INK));
+        for (int i = 0; i < g.open; i++) {
             final int k = i;
             TextView row = text("", 14, INK);
             bed.addView(row);
@@ -102,6 +102,25 @@ public class MainActivity extends Activity {
             });
         }
         bed.addView(text("활짝 핀 꽃은 3분 뒤 이웃 꽃과 섞인 씨앗을 남겨요. 처음 보는 품종은 도감에 남아요.", 12, SUB));
+        if (g.nextSlotCost() > 0) {
+            Button more = button("", MINT, v -> {
+                if (g.buySlot()) {
+                    Store.save(this);
+                    build();
+                }
+            });
+            bed.addView(more);
+            live.add(() -> {
+                int cost = g.nextSlotCost();
+                if (cost < 0) return;
+                boolean ok = g.petals >= cost;
+                more.setText("꽃밭 칸 늘리기 · 꽃잎 " + Garden.fmt(cost) + "장"
+                        + (ok ? "" : " (" + Garden.fmt(Math.ceil(cost - g.petals)) + "장 더)"));
+                more.setAlpha(ok ? 1f : 0.55f);
+            });
+        } else {
+            bed.addView(text("꽃밭이 가득 찼어요.", 12, SUB));
+        }
         root.addView(bed);
         for (Runnable r : live) r.run();
         gap(14);

@@ -8,7 +8,7 @@ import java.util.TreeSet;
 
 /**
  * 종이 정원 규칙과 진행(순수 자바).
- *  - 꽃밭 칸 SLOTS개. 꽃은 씨앗→싹→봉오리→핌(grow 0→1)으로 저절로 자란다(보일 때 약 GROW_MIN분에 한 송이)
+ *  - 꽃밭 칸은 처음 SLOTS개, 꽃잎으로 MAX_SLOTS개까지 늘린다(SLOT_COST). 꽃은 씨앗→싹→봉오리→핌(grow 0→1)으로 저절로 자란다(보일 때 약 GROW_MIN분에 한 송이)
  *  - 빈 곳 톡 = 물 주기: 자라는 꽃이 조금씩 더 자라고 콤보가 오른다. 콤보 COMBO_RELEASE마다 '꽃비'(전부 크게 자람)
  *  - 활짝 핀 꽃은 꽃잎(재화)을 모으고, BLOOM_STAY초 뒤 씨앗을 남긴다: 이웃 꽃과 섞인 새 품종(교배) 씨앗이 그 칸에 심긴다
  *  - 처음 본 품종은 도감(book)에 남는다
@@ -16,7 +16,9 @@ import java.util.TreeSet;
  * 꽃 모양은 전부 유전자(Gene) 숫자 하나에서 나온다(그림 파일 없음, 품종 수백 가지).
  */
 public final class Garden {
-    public static final int SLOTS = 5, COMBO_RELEASE = 12;
+    public static final int SLOTS = 5, MAX_SLOTS = 8, COMBO_RELEASE = 12;
+    /** 6칸·7칸·8칸째 값(꽃잎) */
+    public static final int[] SLOT_COST = {1500, 5000, 15000};
     static final double COMBO_GAP = 1.6, OFFLINE_RATE = 0.5, OFFLINE_MAX_H = 8;
     /** 보일 때 씨앗에서 활짝까지 걸리는 분 */
     static final double GROW_MIN = 12;
@@ -78,7 +80,10 @@ public final class Garden {
         public int stage() { return grow < 0.25 ? 0 : grow < 0.6 ? 1 : grow < 1 ? 2 : 3; }
     }
 
-    public final Flower[] slots = new Flower[SLOTS];
+    /** 칸 MAX_SLOTS개를 늘 채워 두고, 앞의 open칸만 쓴다(그리는 쪽이 도중에 null을 만나지 않게) */
+    public final Flower[] slots = new Flower[MAX_SLOTS];
+    /** 지금 열린 칸 수(SLOTS~MAX_SLOTS) */
+    public volatile int open = SLOTS;
     public final TreeSet<Integer> book = new TreeSet<>();
     public double petals;
     public long lastSeen;
@@ -91,7 +96,7 @@ public final class Garden {
 
     public Garden() {
         Random g = new Random(20261213);
-        for (int i = 0; i < SLOTS; i++) slots[i] = new Flower(Gene.random(g), 0.15 + 0.15 * i);
+        for (int i = 0; i < MAX_SLOTS; i++) slots[i] = new Flower(Gene.random(g), i < SLOTS ? 0.15 + 0.15 * i : 0);
     }
 
     /** 초당 자라는 양 */
@@ -99,8 +104,21 @@ public final class Garden {
 
     public int blooming() {
         int n = 0;
-        for (Flower f : slots) if (f.full()) n++;
+        for (int i = 0; i < open; i++) if (slots[i].full()) n++;
         return n;
+    }
+
+    /** 다음 칸 값(꽃잎). 다 열렸으면 -1 */
+    public int nextSlotCost() { return open >= MAX_SLOTS ? -1 : SLOT_COST[open - SLOTS]; }
+
+    /** 꽃잎으로 꽃밭 칸 하나 늘리기. 새 칸에는 끝 꽃과 첫 꽃을 섞은 씨앗이 심긴다 */
+    public boolean buySlot() {
+        int cost = nextSlotCost();
+        if (cost < 0 || petals < cost) return false;
+        petals -= cost;
+        slots[open] = new Flower(Gene.cross(slots[open - 1].gene, slots[0].gene, rnd), 0);
+        open++;
+        return true;
     }
 
     public void step(double dt) {
@@ -111,7 +129,7 @@ public final class Garden {
     }
 
     private void grow(double dt, double speed) {
-        for (int i = 0; i < SLOTS; i++) {
+        for (int i = 0; i < open; i++) {
             Flower f = slots[i];
             if (!f.full()) {
                 add(i, growRate() * dt * speed);
@@ -137,7 +155,7 @@ public final class Garden {
     /** 활짝 핀 꽃이 씨앗을 남긴다: 이웃(왼쪽·오른쪽 중 핀 꽃, 없으면 아무 이웃)과 섞인 새 품종을 그 칸에 심는다 */
     private void reseed(int i) {
         Flower f = slots[i];
-        int l = (i + SLOTS - 1) % SLOTS, r = (i + 1) % SLOTS;
+        int n = open, l = (i + n - 1) % n, r = (i + 1) % n;
         Flower mate = slots[r].grow >= 0.6 ? slots[r] : slots[l].grow >= 0.6 ? slots[l] : slots[rnd.nextBoolean() ? l : r];
         slots[i] = new Flower(Gene.cross(f.gene, mate.gene, rnd), 0);
         petals += SEED_PETALS;
@@ -150,7 +168,7 @@ public final class Garden {
         comboLeft = COMBO_GAP;
         double w = WATER + WATER_COMBO * Math.min(combo, 20);
         if (isRelease(combo)) w += SHOWER;
-        for (int i = 0; i < SLOTS; i++) add(i, w);
+        for (int i = 0; i < open; i++) add(i, w);
         petals += 1;
         return combo;
     }
@@ -191,7 +209,7 @@ public final class Garden {
 
     public String save() {
         StringBuilder s = new StringBuilder("v=1;petals=").append(petals).append(";seen=").append(lastSeen).append(";seed=").append(seed).append(";slots=");
-        for (int i = 0; i < SLOTS; i++) {
+        for (int i = 0; i < open; i++) {
             if (i > 0) s.append(',');
             s.append(slots[i].gene.v).append(':').append(slots[i].grow).append(':').append(slots[i].age);
         }
@@ -219,7 +237,8 @@ public final class Garden {
                     case "seed": g.seed = Long.parseLong(v); break;
                     case "slots": {
                         String[] fs = v.split(",");
-                        for (int j = 0; j < Math.min(SLOTS, fs.length); j++) {
+                        g.open = Math.max(SLOTS, Math.min(MAX_SLOTS, fs.length));
+                        for (int j = 0; j < Math.min(MAX_SLOTS, fs.length); j++) {
                             String[] a = fs[j].split(":");
                             Flower f = new Flower(new Gene(Integer.parseInt(a[0])), Double.parseDouble(a[1]));
                             f.age = a.length > 2 ? Double.parseDouble(a[2]) : 0;

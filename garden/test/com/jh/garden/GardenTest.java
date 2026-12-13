@@ -86,4 +86,33 @@ public class GardenTest {
         assertTrue(g.petals > 0);
         assertNull(g.catchUp(g.lastSeen + 30_000));
     }
+
+    @Test
+    public void buySlotsUpToEight() {
+        Garden g = new Garden();
+        assertEquals(Garden.SLOTS, g.open);
+        assertEquals(1500, g.nextSlotCost());
+        g.petals = 1499;
+        assertFalse("꽃잎이 모자라면 못 삼", g.buySlot());
+        g.petals = 1500 + 5000 + 15000 + 7;
+        assertTrue(g.buySlot());
+        assertEquals(6, g.open);
+        assertEquals(0, g.slots[5].grow, 1e-9);
+        assertEquals(5000, g.nextSlotCost());
+        assertTrue(g.buySlot());
+        assertTrue(g.buySlot());
+        assertEquals(Garden.MAX_SLOTS, g.open);
+        assertEquals(7, g.petals, 1e-9);
+        assertEquals(-1, g.nextSlotCost());
+        g.petals = 1e9;
+        assertFalse("8칸이 끝", g.buySlot());
+        // 새 칸도 자라고 꽃잎을 모음, 저장하면 8칸 그대로
+        g.slots[7].grow = 0.99;
+        g.step(60);
+        assertTrue(g.slots[7].full());
+        Garden h = Garden.load(g.save());
+        assertEquals(Garden.MAX_SLOTS, h.open);
+        assertEquals(g.slots[7].gene.v, h.slots[7].gene.v);
+        assertEquals(Garden.SLOTS, Garden.load(new Garden().save()).open);
+    }
 }

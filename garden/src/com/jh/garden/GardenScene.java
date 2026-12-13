@@ -48,7 +48,7 @@ public final class GardenScene {
     /** 물방울: x, y, vy, 나이(초) */
     private final float[][] drops = new float[24][4];
     private int dropN;
-    private final float[] pop = new float[Garden.SLOTS];
+    private final float[] pop = new float[Garden.MAX_SLOTS];
 
     public GardenScene(Garden g, float density) {
         this.g = g;
@@ -107,7 +107,10 @@ public final class GardenScene {
 
     private float ground() { return h * 0.80f; }
     private float unit() { return Math.min(w, h * 0.5f) * 0.55f; }
-    private float slotX(int i) { return w * (0.13f + 0.185f * i) + (i % 2 == 0 ? -1 : 1) * 4 * d; }
+    /** 칸이 늘면 같은 폭(13%~87%)에 촘촘히 놓는다. 5칸이면 예전과 같은 자리 */
+    private float slotX(int i) { return w * (0.13f + 0.74f / (g.open - 1) * i) + (i % 2 == 0 ? -1 : 1) * 4 * d; }
+    /** 꽃 크기: 5칸까지 그대로, 칸이 늘면 간격에 맞춰 줄인다(8칸 약 0.69배) */
+    private float flowerUnit() { return unit() * (float) Math.min(1, Math.pow((double) Garden.SLOTS / g.open, 0.8)); }
 
     public boolean lively() {
         if (recapLeft > 0 || g.combo > 0) return true;
@@ -125,13 +128,13 @@ public final class GardenScene {
         if (Garden.isRelease(lastCombo)) releaseNow = true;
         for (int i : g.bloomed) pop[i] = 1;
         // 종이 물방울: 톡한 자리 근처에서 꽃 쪽으로 떨어짐(꽃비면 꽃마다)
-        int n = releaseNow ? Garden.SLOTS * 2 : 3;
+        int n = releaseNow ? g.open * 2 : 3;
         for (int k = 0; k < n; k++) {
             float[] r = drops[dropN];
             dropN = (dropN + 1) % drops.length;
-            float fx = releaseNow ? slotX(k % Garden.SLOTS) : x;
+            float fx = releaseNow ? slotX(k % g.open) : x;
             r[0] = fx + (float) (Math.random() - 0.5) * 50 * d;
-            r[1] = Math.min(y, ground() - unit()) - (float) Math.random() * 60 * d;
+            r[1] = Math.min(y, ground() - flowerUnit()) - (float) Math.random() * 60 * d;
             r[2] = (float) Math.random() * 80 * d;
             r[3] = 0;
         }
@@ -149,9 +152,11 @@ public final class GardenScene {
         c.drawBitmap(back, shift - w * PAD / 2, 0, null);
         float nk = night ? 1 : 0;
         float sway = (float) Math.sin(t * 0.9);
-        for (int i = 0; i < Garden.SLOTS; i++) {
+        int n = g.open;
+        float fu = flowerUnit();
+        for (int i = 0; i < n; i++) {
             float sw = sway * 0.6f + (float) Math.sin(t * 1.3 + i * 1.7) * 0.4f;
-            art.draw(c, g.slots[i], slotX(i) + shift * 0.4f, ground(), unit(), sw, nk * 0.55f, pop[i]);
+            art.draw(c, g.slots[i], slotX(i) + shift * 0.4f, ground(), fu, sw, nk * 0.55f, pop[i]);
         }
         drawDrops(c);
         if (night) fireflies(c);

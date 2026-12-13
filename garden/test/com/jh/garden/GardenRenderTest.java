@@ -18,7 +18,7 @@ import static org.junit.Assert.*;
 
 /**
  * 종이 정원을 진짜로 그려(Robolectric NATIVE) build/render/ 에 저장한다.
- *  - garden.png: 봄 낮 · 여름 낮(톡 콤보) · 가을 낮 · 겨울 낮 · 밤(반딧불이), 홈 화면 아이콘 자리 흰 네모 포함
+ *  - garden.png: 봄 낮 · 여름 낮(톡 콤보) · 가을 낮 · 겨울 낮 · 밤(반딧불이) · 봄 8칸 꽃밭, 홈 화면 아이콘 자리 흰 네모 포함
  *  - flowers.png: 유전자 24가지 꽃 견본, grow.png: 씨앗→활짝 단계
  *  - 썸네일 res/drawable-nodpi/garden_thumb.png(세로 270×585), 앱 화면 app.png
  */
@@ -31,7 +31,9 @@ public class GardenRenderTest {
     static GardenScene scene(int month, int hour, double[] grows, double sec) {
         Font.get(org.robolectric.RuntimeEnvironment.getApplication());
         Garden g = new Garden();
-        for (int i = 0; i < Garden.SLOTS; i++) g.slots[i].grow = grows[i];
+        g.petals = 1e6;
+        while (g.open < grows.length) g.buySlot();
+        for (int i = 0; i < grows.length; i++) g.slots[i].grow = grows[i];
         g.petals = 1234;
         GardenScene s = new GardenScene(g, 1.5f);
         s.month = month;
@@ -54,7 +56,7 @@ public class GardenRenderTest {
     @Test
     public void renders() throws Exception {
         double[] full = {1, 0.85, 1, 0.5, 1};
-        Object[][] shots = {{4, 13, full}, {7, 13, new double[]{0.3, 1, 0.7, 1, 0.1}}, {10, 13, full}, {1, 13, full}, {5, 22, full}};
+        Object[][] shots = {{4, 13, full}, {7, 13, new double[]{0.3, 1, 0.7, 1, 0.1}}, {10, 13, full}, {1, 13, full}, {5, 22, full}, {4, 13, new double[]{1, 0.7, 1, 1, 0.4, 1, 0.85, 1}}};
         Bitmap all = Bitmap.createBitmap(W * shots.length + 10 * (shots.length - 1), H, Bitmap.Config.ARGB_8888);
         Canvas big = new Canvas(all);
         big.drawColor(0xFF222222);
