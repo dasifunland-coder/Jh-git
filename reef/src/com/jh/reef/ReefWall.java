@@ -14,8 +14,9 @@ import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 
 /**
- * 잠든 거북 바다 라이브 배경화면. 떠돌이 전사 WarriorWall·마당 YardWall과 같은 틀:
- * 보일 때만 그리고(약 25fps), 안 보이면 저장하고 멈춘다. 다시 보이면 정산·요약. 런처 페이지 넘김은 xOff 패럴랙스.
+ * 앱 하나에 하나뿐인 라이브 배경화면 엔진. 지금 고른 종이 벽지(Papers.current)의 장면(PaperScene)을 움직인다.
+ * 이름은 예전 그대로 둔다: 서비스 이름이 바뀌면 업데이트할 때 사용자의 배경화면이 풀린다.
+ * 보일 때만 그리고(약 25fps), 안 보이면 저장하고 멈춘다. 다시 보일 때 벽지가 바뀌었으면 장면을 새로 만든다.
  * 톡은 런처의 TAP 명령과 직접 터치 두 길로 받고 0.35초 안의 중복은 버린다.
  */
 public class ReefWall extends WallpaperService {
@@ -46,8 +47,11 @@ public class ReefWall extends WallpaperService {
 
     private final class ReefEngine extends Engine {
         private final Handler h = new Handler(Looper.getMainLooper());
-        private ReefScene scene;
-        private boolean running;
+        private PaperScene scene;
+        private String sceneId;
+        private int w, hgt;
+        private float xOff = 0.5f;
+        private boolean running, locked;
         private long lastFrame, lastSave, lockAt, widgetAt, lastTap, downAt;
         private float downX, downY;
         /** 확인 모드용: 톡 경로·페이지 넘김 횟수·실제 fps */
@@ -63,7 +67,7 @@ public class ReefWall extends WallpaperService {
                 if (!running) return;
                 frame();
                 // 일정한 간격으로: 그리는 데 걸린 시간만큼 다음 대기를 줄여 프레임 간격이 흔들리지 않게
-                long step = scene.lively() ? frameMs : 200, now = SystemClock.uptimeMillis();
+                long step = scene != null && scene.lively() ? frameMs : 200, now = SystemClock.uptimeMillis();
                 nextAt = Math.max(nextAt + step, now + 4);
                 if (nextAt > now + step) nextAt = now + step;
                 h.postAtTime(this, nextAt);
@@ -73,13 +77,25 @@ public class ReefWall extends WallpaperService {
         @Override
         public void onCreate(SurfaceHolder holder) {
             super.onCreate(holder);
-            scene = new ReefScene(Store.reef(ReefWall.this), getResources().getDisplayMetrics().density);
+            ensureScene();
             setTouchEventsEnabled(true);
+        }
+
+        /** 고른 벽지와 지금 장면이 다르면 새로 만든다(안 보일 때만 부른다) */
+        private void ensureScene() {
+            Paper p = Papers.current(ReefWall.this);
+            if (scene != null && p.id.equals(sceneId)) return;
+            scene = p.scene(ReefWall.this, getResources().getDisplayMetrics().density);
+            sceneId = p.id;
+            scene.offset(xOff);
+            if (w > 0) scene.size(w, hgt);
         }
 
         @Override
         public void onSurfaceChanged(SurfaceHolder holder, int format, int width, int height) {
             super.onSurfaceChanged(holder, format, width, height);
+            w = width;
+            hgt = height;
             scene.size(width, height);
             draw();
         }
@@ -88,7 +104,8 @@ public class ReefWall extends WallpaperService {
         public void onOffsetsChanged(float xOffset, float yOffset, float xStep, float yStep, int xPixels, int yPixels) {
             if (lastXOff >= 0 && Math.abs(xOffset - lastXOff) > 0.001f) offsetMoves++;
             lastXOff = xOffset;
-            scene.xOff = xOffset;
+            xOff = xOffset;
+            scene.offset(xOffset);
             if (!running) draw();
         }
 
@@ -143,14 +160,11 @@ public class ReefWall extends WallpaperService {
             lastTap = now;
             tapSrc = src;
             int r = scene.tap(x, y);
-            if (r == ReefScene.TAP_MENU) {
-                Store.save(ReefWall.this);
+            if (r == PaperScene.TAP_MENU) {
                 try {
-                    startActivity(new Intent(ReefWall.this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
+                    startActivity(new Intent(ReefWall.this, Papers.current(ReefWall.this).screen()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
                 } catch (RuntimeException ignored) { }
-            } else if (r == ReefScene.TAP_ACT) {
-                ReefAudio.get(ReefWall.this).tap(scene.lastCombo, scene.lastShower, scene.lastPan);
-                Store.save(ReefWall.this);
+            } else if (r == PaperScene.TAP_ACT) {
                 draw();
             }
         }
@@ -158,12 +172,12 @@ public class ReefWall extends WallpaperService {
         private void start() {
             if (running) return;
             active = this;
-            scene.showRecap(Store.catchUp(ReefWall.this));
+            ensureScene();
+            scene.show();
             running = true;
             frameMs = 1000 / Math.max(5, Store.fps(ReefWall.this));
             probe = Store.prefs(ReefWall.this).getBoolean("probe", false);
-            if (!probe) scene.probe = null;
-            ReefAudio.get(ReefWall.this).seaStart();
+            if (!probe) scene.probe(null);
             lastFrame = SystemClock.uptimeMillis();
             nextAt = lastFrame;
             h.post(loop);
@@ -173,10 +187,7 @@ public class ReefWall extends WallpaperService {
             if (!running) return;
             running = false;
             h.removeCallbacks(loop);
-            ReefAudio.get(ReefWall.this).seaStop();
-            Reef f = Store.reef(ReefWall.this);
-            f.lastSeen = System.currentTimeMillis();
-            Store.save(ReefWall.this);
+            scene.hide();
         }
 
         private void frame() {
@@ -187,14 +198,12 @@ public class ReefWall extends WallpaperService {
                 if (now - lockAt > 500) {
                     lockAt = now;
                     android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE);
-                    scene.locked = km != null && km.isKeyguardLocked();
+                    locked = km != null && km.isKeyguardLocked();
                 }
-                scene.economy = true;
-                scene.step(dt);
-                if (now - lastSave > 10000) { lastSave = now; Store.save(ReefWall.this); }
+                scene.step(dt, true, locked);
+                if (now - lastSave > 10000) { lastSave = now; scene.save(); }
             } else {
-                scene.economy = false;
-                scene.step(dt);
+                scene.step(dt, false, false);
             }
             if (probe) {
                 frames++;
@@ -203,13 +212,13 @@ public class ReefWall extends WallpaperService {
                     frames = 0;
                     fpsAt = now;
                 }
-                scene.probe = String.format(java.util.Locale.US, "확인 · xOff %.2f (넘김 %d) · 톡 %s · %.0ffps", scene.xOff, offsetMoves, tapSrc, fps);
+                scene.probe(String.format(java.util.Locale.US, "확인 · %s · xOff %.2f (넘김 %d) · 톡 %s · %.0ffps", sceneId, xOff, offsetMoves, tapSrc, fps));
             }
             draw();
         }
 
         private void draw() {
-            if (scene.w == 0) return;
+            if (w == 0 || scene == null) return;
             SurfaceHolder sh = getSurfaceHolder();
             Canvas c = null;
             try {

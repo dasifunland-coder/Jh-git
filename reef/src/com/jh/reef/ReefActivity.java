@@ -1,0 +1,368 @@
+package com.jh.reef;
+
+import android.app.Activity;
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.GridLayout;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 종이 바다(첫 벽지)의 게임 화면: 배경화면 설정, 거북 깨우기, 물고기 들이기, 꾸미기, 도감, 이사.
+ * 화면은 코드로만 만든다. 열려 있는 동안 1초마다 물빛을 쌓고 숫자·단추를 갱신한다.
+ */
+public class ReefActivity extends Activity {
+    static final int BG = 0xFF14304A, CARD = 0xFF1E4664, INK = 0xFFFFF4DE, SUB = 0xFFA9C7DA, PINK = 0xFFF6A6B8, MINT = 0xFF9FE3CF, LAV = 0xFFB9A7E8, BUTTER = 0xFFFFE08A;
+    private LinearLayout root;
+    private float d;
+    private final Handler h = new Handler(Looper.getMainLooper());
+    private final List<Runnable> live = new ArrayList<>();
+    private final Runnable tick = new Runnable() {
+        @Override public void run() {
+            Store.reef(ReefActivity.this).step(1);
+            for (Runnable r : live) r.run();
+            h.postDelayed(this, 1000);
+        }
+    };
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        d = getResources().getDisplayMetrics().density;
+        ScrollView sv = new ScrollView(this);
+        sv.setBackgroundColor(BG);
+        root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (18 * d);
+        root.setPadding(pad, pad, pad, pad * 2);
+        sv.addView(root);
+        setContentView(sv);
+        getWindow().setStatusBarColor(BG);
+        getWindow().setNavigationBarColor(BG);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        String s = Store.catchUp(this);
+        build();
+        if (s != null) toast(s);
+        h.postDelayed(tick, 1000);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        h.removeCallbacks(tick);
+        Store.reef(this).lastSeen = System.currentTimeMillis();
+        Store.save(this);
+    }
+
+    private void build() {
+        root.removeAllViews();
+        live.clear();
+        Reef r = Store.reef(this);
+
+        root.addView(text("잠든 거북 바다", 26, INK, true));
+        root.addView(text("시제품 · 그림은 모두 코드로 그린 임시 그림이에요", 12, SUB, false));
+        gap(8);
+        Button shelf = smallButton("종이 벽지 고르기", BUTTER, v -> MainActivity.openShelf(this));
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (int) (36 * d));
+        slp.gravity = Gravity.START;
+        root.addView(shelf, slp);
+        gap(12);
+
+        if (!ReefWall.isSet(this)) {
+            root.addView(button("배경화면으로 설정하기", PINK, v -> ReefWall.pick(this)));
+            root.addView(text("홈 화면이 바다가 돼요. 빈 곳을 톡 하면 물빛이 모이고, 위쪽 알약을 톡 하면 이 화면이 열려요.", 13, SUB, false));
+            gap(14);
+        }
+
+        // 상태
+        LinearLayout st = card();
+        TextView glow = text("", 22, INK, true);
+        TextView rate = text("", 13, SUB, false);
+        TextView hint = text("", 13, MINT, false);
+        st.addView(text(Reef.SEA_NAME[r.sea] + (r.moved > 0 ? "  ·  이사 " + r.moved + "번 (물빛 +" + Math.round((r.bonus() - 1) * 100) + "%)" : ""), 14, BUTTER, true));
+        st.addView(glow);
+        st.addView(rate);
+        st.addView(hint);
+        live.add(() -> {
+            glow.setText("물빛 " + Reef.fmt(r.glow));
+            rate.setText("초당 " + Reef.fmt(r.rate()) + "  ·  톡 한 번 " + Reef.fmt(r.tapValue()) + "  ·  물고기 " + r.fishCount() + "마리");
+            hint.setText(r.hint());
+        });
+        root.addView(st);
+        gap(14);
+
+        // 거북
+        LinearLayout tc = card();
+        tc.addView(text("거북: " + Reef.STAGE_NAME[r.stage], 18, INK, true));
+        StringBuilder dots = new StringBuilder();
+        for (int i = 0; i < Reef.STAGES; i++) dots.append(i < r.stage ? "● " : "○ ");
+        tc.addView(text(dots.toString().trim(), 15, PINK, false));
+        if (!r.awake()) {
+            int nextFish = Reef.unlockedSpecies(r.stage + 1) - Reef.unlockedSpecies(r.stage);
+            int nextDecor = Reef.decorSlots(r.stage + 1) - Reef.decorSlots(r.stage);
+            String gain = (r.stage + 1 == Reef.STAGES ? "거북이 눈을 떠요 · 새 바다로 이사할 수 있어요" : "등 위 산호가 자라요")
+                    + (nextFish > 0 ? " · 새 물고기 " + nextFish + "종" : "") + (nextDecor > 0 ? " · 꾸미기 " + nextDecor + "칸" : "");
+            tc.addView(text(gain, 13, SUB, false));
+            Button wb = button("", MINT, v -> { if (r.wake()) { Store.save(this); build(); toast("거북이 " + Reef.STAGE_NAME[r.stage] + " 단계가 됐어요"); } });
+            live.add(() -> { wb.setText("깨우기 · 물빛 " + Reef.fmt(r.nextStageCost())); wb.setEnabled(r.glow >= r.nextStageCost()); wb.setAlpha(wb.isEnabled() ? 1 : 0.5f); });
+            tc.addView(wb);
+        } else if (r.canMove()) {
+            tc.addView(text("다음 바다: " + Reef.SEA_NAME[r.sea + 1] + ". 물고기와 물빛은 두고 가요(도감·꾸미기는 남고, 물빛 +30% 영구).", 13, SUB, false));
+            tc.addView(button("새 바다로 이사하기", BUTTER, v -> { if (r.move()) { Store.save(this); build(); toast(Reef.SEA_NAME[r.sea] + "에 도착했어요"); } }));
+        } else {
+            tc.addView(text("모든 바다의 거북이 깨어났어요. 다음 판에서 더 많은 바다가 생겨요.", 13, SUB, false));
+        }
+        root.addView(tc);
+        gap(14);
+
+        // 물고기
+        root.addView(text("물고기 들이기", 18, INK, true));
+        gap(6);
+        for (int i = r.sea * Reef.PER_SEA; i < (r.sea + 1) * Reef.PER_SEA; i++) {
+            final int sp = i;
+            boolean open = i % Reef.PER_SEA < Reef.unlockedSpecies(r.stage);
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding((int) (10 * d), (int) (6 * d), (int) (10 * d), (int) (6 * d));
+            row.setBackground(round(CARD, 14));
+            row.addView(new FishIcon(this, Reef.SHAPE[sp], Reef.COL[sp], open), new LinearLayout.LayoutParams((int) (64 * d), (int) (48 * d)));
+            LinearLayout mid = new LinearLayout(this);
+            mid.setOrientation(LinearLayout.VERTICAL);
+            mid.setPadding((int) (8 * d), 0, 0, 0);
+            TextView nm = text(open ? Reef.NAME[sp] : "???", 15, open ? INK : SUB, true);
+            TextView info = text("", 12, SUB, false);
+            mid.addView(nm);
+            mid.addView(info);
+            row.addView(mid, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+            if (open) {
+                Button bb = smallButton("", PINK, v -> { if (r.buy(sp)) { Store.save(this); for (Runnable x : live) x.run(); } });
+                live.add(() -> {
+                    info.setText(r.fish[sp] + "/" + Reef.MAX_COPY + "마리 · 한 마리 초당 " + Reef.fmt(Reef.fishRate(sp) * r.bonus()));
+                    boolean max = r.fish[sp] >= Reef.MAX_COPY;
+                    bb.setText(max ? "가득" : Reef.fmt(r.priceOf(sp)));
+                    bb.setEnabled(!max && r.glow >= r.priceOf(sp));
+                    bb.setAlpha(bb.isEnabled() ? 1 : 0.45f);
+                });
+                row.addView(bb);
+            } else {
+                int need = 0;
+                while (sp % Reef.PER_SEA >= Reef.unlockedSpecies(need)) need++;
+                info.setText("거북 '" + Reef.STAGE_NAME[need] + "' 단계에서 만나요");
+            }
+            root.addView(row);
+            gap(6);
+        }
+        gap(10);
+
+        // 꾸미기
+        root.addView(text("꾸미기", 18, INK, true));
+        root.addView(text("능력치는 없어요. 바다를 내 마음대로 꾸며요.", 12, SUB, false));
+        gap(6);
+        for (int i = 0; i < Reef.DECORS; i++) {
+            final int k = i;
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding((int) (12 * d), (int) (8 * d), (int) (10 * d), (int) (8 * d));
+            row.setBackground(round(CARD, 14));
+            TextView nm = text(Reef.DECOR[i], 14, INK, true);
+            row.addView(nm, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+            if (r.decor[i]) {
+                row.addView(text("놓았어요", 13, MINT, true));
+            } else if (!r.canDecor(i)) {
+                row.addView(text("거북이 더 깨면 열려요", 12, SUB, false));
+            } else {
+                Button bb = smallButton("", LAV, v -> { if (r.buyDecor(k)) { Store.save(this); build(); } });
+                live.add(() -> { bb.setText(Reef.fmt(r.decorPrice(k))); bb.setEnabled(r.glow >= r.decorPrice(k)); bb.setAlpha(bb.isEnabled() ? 1 : 0.45f); });
+                row.addView(bb);
+            }
+            root.addView(row);
+            gap(6);
+        }
+        gap(10);
+
+        // 도감
+        root.addView(text("도감 " + r.seenCount() + "/" + (Reef.SPECIES + Reef.SEAS), 18, INK, true));
+        gap(6);
+        GridLayout grid = new GridLayout(this);
+        grid.setColumnCount(4);
+        int cell = (int) ((getResources().getDisplayMetrics().widthPixels - 36 * d) / 4);
+        for (int i = 0; i < Reef.SPECIES + Reef.SEAS; i++) {
+            boolean vis = i >= Reef.SPECIES;
+            int vi = i - Reef.SPECIES;
+            boolean known = vis ? r.friend[vi] : r.seen[i];
+            LinearLayout cl = new LinearLayout(this);
+            cl.setOrientation(LinearLayout.VERTICAL);
+            cl.setGravity(Gravity.CENTER_HORIZONTAL);
+            cl.addView(new FishIcon(this, vis ? Reef.VISITOR_SHAPE[vi] : Reef.SHAPE[i], vis ? Reef.VISITOR_COL[vi] : Reef.COL[i], known),
+                    new LinearLayout.LayoutParams(cell, (int) (40 * d)));
+            TextView nm = text(known ? (vis ? Reef.VISITOR[vi] : Reef.NAME[i]) : (vis ? "해류 손님" : "???"), 10, known ? INK : SUB, false);
+            nm.setGravity(Gravity.CENTER);
+            cl.addView(nm);
+            grid.addView(cl, new GridLayout.LayoutParams(new android.view.ViewGroup.LayoutParams(cell, (int) (66 * d))));
+        }
+        root.addView(grid);
+        gap(14);
+        root.addView(text("해류 손님은 몇 시간마다 배경화면을 지나가요. 지나갈 때 톡 하면 친구가 돼요(물빛 +5% 영구).", 12, SUB, false));
+        gap(18);
+
+        // 소리·확인
+        root.addView(text("소리와 실기 확인", 18, INK, true));
+        root.addView(text("휴대폰이 무음·진동이면 소리가 나지 않아요. 확인 모드를 켜면 배경화면 가운데에 페이지 넘김·톡 경로·fps가 보여요.", 12, SUB, false));
+        gap(6);
+        root.addView(toggle("톡 소리(물방울)", "sfx", true, () -> ReefAudio.get(this).tap(1, false, 0.5f)));
+        gap(6);
+        root.addView(toggle("잔잔한 물소리(배경화면이 보일 때)", "sea", false, () -> ReefAudio.get(this).refresh()));
+        gap(6);
+        root.addView(toggle("확인 모드", "probe", false, null));
+        gap(6);
+        LinearLayout fr = new LinearLayout(this);
+        fr.setOrientation(LinearLayout.HORIZONTAL);
+        fr.setGravity(Gravity.CENTER_VERTICAL);
+        fr.setPadding((int) (12 * d), (int) (8 * d), (int) (10 * d), (int) (8 * d));
+        fr.setBackground(round(CARD, 14));
+        fr.addView(text("배경화면 프레임 (배터리 비교용)", 14, INK, true), new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        Button fb = smallButton(Store.fps(this) + "fps", MINT, null);
+        fb.setOnClickListener(v -> {
+            int n = Store.fps(this) == 25 ? 15 : 25;
+            Store.prefs(this).edit().putInt("fps", n).apply();
+            fb.setText(n + "fps");
+            toast("홈 화면으로 나가면 " + n + "fps로 바뀌어요");
+        });
+        fr.addView(fb);
+        root.addView(fr);
+
+        for (Runnable x : live) x.run();
+    }
+
+    /** 켜짐/꺼짐 한 줄. 바꾼 뒤 after 실행 */
+    private View toggle(String label, String key, boolean def, Runnable after) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding((int) (12 * d), (int) (8 * d), (int) (10 * d), (int) (8 * d));
+        row.setBackground(round(CARD, 14));
+        row.addView(text(label, 14, INK, true), new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        Button b = smallButton("", PINK, null);
+        Runnable show = () -> {
+            boolean on = Store.prefs(this).getBoolean(key, def);
+            b.setText(on ? "켜짐" : "꺼짐");
+            b.setBackground(round(on ? PINK : 0xFF5C7A90, 16));
+        };
+        b.setOnClickListener(v -> {
+            Store.prefs(this).edit().putBoolean(key, !Store.prefs(this).getBoolean(key, def)).apply();
+            show.run();
+            if (after != null) after.run();
+        });
+        show.run();
+        row.addView(b);
+        return row;
+    }
+
+    /** 도감·목록용 작은 물고기 그림 */
+    static final class FishIcon extends View {
+        private final int shape;
+        private final int[] col;
+        private final boolean known;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        FishIcon(Context c, int shape, int[] col, boolean known) {
+            super(c);
+            this.shape = shape;
+            this.col = known ? col : new int[]{0xFF2E5A7A, 0xFF2E5A7A, 0xFF2A5070};
+            this.known = known;
+        }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            float L = Math.min(getWidth() * 0.75f, getHeight() * (shape == Reef.JELLY ? 1.0f : 1.3f));
+            FishArt.draw(c, p, shape, col, getWidth() / 2f, getHeight() / 2f - (shape == Reef.JELLY ? L * 0.2f : 0), L, 1, 1.2f, 0);
+        }
+    }
+
+    // ── 화면 도구 ──
+    private TextView text(String s, float sp, int color, boolean bold) {
+        TextView t = new TextView(this);
+        t.setText(s);
+        t.setTextSize(sp);
+        t.setTextColor(color);
+        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setLineSpacing(0, 1.15f);
+        return t;
+    }
+
+    private Button button(String s, int color, View.OnClickListener l) {
+        Button b = new Button(this);
+        b.setText(s);
+        b.setAllCaps(false);
+        b.setTextColor(0xFF14304A);
+        b.setTextSize(15);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setBackground(round(color, 22));
+        b.setOnClickListener(l);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (int) (48 * d));
+        lp.topMargin = (int) (8 * d);
+        b.setLayoutParams(lp);
+        return b;
+    }
+
+    private Button smallButton(String s, int color, View.OnClickListener l) {
+        Button b = new Button(this);
+        b.setText(s);
+        b.setAllCaps(false);
+        b.setTextColor(0xFF14304A);
+        b.setTextSize(13);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setBackground(round(color, 16));
+        b.setMinWidth((int) (76 * d));
+        b.setMinimumWidth((int) (76 * d));
+        b.setMinHeight((int) (36 * d));
+        b.setMinimumHeight((int) (36 * d));
+        b.setPadding((int) (10 * d), 0, (int) (10 * d), 0);
+        b.setOnClickListener(l);
+        return b;
+    }
+
+    private LinearLayout card() {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
+        int p = (int) (14 * d);
+        l.setPadding(p, p, p, p);
+        l.setBackground(round(CARD, 18));
+        return l;
+    }
+
+    private GradientDrawable round(int color, float r) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(color);
+        g.setCornerRadius(r * d);
+        return g;
+    }
+
+    private void gap(float dp) {
+        View v = new View(this);
+        root.addView(v, new LinearLayout.LayoutParams(1, (int) (dp * d)));
+    }
+
+    private void toast(String s) {
+        android.widget.Toast.makeText(this, s, android.widget.Toast.LENGTH_LONG).show();
+    }
+}

@@ -11,11 +11,21 @@
 ## 지금 상태
 
 - 시제품 v1 완성, 실제 폰 확인은 아직 안 함
-- 2026-12-13 1주 차 코드: 톡 콤보·소리(왁뿌 느낌 기준 97ba70c)·실기 확인 모드·프레임 25/15, 종이 바다 전체(PaperArt), 몽환·부드러움(7a76322). jh-git 환경에서 gradle 빌드 성공, 테스트 11개 통과, **reef-proto-v5.apk(versionCode 5) 전달, 실기 확인 대기**. 다음 빌드는 versionCode 6
+- 2026-12-13 1주 차 코드: 톡 콤보·소리(왁뿌 느낌 기준 97ba70c)·실기 확인 모드·프레임 25/15, 종이 바다 전체(PaperArt), 몽환·부드러움(7a76322). jh-git 환경에서 gradle 빌드 성공, 테스트 11개 통과, reef-proto-v5.apk(versionCode 5) 전달. **reef-proto-v6.apk(versionCode 6, 종이 벽지 모음 구조) 전달, 실기 확인 대기**. 다음 빌드는 versionCode 7
 - 저장소 `dasifunland-coder/jh-git`, 브랜치 `ccr-077fec4d-ffuwm2`, 폴더 `reef/` (커밋 f6a0074)
 - 패키지 `com.jh.reef`, versionCode 1, APK 135KB
 - 기획 문서(경쟁작 조사·재미 구조·아트·4주 계획): https://claude.ai/artifact/N2NNaTBRBXNYoa8Eng2CFP
 - 원작 참고: 어비스리움(탭탭피쉬)의 장르·재미 구조·아트 방향만 참고. 이름·캐릭터·그림·모습은 베끼지 않는다(얼굴 달린 산호석, 새싹 고래 쓰지 않음)
+
+## 종이 벽지 모음 구조 (2026-12-13, versionCode 6)
+
+- 결정: 앱은 하나("종이 벽지" 모음), 첫 출시는 종이 바다만 완성도 있게, 다음 게임은 같은 앱에 '새 벽지' 업데이트로 붙인다. 검토: https://claude.ai/artifact/MgVJPVHWqZpCPUmtiiRuBp
+- `Paper`(벽지 하나 등록: id·이름·소개·sku·썸네일, `scene()`·`screen()`), `PaperScene`(배경화면 엔진이 움직이는 약속), `Papers`(목록·선택, prefs "paper"), `Shop`(결제·보상형 광고 자리, 연동 전이라 꺼 둠), `ReefPaper`(종이 바다 등록 + ReefScene 감싸기)
+- `ReefWall`은 이제 공용 엔진(서비스 이름은 그대로 둬야 업데이트 때 배경화면이 안 풀림). 보일 때 고른 벽지가 바뀌었으면 장면을 새로 만든다
+- `MainActivity` = 입구·벽지 고르기 화면(처음 켤 때만 보이고 이후엔 고른 벽지의 게임 화면으로 바로). 종이 바다 게임 화면은 `ReefActivity`(예전 MainActivity), 위쪽 "종이 벽지 고르기" 단추
+- 새 벽지 붙이기: Paper 상속 클래스 + 게임 화면 Activity(매니페스트 등록) + `Papers.ALL`에 한 줄. 저장은 벽지마다 따로. 종이 바다 저장은 예전 "reef" 그대로
+- 원칙: 광고는 앱 화면 안 보상형만(배경화면·잠금화면 위 금지), 결제는 벽지 영구 해금 일회성
+- 테스트 `PapersTest`(목록·선택·해금·입구 길·고르기 화면 그림 build/render/shelf.png)
 
 ## 사용자 규칙
 
@@ -58,7 +68,8 @@ cd reef && ANDROID_HOME=/opt/android-sdk gradle --no-daemon -q testDebugUnitTest
 | FishArt.java | 물고기 로우폴리 그림(모양 7: 날렵·동글·높은 지느러미·장어·해파리·가오리·복어) |
 | Poly.java | 삼각형 그리기·밝기·색 섞기 도구 |
 | ReefWall.java | 라이브 배경화면 엔진(보일 때만 약 25fps, 안 보이면 저장·정지, 런처 페이지 넘김 → xOff) |
-| MainActivity.java | 앱 화면(코드 UI): 배경화면 설정·거북 깨우기·물고기·꾸미기·도감·이사, 열려 있는 동안 1초마다 수입 |
+| MainActivity.java | 입구·종이 벽지 고르기 화면 |
+| ReefActivity.java | 종이 바다 게임 화면(코드 UI): 배경화면 설정·거북 깨우기·물고기·꾸미기·도감·이사, 열려 있는 동안 1초마다 수입 |
 | Store.java | 앱 전체가 함께 쓰는 Reef 하나와 SharedPreferences 저장, 프레임 설정(fps) |
 | ReefSound.java | 소리 합성(순수 자바, 44.1kHz, '왁뿌 느낌'): 톡(종이 바삭 알갱이+둔탁 몸통+작은 물방울, 세기 4단계×변형 4개)·맑은 층 5개(삼각파 음·고역 칙·5도·옥타브 아래·반짝)·해방음 화음 4등급·8초 물소리 고리, WAV 쓰기 |
 | ReefAudio.java | SoundPool 재생. 첫 사용 때 뒤 스레드에서 합성해 캐시 WAV로 쓰고 불러옴(VER 바꾸면 다시 씀). 무음·진동이면 안 냄. 콤보→세기·층, 높이 ±12% 무작위, 같은 변형 연속 금지, 톡한 가로 위치로 좌우, 물소리는 배경화면 보일 때만 |

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 물고기 키우기 배경화면 시제품: 라이브 배경화면 + 앱 화면. 특별한 권한 없음 -->
+<!-- 종이 벽지 게임 모음(첫 벽지: 종이 바다). 라이브 배경화면 하나 + 벽지 고르기 화면 + 벽지별 게임 화면. 특별한 권한 없음 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-feature android:name="android.software.live_wallpaper" android:required="true" />
@@ -19,6 +19,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- 종이 바다(첫 벽지)의 게임 화면. 새 벽지를 붙이면 그 게임 화면도 여기 등록 -->
+        <activity
+            android:name=".ReefActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
 
         <service
             android:name=".ReefWall"

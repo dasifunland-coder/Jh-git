@@ -1,0 +1,51 @@
+package com.jh.reef;
+
+import android.app.Activity;
+import android.content.Context;
+
+/**
+ * 종이 벽지(게임) 하나의 등록 정보. 앱 하나에 벽지를 여러 장 담는다.
+ *
+ * 새 게임을 붙이는 법:
+ *  1) Paper를 상속한 클래스 하나(id·이름·소개·상품·썸네일)를 만든다
+ *  2) scene()에서 배경화면 장면(PaperScene)을, screen()에서 게임 화면 Activity를 돌려준다
+ *  3) Papers.ALL에 한 줄 넣고, 게임 화면 Activity를 매니페스트에 등록한다
+ * 저장은 벽지마다 따로 둔다(서로 섞이지 않게). 배경화면 서비스는 앱에 하나라서 벽지를 바꿔도 다시 설정할 필요가 없다.
+ */
+abstract class Paper {
+    /** 저장·선택에 쓰는 고정 이름. 한 번 정하면 바꾸지 않는다 */
+    final String id;
+    final String title, blurb;
+    /** 영구 해금 상품 id(일회성 결제). null이면 무료 */
+    final String sku;
+    /** 고르기 화면 썸네일 drawable. 0이면 코드로 그린 빈 종이 */
+    final int thumb;
+
+    Paper(String id, String title, String blurb, String sku, int thumb) {
+        this.id = id;
+        this.title = title;
+        this.blurb = blurb;
+        this.sku = sku;
+        this.thumb = thumb;
+    }
+
+    /** 아직 만드는 중이라 고르기 화면에 '곧 나와요'로만 보인다 */
+    boolean comingSoon() { return false; }
+
+    /** 배경화면 장면을 만든다(배경화면 엔진 하나에 하나) */
+    abstract PaperScene scene(Context c, float density);
+
+    /** 이 벽지의 게임 화면 */
+    abstract Class<? extends Activity> screen();
+
+    /** 고르기 화면 카드에 보일 한 줄 진행 상황. 없으면 null */
+    String status(Context c) { return null; }
+
+    /** 다음 업데이트로 올 벽지 자리. 고를 수 없다 */
+    static final class Soon extends Paper {
+        Soon(String id, String title, String blurb) { super(id, title, blurb, null, 0); }
+        @Override boolean comingSoon() { return true; }
+        @Override PaperScene scene(Context c, float density) { throw new UnsupportedOperationException(id + "는 아직 준비 중"); }
+        @Override Class<? extends Activity> screen() { return MainActivity.class; }
+    }
+}

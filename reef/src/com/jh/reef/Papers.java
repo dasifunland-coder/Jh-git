@@ -1,0 +1,51 @@
+package com.jh.reef;
+
+import android.content.Context;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * 앱에 담긴 종이 벽지 목록과 지금 고른 벽지.
+ * 첫 출시는 종이 바다 하나만 고를 수 있고, 다음 벽지는 업데이트로 여기에 한 줄씩 붙인다.
+ * 선택은 앱 공용 설정(Store.prefs)의 "paper"에 저장. 고를 수 없게 된 벽지(환불 등)면 종이 바다로 돌아간다.
+ */
+final class Papers {
+    static final String DEFAULT = ReefPaper.ID;
+    private static final String KEY = "paper", KEY_CHOSEN = "paperChosen";
+
+    static final List<Paper> ALL = Collections.unmodifiableList(Arrays.asList(
+            new ReefPaper(),
+            new Paper.Soon("next", "다음 종이 벽지", "새 종이 벽지가 업데이트로 찾아와요. 같은 앱에서 바로 바꿔 붙일 수 있어요.")
+    ));
+
+    private Papers() { }
+
+    static Paper byId(String id) {
+        for (Paper p : ALL) if (p.id.equals(id)) return p;
+        return null;
+    }
+
+    /** 고를 수 있는지: 준비가 끝났고, 무료이거나 해금했을 때 */
+    static boolean selectable(Context c, Paper p) {
+        return p != null && !p.comingSoon() && Shop.owned(c, p);
+    }
+
+    static Paper current(Context c) {
+        Paper p = byId(Store.prefs(c).getString(KEY, DEFAULT));
+        return selectable(c, p) ? p : byId(DEFAULT);
+    }
+
+    /** 이 벽지로 바꾼다. 고를 수 없으면 false */
+    static boolean choose(Context c, Paper p) {
+        if (!selectable(c, p)) return false;
+        Store.prefs(c).edit().putString(KEY, p.id).putBoolean(KEY_CHOSEN, true).apply();
+        return true;
+    }
+
+    /** 한 번이라도 벽지를 골랐는지(처음 켤 때만 고르기 화면부터 보여 준다) */
+    static boolean chosenOnce(Context c) {
+        return Store.prefs(c).getBoolean(KEY_CHOSEN, false);
+    }
+}
