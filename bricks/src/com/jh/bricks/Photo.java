@@ -20,7 +20,14 @@ final class Photo {
 
     static final int MAX = 1600;
 
-    static File file(Context c) { return new File(c.getFilesDir(), "under_photo.jpg"); }
+    /** 파일 이름 앞에 게임 id(모음 앱에 붙어도 다른 벽지와 안 섞이게) */
+    static File file(Context c) {
+        File f = new File(c.getFilesDir(), "bricks_under_photo.jpg");
+        File old = new File(c.getFilesDir(), "under_photo.jpg");
+        //noinspection ResultOfMethodCallIgnored
+        if (!f.exists() && old.exists()) old.renameTo(f); // v3에서 고른 사진 옮기기
+        return f;
+    }
 
     static long version(Context c) { return Store.prefs(c).getLong("photo", 0); }
 
@@ -54,7 +61,7 @@ final class Photo {
                 if (r != b) b.recycle();
                 b = r;
             }
-            File tmp = new File(c.getFilesDir(), "under_photo.tmp");
+            File tmp = new File(c.getFilesDir(), "bricks_under_photo.tmp");
             try (FileOutputStream out = new FileOutputStream(tmp)) { b.compress(Bitmap.CompressFormat.JPEG, 88, out); }
             b.recycle();
             if (!tmp.renameTo(file(c))) return false;

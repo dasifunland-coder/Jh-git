@@ -17,7 +17,7 @@ import static org.junit.Assert.*;
 
 /**
  * 배경화면 장면을 겹(무늬)·진행별로 그려 build/render/bricks.png 에 나란히 저장한다(홈 화면 아이콘 자리 흰 네모 포함).
- * 무늬 5종 견본은 build/render/patterns.png. 썸네일 res/drawable-nodpi/brick_thumb.png 도 여기서 만든다.
+ * 무늬 5종 견본은 build/render/patterns.png. 썸네일 res/drawable-nodpi/bricks_thumb.png 도 여기서 만든다.
  */
 @RunWith(RobolectricTestRunner.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -76,7 +76,7 @@ public class BrickRenderTest {
             s.draw(c);
             if (k == 0) {
                 assertEquals("꼬리표 톡 → 앱", BrickScene.TAP_MENU, s.tap(s.tagRect().centerX(), s.tagRect().centerY()));
-                File th = new File("res/drawable-nodpi/brick_thumb.png");
+                File th = new File("res/drawable-nodpi/bricks_thumb.png");
                 th.getParentFile().mkdirs();
                 Bitmap sm = Bitmap.createScaledBitmap(b, 270, 585, true);
                 try (FileOutputStream out = new FileOutputStream(th)) { sm.compress(Bitmap.CompressFormat.PNG, 100, out); }

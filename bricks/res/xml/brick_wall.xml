@@ -2,4 +2,4 @@
 <wallpaper xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/wall_desc"
     android:settingsActivity="com.jh.bricks.MainActivity"
-    android:thumbnail="@drawable/brick_thumb" />
+    android:thumbnail="@drawable/bricks_thumb" />

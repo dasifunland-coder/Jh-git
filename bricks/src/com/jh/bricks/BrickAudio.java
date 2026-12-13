@@ -63,7 +63,7 @@ final class BrickAudio {
     }
 
     private String file(String name, short[] pcm) {
-        File f = new File(app.getCacheDir(), "snd_" + name + "_" + VER + ".wav");
+        File f = new File(app.getCacheDir(), "bricks_snd_" + name + "_" + VER + ".wav");
         if (!f.exists()) {
             try (FileOutputStream o = new FileOutputStream(f)) {
                 o.write(PaperSound.wav(pcm));

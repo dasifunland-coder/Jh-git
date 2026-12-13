@@ -29,7 +29,7 @@
   - 겹 벗김: 옛 벽지 한 장이 위에서 말리며 벗겨지는 1.6초 연출(BrickScene.peelSheet)
   - 소리(VER p2): 톡·찢김에 종이 몸통 소리, 겹 벗김 오르골, 맞음 소리 hit 새로(찢김 소리와 같은 조건)
   - 보스: 10겹째마다(Bricks.isBoss: layer%10==9). 스케치북 종이에 크레용 몬스터(선 떨림, 눈이 공을 봄), 맞을수록 선이 지워짐, 체력 bossHp 저장. 바닥 선 닿으면 밀려 올라가고 10% 회복. 쓰러뜨리면 조각 = 보통 겹 1.5배, 종이째 찢겨 흩어지고 다음 겹. 체력 = 보통 겹 절반 분량(밸런스 미검증)
-- v3(versionCode 4, 0.3): 블럭 뒤 사진. 앱 '블럭 뒤 사진' 카드 → 시스템 사진 선택기(13+ ACTION_PICK_IMAGES, 그 아래 GET_CONTENT, 권한 없음). Photo.java가 긴 변 1600으로 줄여 filesDir/under_photo.jpg에 복사, prefs "photo"=바뀐 시각. 배경화면은 보일 때 버전 보고 다시 읽음. 사진이 있으면 띠 안 밑바닥(옛 벽지 자리)에 가운데 잘라 꽉 차게. 다음 빌드는 versionCode 5부터
+- v3(versionCode 4, 0.3): 블럭 뒤 사진. 앱 '블럭 뒤 사진' 카드 → 시스템 사진 선택기(13+ ACTION_PICK_IMAGES, 그 아래 GET_CONTENT, 권한 없음). Photo.java가 긴 변 1600으로 줄여 filesDir/under_photo.jpg에 복사, prefs "photo"=바뀐 시각. 배경화면은 보일 때 버전 보고 다시 읽음. 사진이 있으면 띠 안 밑바닥(옛 벽지 자리)에 가운데 잘라 꽉 차게. 
 - 그 세션의 미리보기는 자바 그래픽 대용으로 뽑음(/mnt/project-files/bricks/art-*.png). 진짜 렌더는 BrickRenderTest(Robolectric)로 build/render/에 나옴. 썸네일 res/drawable-nodpi/brick_thumb.png도 그 테스트가 다시 만듦
 - BoardTest 7개는 통과 확인(공이 판 밖으로 안 나감·큰 프레임에도 안 뚫림·겹 벗김·톡·밀려남·저장/오프라인·강화)
 
@@ -115,3 +115,12 @@ cd bricks && ANDROID_HOME=/opt/android-sdk gradle --no-daemon -q testDebugUnitTe
 - 삼성 런처는 배경화면 xOffset을 안 바꿔 주는 경우가 있다 → 가로 넘김 손짓으로 직접 셈(엔진에 있음)
 - 삼성 One UI에서 TAP 명령이 안 오는 경우 → setTouchEventsEnabled(true) + onTouchEvent로 직접 판정, 0.35초 중복 제거(엔진에 있음)
 - 접근성 서비스가 든 APK는 Play 프로텍트가 설치를 막는다 → 특별한 권한 넣지 않기. 홈 화면 아이콘 위치는 알 수 없으니 아이콘을 벽돌로 쓰는 생각은 버린다
+
+## 종이 벽지 연결 규칙 점검 (2026-12-13, v4 versionCode 5)
+
+reef/WALLPAPER_SPEC.md 기준. 모음 앱 '수족관 벽지'가 bricks/src를 함께 컴파일하고 reef/src/com/jh/bricks/BricksBridge.java로 붙인다(reef 쪽은 이 폴더 작업이 건드리지 않음).
+- 지킴: 자바에서 R 안 씀, BrickScene에 size·xOff·step·draw·lively·tap(0/1/2)·locked·probe·showRecap, Store.catchUp/save/bricks·BrickAudio.get 정적, prefs 이름 "bricks", 미리보기는 진행 복사, public MainActivity·"배경화면으로 지정하기" 단추, 권한·광고·결제 없음
+- v4에서 맞춤: 썸네일 bricks_thumb.png로 이름 변경, 캐시 소리 파일 bricks_snd_*, 사진 파일 bricks_under_photo.jpg(옛 under_photo.jpg는 자동으로 옮김)
+- 그대로 둠: 엔진 이름 BrickWall(규칙상 BricksWall이지만, 바꾸면 이미 지정한 배경화면이 풀려 다시 지정해야 해서 유지)
+- BricksBridge가 쓰는 API(BrickScene 필드 tornNow·hitNow·layerNow·lastCombo·lastPan·b.boatX, Photo.version/load, BrickAudio tap/tear/hit/layer/warm)를 바꾸면 모음 앱 빌드가 깨지니 주의
+- 다음 빌드는 versionCode 6부터
