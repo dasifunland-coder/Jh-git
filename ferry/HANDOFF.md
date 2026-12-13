@@ -24,9 +24,12 @@ Paper World 다섯 번째 장소 "강나루". 기획 `reef/FERRY_PLAN.md`(사용
 
 - **자는 동안엔 칸마다 두 척까지만 새로 접음**(`SLEEP_SHEETS`). 기획 숫자대로면 4시간 꺼 둘 때마다 60척이 돌아와 하루 240척(목표 30~50의 다섯 배). 이렇게 하면 하루 4번 5분씩 볼 때 귀항 30척·조각 29(첫날, 새 종 많음), 30분씩이면 69척(`FerryTest.daySim`)
 - 색종이 상자 60·180·400 → 색 4 → 6 → 9 → 12(세 번에 나눔)
+- 초점 흐림은 paperkit `Focus` 대신 `SoftFocus`(ferry 안): 2배로 그려 k배로 줄인 뒤 두 배씩 키움. Focus처럼 한 번에 6배 키우면 밤 먼 언덕 윤곽이 계단처럼 보였다(이중선형 필터는 정상 동작, 확대 배율 문제). 총괄이 원하면 paperkit Focus에 같은 방식을 옮기면 garden·tmpl도 좋아짐
 - 새로 출항한 배는 화면 오른쪽 끝에서 들어온다(강이 오른쪽→왼쪽으로 흐르므로). 귀항하는 배는 왼쪽 끝에서 나루로
 
 ## 빌드·시험
+
+- SDK 없으면 reef/HANDOFF.md 빌드 절대로 설치(jh-git 환경에서 1분). 2026-12-13 ferry-proto-v1.apk 빌드 성공
 
 ```
 cd ferry && ANDROID_HOME=/opt/android-sdk gradle --no-daemon -q testDebugUnitTest assembleDebug

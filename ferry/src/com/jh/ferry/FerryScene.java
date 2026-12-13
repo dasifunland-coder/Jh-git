@@ -58,7 +58,7 @@ public final class FerryScene {
     private final RectF tag = new RectF(), crane = new RectF(), tmp = new RectF();
     private Bitmap back, waves, glow;
     private PaperKit.Brush brush;
-    private final PaperKit.Focus far = new PaperKit.Focus(), front = new PaperKit.Focus();
+    private final SoftFocus far = new SoftFocus(), front = new SoftFocus();
     private final PaperKit.Bokeh bokeh = new PaperKit.Bokeh(11, 13, 0, 0, 0);
     private final PaperKit.Caustics caustics = new PaperKit.Caustics();
     private BoatArt art;
@@ -511,6 +511,7 @@ public final class FerryScene {
         PaperKit.hill(path, 0, bw, h * 0.435f, h * 0.02f, 2.3f, 2.2f, h);
         brush.sheet(fc, path, PaperKit.mix(hill, bot, night ? 0.4f : 0.1f), 3, h * 0.41f, h * 0.06f);
         brush.fiber(true);
+        far.finish();
         far.draw(c, 0, 0, 1);
         // 강 건너 둑(얇은 종이 띠)
         PaperKit.hill(path, 0, bw, h * 0.455f, h * 0.006f, 3f, 1.1f, h);
@@ -701,5 +702,6 @@ public final class FerryScene {
                 }
             }
         }
+        front.finish();
     }
 }
