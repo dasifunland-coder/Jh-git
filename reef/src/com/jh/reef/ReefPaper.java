@@ -37,4 +37,10 @@ final class ReefPaper extends Paper {
     @Override String earnHow() { return "사료 주기·물고기 성장"; }
 
     @Override void earnPieces(Context c) { SeaBridge.pieces(c); }
+
+    /** 종이 바다는 예전 판과 이어지게 앱 공용 파일("reef")에 저장한다: 진행 "reef", 소리 "sfx"·"sea" */
+    @Override String[] savePrefs() { return new String[0]; }
+    @Override String[] saveKeys() { return new String[]{"reef", "sfx", "sea"}; }
+
+    @Override String dev(Context c, String cmd, long arg) { return SeaBridge.dev(c, cmd, arg); }
 }

@@ -141,6 +141,29 @@ final class PieceShop {
         return null;
     }
 
+    // ── 개발자 모드(Dev, 디버그 빌드만) ──
+
+    /** 산 것·붙인 것·선물 산 날을 모두 지운다(낸 조각은 돌려주지 않음) */
+    static void devReset(Context c) {
+        SharedPreferences.Editor e = sp(c).edit();
+        for (String k : sp(c).getAll().keySet()) if (k.startsWith("ps_")) e.remove(k);
+        e.commit();
+    }
+
+    /** 오늘 산 선물 기록만 지운다(하루 한 번 제한을 풀어 다시 살 수 있게) */
+    static void devGiftsAgain(Context c) {
+        SharedPreferences.Editor e = sp(c).edit();
+        for (String k : sp(c).getAll().keySet()) if (k.startsWith("ps_day_")) e.remove(k);
+        e.commit();
+    }
+
+    /** 지도 꾸미기를 모두 가진 상태로(스티커·테두리는 붙임) */
+    static void devOwnAll(Context c) {
+        SharedPreferences.Editor e = sp(c).edit();
+        for (Item i : DECOR) { e.putBoolean("ps_own_" + i.id, true); e.remove("ps_off_" + i.id); }
+        e.commit();
+    }
+
     private static Item byIdDecor(String id) {
         for (Item i : DECOR) if (i.id.equals(id)) return i;
         return null;

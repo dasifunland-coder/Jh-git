@@ -3,6 +3,17 @@ plugins {
     id 'com.android.application' version '8.7.3'
 }
 
+def gitCommit() {
+    try {
+        def p = ['git', 'rev-parse', '--short', 'HEAD'].execute(null, projectDir)
+        p.waitFor()
+        def s = p.text.trim()
+        return s ? s : '?'
+    } catch (ignored) {
+        return '?'
+    }
+}
+
 android {
     namespace 'com.jh.reef'
     compileSdk 34
@@ -11,8 +22,10 @@ android {
         applicationId 'com.jh.reef'
         minSdk 26
         targetSdk 34
-        versionCode 18
-        versionName '0.17'
+        versionCode 19
+        versionName '0.19'
+        // 개발자 도구(Dev)에 보일 커밋. git이 없으면 '?'
+        resValue 'string', 'git_commit', gitCommit()
     }
 
     sourceSets {

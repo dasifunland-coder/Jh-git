@@ -28,6 +28,22 @@ public final class GardenBridge {
         com.jh.reef.Pieces.meter(c, "garden", "petal", (long) g.petals, 1 / 120.0);
     }
 
+    /** 개발자 명령(WALLPAPER_SPEC.md 6절). skip: 마지막으로 본 시각을 arg(ms)만큼 앞당김 · rich: 꽃잎 듬뿍 */
+    public static synchronized String dev(Context c, String cmd, long arg) {
+        Garden g = Store.garden(c);
+        if ("skip".equals(cmd)) {
+            g.lastSeen = (g.lastSeen > 0 ? g.lastSeen : System.currentTimeMillis()) - arg;
+            Store.save(c);
+            return "다음에 켤 때 정산";
+        }
+        if ("rich".equals(cmd)) {
+            g.petals += Math.max(10000, g.petals * 10);
+            Store.save(c);
+            return "꽃잎 " + (long) g.petals;
+        }
+        return null;
+    }
+
     // ── 풀단지 가게 선물(reef/WORLD.md 15절). 못 넣으면 false(조각 안 빠짐) ──
 
     /** 물감 방울 씨앗: 도감에 없는 품종 씨앗을 가장 덜 자란(활짝 피지 않은) 칸에 심는다 */

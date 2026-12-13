@@ -37,4 +37,6 @@ final class GardenPaper extends Paper {
     @Override String earnHow() { return "꽃 피우기·꽃잎 모으기"; }
 
     @Override void earnPieces(Context c) { GardenBridge.pieces(c); }
+
+    @Override String dev(Context c, String cmd, long arg) { return GardenBridge.dev(c, cmd, arg); }
 }

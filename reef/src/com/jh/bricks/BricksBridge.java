@@ -29,6 +29,22 @@ public final class BricksBridge {
         com.jh.reef.Pieces.meter(c, "bricks", "deep", g.bestLayer, 3);
     }
 
+    /** 개발자 명령(WALLPAPER_SPEC.md 6절). skip: 마지막으로 본 시각을 arg(ms)만큼 앞당김 · rich: 벽지 조각 듬뿍 */
+    public static synchronized String dev(Context c, String cmd, long arg) {
+        Bricks g = Store.bricks(c);
+        if ("skip".equals(cmd)) {
+            g.lastSeen = (g.lastSeen > 0 ? g.lastSeen : System.currentTimeMillis()) - arg;
+            Store.save(c);
+            return "다음에 켤 때 정산";
+        }
+        if ("rich".equals(cmd)) {
+            g.scraps += Math.max(100000, g.scraps * 10);
+            Store.save(c);
+            return "조각 " + (long) g.scraps;
+        }
+        return null;
+    }
+
     private static final class Scene implements PaperScene {
         private final Context app;
         private final boolean preview;

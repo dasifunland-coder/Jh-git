@@ -43,7 +43,10 @@ public class ReefWall extends WallpaperService {
     }
 
     @Override
-    public Engine onCreateEngine() { return new ReefEngine(); }
+    public Engine onCreateEngine() {
+        Dev.installCrashLog(this);
+        return new ReefEngine();
+    }
 
     private final class ReefEngine extends Engine {
         private final Handler h = new Handler(Looper.getMainLooper());
@@ -59,6 +62,9 @@ public class ReefWall extends WallpaperService {
         private int offsetMoves, frames;
         private long fpsAt;
         private float fps, lastXOff = -1;
+        /** 확인 모드: 한 프레임(정산+그리기)에 든 시간 평균·최대(ms), 배터리 % */
+        private double workSum, workMax, workAvg, workPeak;
+        private int battery = -1;
         private long frameMs = 40, nextAt;
         private boolean probe;
         private boolean downOk;
@@ -195,7 +201,7 @@ public class ReefWall extends WallpaperService {
         }
 
         private void frame() {
-            long now = SystemClock.uptimeMillis();
+            long now = SystemClock.uptimeMillis(), t0 = System.nanoTime();
             double dt = Math.min(0.2, (now - lastFrame) / 1000.0);
             lastFrame = now;
             if (active == this) {
@@ -213,12 +219,23 @@ public class ReefWall extends WallpaperService {
                 frames++;
                 if (now - fpsAt >= 1000) {
                     fps = frames * 1000f / Math.max(1, now - fpsAt);
+                    workAvg = workSum / Math.max(1, frames);
+                    workPeak = workMax;
+                    workSum = workMax = 0;
                     frames = 0;
                     fpsAt = now;
+                    android.content.Intent bi = registerReceiver(null, new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED));
+                    if (bi != null) battery = bi.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) * 100 / Math.max(1, bi.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100));
                 }
-                scene.probe(String.format(java.util.Locale.US, "확인 · %s · xOff %.2f (넘김 %d) · 톡 %s · %.0ffps", sceneId, xOff, offsetMoves, tapSrc, fps));
+                scene.probe(String.format(java.util.Locale.US, "확인 · %s · xOff %.2f (넘김 %d) · 톡 %s · %.0ffps · 프레임 %.1f/%.1fms · 배터리 %d%%",
+                        sceneId, xOff, offsetMoves, tapSrc, fps, workAvg, workPeak, battery));
             }
             draw();
+            if (probe) {
+                double ms = (System.nanoTime() - t0) / 1e6;
+                workSum += ms;
+                workMax = Math.max(workMax, ms);
+            }
         }
 
         private void draw() {

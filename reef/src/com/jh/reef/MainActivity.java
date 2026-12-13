@@ -42,6 +42,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        Dev.installCrashLog(this);
         if (!getIntent().getBooleanExtra(EXTRA_SHELF, false) && Papers.chosenOnce(this)) {
             openPaper(Papers.current(this));
             finish();
@@ -81,6 +82,7 @@ public class MainActivity extends Activity {
         String cur = Papers.current(this).id;
         // Paper World 지도: 벽지 하나 = 장소 하나. 장소를 톡 하면 들어가거나 그곳을 홈 화면에 붙인다. 접힌 땅은 조각으로 펼친다
         map = new WorldMap(this, Papers.ALL, cur, this::act);
+        if (Dev.allowed(this)) map.setOnSecret(() -> { toast("개발자 모드가 켜졌어요"); build(); });
         root.addView(map);
         Pieces.markSeen(this);
         body = new LinearLayout(this);
@@ -111,6 +113,11 @@ public class MainActivity extends Activity {
         for (Paper p : Papers.ALL) {
             body.addView(card(p, p.id.equals(cur), i++));
             gap(10);
+        }
+        if (Dev.on(this)) {
+            // 개발자 모드(디버그 빌드만): 나침반 7번 톡으로 켠 뒤에만 보인다
+            body.addView(button("개발자 도구", 0xFFB9A7E8, v -> startActivity(new Intent(this, DevActivity.class))));
+            gap(12);
         }
         TextView foot = text("Paper World는 원래 한 장의 커다란 종이 지도였어요. 바람에 찢겨 접힌 땅을 종이 조각으로 하나씩 펼치면, 업데이트마다 그 자리에 새 장소가 와요. 장소마다 진행은 따로 저장돼요.", 12, SUB, false);
         foot.setGravity(Gravity.CENTER);

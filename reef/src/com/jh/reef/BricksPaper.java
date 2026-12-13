@@ -30,4 +30,8 @@ final class BricksPaper extends Paper {
     @Override String earnHow() { return "벽지 찢기·더 깊은 겹"; }
 
     @Override void earnPieces(Context c) { BricksBridge.pieces(c); }
+
+    @Override String[] saveFiles() { return new String[]{"bricks_under_photo.jpg", "bricks_under_photo.tmp", "under_photo.jpg"}; }
+
+    @Override String dev(Context c, String cmd, long arg) { return BricksBridge.dev(c, cmd, arg); }
 }

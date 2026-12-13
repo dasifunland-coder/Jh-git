@@ -55,7 +55,7 @@ public final class Pieces {
             e = p.edit();
         }
         float todayGot = p.getFloat("pc_d_" + place, 0);
-        double got = Math.min(amount, Math.max(0, DAILY_CAP - todayGot));
+        double got = Dev.noCap(c) ? amount : Math.min(amount, Math.max(0, DAILY_CAP - todayGot));
         if (got <= 0) return 0;
         e.putFloat("pc_d_" + place, (float) (todayGot + got));
         e.putFloat("pc_e_" + place, (float) (p.getFloat("pc_e_" + place, 0) + got));
@@ -103,6 +103,46 @@ public final class Pieces {
         if (unfolded(c, land) || !spend(c, cost)) return false;
         sp(c).edit().putBoolean("unf_" + land, true).commit();
         return true;
+    }
+
+    // ── 개발자 모드(Dev, 디버그 빌드만) ──
+
+    /** 조각을 그냥 준다(하루 상한 없이, 장소 "dev" 몫으로) */
+    static synchronized void devGrant(Context c, int n) {
+        sp(c).edit().putFloat("pc_e_dev", sp(c).getFloat("pc_e_dev", 0) + n).commit();
+    }
+
+    /** 잔고를 0으로(쓴 것으로 친다) */
+    static synchronized void devZero(Context c) {
+        sp(c).edit().putInt(SPENT, (int) Math.floor(earnedAll(c) + 1e-6)).commit();
+    }
+
+    /** 오늘 번 양을 비운다(날이 바뀐 것처럼 하루 상한이 다시 30) */
+    static synchronized void devNewDay(Context c) {
+        SharedPreferences.Editor e = sp(c).edit();
+        for (String k : sp(c).getAll().keySet()) if (k.startsWith("pc_d_")) e.remove(k);
+        e.remove(DAY).commit();
+    }
+
+    /** 오늘 장소마다 번 양 [장소, 양] */
+    static synchronized java.util.List<String[]> devToday(Context c) {
+        java.util.List<String[]> out = new java.util.ArrayList<>();
+        boolean fresh = sp(c).getLong(DAY, -1) == today();
+        for (java.util.Map.Entry<String, ?> en : sp(c).getAll().entrySet())
+            if (en.getKey().startsWith("pc_d_"))
+                out.add(new String[]{en.getKey().substring(5), fresh ? String.format(java.util.Locale.US, "%.1f", (Float) en.getValue()) : "0"});
+        return out;
+    }
+
+    /** 접힌 땅을 모두 펼친다 / 모두 다시 접는다(낸 조각은 돌려주지 않음) */
+    static synchronized void devUnfoldAll(Context c, boolean open) {
+        SharedPreferences.Editor e = sp(c).edit();
+        if (open) {
+            for (Paper p : Papers.ALL) if (p.land() != null) e.putBoolean("unf_" + p.land(), true);
+        } else {
+            for (String k : sp(c).getAll().keySet()) if (k.startsWith("unf_")) e.remove(k);
+        }
+        e.commit();
     }
 
     private static long today() {

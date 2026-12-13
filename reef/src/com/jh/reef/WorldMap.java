@@ -110,8 +110,21 @@ final class WorldMap extends View {
         }
     }
 
+    /** 나침반을 3초 안에 7번 톡 했을 때(개발자 모드 켜기, 디버그 빌드만. Dev.secretTap) */
+    private Runnable onSecret;
+
+    void setOnSecret(Runnable r) { onSecret = r; }
+
     @Override public boolean onTouchEvent(MotionEvent e) {
         if (e.getActionMasked() == MotionEvent.ACTION_DOWN) return true;
+        if (e.getActionMasked() == MotionEvent.ACTION_UP && onSecret != null) {
+            float cx = sheet.left + sheet.width() * 0.12f, cy = sheet.top + sheet.height() * 0.90f, R = 34 * d;
+            float dx = e.getX() - cx, dy = e.getY() - cy;
+            if (dx * dx + dy * dy <= R * R) {
+                if (Dev.secretTap(getContext(), android.os.SystemClock.uptimeMillis())) onSecret.run();
+                return true;
+            }
+        }
         if (e.getActionMasked() == MotionEvent.ACTION_UP && listener != null) {
             for (int i = 0; i < hit.length; i++) {
                 if (hit[i].contains(e.getX(), e.getY())) {

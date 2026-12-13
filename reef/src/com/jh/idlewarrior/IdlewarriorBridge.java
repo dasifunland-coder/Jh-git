@@ -31,6 +31,22 @@ public final class IdlewarriorBridge {
         com.jh.reef.Pieces.meter(c, "idlewarrior", "stage", s.stageUps, 0.5);
     }
 
+    /** 개발자 명령(WALLPAPER_SPEC.md 6절). skip: 마지막으로 본 시각을 arg(ms)만큼 앞당김(방치 보상 최대 8시간) · rich: 골드 듬뿍 */
+    public static synchronized String dev(Context c, String cmd, long arg) {
+        GameState s = Store.idlewarrior(c);
+        if ("skip".equals(cmd)) {
+            s.lastSeen = (s.lastSeen > 0 ? s.lastSeen : System.currentTimeMillis()) - arg;
+            Store.save(c);
+            return "다음에 켤 때 정산";
+        }
+        if ("rich".equals(cmd)) {
+            s.gold += Math.max(1_000_000, s.gold * 10);
+            Store.save(c);
+            return "골드 " + GameState.fmt((long) s.gold);
+        }
+        return null;
+    }
+
     private static final class Scene implements PaperScene {
         private final Context app;
         private final boolean preview;

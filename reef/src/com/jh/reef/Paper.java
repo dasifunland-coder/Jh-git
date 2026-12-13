@@ -84,6 +84,23 @@ abstract class Paper {
     /** 게임 진행을 보고 종이 조각을 정산한다(지도를 열 때·배경화면이 숨을 때). 다리의 pieces(c)를 부른다 */
     void earnPieces(Context c) { }
 
+    // ── 개발자 모드(Dev, 디버그 빌드만). 규칙 WALLPAPER_SPEC.md 6절 ──
+
+    /** 이 장소가 쓰는 저장 파일(SharedPreferences 이름) 전부. 기본은 게임 id 하나(연결 규칙: 저장 파일 이름 = 게임 id) */
+    String[] savePrefs() { return comingSoon() ? new String[0] : new String[]{id}; }
+
+    /** 앱 공용 파일("reef") 안에 이 장소가 쓰는 키(예전부터 공용 파일에 저장하던 종이 바다만) */
+    String[] saveKeys() { return new String[0]; }
+
+    /** 앱 files 폴더 안에 이 장소가 만드는 파일(사진 등) */
+    String[] saveFiles() { return new String[0]; }
+
+    /**
+     * 게임별 개발자 명령. 다리의 public static String dev(Context, String, long)를 부른다.
+     * Dev.CMD_SKIP(값 = 빨리 감을 ms) · Dev.CMD_RICH(재화 듬뿍). 결과 한 줄, 지원하지 않으면 null
+     */
+    String dev(Context c, String cmd, long arg) { return null; }
+
     /** 다음 업데이트로 올 벽지 자리. 고를 수 없다 */
     static final class Soon extends Paper {
         private final int cost;

@@ -89,6 +89,32 @@
 5. `PapersTest`에 장면·화면 시험 추가 → 빌드(versionCode 올림) → `reef-proto-vN.apk` → `STATUS.md` 그 게임 줄에 '연결됨'
 - 게임 쪽 장면·Store·소리 API가 바뀌면 Bridge만 맞추면 된다. 원본이 혼자 빌드되는 한 모음 앱도 따라온다
 
+## 6. 개발자 모드 연결 (선택, 2026-12-13~)
+
+모음 앱에는 시험용 **개발자 도구**가 있다(`reef/src/com/jh/reef/Dev.java`·`DevActivity.java`). **디버그 빌드에서만** 열리고(앱의 debuggable 표시로 판단), 출시 빌드에서는 단추도 화면도 없다.
+
+- 여는 법: Paper World 지도 왼쪽 아래 **나침반을 3초 안에 7번 톡** → 지도 아래 "개발자 도구" 단추. 끄기는 도구 맨 아래
+- 공통 도구(게임이 할 일 없음): 모든 게임 리셋·공통부만 리셋·장소별 리셋(두 번 눌러야 지움, 지운 뒤 앱 다시 켬), 첫 화면 다시 보기, 종이 조각 +10/+100·잔고 0·오늘 번 양 비우기·하루 상한 무시, 접힌 땅 모두 펼치기/다시 접기, 풀단지 가게 꾸미기 다 갖기·오늘 선물 다시 사기·가게 초기화, 새 날처럼, 배경화면 확인 표시(fps·프레임 시간·배터리)·프레임 15/25/60, 크래시 기록(자동 저장)·최근 로그 보기·공유, 버전·커밋 표시
+- 장소별 리셋은 `Paper.savePrefs()`(기본 = 게임 id 저장 파일 하나)·`saveFiles()`(앱 files 안 사진 등)를 지운다. **저장 파일 이름 = 게임 id** 규칙(2절)을 지키면 따로 할 일 없음. 다른 파일을 더 쓰면 `<게임>Paper`에 적어 달라고 총괄에 알린다
+- 게임별 도구(선택): 다리에 아래 메서드 하나를 두면 "시간 빨리 감기(+1시간·+3시간·+8시간·+1일)"와 "게임 재화 듬뿍"이 그 장소에도 듣는다. 다리는 모음 앱 폴더(`reef/src/com/jh/<게임>/`)에 있으니 **총괄이 붙인다**. 게임 쪽은 아래 두 가지만 지키면 된다
+
+```java
+/** 개발자 명령. 결과 한 줄(화면에 보임), 모르는 명령이면 null */
+public static synchronized String dev(Context c, String cmd, long arg) {
+    // "skip": 마지막으로 본 시각(lastSeen)과 시간으로 자라는 것들의 시작 시각을 arg(ms)만큼 앞당기고 저장
+    //         → 다음에 장면이 켜질 때 catchUp이 그만큼 지난 것처럼 정산
+    // "rich": 게임 재화를 듬뿍 넣고 저장
+    return null;
+}
+```
+  `<게임>Paper`는 `@Override String dev(Context c, String cmd, long arg) { return <게임>Bridge.dev(c, cmd, arg); }`
+- 게임 쪽 조건: ① 밀린 시간 정산이 `System.currentTimeMillis()`와 **public `lastSeen`**(또는 그에 해당하는 public 시각) 차이로 계산될 것 ② 시간으로 자라는 것(새끼·씨앗·항해 등)의 시작 시각도 public이거나, 앞당기는 public 메서드가 있을 것 ③ 대표 재화가 public 필드일 것. 지금 4곳(바다 마을·벽지 골목·전사의 언덕·꽃 언덕) 모두 붙어 있다
+- 게임 화면 안의 자체 디버그 기능은 게임 프로젝트 마음대로 두되, 출시 빌드에서는 꺼지게(debuggable 확인) 한다
+
+### 게임 프로젝트에 붙여 넣을 문구
+
+> Paper World 모음 앱에 개발자 모드(디버그 빌드 전용)가 생겼어. 이 게임도 "시간 빨리 감기·재화 듬뿍"이 듣게 하려면 `reef/WALLPAPER_SPEC.md` 6절 조건만 지켜 줘: 밀린 시간 정산은 `System.currentTimeMillis()`와 public `lastSeen` 차이로, 시간으로 자라는 것의 시작 시각도 public(또는 앞당기는 public 메서드), 대표 재화는 public 필드. 저장 파일 이름은 게임 id 하나(사진 같은 파일을 더 쓰면 이름을 STATUS.md 자기 줄 '막힌 것' 칸에 적어 줘). 다리의 `dev()` 연결은 총괄이 하니 `reef/`는 건드리지 마.
+
 ## 다른 프로젝트 Claude에게 붙여 넣을 안내
 
 > 이 게임은 모음 앱 "Paper World"(종이 세계)에 한 장소로 '종이 벽지'로 들어가. 총괄은 "Wallpaper 수족관 게임" 프로젝트가 하고, 여기는 이 게임만 만들어. 저장소 jh-git 브랜치 ccr-077fec4d-ffuwm2에서 시작할 때 맨 위 `STATUS.md`와 `reef/WALLPAPER_SPEC.md`를 먼저 읽고 그 규칙대로 해 줘. 핵심: 자기 폴더·패키지 `com.jh.<게임>`로 혼자 깔리는 앱을 계속 만들되 자바 코드에서 R 쓰지 않기, 장면 클래스가 size·xOff·step·draw·tap(0/1/2)·lively·locked·showRecap을 갖기, 저장 파일 이름은 게임 id, 종이 조각 정산용으로 줄지 않는 누적 진행 숫자를 public으로 두기(재화 코드는 안 넣음, reef/WORLD.md), 게임 화면은 public MainActivity에 "배경화면으로 지정하기" 단추, 썸네일 `<게임>_thumb.png`, 권한·광고·결제 코드 넣지 않기. 그림은 공용 종이 아트 라이브러리 `paperkit/`(build.gradle srcDirs에 `'../paperkit/src'`, 사용법 `paperkit/README.md`)로 3-2절 필수 기준(Brush.sheet 종이·먼 층 흐림·맨 앞 흐린 잎·dream 파스텔·Bokeh 빛 알갱이)을 지키고, 글꼴은 주아체 하나(시스템 기본·도트 글꼴·시스템 토스트 금지). APK는 단독 시험용만(모음 앱 빌드·versionCode는 총괄이 함). `reef/` 폴더는 건드리지 말고, 작업이 끝날 때마다 `STATUS.md`의 자기 줄(상태·마지막 커밋·다음 할 일·막힌 것·고친 날)만 고쳐. push 전엔 fetch·rebase.

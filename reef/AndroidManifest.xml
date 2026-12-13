@@ -26,6 +26,12 @@
             android:exported="false"
             android:screenOrientation="portrait" />
 
+        <!-- 개발자 도구(Dev): 디버그 빌드에서 지도 나침반 7번 톡으로 켠 뒤에만 열림. 출시 빌드에선 열자마자 닫힘 -->
+        <activity
+            android:name=".DevActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
         <!-- 수족관 종이 바다(첫 벽지) 게임 화면: 원본 sea/ 의 SeaActivity + 지도 단추. 새 벽지를 붙이면 그 게임 화면도 여기 등록 -->
         <activity
             android:name=".SeaGameActivity"

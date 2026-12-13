@@ -36,6 +36,29 @@ public final class SeaBridge {
         com.jh.reef.Pieces.meter(c, id, "turtle", (long) r.moved * Reef.STAGES + r.stage, 3);
     }
 
+    /**
+     * 개발자 명령(Paper World 개발자 모드, 디버그 빌드만. 규칙 WALLPAPER_SPEC.md 6절).
+     * skip: 마지막으로 본 시각·새끼 태어난 시각·손님 시각을 arg(ms)만큼 앞당김 → 다음에 켤 때 그만큼 지난 것처럼 정산
+     * rich: 물빛 듬뿍(지금 초당 물빛 10시간 몫 + 10만)
+     */
+    public static synchronized String dev(Context c, String cmd, long arg) {
+        Reef r = Store.reef(c);
+        if ("skip".equals(cmd)) {
+            if (r.lastSeen > 0) r.lastSeen -= arg;
+            else r.lastSeen = System.currentTimeMillis() - arg;
+            for (long[] b : r.youngBorn) b[0] -= arg;
+            if (r.nextVisit > 0) r.nextVisit -= arg;
+            Store.save(c);
+            return "새끼 " + r.youngCount() + "마리 · 다음에 켤 때 정산";
+        }
+        if ("rich".equals(cmd)) {
+            r.earn(r.rate() * 36000 + 100000);
+            Store.save(c);
+            return "물빛 " + (long) r.glow;
+        }
+        return null;
+    }
+
     // ── 풀단지 가게 선물(reef/WORLD.md 15절). 못 넣으면 false(조각 안 빠짐) ──
 
     /** 물감 번짐 알: 지금 바다에서 들일 수 있는 종 중 못 본 종 먼저, 새끼로 태어나 3시간 자람. 새끼 자리(4)·전체(24)·종당(5) 상한을 지킨다 */

@@ -62,4 +62,10 @@ final class IdlewarriorPaper extends Paper {
     @Override String earnHow() { return "사냥·보스·스테이지"; }
 
     @Override void earnPieces(Context c) { IdlewarriorBridge.pieces(c); }
+
+    /** 예전 이름 "game"도 함께(처음 켤 때 새 이름으로 옮겨 오는 파일) */
+    @Override String[] savePrefs() { return new String[]{ID, "game"}; }
+    @Override String[] saveFiles() { return new String[]{"wall_photo.jpg"}; }
+
+    @Override String dev(Context c, String cmd, long arg) { return IdlewarriorBridge.dev(c, cmd, arg); }
 }
