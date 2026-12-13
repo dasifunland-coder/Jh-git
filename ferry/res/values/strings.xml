@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">종이배 나루</string>
+    <color name="icon_bg">#FFF7ECD3</color>
+    <string name="wall_desc">접어 띄운 종이배가 강을 따라 떠났다가, 다른 조각들의 짐과 쪽지를 싣고 돌아와요. 빈 곳을 톡 하면 입김 물결.</string>
+</resources>
