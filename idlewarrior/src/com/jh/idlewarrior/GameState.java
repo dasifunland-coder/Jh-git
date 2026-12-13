@@ -28,7 +28,7 @@ public class GameState {
     static final double[] SKILL_CD = {6, 10, 14, 18, 30, 20, 40};
     static final double[] SKILL_DMG = {3, 2, 4.5, 0, 0, 8, 20};
     static final int HEAL = 3, BERSERK = 4, BASH = 1, WHIRL = 2, BOLT = 5, METEOR = 6;
-    public static final String[] ZONE = {"햇살 초원", "속삭이는 숲", "고블린 소굴", "안개 늪지", "고대 묘지", "오크 전초기지", "타는 사막", "잊힌 피라미드", "산호 해안", "버려진 광산", "서리 고원", "저주받은 왕도", "불꽃 화산", "부유섬 군도", "마계 변경", "그림자 계곡", "용들의 무덤", "핏빛 대성당", "수정 미궁", "금단의 마도탑", "하늘 해적 항로", "천공의 성", "그림자 길드", "혼돈의 균열", "붉은 마왕령", "지옥 성채", "용의 둥지", "세계수의 뿌리", "신들의 전장", "종말의 왕좌"};
+    public static final String[] ZONE = {"햇살 초원", "속삭이는 숲", "꼬깃 굴", "번진 물감 늪", "지우개 가루 언덕", "골판지 마을 어귀", "사포 사막", "접은 피라미드", "산호 해안", "연필심 광산", "기름종이 고원", "잉크 번진 옛 도읍", "크레파스 화산", "떠 있는 색종이 섬", "먹지 경계", "그림자 골짜기", "종이 용 쉼터", "빨간 셀로판 창", "셀로판 미로", "쌓인 공책 탑", "종이비행기 항로", "구름 팝업 성", "먹지 골목", "찢긴 틈", "빨간 펜 고개", "숯 검댕 성", "종이 용 둥지", "큰 나무 책갈피", "지도 테두리 장식", "지도 한가운데 가장자리"};
     static final String[][] ZONE_MON = {
             {"mushroom", "bee", "boar"},
             {"wolf_pup", "spider", "snake"},
@@ -1322,7 +1322,7 @@ public class GameState {
     public String itemArt(int slot) {
         int rar = itemRarity(slot);
         if (rar < 0) return null;
-        return "it_" + "wac".charAt(slot) + RARITY_ART[rar] + "_" + (itemLv(slot) + (rar == 1 ? 4 : 0)) % 8;
+        return "it_" + "wac".charAt(slot) + rar + "_" + itemLv(slot) % 8;   // 리뉴얼: 이름과 같은 번호의 문방구 그림
     }
 
     public int itemLv(int slot) { return slot == 0 ? wLv : slot == 1 ? aLv : cLv; }
@@ -1351,7 +1351,7 @@ public class GameState {
 
     /** 메뉴 탭 이름 (MenuPanel 탭 순서와 같다) */
     /** 메뉴 탭. 번호는 저장(tabsOpen 비트)과 이어져 있어서 바꾸지 않는다. 1·4·5번은 기능 다이어트(v34)로 비운 탭이라 보이지 않는다 */
-    public static final String[] TAB = {"성장", "", "장비·새로 오리기", "구김 터", "", "", "혈맹·공성", "변신·인형", ""};
+    public static final String[] TAB = {"성장", "", "장비·새로 오리기", "구김 터", "", "", "친구·구김 성", "종이 옷·인형", ""};
     /** 탭이 열리는 차례 (앞에서부터) */
     public static final int[] TAB_ORDER = {0, 2, 3, 7, 6};
     /** 비워서 숨긴 탭 */
@@ -1364,8 +1364,8 @@ public class GameState {
             "구김 터와 물감 방울·책갈피 쉼터를 정해요. 2시간마다 떠돌이 큰 구김도 여기에",
             "",
             "",
-            "혈맹원이 사냥을 거들어요. 주 1회 공성전에 도전하고, 다른 사람과 기록을 겨뤄요",
-            "변신·인형 카드를 모아요. 모은 종류만큼 도감 보너스가 붙어요",
+            "오려 둔 친구들이 구김 펴기를 거들어요. 주 1회 구김 성 펴기에 도전하고, 내 기록을 넘어 봐요",
+            "종이 옷·인형 카드를 모아요. 모은 종류만큼 도감 보너스가 붙어요",
             ""};
     public static final int TABS_ALL = (1 << TAB.length) - 1;
     /** 열린 탭(비트), 열렸지만 아직 안 눌러 본 탭(비트). 옛 저장은 load에서 전부 연다 */
@@ -2001,7 +2001,7 @@ public class GameState {
         potions += 20;
         boolean week = attendN % 7 == 0;
         if (week) { addRes(1); buffGoldUntil = Math.max(buffGoldUntil, time + 600); }
-        String m = "출석 " + attendN + "일째! 마스킹테이프 +1 · 물감 방울 +20" + (week ? " · 풀 +1 · 10분간 색종이 조각 ×3" : "");
+        String m = "오늘의 쪽지 " + attendN + "일째! 마스킹테이프 +1 · 물감 방울 +20" + (week ? " · 풀 +1 · 10분간 색종이 조각 ×3" : "");
         if (ready) { pop(m, 0xFFFFE14D, WX, true); fx("fx_glitter", WX, GROUND - 40, 70, 0.8, false, false); sfx |= SFX_GOAL; }
         return m;
     }
@@ -2060,7 +2060,7 @@ public class GameState {
         boolean fresh = polyCount(i) == 0;
         addPoly(i);
         if (fresh && poly < 0) poly = i;
-        String m = "변신 카드 [" + RARITY[Lin.POLY_RAR[i]] + "] " + Lin.POLY[i] + (fresh ? " 새로 얻음!" : polyCount(i) <= Lin.CARD_MAX ? " " + polyLv(i) + "단계!" : " (최대 단계)");
+        String m = "종이 옷 카드 [" + RARITY[Lin.POLY_RAR[i]] + "] " + Lin.POLY[i] + (fresh ? " 새로 얻음!" : polyCount(i) <= Lin.CARD_MAX ? " " + polyLv(i) + "단계!" : " (최대 단계)");
         if (show && ready) { pop(m, RARITY_COLOR[Lin.POLY_RAR[i]], WX, true); fx("fx_glitter", WX, GROUND - 40, 70, 0.8, false, false); }
         return m;
     }
@@ -2070,37 +2070,37 @@ public class GameState {
         boolean fresh = dollCount(i) == 0;
         addDoll(i);
         if (fresh && doll < 0) doll = i;
-        String m = "인형 [" + RARITY[Lin.DOLL_RAR[i]] + "] " + Lin.DOLL[i] + (fresh ? " 새로 얻음!" : dollCount(i) <= Lin.CARD_MAX ? " " + dollLv(i) + "단계!" : " (최대 단계)");
+        String m = "인형 카드 [" + RARITY[Lin.DOLL_RAR[i]] + "] " + Lin.DOLL[i] + (fresh ? " 새로 얻음!" : dollCount(i) <= Lin.CARD_MAX ? " " + dollLv(i) + "단계!" : " (최대 단계)");
         if (show && ready) { pop(m, RARITY_COLOR[Lin.DOLL_RAR[i]], WX, true); fx("fx_glitter", WX - 20, GROUND - 50, 50, 0.8, false, false); }
         return m;
     }
 
     public String drawPoly() {
         double c = polyCost();
-        if (gold < c) return "색종이 조각이 부족해요 (변신 카드 뽑기 " + fmt(c) + " 조각)";
+        if (gold < c) return "색종이 조각이 부족해요 (종이 옷 카드 뽑기 " + fmt(c) + " 조각)";
         gold -= c; polyDraws++;
         return gainPoly(0, true);
     }
 
     public String drawDoll() {
         double c = dollCost();
-        if (gold < c) return "색종이 조각이 부족해요 (인형 뽑기 " + fmt(c) + " 조각)";
+        if (gold < c) return "색종이 조각이 부족해요 (인형 카드 뽑기 " + fmt(c) + " 조각)";
         gold -= c; dollDraws++;
         return gainDoll(0, true);
     }
 
     /** 변신 칸을 누르면 그 모습으로 바꾸고, 다시 누르면 풀린다 */
     public String setPoly(int i) {
-        if (polyCount(i) == 0) return "아직 없는 카드예요. 뽑기·큰 구김·공성전에서 얻어요";
-        if (poly == i) { poly = -1; return "변신을 풀었어요"; }
+        if (polyCount(i) == 0) return "아직 없는 카드예요. 뽑기·큰 구김·구김 성 펴기에서 얻어요";
+        if (poly == i) { poly = -1; return "종이 옷을 벗었어요"; }
         poly = i;
-        if (ready) { flashAt = time; fx("fx_levelup", WX, GROUND - 34, 80, 0.8, true, false); pop("변신! " + Lin.POLY[i], RARITY_COLOR[Lin.POLY_RAR[i]], WX, true); }
-        return Lin.POLY[i] + "(으)로 변신! " + polyInfo(i);
+        if (ready) { flashAt = time; fx("fx_levelup", WX, GROUND - 34, 80, 0.8, true, false); pop("종이 옷! " + Lin.POLY[i], RARITY_COLOR[Lin.POLY_RAR[i]], WX, true); }
+        return Lin.POLY[i] + " 옷을 입었어요! " + polyInfo(i);
     }
 
     public String setDoll(int i) {
-        if (dollCount(i) == 0) return "아직 없는 인형이에요. 뽑기·큰 구김·공성전에서 얻어요";
-        if (doll == i) { doll = -1; return "인형을 넣어 뒀어요"; }
+        if (dollCount(i) == 0) return "아직 없는 인형 카드예요. 뽑기·큰 구김·구김 성 펴기에서 얻어요";
+        if (doll == i) { doll = -1; return "인형 카드를 넣어 뒀어요"; }
         doll = i;
         return Lin.DOLL[i] + "을(를) 꺼냈어요! " + dollInfo(i);
     }
@@ -2262,7 +2262,7 @@ public class GameState {
         clanExp += n;
         while (clanLv < Lin.CLAN_MAX_LV && clanExp >= clanNeed()) {
             clanExp -= clanNeed(); clanLv++;
-            if (ready) pop("혈맹 레벨 " + clanLv + "!", 0xFF8CF08C, WX, true);
+            if (ready) pop("친구들 레벨 " + clanLv + "!", 0xFF8CF08C, WX, true);
         }
     }
 
@@ -2273,7 +2273,7 @@ public class GameState {
             clanT = 50 + rnd.nextDouble() * 40;
             int a = rnd.nextInt(Lin.CLAN.length), b = (a + 1 + rnd.nextInt(Lin.CLAN.length - 1)) % Lin.CLAN.length;
             clanUntil[a] = clanUntil[b] = time + 15;
-            pop("혈맹 「" + Lin.CLAN[a] + "」「" + Lin.CLAN[b] + "」 합류!", 0xFF8CF08C, WX, true);
+            pop("친구 「" + Lin.CLAN[a] + "」「" + Lin.CLAN[b] + "」 합류!", 0xFF8CF08C, WX, true);
         }
         for (int i = 0; i < Lin.CLAN.length; i++) {
             if (!clanHere(i)) continue;
@@ -2304,8 +2304,8 @@ public class GameState {
     public double siegeLeftNow() { return siegeTry == weekNow() ? siegeLeft : 1; }
 
     public String startSiege() {
-        if (!siegeOpen()) return "이번 주 공성전은 이미 이겼어요. 월요일 0시에 새 성주가 와요";
-        if (siegeMon != null) return "공성전이 한창이에요!";
+        if (!siegeOpen()) return "이번 주 구김 성은 이미 다 폈어요. 월요일 0시에 새 구김 성이 와요";
+        if (siegeMon != null) return "구김 성 펴기가 한창이에요!";
         if (!ready || dead) return "여백이가 펴지면 도전할 수 있어요";
         if (fboss != null || boss) return "지금 펴는 큰 구김을 먼저 펴 줘요";
         long w = weekNow();
@@ -2324,8 +2324,8 @@ public class GameState {
         for (int i = 0; i < Lin.CLAN.length; i++) clanUntil[i] = siegeUntil;
         sfx |= SFX_BOSS; flashAt = time; shakeAt = time;
         fx("fx_warning", WX, 46, 44, 1.4, false, false);
-        pop("공성전! 「" + m.title + "」", 0xFFFFB070, WX, true);
-        return "공성전 시작! 혈맹원 " + Lin.CLAN.length + "명이 함께 싸워요 (" + (int) Lin.SIEGE_SEC + "초 · 남은 성벽 " + Math.round(m.hp / m.max * 100) + "%)";
+        pop("구김 성 펴기! 「" + m.title + "」", 0xFFFFB070, WX, true);
+        return "구김 성 펴기 시작! 친구 " + Lin.CLAN.length + "명이 함께 펴 줘요 (" + (int) Lin.SIEGE_SEC + "초 · 남은 구김 " + Math.round(m.hp / m.max * 100) + "%)";
     }
 
     private void siegeTick() {
@@ -2337,7 +2337,7 @@ public class GameState {
         if (!gone) { fx("fx_poof", (float) m.x, GROUND - 30, 90, 0.5, false, false); mons.remove(m); target = null; }
         siegeMon = null;
         for (int i = 0; i < Lin.CLAN.length; i++) clanUntil[i] = Math.min(clanUntil[i], time);
-        pop("공성 후퇴… 남은 성벽 " + Math.round(siegeLeft * 100) + "%", 0xFFB0B0C0, WX, true);
+        pop("구김 성 잠깐 쉬어요… 남은 구김 " + Math.round(siegeLeft * 100) + "%", 0xFFB0B0C0, WX, true);
         spawnT = 1;
     }
 
@@ -2357,7 +2357,7 @@ public class GameState {
         flashAt = time; shakeAt = time; hitStop = Math.max(hitStop, 0.4);
         fx("fx_levelup", WX, GROUND - 34, 110, 1.1, true, false);
         fx("fx_coins", x, GROUND - 40, 80, 1.0, true, false);
-        pop("공성 승리! 「" + m.title + "」 함락 · +" + fmt(g) + " 조각", 0xFFFFE14D, WX, true);
+        pop("구김 성을 다 폈어요! 「" + m.title + "」 펴짐 · +" + fmt(g) + " 조각", 0xFFFFE14D, WX, true);
         events |= EV_ITEM;
         spawnT = 1.5;
     }
@@ -2366,18 +2366,18 @@ public class GameState {
         long w = weekNow();
         long left = (w + 1) * Lin.WEEK + 4 * Lin.DAY - localMs(wallNow());
         String until = left / Lin.DAY > 0 ? left / Lin.DAY + "일 " + left % Lin.DAY / 3600000 + "시간" : left / 3600000 + "시간 " + left % 3600000 / 60000 + "분";
-        if (!siegeOpen()) return "이번 주 「" + siegeName() + "」 함락 완료! 새 성주까지 " + until + "\n공성 승리 " + siegeWins + "번";
-        return "이번 주 성주 「" + siegeName() + "」 · 남은 성벽 " + Math.round(siegeLeftNow() * 100) + "% · 마감까지 " + until
-                + "\n한 번에 " + (int) Lin.SIEGE_SEC + "초, 깎은 성벽은 남아요 · 이기면 영웅 장비·변신 카드·인형·주문서 · 공성 승리 " + siegeWins + "번";
+        if (!siegeOpen()) return "이번 주 「" + siegeName() + "」 다 폈어요! 새 구김 성까지 " + until + "\n다 편 구김 성 " + siegeWins + "번";
+        return "이번 주 구김 성 「" + siegeName() + "」 · 남은 구김 " + Math.round(siegeLeftNow() * 100) + "% · 마감까지 " + until
+                + "\n한 번에 " + (int) Lin.SIEGE_SEC + "초, 펴 둔 곳은 그대로예요 · 이기면 영웅 장비·종이 옷 카드·인형 카드·테이프 · 다 편 구김 성 " + siegeWins + "번";
     }
 
     public String clanInfo() {
         StringBuilder b = new StringBuilder(clanTitle() + " Lv." + clanLv + (clanLv < Lin.CLAN_MAX_LV ? " (" + clanExp + "/" + clanNeed() + ")" : " (최고)")
-                + " · 혈맹 효과 공격·경험치·색종이 조각 +" + 2 * (clanLv - 1) + "%\n");
+                + " · 친구 효과 공격·경험치·색종이 조각 +" + 2 * (clanLv - 1) + "%\n");
         for (int i = 0; i < Lin.CLAN.length; i++) {
             b.append(i % 3 == 0 ? (i == 0 ? "" : "\n") : " · ").append(Lin.CLAN[i]).append(" ").append(JOB[Lin.CLAN_JOB[i]]).append(" Lv.").append(clanMemberLv(i));
         }
-        b.append("\n가끔 둘씩 사냥을 거들고, 1,000마리 잡을 때마다 혈맹 경험치 +1");
+        b.append("\n가끔 둘씩 구김 펴기를 거들고, 1,000마리 펼 때마다 오려 둔 친구들 경험치 +1");
         return b.toString();
     }
 

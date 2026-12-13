@@ -9,7 +9,7 @@ public final class Lin {
     private Lin() {}
 
     // ----- 변신 카드: 모으면 그 모습으로 싸울 수 있다. 같은 카드가 겹치면 단계가 올라 효과가 커진다(최대 5) -----
-    public static final String[] POLY = {"오크 투사", "해골 해적", "얼음 늑대", "리저드맨", "가고일", "흑기사", "흡혈 백작", "마왕"};
+    public static final String[] POLY = {"골판지 투사 옷", "뼈 그림 해적 옷", "눈송이 늑대 옷", "초록 도마뱀 옷", "돌 지붕 옷", "까만 기사 옷", "망토 백작 옷", "큰 먹물 왕 옷"};
     public static final String[] POLY_KEY = {"orc_grunt", "pirate_skeleton", "ice_wolf", "lizardman", "gargoyle", "dark_knight", "vampire", "demon_lord"};
     /** 카드 등급 (GameState.RARITY 순서) */
     public static final int[] POLY_RAR = {0, 0, 1, 1, 2, 2, 3, 4};
@@ -17,7 +17,7 @@ public final class Lin {
     static final int[][] POLY_FX = {{6, 0, 0}, {3, 0, 5}, {5, 0, 8}, {0, 14, 0}, {8, 15, 0}, {15, 8, 0}, {18, 0, 10}, {28, 20, 10}};
 
     // ----- 인형: 하나를 꺼내 두면 머리 위에 떠서 따라다니며 효과를 준다 -----
-    public static final String[] DOLL = {"버섯 인형", "꿀벌 인형", "눈사람 인형", "유령 인형", "미믹 인형", "불꼬마 인형", "아기 용 인형", "저주 인형"};
+    public static final String[] DOLL = {"버섯 인형", "꿀벌 인형", "눈사람 인형", "유령 인형", "미믹 인형", "불꼬마 인형", "아기 용 인형", "구겨진 인형"};
     public static final String[] DOLL_KEY = {"mushroom", "bee", "snowman", "ghost", "mimic_chest", "fire_imp", "baby_dragon", "cursed_doll"};
     public static final int[] DOLL_RAR = {0, 0, 1, 1, 2, 2, 3, 4};
     /** 인형 효과 종류: 0 골드, 1 공격속도, 2 체력, 3 경험치, 4 드랍, 5 치명타(%p), 6 공격, 7 받는 피해 감소 */
@@ -32,7 +32,7 @@ public final class Lin {
     static double lvMult(int n) { return n <= 0 ? 0 : 1 + 0.25 * (Math.min(CARD_MAX, n) - 1); }
 
     // ----- 장비 세트: 같은 등급(희귀 이상) 장비를 2개·3개 맞추면 효과가 붙는다 -----
-    public static final String[] SET = {"", "", "푸른 서리 세트", "그림자 군주 세트", "태양신 세트"};
+    public static final String[] SET = {"", "", "하늘 색종이 세트", "먹지 세트", "금박 해님 세트"};
     /** [등급] {2개: 공격%, 3개: 공격%, 3개: 체력%, 3개: 골드%} */
     static final int[][] SET_FX = {null, null, {5, 10, 10, 0}, {10, 20, 20, 5}, {18, 35, 35, 10}};
 
@@ -46,8 +46,8 @@ public final class Lin {
     public static final int NAME_COLOR = 0xFFF2F2F2;
 
     // ----- 혈맹 -----
-    public static final String CLAN_NAME = "떠돌이 혈맹";
-    public static final String[] CLAN = {"붉은매", "달빛검", "철벽곰", "은여우", "까마귀", "풀피리"};
+    public static final String CLAN_NAME = "오려 둔 친구들";
+    public static final String[] CLAN = {"빨간 연", "달빛 풀", "곰 젤리", "은여우", "까치", "풀피리"};
     /** 혈맹원 직업 (전직 그림 c{직업}{단계}을 빌려 입는다) */
     public static final int[] CLAN_JOB = {1, 3, 0, 2, 1, 2};
     /** 전사보다 몇 레벨 높거나 낮은지 */
@@ -60,7 +60,7 @@ public final class Lin {
     public static final int CLAN_MAX_LV = 10;
 
     // ----- 주간 공성전 -----
-    public static final String[] SIEGE = {"검은 성채의 성주", "해골 왕성의 군주", "불꽃 요새의 대장", "망령 탑의 주인"};
+    public static final String[] SIEGE = {"까만 상자 성", "뼈 그림 왕성", "불꽃 색종이 요새", "먹구름 탑"};
     static final String[] SIEGE_KEY = {"dark_knight", "lich", "orc_warlord", "vampire"};
     public static final double SIEGE_SEC = 75;
     static final long DAY = 86400000L, WEEK = 7 * DAY;
@@ -69,7 +69,7 @@ public final class Lin {
 
     // ----- 채팅창 -----
     /** 거래소에 나오는 가상의 모험가 이름 */
-    public static final String[] WORLD_NICK = {"검은달", "새벽칼날", "핏빛장미", "은빛기사", "광전사곰", "바람의궁수", "얼음마녀", "철벽방패", "고독한늑대", "붉은용", "그림자손", "성기사엘", "독수리눈", "망치왕", "푸른불꽃", "밤의주인"};
+    public static final String[] WORLD_NICK = {"검은달", "새벽별", "분홍장미", "은빛기사", "꿀곰", "바람궁수", "눈꽃마녀", "튼튼방패", "혼자늑대", "빨간용", "그림자손", "반짝엘", "독수리눈", "망치왕", "푸른불꽃", "밤산책"};
 
     // ----- 몬스터 이름 (도감 이름) -----
     private static java.util.HashMap<String, String> monName;

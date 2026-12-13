@@ -195,7 +195,7 @@ public class KiriTest {
     @Test
     public void renderItems() throws Exception {
         java.util.ArrayList<String> all = new java.util.ArrayList<>();
-        for (char t : new char[]{'w', 'a'}) for (int r = 0; r < 4; r++) for (int i = 0; i < 8; i++) all.add("px_it_" + t + r + "_" + i);
+        for (char t : new char[]{'w', 'a', 'c'}) for (int r = 0; r < 5; r++) for (int i = 0; i < 8; i++) all.add("px_it_" + t + r + "_" + i);
         for (String ic : new String[]{"w0", "w1", "w2", "w3", "a0", "a1", "a2", "a3", "c0", "c1", "c2", "c3", "atk", "cheer", "crit", "gold", "hp", "meat", "rebirth", "soul", "spd"}) all.add("px_i_" + ic);
         for (int i = 0; i < 7; i++) all.add("px_s_" + i);
         int cell = 96, cols = 16, rows = (all.size() + cols - 1) / cols;

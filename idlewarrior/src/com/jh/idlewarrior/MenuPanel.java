@@ -304,7 +304,7 @@ public class MenuPanel extends LinearLayout {
         cardGrid(pg, polyBtn, POLY0, Lin.POLY_KEY);
         LinearLayout rpd = row();
         TextView pdl = label(11, Ui.MUTED, false);
-        pdl.setText("칸을 누르면 변신 · 다시 누르면 풀어요");
+        pdl.setText("칸을 누르면 종이 옷 입기 · 다시 누르면 벗어요");
         rpd.addView(pdl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.6f));
         polyDrawBtn = button(rpd, POLY_DRAW, Ui.BTN_EMBER);
         polyDrawBtn.setTextSize(11);
@@ -315,7 +315,7 @@ public class MenuPanel extends LinearLayout {
         cardGrid(pg, dollBtn, DOLL0, Lin.DOLL_KEY);
         LinearLayout rdd = row();
         TextView ddl = label(11, Ui.MUTED, false);
-        ddl.setText("하나만 꺼내 둘 수 있어요 · 어깨 위에 떠다녀요");
+        ddl.setText("인형 카드는 하나만 꺼내 둘 수 있어요 · 어깨 위에 떠다녀요");
         rdd.addView(ddl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.6f));
         dollDrawBtn = button(rdd, DOLL_DRAW, Ui.BTN_SKY);
         dollDrawBtn.setTextSize(11);
@@ -323,7 +323,7 @@ public class MenuPanel extends LinearLayout {
         pg.addView(rdd, top(4));
         // 혈맹원·공성전은 혈맹 탭에 (온라인 랭킹·혈맹 가입은 다이어트 v37에서 뺌)
         pg = page[NET_TAB];
-        pg.addView(section("혈맹원 · 공성전 (혈맹원이 사냥을 거들고, 주 1회 성주를 함께 쳐요)"), top(2));
+        pg.addView(section("친구 · 구김 성 펴기 (친구들이 구김 펴기를 거들고, 주 1회 구김 성을 함께 펴요)"), top(2));
         clanInfo = infoBox();
         pg.addView(clanInfo, top(4));
         LinearLayout rsg = row();
@@ -374,7 +374,7 @@ public class MenuPanel extends LinearLayout {
                 + "  ·  치명타 " + Math.round(s.critChance() * 100) + "%"
                 + "  ·  공격속도 " + String.format(java.util.Locale.US, "%.2f", s.atkSpeed()) + "회/초");
         care.setText("마스킹테이프 " + s.wards + "장  ·  " + GameState.POT_NAME[s.potTier()] + " " + s.potions + "개  ·  풀 " + s.resScrolls + "장"
-                + (s.attendN > 0 ? "  ·  출석 " + s.attendN + "일째" : ""));
+                + (s.attendN > 0 ? "  ·  오늘의 쪽지 " + s.attendN + "일째" : ""));
         s.checkTabs();
         tabs(s);
         String m = message != null ? message : s.need();
@@ -421,8 +421,8 @@ public class MenuPanel extends LinearLayout {
         soundBtn.setAlpha(s.sound ? 1f : 0.55f);
         hapticBtn.setText(s.haptic ? "진동 켬" : "진동 끔");
         hapticBtn.setAlpha(s.haptic ? 1f : 0.55f);
-        dexInfo.setText("도감 · 변신 " + s.polyOwned() + "/" + Lin.POLY.length
-                + " (종류마다 공격 +1%) · 인형 " + s.dollOwned() + "/" + Lin.DOLL.length + " (종류마다 체력 +1%) · 다 모으면 +5% 더");
+        dexInfo.setText("도감 · 종이 옷 " + s.polyOwned() + "/" + Lin.POLY.length
+                + " (종류마다 공격 +1%) · 인형 카드 " + s.dollOwned() + "/" + Lin.DOLL.length + " (종류마다 체력 +1%) · 다 모으면 +5% 더");
         for (int i = 0; i < skill.length; i++) {
             boolean has = s.hasSkill(i);
             skill[i].setAlpha(has ? 1f : 0.3f);
@@ -489,12 +489,12 @@ public class MenuPanel extends LinearLayout {
         }
         setInfo.setText(s.setInfo());
         resInfo.setText("풀 " + s.resScrolls + "/" + GameState.RES_MAX + "장 · 접혀 쉼 " + s.deaths + "번 · 풀로 막음 " + s.resUsed + "번"
-                + "\n지역 큰 구김·떠돌이 큰 구김·공성전에서 얻어요. 떠돌이 큰 구김·공성전·질주 중엔 줄어드는 게 없어요");
+                + "\n지역 큰 구김·떠돌이 큰 구김·구김 성 펴기에서 얻어요. 떠돌이 큰 구김·구김 성 펴기·질주 중엔 줄어드는 게 없어요");
         resBtn.setText("풀 1장\n" + GameState.fmt(s.resCost()) + " 조각");
         resBtn.setAlpha(s.gold >= s.resCost() && s.resScrolls < GameState.RES_MAX ? 1f : 0.45f);
         int pn = s.polyOwned(), dn = s.dollOwned();
-        polyHead.setText("변신 카드 " + pn + "/" + Lin.POLY.length + " (모은 종류마다 공격 +1% · 같은 카드가 겹치면 단계 ↑ · 지금 " + (s.polyKey() != null ? Lin.POLY[s.poly] : "변신 안 함") + ")");
-        dollHead.setText("인형 " + dn + "/" + Lin.DOLL.length + " (모은 종류마다 체력 +1% · 지금 " + (s.dollKey() != null ? Lin.DOLL[s.doll] : "없음") + ")");
+        polyHead.setText("종이 옷 카드 " + pn + "/" + Lin.POLY.length + " (모은 종류마다 공격 +1% · 같은 카드가 겹치면 단계 ↑ · 지금 " + (s.polyKey() != null ? Lin.POLY[s.poly] : "종이 옷 안 함") + ")");
+        dollHead.setText("인형 카드 " + dn + "/" + Lin.DOLL.length + " (모은 종류마다 체력 +1% · 지금 " + (s.dollKey() != null ? Lin.DOLL[s.doll] : "없음") + ")");
         for (int i = 0; i < Lin.POLY.length; i++) {
             int n = s.polyCount(i);
             polyBtn[i].setText(n == 0 ? "???\n" + GameState.RARITY[Lin.POLY_RAR[i]] : (s.poly == i ? "✓ " : "") + Lin.POLY[i] + "\n" + s.polyLv(i) + "단계 · " + s.polyInfo(i));
@@ -507,13 +507,13 @@ public class MenuPanel extends LinearLayout {
             dollBtn[i].setTextColor(n == 0 ? Ui.MUTED : GameState.RARITY_COLOR[Lin.DOLL_RAR[i]] == GameState.RARITY_COLOR[0] ? Ui.INK : Ui.mix(GameState.RARITY_COLOR[Lin.DOLL_RAR[i]], 0xFF000000, 0.35f));
             dollBtn[i].setAlpha(n == 0 ? 0.45f : s.doll == i ? 1f : 0.8f);
         }
-        polyDrawBtn.setText("변신 카드 뽑기\n" + GameState.fmt(s.polyCost()) + " 조각");
+        polyDrawBtn.setText("종이 옷 카드 뽑기\n" + GameState.fmt(s.polyCost()) + " 조각");
         polyDrawBtn.setAlpha(s.gold >= s.polyCost() ? 1f : 0.45f);
-        dollDrawBtn.setText("인형 뽑기\n" + GameState.fmt(s.dollCost()) + " 조각");
+        dollDrawBtn.setText("인형 카드 뽑기\n" + GameState.fmt(s.dollCost()) + " 조각");
         dollDrawBtn.setAlpha(s.gold >= s.dollCost() ? 1f : 0.45f);
         clanInfo.setText(s.clanInfo());
         siegeInfo.setText(s.siegeInfo());
-        siegeBtn.setText(s.siegeMon != null ? "공성 중!" : s.siegeOpen() ? "공성전\n도전" : "이번 주\n함락");
+        siegeBtn.setText(s.siegeMon != null ? "펴는 중!" : s.siegeOpen() ? "구김 성\n펴기" : "이번 주\n다 폄");
         siegeBtn.setAlpha(s.siegeOpen() && s.siegeMon == null ? 1f : 0.45f);
     }
 

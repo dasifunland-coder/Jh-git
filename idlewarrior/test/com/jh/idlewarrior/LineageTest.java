@@ -49,7 +49,7 @@ public class LineageTest {
         assertNotNull(s.polyKey());
         assertTrue("도감·변신 효과로 공격이 오른다", s.atk() > base);
         int p = s.poly;
-        assertTrue(s.setPoly(p).contains("풀었"));
+        assertTrue(s.setPoly(p).contains("벗었"));
         assertNull(s.polyKey());
         assertEquals(30, s.polyDraws);
     }
@@ -139,7 +139,7 @@ public class LineageTest {
         assertTrue(s.siegeOpen());
         s.mons.clear();
         String m = s.startSiege();
-        assertTrue(m, m.startsWith("공성전 시작"));
+        assertTrue(m, m.startsWith("구김 성 펴기 시작"));
         assertNotNull(s.siegeMon);
         int here = 0;
         for (int i = 0; i < Lin.CLAN.length; i++) if (s.clanHere(i)) here++;

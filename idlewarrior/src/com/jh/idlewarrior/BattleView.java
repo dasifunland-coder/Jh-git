@@ -1352,7 +1352,7 @@ public class BattleView extends View {
             if (nm != null) outlined(c, nm, x, by - 3, m.boss ? 6f : 4.6f, m.boss ? 0xFFFFC870 : 0xFFF2EEE6, 225);
         }
         if (s.dark) blood(c, m, t, x, top, size);
-        if (m.fb && m.title != null && in >= 1) outlined(c, (m.siege ? "공성 " : "떠돌이 큰 구김 ") + m.title, x, by - 4, 7.5f, 0xFFFFB070, 255);
+        if (m.fb && m.title != null && in >= 1) outlined(c, (m.siege ? "구김 성 " : "떠돌이 큰 구김 ") + m.title, x, by - 4, 7.5f, 0xFFFFB070, 255);
         c.restore();
     }
 
@@ -1423,21 +1423,10 @@ public class BattleView extends View {
     }
 
     // 지역 분위기: 0 없음, 1 잎, 2 반딧불·혼불, 3 모래바람, 4 눈, 5 불씨, 6 물방울, 7 먼지, 8 빛가루
-    private static int weatherOf(String zone) {
-        if (has(zone, "초원", "숲", "세계수")) return 1;
-        if (has(zone, "늪", "묘지", "그림자", "마계", "혼돈", "성당")) return 2;
-        if (has(zone, "사막", "피라미드")) return 3;
-        if (has(zone, "서리", "고원")) return 4;
-        if (has(zone, "화산", "지옥", "용")) return 5;
-        if (has(zone, "해안")) return 6;
-        if (has(zone, "소굴", "광산", "전초")) return 7;
-        return 8;
-    }
+    /** 지역 번호마다 떠다니는 것(1 꽃잎 2 반딧불 3 모래 4 눈 5 불씨 6 거품 7 먼지 8 반짝이). 이름이 바뀌어도 그대로. */
+    private static final String WEATHER = "117227336748582252888822855188";
 
-    private static boolean has(String s, String... keys) {
-        for (String k : keys) if (s.contains(k)) return true;
-        return false;
-    }
+    private static int weatherOf(int zone) { return WEATHER.charAt(zone % WEATHER.length()) - '0'; }
 
     private static float rnd(int i, int salt) {
         int h = i * 374761393 + salt * 668265263;
@@ -1447,7 +1436,7 @@ public class BattleView extends View {
 
     /** 지역마다 다른 입자가 떠다닌다. 바탕화면 위에 얹히는 것이라 옅고 적게 그린다. */
     private void weather(Canvas c, GameState s, double t) {
-        int kind = weatherOf(GameState.ZONE[s.zone()]);
+        int kind = weatherOf(s.zone());
         final int n = 14;
         for (int i = 0; i < n; i++) {
             float sp = 0.07f + rnd(i, 1) * 0.08f;                 // 화면을 한 번 지나는 속도

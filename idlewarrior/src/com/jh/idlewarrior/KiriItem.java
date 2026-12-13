@@ -43,7 +43,7 @@ final class KiriItem {
     /** 이 이름을 그릴 수 있는지 (px_ 앞붙이 있든 없든) */
     static boolean can(String name) {
         String n = name.startsWith("px_") ? name.substring(3) : name;
-        if (n.startsWith("it_")) return n.length() == 7 && (n.charAt(3) == 'w' || n.charAt(3) == 'a') && n.charAt(4) >= '0' && n.charAt(4) <= '3' && n.charAt(6) >= '0' && n.charAt(6) <= '7';
+        if (n.startsWith("it_")) return n.length() == 7 && "wac".indexOf(n.charAt(3)) >= 0 && n.charAt(4) >= '0' && n.charAt(4) <= '4' && n.charAt(6) >= '0' && n.charAt(6) <= '7';
         if (n.startsWith("s_")) return n.length() == 3 && n.charAt(2) >= '0' && n.charAt(2) <= '6';
         if (n.startsWith("i_")) return ICON.contains(n.substring(2));
         return false;
@@ -56,8 +56,10 @@ final class KiriItem {
         String n = name.startsWith("px_") ? name.substring(3) : name;
         Bitmap b = Bitmap.createBitmap(BOX, BOX, Bitmap.Config.ARGB_8888);
         Kiri.Sheet k = new Kiri.Sheet(new Canvas(b), BOX / 64f);
-        if (n.startsWith("it_w")) weapon(k, n.charAt(4) - '0', n.charAt(6) - '0');
-        else if (n.startsWith("it_a")) armor(k, n.charAt(4) - '0', n.charAt(6) - '0');
+        // 리뉴얼: 장비는 문방구 (it_{칸}{등급 0~4}_{번호})
+        if (n.startsWith("it_w")) KiriStationery.weapon(k, n.charAt(4) - '0', n.charAt(6) - '0');
+        else if (n.startsWith("it_a")) KiriStationery.armor(k, n.charAt(4) - '0', n.charAt(6) - '0');
+        else if (n.startsWith("it_c")) KiriStationery.charm(k, n.charAt(4) - '0', n.charAt(6) - '0');
         else if (n.startsWith("s_")) skill(k, n.charAt(2) - '0');
         else icon(k, n.substring(2));
         k.grain(b);
@@ -433,8 +435,15 @@ final class KiriItem {
     static void icon(Kiri.Sheet k, String n) {
         float u = k.u, cx = 32 * u, cy = 32 * u;
         switch (n) {
-            case "w0": case "w1": case "w2": case "w3": {
-                int r = n.charAt(1) - '0';
+            case "w0": case "w1": case "w2": case "w3": KiriStationery.weapon(k, n.charAt(1) - '0' + (n.charAt(1) == '3' ? 1 : 0), 1); break;
+            case "a0": case "a1": case "a2": case "a3": KiriStationery.armor(k, n.charAt(1) - '0' + (n.charAt(1) == '3' ? 1 : 0), 0); break;
+            case "c0": case "c1": case "c2": case "c3": KiriStationery.charm(k, n.charAt(1) - '0' + (n.charAt(1) == '3' ? 1 : 0), 0); break;
+            case "gold": KiriStationery.scraps(k); break;
+            case "soul": KiriStationery.foldMark(k); break;
+            case "rebirth": KiriStationery.recut(k); break;
+            case "meat": KiriStationery.paintDrop(k); break;
+            case "_old_w": {
+                int r = 0;
                 k.c.save();
                 k.c.translate(17 * u, 49 * u);
                 k.c.rotate(45);
@@ -443,9 +452,8 @@ final class KiriItem {
                 if (r == 3) sparkle(k, cx, cy, 26 * u);
                 break;
             }
-            case "a0": case "a1": case "a2": case "a3": armor(k, n.charAt(1) - '0', n.charAt(1) == '0' ? 2 : 0); break;
-            case "c0": case "c1": case "c2": case "c3": {
-                int r = n.charAt(1) - '0';
+            case "_old_c": {
+                int r = 0;
                 Path ch = new Path();
                 ch.addOval(new RectF(cx - 16 * u, cy - 26 * u, cx + 16 * u, cy + 4 * u), Path.Direction.CW);
                 Path in = new Path();
@@ -461,7 +469,7 @@ final class KiriItem {
                 k.c.save();
                 k.c.translate(14 * u, 52 * u);
                 k.c.rotate(45);
-                stick(k, SWORD, 0, 46 * u);
+                KiriStationery.stick(k, 0, 0, 46 * u);
                 k.c.restore();
                 arrow(k, 46 * u, 46 * u, 0xFF4E9A5A);
                 break;
@@ -485,20 +493,20 @@ final class KiriItem {
                 k.circle(cx, cy, 2.5f * u, INK, 0.5f);
                 break;
             }
-            case "gold":
+            case "_old_gold":
                 for (int j = 0; j < 4; j++) k.oval(cx - 18 * u, cy + 12 * u - j * 7 * u, cx + 10 * u, cy + 22 * u - j * 7 * u, j % 2 == 0 ? 0xFFE8B84E : 0xFFD9A84E, 1.8f);
                 k.circle(cx + 12 * u, cy + 6 * u, 13 * u, 0xFFF2C14E, 2.5f);
                 k.circle(cx + 12 * u, cy + 6 * u, 9 * u, 0xFFE8B84E, 0.5f);
                 k.poly(0xFFB8903E, 0.3f, cx + 11 * u, cy, cx + 13 * u, cy, cx + 13 * u, cy + 12 * u, cx + 11 * u, cy + 12 * u);
                 break;
-            case "meat":
+            case "_old_meat":
                 k.rrect(cx + 6 * u, cy + 6 * u, cx + 22 * u, cy + 12 * u, 3 * u, CREAM, 1.5f);
                 k.circle(cx + 22 * u, cy + 6 * u, 4 * u, CREAM, 1.5f);
                 k.circle(cx + 22 * u, cy + 12 * u, 4 * u, CREAM, 1.5f);
                 k.oval(cx - 22 * u, cy - 20 * u, cx + 12 * u, cy + 14 * u, 0xFF9A5A34, 3);
                 k.oval(cx - 16 * u, cy - 15 * u, cx - 2 * u, cy - 6 * u, 0xFFB8764A, 0.5f);
                 break;
-            case "rebirth": {   // 불꽃 성배
+            case "_old_rebirth": {   // 불꽃 성배
                 k.rrect(cx - 12 * u, cy + 16 * u, cx + 12 * u, cy + 22 * u, 2 * u, GOLD, 2);
                 k.rrect(cx - 3 * u, cy + 4 * u, cx + 3 * u, cy + 17 * u, 1 * u, GOLD, 1.5f);
                 Path cup = new Path();
@@ -512,7 +520,7 @@ final class KiriItem {
                 k.poly(0xFFF2C14E, 1, cx - 6 * u, cy - 6 * u, cx, cy - 18 * u, cx + 6 * u, cy - 6 * u);
                 break;
             }
-            case "soul":
+            case "_old_soul":
                 k.poly(0xFF7A4AA0, 3, cx, cy - 26 * u, cx + 16 * u, cy - 4 * u, cx, cy + 26 * u, cx - 16 * u, cy - 4 * u);
                 k.poly(0xFFB08AE0, 0.8f, cx, cy - 26 * u, cx + 16 * u, cy - 4 * u, cx, cy - 2 * u);
                 k.poly(0xFF5A3080, 0.5f, cx - 16 * u, cy - 4 * u, cx, cy - 2 * u, cx, cy + 26 * u);
