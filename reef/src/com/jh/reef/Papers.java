@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * 앱에 담긴 종이 벽지 목록과 지금 고른 벽지.
  * 종이 바다(첫 벽지)·벽지 벗기기(개발 중, 2번째). 다음 벽지는 업데이트로 여기에 한 줄씩 붙인다.
- * 선택은 앱 공용 설정(Store.prefs)의 "paper"에 저장. 고를 수 없게 된 벽지(환불 등)면 종이 바다로 돌아간다.
+ * 선택은 앱 공용 설정(App.prefs)의 "paper"에 저장. 고를 수 없게 된 벽지(환불 등)면 종이 바다로 돌아간다.
  */
 final class Papers {
     static final String DEFAULT = ReefPaper.ID;
@@ -34,19 +34,19 @@ final class Papers {
     }
 
     static Paper current(Context c) {
-        Paper p = byId(Store.prefs(c).getString(KEY, DEFAULT));
+        Paper p = byId(App.prefs(c).getString(KEY, DEFAULT));
         return selectable(c, p) ? p : byId(DEFAULT);
     }
 
     /** 이 벽지로 바꾼다. 고를 수 없으면 false */
     static boolean choose(Context c, Paper p) {
         if (!selectable(c, p)) return false;
-        Store.prefs(c).edit().putString(KEY, p.id).putBoolean(KEY_CHOSEN, true).apply();
+        App.prefs(c).edit().putString(KEY, p.id).putBoolean(KEY_CHOSEN, true).apply();
         return true;
     }
 
     /** 한 번이라도 벽지를 골랐는지(처음 켤 때만 고르기 화면부터 보여 준다) */
     static boolean chosenOnce(Context c) {
-        return Store.prefs(c).getBoolean(KEY_CHOSEN, false);
+        return App.prefs(c).getBoolean(KEY_CHOSEN, false);
     }
 }

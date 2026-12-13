@@ -20,9 +20,9 @@
             </intent-filter>
         </activity>
 
-        <!-- 종이 바다(첫 벽지)의 게임 화면. 새 벽지를 붙이면 그 게임 화면도 여기 등록 -->
+        <!-- 수족관 종이 바다(첫 벽지) 게임 화면: reef/sea/. 새 벽지를 붙이면 그 게임 화면도 여기 등록 -->
         <activity
-            android:name=".ReefActivity"
+            android:name="com.jh.sea.SeaActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
 

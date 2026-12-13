@@ -11,7 +11,7 @@
 ## 지금 상태
 
 - 시제품 v1 완성, 실제 폰 확인은 아직 안 함
-- 2026-12-13 1주 차 코드: 톡 콤보·소리(왁뿌 느낌 기준 97ba70c)·실기 확인 모드·프레임 25/15, 종이 바다 전체(PaperArt), 몽환·부드러움(7a76322). jh-git 환경에서 gradle 빌드 성공, 테스트 11개 통과, reef-proto-v5.apk(versionCode 5) 전달. reef-proto-v6.apk(모음 구조). **reef-proto-v7.apk(versionCode 7, 앱 이름 수족관 벽지 + 벽지 벗기기) 전달, 실기 확인 대기**. reef-proto-v8.apk(versionCode 8): 앱 화면 종이 디자인(PaperUi). 다음 빌드는 versionCode 9
+- 2026-12-13 1주 차 코드: 톡 콤보·소리(왁뿌 느낌 기준 97ba70c)·실기 확인 모드·프레임 25/15, 종이 바다 전체(PaperArt), 몽환·부드러움(7a76322). jh-git 환경에서 gradle 빌드 성공, reef-proto-v5.apk(versionCode 5). v6(모음 구조), v7(이름·벽지 벗기기), v8(앱 화면 종이 디자인 PaperUi). **reef-proto-v9.apk(versionCode 9, 수족관 분리 + PaperUi 포함) 전달, 실기 확인 대기**. 다음 빌드는 versionCode 10
 - 저장소 `dasifunland-coder/jh-git`, 브랜치 `ccr-077fec4d-ffuwm2`, 폴더 `reef/` (커밋 f6a0074)
 - 패키지 `com.jh.reef`, versionCode 1, APK 135KB
 - 기획 문서(경쟁작 조사·재미 구조·아트·4주 계획): https://claude.ai/artifact/N2NNaTBRBXNYoa8Eng2CFP
@@ -29,6 +29,7 @@
 - 테스트 `PapersTest`(목록·선택·해금·입구 길·고르기 화면 그림 build/render/shelf.png)
 
 - 2026-12-13 versionCode 8: 앱 화면을 종이 키리가미로 다듬음. `PaperUi.java`(종이결 바탕·그림자 진 카드+테이프·말린 모서리·두께 있는 종이 단추·테이프 꼬리표·형광펜 제목·종이 스위치·물결 종이 머리 그림)를 MainActivity(고르기 화면: 머리 그림, 폴라로이드 썸네일, 고른 벽지는 분홍 점선+말린 모서리)와 ReefActivity(어두운 바다 종이)에 적용. 단추 문구 '배경화면으로 지정하기'로 통일. 렌더 build/render/shelf.png·reef_screen.png(PapersTest, xxhdpi 전체 길이)
+- 2026-12-13 versionCode 9: **수족관 코드를 공통부와 분리**. 수족관(종이 바다)은 `reef/sea/`(패키지 com.jh.sea: Reef·ReefScene·FishArt·PaperArt·Poly·ReefSound·ReefAudio·Store·SeaActivity·SeaBridge, 테스트 sea/test, 썸네일 sea/res). 공통부(`reef/src/com/jh/reef/`)는 SeaBridge·SeaActivity만 안다 → 수족관은 sea/ 안에서만 고치면 됨. 공용 설정은 App.prefs(파일 "reef" 그대로). 벽지 벗기기 썸네일은 빌드 때 ../bricks에서 복사(paperThumbs 작업). 현황판은 저장소 맨 위 `STATUS.md`
 - 다른 게임을 붙이는 규칙: `reef/WALLPAPER_SPEC.md`(다른 프로젝트에 붙여 넣을 안내 문구 포함)
 
 ## 사용자 규칙
@@ -63,7 +64,7 @@ cd reef && ANDROID_HOME=/opt/android-sdk gradle --no-daemon -q testDebugUnitTest
   ```
 - 서명 키는 `reef/debug.keystore`(항상 같은 키 → 덮어 설치 가능)
 
-## 코드 지도 (`reef/src/com/jh/reef/`)
+## 코드 지도 (수족관: `reef/sea/src/com/jh/sea/`, 2026-12-13 v8부터. 아래 MainActivity는 공통부 고르기 화면, ReefActivity는 이제 SeaActivity)
 
 | 파일 | 하는 일 |
 |---|---|

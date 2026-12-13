@@ -11,7 +11,7 @@ final class BricksPaper extends Paper {
 
     BricksPaper() {
         super(ID, "벽지 벗기기", "구겨진 종이공이 저절로 튀며 벽지를 찢어요. 한 겹 벗기면 밑에서 옛 벽지가 나와요. 빈 곳을 톡 하면 공이 하나 더.",
-                null, R.drawable.brick_thumb);
+                null, R.drawable.bricks_thumb);
     }
 
     @Override PaperScene scene(Context c, float density, boolean preview) { return BricksBridge.scene(c, density, preview); }

@@ -1,4 +1,4 @@
-package com.jh.reef;
+package com.jh.sea;
 
 import android.graphics.Canvas;
 import android.graphics.Paint;

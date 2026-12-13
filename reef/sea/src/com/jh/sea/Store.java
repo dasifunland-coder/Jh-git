@@ -1,4 +1,4 @@
-package com.jh.reef;
+package com.jh.sea;
 
 import android.content.Context;
 import android.content.SharedPreferences;

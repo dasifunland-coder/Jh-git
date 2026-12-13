@@ -1,4 +1,4 @@
-package com.jh.reef;
+package com.jh.sea;
 
 import java.util.Random;
 

@@ -26,20 +26,20 @@ import java.util.Random;
  * 두께 있는 종이 단추(누르면 꾹 눌림), 테이프 꼬리표, 종이 스위치, 머리 그림.
  * 스타일은 배경화면과 같은 키리가미: 오린 종이 층 + 층마다 번지는 그림자, 종이결, 빛은 왼쪽 위.
  */
-final class PaperUi {
+public final class PaperUi {
     private PaperUi() { }
 
-    static final int CREAM = 0xFFFFF4DE, CARD = 0xFFFFFBF2, INK = 0xFF14304A, SUB = 0xFF6B7F8E,
+    public static final int CREAM = 0xFFFFF4DE, CARD = 0xFFFFFBF2, INK = 0xFF14304A, SUB = 0xFF6B7F8E,
             PINK = 0xFFF6A6B8, MINT = 0xFF9FE3CF, LAV = 0xFFB9A7E8, BUTTER = 0xFFFFE08A, TAPE = 0xFFF3D9A4;
 
     /** 밝기 0~1 */
-    static float lum(int c) { return (((c >> 16) & 255) * 0.3f + ((c >> 8) & 255) * 0.59f + (c & 255) * 0.11f) / 255f; }
+    public static float lum(int c) { return (((c >> 16) & 255) * 0.3f + ((c >> 8) & 255) * 0.59f + (c & 255) * 0.11f) / 255f; }
 
     private static Bitmap grainBmp;
     private static float grainD;
 
     /** 종이결 타일(얼룩·섬유·티끌, 투명 바탕, 이음매 없음) */
-    static synchronized Bitmap grain(float d) {
+    public static synchronized Bitmap grain(float d) {
         if (grainBmp != null && grainD == d) return grainBmp;
         int s = Math.max(128, Math.round(140 * d));
         Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
@@ -83,10 +83,10 @@ final class PaperUi {
         return b;
     }
 
-    static Shader grainShader(float d) { return new BitmapShader(grain(d), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT); }
+    public static Shader grainShader(float d) { return new BitmapShader(grain(d), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT); }
 
     /** 반투명 마스킹테이프(양 끝 지그재그). 가운데 (cx,cy), 각도 deg */
-    static void tape(Canvas c, Paint p, Path path, float d, float cx, float cy, float tw, float th, float deg, int col) {
+    public static void tape(Canvas c, Paint p, Path path, float d, float cx, float cy, float tw, float th, float deg, int col) {
         c.save();
         c.rotate(deg, cx, cy);
         path.rewind();
@@ -110,7 +110,7 @@ final class PaperUi {
     // ───────── 바탕
 
     /** 화면 바탕: 바탕색 + 아주 옅은 벽지 무늬(0 줄무늬 1 물결 2 별 점) + 종이결 */
-    static Drawable background(float d, int base, int kind) { return new Bg(d, base, kind); }
+    public static Drawable background(float d, int base, int kind) { return new Bg(d, base, kind); }
 
     private static final class Bg extends Drawable {
         final float d;
@@ -165,16 +165,16 @@ final class PaperUi {
     // ───────── 카드
 
     /** 카드 둘레 그림자·테이프 자리만큼 안쪽 여백(dp) */
-    static final float CARD_PAD_L = 4, CARD_PAD_T = 6, CARD_PAD_R = 6, CARD_PAD_B = 9;
+    public static final float CARD_PAD_L = 4, CARD_PAD_T = 6, CARD_PAD_R = 6, CARD_PAD_B = 9;
 
     /**
      * 종이 카드: 번지는 그림자 2겹 + 종이 + 종이결 + 위 가장자리 밝은 선.
      * tape: 0이면 없음, 아니면 위쪽 가운데 그 색 테이프. curl: 오른쪽 아래 모서리가 살짝 말림. stitch: 안쪽 점선(고른 카드 표시)
      */
-    static Drawable card(float d, int fill, int tape, boolean curl, int stitch) { return new Card(d, fill, tape, curl, stitch, 12); }
+    public static Drawable card(float d, int fill, int tape, boolean curl, int stitch) { return new Card(d, fill, tape, curl, stitch, 12); }
 
     /** 목록 한 줄용 작은 종이(안쪽 여백 좁게, 테이프 없음) */
-    static Drawable row(float d, int fill) { return new Card(d, fill, 0, false, 0, 6); }
+    public static Drawable row(float d, int fill) { return new Card(d, fill, 0, false, 0, 6); }
 
     private static final class Card extends Drawable {
         final float d;
@@ -270,7 +270,7 @@ final class PaperUi {
     // ───────── 단추
 
     /** 두께 있는 종이 단추: 아래로 어두운 옆면, 누르면 꾹 눌려 옆면이 사라짐 */
-    static Drawable button(float d, int color) {
+    public static Drawable button(float d, int color) {
         StateListDrawable s = new StateListDrawable();
         s.addState(new int[]{android.R.attr.state_pressed}, new Btn(d, color, true));
         s.addState(new int[]{}, new Btn(d, color, false));
@@ -331,7 +331,7 @@ final class PaperUi {
 
     // ───────── 테이프 꼬리표(글자 뒤 바탕)
 
-    static Drawable tapeLabel(float d, int col) {
+    public static Drawable tapeLabel(float d, int col) {
         return new Drawable() {
             final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
             final Path path = new Path();
@@ -346,7 +346,7 @@ final class PaperUi {
     }
 
     /** 형광펜 밑줄: 글자 아래쪽 절반에 비스듬한 색 띠 */
-    static Drawable marker(float d, int col) {
+    public static Drawable marker(float d, int col) {
         return new Drawable() {
             final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
             final Path path = new Path();
@@ -371,20 +371,20 @@ final class PaperUi {
     // ───────── 스위치
 
     /** 종이 스위치: 켜지면 색 띠 위 종이 동그라미가 오른쪽으로 */
-    static final class Toggle extends View {
+    public static final class Toggle extends View {
         boolean on;
         final int onCol, offCol;
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final float d;
 
-        Toggle(Context c, int onCol, int offCol) {
+        public Toggle(Context c, int onCol, int offCol) {
             super(c);
             this.onCol = onCol;
             this.offCol = offCol;
             d = c.getResources().getDisplayMetrics().density;
         }
 
-        void set(boolean v) { on = v; invalidate(); }
+        public void set(boolean v) { on = v; invalidate(); }
 
         @Override protected void onMeasure(int w, int h) { setMeasuredDimension((int) (54 * d), (int) (32 * d)); }
 
@@ -410,7 +410,7 @@ final class PaperUi {
     // ───────── 머리 그림(입구 화면)
 
     /** 입구 머리: 겹겹이 오린 물결 종이 위에 큰 종이 꼬리표(앱 이름), 종이 물고기 두 마리와 거품 */
-    static final class Header extends View {
+    public static final class Header extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
@@ -418,7 +418,7 @@ final class PaperUi {
         private final String title, sub;
         private Shader gs;
 
-        Header(Context c, String title, String sub) {
+        public Header(Context c, String title, String sub) {
             super(c);
             this.title = title;
             this.sub = sub;
@@ -505,8 +505,7 @@ final class PaperUi {
         }
 
         private void fish(Canvas c, float x, float y, float L, int sp, float dir) {
-            int k = Math.max(0, Math.min(Reef.COL.length - 1, sp));
-            FishArt.draw(c, p, Reef.SHAPE[k], Reef.COL[k], x, y, L, dir, 0.6f, 0);
+            com.jh.sea.SeaBridge.drawFish(c, p, sp, x, y, L, dir);
             p.setShader(null);
             p.setStyle(Paint.Style.FILL);
         }

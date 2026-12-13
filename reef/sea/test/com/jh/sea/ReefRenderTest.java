@@ -1,4 +1,4 @@
-package com.jh.reef;
+package com.jh.sea;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -89,7 +89,7 @@ public class ReefRenderTest {
             s.draw(c);
             if (k == 0) {
                 assertEquals("알약 톡 → 앱", ReefScene.TAP_MENU, s.tap(s.pillRect().centerX(), s.pillRect().centerY()));
-                File th = new File("res/drawable-nodpi/reef_thumb.png");
+                File th = new File("sea/res/drawable-nodpi/reef_thumb.png");
                 Bitmap sm = Bitmap.createScaledBitmap(b, 270, 585, true);
                 try (FileOutputStream out = new FileOutputStream(th)) { sm.compress(Bitmap.CompressFormat.PNG, 100, out); }
             }

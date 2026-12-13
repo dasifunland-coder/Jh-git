@@ -175,8 +175,8 @@ public class ReefWall extends WallpaperService {
             ensureScene();
             scene.show();
             running = true;
-            frameMs = 1000 / Math.max(5, Store.fps(ReefWall.this));
-            probe = Store.prefs(ReefWall.this).getBoolean("probe", false);
+            frameMs = 1000 / Math.max(5, App.fps(ReefWall.this));
+            probe = App.prefs(ReefWall.this).getBoolean("probe", false);
             if (!probe) scene.probe(null);
             lastFrame = SystemClock.uptimeMillis();
             nextAt = lastFrame;

@@ -4,6 +4,21 @@
 각 게임은 자기 폴더에서 **혼자 깔리는 앱으로 계속 개발**하고, 모음 앱은 원본을 건드리지 않고 그 소스를 함께 컴파일해 붙인다.
 실제 예: `bricks/`(벽지 벗기기) → `reef/src/com/jh/bricks/BricksBridge.java`.
 
+## 0. 역할과 현황판
+
+- 현황판: 저장소 맨 위 `STATUS.md`. 각 프로젝트는 작업이 끝날 때마다 **자기 줄만** 고친다
+- 총괄 본부(프로젝트 "Wallpaper 수족관 게임"): 모음 앱 공통부·수족관 개발·**모음 앱 빌드와 versionCode(여기서만)**·공용 그림/소리 기준·이 규칙
+- 게임 프로젝트: 자기 폴더 게임만, 단독 시험 APK만. `reef/`는 건드리지 않는다(맨 위 `STATUS.md` 자기 줄만 예외)
+
+## 모음 앱 폴더 지도
+
+| 위치 | 내용 | 누가 고치나 |
+|---|---|---|
+| `reef/src/com/jh/reef/`, `reef/res/`, `reef/build.gradle`, `reef/AndroidManifest.xml` | 공통부: 고르기 화면(MainActivity), 엔진(ReefWall), Paper·PaperScene·Papers·Shop·App, 종이 UI 부품(PaperUi, public이라 게임 화면도 씀), 벽지 등록(XxxPaper)·화면 덧대기(XxxActivity) | 총괄 본부 |
+| `reef/sea/` (com.jh.sea) | 수족관 종이 바다: 규칙·그림·소리·저장·화면(SeaActivity)·다리(SeaBridge)·테스트·썸네일 | 수족관 작업(총괄 본부). 공통부는 SeaBridge·SeaActivity로만 만난다 |
+| `reef/src/com/jh/bricks/BricksBridge.java` | 벽지 벗기기 다리 | 총괄 본부 |
+| `bricks/` | 벽지 벗기기 원본 | 벽지 벗기기 프로젝트 |
+
 ## 1. 폴더와 패키지
 
 - 저장소 `dasifunland-coder/jh-git`, 브랜치 `ccr-077fec4d-ffuwm2`, 게임마다 폴더 하나: `<게임>/`, 패키지 `com.jh.<게임>`
@@ -39,13 +54,13 @@
 
 ## 5. 모음 앱으로 가져오는 절차 (모음 앱 작업이 한다, 원본 폴더는 안 건드림)
 
-1. `reef/build.gradle`의 `java.srcDirs`에 `'../<게임>/src'` 추가
+1. `reef/build.gradle`의 `java.srcDirs`에 `'../<게임>/src'` 추가, 썸네일은 `paperThumbs` 복사 작업에 한 줄(원본에서 빌드 때 가져옴)
 2. `reef/src/com/jh/<게임>/<게임>Bridge.java`: 게임 패키지 안에서 `com.jh.reef.PaperScene`을 구현해 `<게임>Wall` 엔진이 하던 일(정산·저장·소리·사진)을 옮긴다. `status(Context)` 한 줄도
 3. `reef/src/com/jh/reef/<게임>Paper.java`(`Paper` 상속: id·이름·소개·sku·썸네일) + `<게임>Activity extends com.jh.<게임>.MainActivity`('종이 벽지' 단추, 지정하기 단추 돌리기)
-4. `reef/AndroidManifest.xml`에 `<게임>Activity` 등록, 썸네일 복사, `Papers.ALL`에 한 줄
-5. `PapersTest`에 장면·화면 시험 추가 → 빌드(versionCode 올림) → `reef-proto-vN.apk`
+4. `reef/AndroidManifest.xml`에 `<게임>Activity` 등록, `Papers.ALL`에 한 줄
+5. `PapersTest`에 장면·화면 시험 추가 → 빌드(versionCode 올림) → `reef-proto-vN.apk` → `STATUS.md` 그 게임 줄에 '연결됨'
 - 게임 쪽 장면·Store·소리 API가 바뀌면 Bridge만 맞추면 된다. 원본이 혼자 빌드되는 한 모음 앱도 따라온다
 
 ## 다른 프로젝트 Claude에게 붙여 넣을 안내
 
-> 이 게임은 나중에 모음 앱 "수족관 벽지"에 '종이 벽지'로 들어가. 저장소 jh-git 브랜치 ccr-077fec4d-ffuwm2의 `reef/WALLPAPER_SPEC.md`를 먼저 읽고 그 규칙대로 만들어 줘. 핵심: 자기 폴더·패키지 `com.jh.<게임>`로 혼자 깔리는 앱을 계속 만들되, 자바 코드에서 R 쓰지 않기, 장면 클래스가 size·xOff·step·draw·tap(0/1/2)·lively·locked·showRecap을 갖기, 저장 파일 이름은 게임 id, 게임 화면은 public MainActivity에 "배경화면으로 지정하기" 단추, 썸네일 `<게임>_thumb.png`, 권한·광고·결제 코드 넣지 않기. `reef/` 폴더는 건드리지 마.
+> 이 게임은 모음 앱 "수족관 벽지"에 '종이 벽지'로 들어가. 총괄은 "Wallpaper 수족관 게임" 프로젝트가 하고, 여기는 이 게임만 만들어. 저장소 jh-git 브랜치 ccr-077fec4d-ffuwm2에서 시작할 때 맨 위 `STATUS.md`와 `reef/WALLPAPER_SPEC.md`를 먼저 읽고 그 규칙대로 해 줘. 핵심: 자기 폴더·패키지 `com.jh.<게임>`로 혼자 깔리는 앱을 계속 만들되 자바 코드에서 R 쓰지 않기, 장면 클래스가 size·xOff·step·draw·tap(0/1/2)·lively·locked·showRecap을 갖기, 저장 파일 이름은 게임 id, 게임 화면은 public MainActivity에 "배경화면으로 지정하기" 단추, 썸네일 `<게임>_thumb.png`, 권한·광고·결제 코드 넣지 않기. APK는 단독 시험용만(모음 앱 빌드·versionCode는 총괄이 함). `reef/` 폴더는 건드리지 말고, 작업이 끝날 때마다 `STATUS.md`의 자기 줄(상태·마지막 커밋·다음 할 일·막힌 것·고친 날)만 고쳐. push 전엔 fetch·rebase.

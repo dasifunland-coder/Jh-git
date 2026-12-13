@@ -4,7 +4,8 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
 
-/**
+/** 공통부용 사본(수족관 com.jh.sea.Poly와 같은 내용, 공통부가 게임 내부에 기대지 않게).
+ *  원래 설명:
  * 로우폴리 그리기 도구. 외곽선 없이 삼각형 면마다 색을 조금씩 달리해 '면이 보이는' 파스텔 느낌을 낸다.
  * 빛은 왼쪽 위에서 온다고 보고, 면의 기울기로 밝기를 정한다.
  */

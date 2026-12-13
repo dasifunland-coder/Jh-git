@@ -33,7 +33,7 @@ public class MainActivity extends Activity {
     private LinearLayout root;
     private float d;
 
-    static void openShelf(Activity a) {
+    public static void openShelf(Activity a) {
         a.startActivity(new Intent(a, MainActivity.class).putExtra(EXTRA_SHELF, true));
     }
 

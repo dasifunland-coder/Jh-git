@@ -11,19 +11,20 @@ android {
         applicationId 'com.jh.reef'
         minSdk 26
         targetSdk 34
-        versionCode 8
-        versionName '0.8'
+        versionCode 9
+        versionName '0.9'
     }
 
     sourceSets {
         main {
             manifest.srcFile 'AndroidManifest.xml'
-            // ../bricks/src: 두 번째 벽지 '벽지 벗기기' 원본을 그대로 함께 컴파일(원본은 bricks/ 작업이 관리)
-            java.srcDirs = ['src', '../bricks/src']
-            res.srcDirs = ['res']
+            // src = 모음 앱 공통부(com.jh.reef) · sea/ = 수족관 '종이 바다'(com.jh.sea)
+            // ../bricks/src = 두 번째 벽지 '벽지 벗기기' 원본을 그대로 함께 컴파일(원본은 bricks/ 작업이 관리)
+            java.srcDirs = ['src', 'sea/src', '../bricks/src']
+            res.srcDirs = ['res', 'sea/res', 'build/generated/paperThumbs']
         }
         test {
-            java.srcDirs = ['test']
+            java.srcDirs = ['test', 'sea/test']
         }
     }
 
@@ -58,3 +59,10 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.14.1'
 }
+
+// 다른 게임 폴더의 썸네일을 빌드 때마다 가져온다(원본에서 바로, 복사본을 저장소에 두지 않음)
+tasks.register('paperThumbs', Copy) {
+    from('../bricks/res/drawable-nodpi') { include 'bricks_thumb.png' }
+    into 'build/generated/paperThumbs/drawable-nodpi'
+}
+preBuild.dependsOn 'paperThumbs'

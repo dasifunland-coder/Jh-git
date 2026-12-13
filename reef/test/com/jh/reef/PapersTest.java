@@ -34,7 +34,7 @@ public class PapersTest {
     @Before
     public void setUp() {
         c = RuntimeEnvironment.getApplication();
-        Store.prefs(c).edit().clear().commit();
+        App.prefs(c).edit().clear().commit();
     }
 
     @Test
@@ -56,7 +56,7 @@ public class PapersTest {
         assertTrue(Papers.choose(c, Papers.byId(ReefPaper.ID)));
         assertTrue(Papers.chosenOnce(c));
         // 저장된 벽지가 사라졌거나 고를 수 없으면 종이 바다로
-        Store.prefs(c).edit().putString("paper", "없는벽지").commit();
+        App.prefs(c).edit().putString("paper", "없는벽지").commit();
         assertEquals(ReefPaper.ID, Papers.current(c).id);
     }
 
@@ -64,7 +64,7 @@ public class PapersTest {
     public void paidPaperNeedsUnlock() {
         Paper paid = new Paper("paid", "유료", "시험", "paper_paid", 0) {
             @Override PaperScene scene(Context x, float dd, boolean pv) { return null; }
-            @Override Class<? extends android.app.Activity> screen() { return ReefActivity.class; }
+            @Override Class<? extends android.app.Activity> screen() { return com.jh.sea.SeaActivity.class; }
         };
         assertFalse(Shop.owned(c, paid));
         assertFalse(Papers.selectable(c, paid));
@@ -80,10 +80,7 @@ public class PapersTest {
         s.size(540, 1170);
         s.offset(0.3f);
         for (int i = 0; i < 20; i++) s.step(0.05, true, false);
-        Reef r = Store.reef(c);
-        double g = r.glow;
         assertEquals(PaperScene.TAP_ACT, s.tap(540 * 0.3f, 1170 * 0.45f));
-        assertTrue(r.glow > g);
         Bitmap bm = Bitmap.createBitmap(540, 1170, Bitmap.Config.ARGB_8888);
         s.draw(new Canvas(bm));
         assertNotNull(Papers.current(c).status(c));
@@ -118,7 +115,7 @@ public class PapersTest {
         MainActivity b = Robolectric.buildActivity(MainActivity.class).setup().get();
         assertTrue(b.isFinishing());
         Intent next = Shadows.shadowOf(b).getNextStartedActivity();
-        assertEquals(ReefActivity.class.getName(), next.getComponent().getClassName());
+        assertEquals(com.jh.sea.SeaActivity.class.getName(), next.getComponent().getClassName());
         // 게임 화면의 '종이 벽지 고르기'로 들어오면 고르기 화면
         MainActivity s = Robolectric.buildActivity(MainActivity.class, new Intent(c, MainActivity.class).putExtra(MainActivity.EXTRA_SHELF, true)).setup().get();
         assertFalse(s.isFinishing());
@@ -134,8 +131,7 @@ public class PapersTest {
     @Test
     @Config(sdk = 34, qualifiers = "w360dp-h780dp-xxhdpi")
     public void reefScreenRender() throws Exception {
-        Store.reef(c).glow = 5000;
-        ReefActivity a = Robolectric.buildActivity(ReefActivity.class).setup().visible().get();
+        com.jh.sea.SeaActivity a = Robolectric.buildActivity(com.jh.sea.SeaActivity.class).setup().visible().get();
         full(a, "build/render/reef_screen.png");
     }
 

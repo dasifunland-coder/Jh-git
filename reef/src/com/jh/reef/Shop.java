@@ -15,7 +15,7 @@ final class Shop {
     private Shop() { }
 
     static boolean owned(Context c, Paper p) {
-        return p.sku == null || Store.prefs(c).getBoolean("own_" + p.sku, false);
+        return p.sku == null || App.prefs(c).getBoolean("own_" + p.sku, false);
     }
 
     /** 결제를 받을 수 있는지(연동 전이라 false) */
@@ -30,7 +30,7 @@ final class Shop {
 
     /** 결제 성공·구매 복원 때 부른다 */
     static void grant(Context c, String sku) {
-        Store.prefs(c).edit().putBoolean("own_" + sku, true).apply();
+        App.prefs(c).edit().putBoolean("own_" + sku, true).apply();
     }
 
     /** 보상형 광고를 볼 수 있는지(연동 전이라 false → 광고 단추를 아예 안 보여 준다) */
