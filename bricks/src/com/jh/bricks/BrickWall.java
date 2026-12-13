@@ -58,6 +58,7 @@ public class BrickWall extends WallpaperService {
         private long frameMs = 40, nextAt;
         private boolean probe;
         private boolean downOk;
+        private long photoVer = -1;
         private final Runnable loop = new Runnable() {
             @Override public void run() {
                 if (!running) return;
@@ -161,6 +162,11 @@ public class BrickWall extends WallpaperService {
             if (running) return;
             active = this;
             if (!isPreview()) scene.showRecap(Store.catchUp(BrickWall.this));
+            long pv = Photo.version(BrickWall.this);
+            if (pv != photoVer) {
+                photoVer = pv;
+                scene.setPhoto(Photo.load(BrickWall.this));
+            }
             running = true;
             frameMs = 1000 / Math.max(5, Store.fps(BrickWall.this));
             probe = Store.prefs(BrickWall.this).getBoolean("probe", false);

@@ -136,6 +136,31 @@ public class BrickRenderTest {
         assertFalse(s.b.rows.isEmpty());
     }
 
+    /** 블럭 뒤 사진: 가짜 풍경 사진을 넣고 찢긴 자리로 보이는지 */
+    @Test
+    public void photoRender() throws Exception {
+        Bitmap ph = Bitmap.createBitmap(1200, 1600, Bitmap.Config.ARGB_8888);
+        Canvas pc = new Canvas(ph);
+        Paint pp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        pp.setShader(new android.graphics.LinearGradient(0, 0, 0, 1600, new int[]{0xFF6FA8DC, 0xFFF6C38B, 0xFFE9806E}, null, android.graphics.Shader.TileMode.CLAMP));
+        pc.drawRect(0, 0, 1200, 1600, pp);
+        pp.setShader(null);
+        pp.setColor(0xFFFFE8A8);
+        pc.drawCircle(780, 760, 150, pp);
+        pp.setColor(0xFF4F7B5A);
+        pc.drawOval(-300, 880, 800, 1500, pp);
+        pp.setColor(0xFF3D6347);
+        pc.drawOval(400, 940, 1600, 1600, pp);
+        BrickScene s = scene(1, 3, 6.0, 4);
+        s.setPhoto(ph);
+        assertTrue(s.hasPhoto());
+        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        s.draw(c);
+        icons(c);
+        save(b, "build/render/photo.png");
+    }
+
     private static void save(Bitmap b, String path) throws Exception {
         File f = new File(path);
         f.getParentFile().mkdirs();

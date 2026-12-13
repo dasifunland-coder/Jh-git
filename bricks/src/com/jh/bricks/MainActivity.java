@@ -1,6 +1,11 @@
 package com.jh.bricks;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.os.Build;
+import android.provider.MediaStore;
+import android.widget.Toast;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -101,6 +106,15 @@ public class MainActivity extends Activity {
         root.addView(up);
         gap(14);
 
+        LinearLayout ph = card();
+        ph.addView(text("블럭 뒤 사진", 18, INK, true));
+        boolean has = Photo.has(this);
+        ph.addView(text(has ? "벽지를 찢으면 고른 사진이 드러나요." : "사진을 고르면 벽지를 찢은 자리 뒤로 그 사진이 보여요. 안 고르면 밑에 바른 옛 벽지가 보여요.", 13, SUB, false));
+        ph.addView(button(has ? "다른 사진으로 바꾸기" : "사진 고르기", PINK, v -> pickPhoto()));
+        if (has) ph.addView(button("사진 빼기(옛 벽지로)", 0xFFEDE4D3, v -> { Photo.clear(this); build(); }));
+        root.addView(ph);
+        gap(14);
+
         LinearLayout snd = card();
         snd.addView(text("소리", 18, INK, true));
         snd.addView(toggle("톡 소리", "sfx", true));
@@ -109,6 +123,42 @@ public class MainActivity extends Activity {
         root.addView(snd);
 
         for (Runnable r : live) r.run();
+    }
+
+    private static final int REQ_PHOTO = 7;
+
+    /** 시스템 사진 선택기(안드로이드 13+), 없으면 파일 고르기. 권한 필요 없음 */
+    private void pickPhoto() {
+        Intent i;
+        if (Build.VERSION.SDK_INT >= 33) {
+            i = new Intent(MediaStore.ACTION_PICK_IMAGES);
+        } else {
+            i = new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE);
+        }
+        try {
+            startActivityForResult(i, REQ_PHOTO);
+        } catch (ActivityNotFoundException e) {
+            try {
+                startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), REQ_PHOTO);
+            } catch (ActivityNotFoundException e2) {
+                Toast.makeText(this, "사진 고르기 화면을 열 수 없어요", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_PHOTO || res != RESULT_OK || data == null || data.getData() == null) return;
+        final android.net.Uri uri = data.getData();
+        Toast.makeText(this, "사진을 붙이는 중…", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            boolean ok = Photo.importFrom(getApplicationContext(), uri);
+            runOnUiThread(() -> {
+                Toast.makeText(this, ok ? "사진을 붙였어요. 홈 화면에서 벽지를 찢어 보세요" : "사진을 읽지 못했어요", Toast.LENGTH_SHORT).show();
+                if (!isFinishing()) build();
+            });
+        }).start();
     }
 
     private interface Label { String get(); }

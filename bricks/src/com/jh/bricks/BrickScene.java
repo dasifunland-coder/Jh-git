@@ -1,5 +1,6 @@
 package com.jh.bricks;
 
+import android.graphics.Bitmap;
 import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.DiscretePathEffect;
@@ -70,6 +71,10 @@ final class BrickScene {
     private final Random rnd = new Random(5);
     private final List<Fx> fx = new ArrayList<>();
     private Shader vignette;
+    /** 블럭 뒤 사진(없으면 null): 띠에 꽉 차게 가운데를 잘라 보여 줌 */
+    private Bitmap photo;
+    private BitmapShader photoS;
+    private final Matrix pm = new Matrix();
     private final Matrix gm = new Matrix();
 
     static final class Fx {
@@ -102,11 +107,28 @@ final class BrickScene {
         float mx = 12 * d;
         band.set(mx, h * BAND_TOP, w - mx, h * BAND_BOTTOM);
         b.size(band.left, band.top, band.width(), band.height());
+        fitPhoto();
         vignette = new RadialGradient(w * 0.35f, h * 0.25f, Math.max(w, h) * 0.95f,
                 new int[]{0x00000000, 0x00000000, 0x2E2A1A0A}, new float[]{0, 0.45f, 1}, Shader.TileMode.CLAMP);
     }
 
     boolean lively() { return true; }
+
+    void setPhoto(Bitmap bm) {
+        photo = bm;
+        photoS = bm == null ? null : new BitmapShader(bm, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+        fitPhoto();
+    }
+
+    boolean hasPhoto() { return photo != null; }
+
+    private void fitPhoto() {
+        if (photo == null || band.width() <= 0) return;
+        float k = Math.max(band.width() / photo.getWidth(), band.height() / photo.getHeight());
+        pm.setScale(k, k);
+        pm.postTranslate(band.centerX() - photo.getWidth() * k / 2, band.centerY() - photo.getHeight() * k / 2);
+        photoS.setLocalMatrix(pm);
+    }
 
     void showRecap(String s) {
         if (s == null) return;
@@ -395,6 +417,17 @@ final class BrickScene {
 
     /** 띠 안 밑바닥: 다음 겹 벽지(조금 어둡게) + 위쪽 그늘 */
     private void under(Canvas c) {
+        if (photoS != null) {
+            // 사용자 사진: 벽지 밑에 붙어 있던 것처럼 아주 살짝 따뜻하게
+            fill.setColor(0xFF000000);
+            fill.setShader(photoS);
+            c.drawRect(band, fill);
+            fill.setShader(null);
+            fill.setColor(0x0F7A5A30);
+            c.drawRect(band, fill);
+            underShade(c);
+            return;
+        }
         m.setTranslate(band.left, band.top);
         BitmapShader s = pat.shader(g.layer + 1);
         s.setLocalMatrix(m);
@@ -427,7 +460,11 @@ final class BrickScene {
             fill.setColor(0x66FBF6EA);
             c.drawPath(path, fill);
         }
-        // 오려 낸 자리라 둘레가 조금 꺼져 보이게: 네 변 안쪽 그늘(위가 가장 진함)
+        underShade(c);
+    }
+
+    /** 오려 낸 자리라 둘레가 조금 꺼져 보이게: 네 변 안쪽 그늘(위가 가장 진함) + 바닥 연필 선 */
+    private void underShade(Canvas c) {
         float sd = 22 * d;
         shade.setShader(new LinearGradient(0, band.top, 0, band.top + sd, 0x48201008, 0x00201008, Shader.TileMode.CLAMP));
         c.drawRect(band.left, band.top, band.right, band.top + sd, shade);
