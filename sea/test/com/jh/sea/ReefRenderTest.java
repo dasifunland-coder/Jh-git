@@ -147,7 +147,7 @@ public class ReefRenderTest {
         }
         assertTrue("물고기가 사료를 먹음: " + eaten, eaten >= 6);
         assertTrue("새끼가 태어남", s.r.youngCount() >= 1);
-        assertEquals(s.r.youngCount(), s.youngOnScreen());
+        assertEquals("새끼는 알 또는 물고기로 보임", s.r.youngCount(), s.youngOnScreen() + s.eggsOnScreen());
         // 시간이 흐르면 새끼가 자람(빨리 감기)
         for (int i = 0; i < 90; i++) {
             s.clock += Reef.GROW_MS / 60;
@@ -157,6 +157,80 @@ public class ReefRenderTest {
         assertEquals("다 자라서 어른이 됨", 0, s.r.youngCount());
         assertEquals(0, s.youngOnScreen());
         assertEquals(s.r.fishCount(), s.fishOnScreen());
+    }
+
+    /** 사료 14알째 → 부모 곁에 종이 알 → 가라앉아 흔들림 → 네 귀 펴며 새끼 → 부모 꼬리 뒤 따라다님. 시안 프레임 build/render/egg/ */
+    @Test
+    public void eggHatchesAndFollowsMom() throws Exception {
+        ReefScene s = scene(0, 4, 1, 11f);
+        s.clock = 10_000_000L;
+        s.r.fed = Reef.BREED_FEED - 1;
+        File dir = new File("build/render/egg");
+        dir.mkdirs();
+        int frame = 0;
+        s.tap(W * 0.5f, H * 0.35f);
+        boolean laid = false;
+        for (int i = 0; i < 200 && !laid; i++) {
+            s.clock += 50; s.step(0.05);
+            laid = s.eggsOnScreen() > 0;
+            if (i % 3 == 0) frame(s, dir, frame++);
+        }
+        assertTrue("사료를 먹으면 알이 생김", laid);
+        assertEquals("알일 땐 새끼가 아직 안 보임", 0, s.youngOnScreen());
+        assertEquals(1, s.r.youngCount());
+        int born = 0;
+        // 알이 가라앉고 흔들리다 깨기까지(약 21초). 시안은 기다리는 동안 프레임을 듬성듬성, 깨는 순간은 촘촘히
+        for (int i = 0; i < 520; i++) {
+            s.clock += 50; s.step(0.05);
+            born += s.bornEvents; s.bornEvents = 0;
+            float left = ReefScene.EGG_TIME - (i * 0.05f);
+            if (i % 12 == 0 || (left < 2.5f && left > -3f && i % 2 == 0)) frame(s, dir, frame++);
+            if (left < 1.5f && left > -1.5f && i % 3 == 0 && s.eggsOnScreen() > 0) closeUp(s, dir, i);
+            if (s.eggsOnScreen() == 0 && left < -3f) break;
+        }
+        assertEquals("알이 깨서 새끼가 됨", 0, s.eggsOnScreen());
+        assertEquals(1, s.youngOnScreen());
+        assertEquals("깰 때 소리·저장 신호", 1, born);
+        assertTrue("깰 때 종이 펴는 소리 신호", ReefScene.takeUnfold());
+        assertEquals("새끼가 엄마 곁에 붙음", 1, s.youngWithMom());
+        // 따라다니기: 몇 초 뒤에도 엄마 가까이
+        float maxGap = 0;
+        for (int i = 0; i < 160; i++) {
+            s.clock += 50; s.step(0.05);
+            if (i > 60) maxGap = Math.max(maxGap, s.momGap());
+            if (i % 3 == 0) frame(s, dir, frame++);
+        }
+        assertTrue("엄마 꼬리 뒤 가까이(몸길이 배수 " + maxGap + ")", maxGap > 0 && maxGap < 2.2f);
+        // 반쯤 자라면 혼자 다님
+        s.clock += Reef.GROW_MS * 6 / 10;
+        s.step(0.05); s.step(1.1);
+        assertEquals("50% 넘으면 혼자", 0, s.youngWithMom());
+    }
+
+    /** 화면을 새로 켰을 때: 갓 생긴 새끼(가게 선물 등)는 알로, 오래된 새끼는 바로 물고기로 */
+    @Test
+    public void freshYoungShowsAsEggOnResume() {
+        Reef r = new Reef();
+        r.rnd = new Random(3);
+        r.fish[0] = 2;
+        long now = 50_000_000L;
+        r.youngSp.add(new int[]{0}); r.youngBorn.add(new long[]{now - 60_000});
+        r.youngSp.add(new int[]{0}); r.youngBorn.add(new long[]{now - ReefScene.EGG_FRESH_MS - 1});
+        r.nextVisit = Long.MAX_VALUE;
+        ReefScene s = new ReefScene(r, 1.5f);
+        s.autoClock = false; s.economy = false; s.clock = now;
+        s.size(W, H);
+        assertEquals(1, s.eggsOnScreen());
+        assertEquals(1, s.youngOnScreen());
+        assertEquals("오래된 새끼도 엄마 곁에서 시작", 1, s.youngWithMom());
+    }
+
+    /** 알 확대(원래 크기로 알 주변만) */
+    private void closeUp(ReefScene s, File dir, int n) throws Exception {
+        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        s.draw(new Canvas(b));
+        int cx = (int) Math.max(80, Math.min(W - 80, s.eggX())), cy = (int) Math.max(80, Math.min(H - 80, s.eggY()));
+        save(Bitmap.createBitmap(b, cx - 80, cy - 90, 160, 120), new File(dir, String.format("close%03d.png", n)).getPath());
     }
 
     private void frame(ReefScene s, File dir, int n) throws Exception {

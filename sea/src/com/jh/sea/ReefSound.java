@@ -206,6 +206,22 @@ final class ReefSound {
         return pcm(a, 0.6f);
     }
 
+    /**
+     * 알이 깰 때 종이 펴는 '촥': 네 귀가 차례로 펴지는 바삭 알갱이 넷(0.12초 간격, 점점 밝게) + 펼쳐질 때의 부드러운 종이 쓸림 + 작은 둔탁 몸통
+     */
+    static short[] unfold() {
+        float[] a = new float[(int) (RATE * 0.75)];
+        Random g = new Random(23);
+        for (int k = 0; k < 4; k++) {
+            int at = (int) (RATE * (0.02 + k * 0.12));
+            for (int j = 0; j < 5; j++) bandGrain(a, at + (int) (RATE * j * 0.007), (int) (RATE * (0.006 + g.nextDouble() * 0.006)), 2600 + k * 450 + g.nextDouble() * 900, 1.6, 0.22f + 0.04f * k, g);
+            bandGrain(a, at, (int) (RATE * 0.07), 1500 + k * 200, 0.7, 0.07f, g);   // 쓸림
+            lowNoise(a, at / (double) RATE, 0.05, 260, 0.10f, g);
+        }
+        reverb(a, 0.18f, 0.5f);
+        return pcm(a, 0.6f);
+    }
+
     // ── 재료 ──
 
     /** 물방울 '퐁': 높이가 빠르게 올라가는 사인 + 짧은 감쇠 */

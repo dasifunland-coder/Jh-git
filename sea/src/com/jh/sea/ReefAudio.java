@@ -25,7 +25,7 @@ final class ReefAudio {
     private SoundPool pool;
     private final int[][] sTap = new int[ReefSound.TAP_LEVELS][ReefSound.TAP_VARIANTS];
     private final int[] sRelease = new int[4];
-    private int sChime, sTick, sFifth, sSub, sSparkle, sSea, sEat;
+    private int sChime, sTick, sFifth, sSub, sSparkle, sSea, sEat, sUnfold;
     private long lastEatAt;
     private int seaStream, lastVariant = -1;
     private int seaUsers;
@@ -75,6 +75,7 @@ final class ReefAudio {
                 for (int v = 0; v < ReefSound.TAP_VARIANTS; v++) { final int vv = v; sTap[lv][v] = sp.load(file("tap" + lv + v, () -> ReefSound.tap(ReefSound.levelStrength(l), vv)), 1); }
             }
             sEat = sp.load(file("eat", ReefSound::eat), 1);
+            sUnfold = sp.load(file("unfold", ReefSound::unfold), 1);
             sChime = sp.load(file("chime", ReefSound::chime), 1);
             sTick = sp.load(file("tick", ReefSound::tick), 1);
             sFifth = sp.load(file("fifth", ReefSound::fifth), 1);
@@ -142,10 +143,12 @@ final class ReefAudio {
         play(sEat, 0.16f + rnd.nextFloat() * 0.08f, Math.max(0, Math.min(1, pan)), 0, 0.85f + rnd.nextFloat() * 0.4f);
     }
 
-    /** 새끼가 태어남·다 자람: 맑은 층 두 음(392 + 5도) */
+    /** 새끼가 태어남·다 자람: 맑은 층 두 음(392 + 5도). 알에서 깼으면 종이 펴는 '촥'을 먼저 */
     synchronized void baby() {
+        boolean unfold = ReefScene.takeUnfold();
         if (!sfxOn(app) || !audible()) return;
         ensure();
+        if (unfold) play(sUnfold, 0.5f, 0.5f, 1, 0.95f + rnd.nextFloat() * 0.1f);
         play(sChime, 0.3f, 0.5f, 1, 1.5f);
         play(sFifth, 0.25f, 0.5f, 1, 1.5f);
         play(sSparkle, 0.18f, 0.5f, 1, 1f);

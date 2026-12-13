@@ -53,6 +53,11 @@ final class ReefScene {
     private Fish visitor;
     private final List<Fx> fx = new ArrayList<>();
     private final List<Pellet> pellets = new ArrayList<>();
+    private final List<Egg> eggs = new ArrayList<>();
+    /** 알이 깨질 때 종이 펴는 '촥'을 소리에 알리는 수(ReefAudio.baby가 가져감. 다리 코드를 안 바꾸려고 정적) */
+    private static int unfoldPending;
+    static synchronized void addUnfold() { unfoldPending++; }
+    static synchronized boolean takeUnfold() { if (unfoldPending <= 0) return false; unfoldPending = 0; return true; }
     private float growCheck;
     private final float[] bubX = new float[18], bubY = new float[18], bubS = new float[18];
     private final float[] dotX = new float[46], dotY = new float[46], dotP = new float[46];
@@ -72,6 +77,8 @@ final class ReefScene {
         boolean young;
         long born;
         float grow = 1;
+        /** 새끼가 붙어 다니는 부모(자란 정도 50%까지) */
+        Fish mom;
         /** 사료: 노리는 알, 다시 고를 때까지, 냠 움찔 */
         Pellet food;
         float foodScan, chomp;
@@ -84,6 +91,23 @@ final class ReefScene {
         float[] shape = new float[8];
         boolean eaten;
     }
+
+    /**
+     * 종이 알: 화면 연출만(저장 안 함). 새끼가 생기면 부모 곁에 접힌 색종이 알(네 귀를 가운데로 접은 모양)이 톡 생겨
+     * 천천히 가라앉고, 모래 위에서 살짝 흔들리다 네 귀를 차례로 펴며 새끼가 나온다.
+     */
+    static final class Egg {
+        int sp;
+        long born;
+        int[] col;
+        float x, y, vx, ground, size, rot, t, rest, open, pop;
+        Fish mom;
+    }
+
+    /** 알이 화면에 머무는 시간(생겨서 펴지기 시작할 때까지 약 20초) */
+    static final float EGG_TIME = 20f, EGG_OPEN = 0.8f;
+    /** 이보다 오래된 새끼는 알 없이 바로 보인다(화면을 다시 켰을 때 등) */
+    static final long EGG_FRESH_MS = 10 * 60_000L;
 
     /** 사료 종이 색(버터·살구·분홍·민트, 살짝 바랜 종이) */
     private static final int[] FOOD_COL = {0xFFFFE08A, 0xFFFFC79A, 0xFFF6A6B8, 0xFFFFF0C8, 0xFFB8E6C9};
@@ -176,14 +200,27 @@ final class ReefScene {
             long born = r.youngBorn.get(i)[0];
             boolean shown = false;
             for (Fish f : fish) if (f.young && f.born == born) { shown = true; break; }
+            for (Egg e : eggs) if (e.born == born) { shown = true; break; }
             if (!shown) {
-                Fish f = spawn(r.youngSp.get(i)[0], false);
+                int sp = r.youngSp.get(i)[0];
+                if (clock - born < EGG_FRESH_MS) { layEgg(sp, born, adultOf(sp, null)); continue; }   // 가게 선물 알 등: 알로 보였다 깸
+                Fish f = spawn(sp, false);
                 f.young = true;
                 f.born = born;
+                f.mom = adultOf(sp, null);
+                if (f.mom != null) { f.x = f.mom.x - f.mom.face * f.mom.L * 0.6f; f.y = f.mom.y + f.mom.L * 0.25f; }
                 fish.add(f);
             }
         }
+        for (int i = eggs.size() - 1; i >= 0; i--) if (youngIndex(eggs.get(i).born) < 0) eggs.remove(i);   // 알인 채 다 자람·이사 등
         for (Fish f : fish) if (f.young) f.grow = r.growth(Math.max(0, youngIndex(f.born)), clock);
+    }
+
+    /** 같은 종 어른 한 마리(prefer가 그 종 어른이면 그것) */
+    private Fish adultOf(int sp, Fish prefer) {
+        if (prefer != null && prefer.sp == sp && !prefer.young && fish.contains(prefer)) return prefer;
+        for (Fish o : fish) if (o.sp == sp && !o.young && !o.visitor) return o;
+        return null;
     }
 
     private int youngIndex(long born) {
@@ -253,6 +290,7 @@ final class ReefScene {
         sync(true);
         school();
         stepPellets(s);
+        stepEggs(s);
         for (int i = 0; i < fish.size(); i++) move(fish.get(i), s);   // 먹다가 새끼가 태어나면 목록이 늘어남
         // 해류 손님
         if (visitor == null && !locked && r.visitorDue(clock)) {
@@ -315,8 +353,24 @@ final class ReefScene {
         if (f.chomp > 0) f.chomp = Math.max(0, f.chomp - s * 3.5f);
         feed(f, s);
         boolean eating = f.food != null;
-        boolean follow = f.lead != null && f.attract <= 0 && f.hatch <= 0 && !eating;
-        if (follow) {
+        if (f.mom != null && (!f.young || f.grow >= 0.5f || !fish.contains(f.mom))) f.mom = null;
+        boolean withMom = f.mom != null && !eating;
+        Egg visit = null;
+        if (!eating && !f.young) for (Egg e : eggs) if (e.mom == f && e.t > EGG_TIME - 5) { visit = e; break; }
+        boolean follow = !withMom && visit == null && f.lead != null && f.attract <= 0 && f.hatch <= 0 && !eating;
+        if (visit != null) {
+            // 깰 때가 다가오면 엄마가 알 곁으로 내려와 기다림
+            f.tx = visit.x + (f.x > visit.x ? 1 : -1) * f.L * 0.9f;
+            f.ty = visit.y - visit.size - f.L * 0.45f;
+            f.retarget = 3;
+        } else if (withMom) {
+            // 부모 꼬리 뒤에 살짝 늦게 붙어 다님. 자랄수록(30%~50%) 조금씩 멀어진다
+            Fish m = f.mom;
+            float back = m.face >= 0 ? -1 : 1, gap = 0.55f + Math.max(0, f.grow - 0.3f) * 6f;
+            f.tx = m.x + back * m.L * gap;
+            f.ty = m.y + m.L * 0.28f + (float) Math.sin(t * 1.3 + f.ph) * m.L * 0.1f;
+            f.retarget = 5;
+        } else if (follow) {
             // 대장 뒤 비스듬히 줄 서기(위아래 번갈아), 아주 천천히 흔들리며
             Fish ld = f.lead;
             float back = ld.vx >= 0 ? -1 : 1, side = f.rank % 2 == 1 ? -1 : 1;
@@ -326,12 +380,14 @@ final class ReefScene {
         }
         float dx = f.tx - f.x, dy = f.ty - f.y;
         float dist = (float) Math.hypot(dx, dy);
-        if (!follow && !eating && (dist < f.L * 0.6f || f.retarget <= 0)) { if (f.attract <= 0) pick(f); }
+        if (!follow && !withMom && visit == null && !eating && (dist < f.L * 0.6f || f.retarget <= 0)) { if (f.attract <= 0) pick(f); }
         float speed = (f.shape == Reef.JELLY ? 9 : f.shape == Reef.RAY ? 19 : 24) * d * (f.attract > 0 ? 2.6f : 1) * (f.hatch > 0 ? 1.8f : 1);
         if (eating) speed = (f.shape == Reef.RAY ? 40 : 52) * d * Math.min(1f, 0.35f + dist / (f.L * 1.2f));   // 서두르다 다가가면 살살
         if (f.young) speed *= 0.85f;
         if (follow) speed *= Math.min(1.8f, 0.6f + dist / (f.L * 1.5f));   // 멀면 따라잡고 가까우면 느긋하게
-        float ax = dist > 0 ? dx / dist * speed : 0, ay = dist > 0 ? dy / dist * speed * 0.6f : 0;
+        if (withMom) speed = Math.max(speed, Math.abs(f.mom.vx) + 4 * d) * Math.min(3f, 0.3f + dist / (f.mom.L * 0.5f));
+        if (visit != null) speed *= Math.min(1.6f, 0.4f + dist / (f.L * 2));
+        float ax = dist > 0 ? dx / dist * speed : 0, ay = dist > 0 ? dy / dist * speed * (withMom || visit != null ? 1f : 0.6f) : 0;
         // 서로 부딪치지 않게 살짝 밀어내기
         if (f.shape != Reef.JELLY) {
             for (Fish o : fish) {
@@ -495,22 +551,76 @@ final class ReefScene {
         }
     }
 
-    /** 새끼가 태어남: 부모 곁에 작게, 하트와 거품 */
+    /** 새끼가 생김: 먼저 부모 곁에 종이 알이 톡 생긴다(깨는 건 stepEggs) */
     private void born(int sp, Fish parent) {
         long b = r.youngBorn.get(r.youngCount() - 1)[0];
-        Fish ref = parent.sp == sp ? parent : null;
-        if (ref == null) for (Fish o : fish) if (o.sp == sp && !o.young) { ref = o; break; }
-        Fish f = spawn(sp, false);
+        Egg e = layEgg(sp, b, adultOf(sp, parent));
+        if (e != null && parent.sp != sp) { e.x = parent.x; e.y = parent.y + parent.L * 0.2f; }
+        showToast(Reef.NAME[parent.sp] + "가 종이 알을 낳았어요");
+    }
+
+    private Egg layEgg(int sp, long born, Fish mom) {
+        Egg e = new Egg();
+        e.sp = sp;
+        e.born = born;
+        e.col = Reef.COL[sp];
+        e.mom = mom;
+        e.size = 34 * d * Reef.SIZE[sp] * 0.3f + 9 * d;
+        if (mom != null) { e.x = mom.x - mom.face * mom.L * 0.35f; e.y = mom.y + mom.L * 0.2f; }
+        else { e.x = turtleX() + (rnd.nextFloat() - 0.5f) * shellW() * 0.6f; e.y = h * 0.45f; }
+        e.x = Math.max(e.size * 2, Math.min(w - e.size * 2, e.x));
+        e.ground = h * (0.80f + rnd.nextFloat() * 0.04f);
+        e.vx = (rnd.nextFloat() - 0.5f) * 10 * d;
+        e.rot = (rnd.nextFloat() - 0.5f) * 0.6f;
+        e.pop = 1;
+        eggs.add(e);
+        burst(e.x, e.y, 6);
+        addFx(2, e.x, e.y - e.size, null, 0xFFF6A6B8, 1.3f);
+        return e;
+    }
+
+    /** 알: 가라앉기 → 모래 위 흔들림(깰 때가 다가올수록 세게) → 네 귀 펴기 → 새끼 */
+    private void stepEggs(float s) {
+        for (int i = eggs.size() - 1; i >= 0; i--) {
+            Egg e = eggs.get(i);
+            e.t += s;
+            if (e.pop > 0) e.pop = Math.max(0, e.pop - s * 3);
+            if (e.y < e.ground) {
+                e.y = Math.min(e.ground, e.y + 34 * d * s);
+                e.x += (e.vx + (float) Math.sin(e.t * 1.7f) * 7 * d) * s;
+                e.rot += (float) Math.sin(e.t * 1.7f) * 0.5f * s;
+            } else {
+                e.rest += s;
+                e.rot += (0 - e.rot) * Math.min(1, s * 2);
+            }
+            if (e.t >= EGG_TIME) {
+                if (e.open == 0) addUnfold();
+                e.open += s / EGG_OPEN;
+                if (e.open >= 1) { eggs.remove(i); hatchEgg(e); }
+            }
+        }
+    }
+
+    /** 알이 다 펴짐: 새끼가 그 자리에서 나와 부모 곁으로 */
+    private void hatchEgg(Egg e) {
+        int idx = youngIndex(e.born);
+        if (idx < 0) return;
+        Fish f = spawn(e.sp, false);
         f.young = true;
-        f.born = b;
-        f.grow = 0;
-        if (ref != null) { f.x = ref.x - ref.face * ref.L * 0.5f; f.y = ref.y + ref.L * 0.2f; f.face = ref.face; }
+        f.born = e.born;
+        f.grow = r.growth(idx, clock);
+        f.mom = adultOf(e.sp, e.mom);
+        f.x = e.x;
+        f.y = e.y - e.size * 0.3f;
+        f.face = f.mom != null ? (f.mom.x >= f.x ? 1 : -1) : f.face;
+        f.vy = -30 * d;
         f.hatch = 0.6f;
         fish.add(f);
         burst(f.x, f.y, 10);
-        for (int i = 0; i < 4; i++) addFx(2, f.x + (rnd.nextFloat() - 0.5f) * f.L, f.y - f.L * 0.3f, null, 0xFFF6A6B8, 1.5f);
-        bornEvents++;
-        showToast(Reef.NAME[sp] + "가 새끼를 낳았어요!");
+        for (int k = 0; k < 6; k++) addFx(7, e.x, e.y, null, e.col[k % e.col.length], 0.9f + rnd.nextFloat() * 0.4f);
+        for (int k = 0; k < 3; k++) addFx(2, f.x + (rnd.nextFloat() - 0.5f) * f.L, f.y - f.L * 0.3f, null, 0xFFF6A6B8, 1.5f);
+        bornEvents++;   // 소리(맑은 두 음 + '촥')·바로 저장
+        showToast(Reef.NAME[e.sp] + " 새끼가 알에서 나왔어요!");
     }
 
     /** 콤보가 오를수록 민트 → 라벤더 → 분홍 → 버터 */
@@ -528,6 +638,7 @@ final class ReefScene {
         Fx e = new Fx();
         e.kind = kind; e.x = x; e.y = y; e.s = s; e.color = color; e.life = life;
         if (kind == 6) { e.vy = -8 * d; e.x += (rnd.nextFloat() - 0.5f) * 10 * d; }
+        else if (kind == 7) { e.vy = -(18 + rnd.nextFloat() * 22) * d; e.s = String.valueOf((rnd.nextFloat() - 0.5f) * 60); }
         else e.vy = kind == 1 ? -30 * d : kind == 2 ? -24 * d : kind == 4 ? -40 * d : kind == 3 ? -6 * d : kind == 5 ? -14 * d : 0;
         fx.add(e);
     }
@@ -548,6 +659,7 @@ final class ReefScene {
         art.caustics(c, l);
         float night = 1 - l;
         drawPellets(c, l);
+        drawEggs(c, l);
         for (Fish f : fish) {
             float glow = f.shape == Reef.JELLY ? 0.7f : r.sea == 2 ? 0.35f : night * 0.3f;
             float L = f.L * (1 - f.hatch * 0.5f) * fishScale(f) * (1 + 0.08f * f.chomp);
@@ -642,7 +754,73 @@ final class ReefScene {
                     c.drawRect(e.x - rr, e.y - rr, e.x + rr, e.y + rr, p);
                     break;
                 }
+                case 7: {   // 알이 깰 때 튀는 작은 색종이 조각(옆으로 퍼지며 팔랑)
+                    float dx = Float.parseFloat(e.s) * d * k, rr = 2.2f * d * (1 - k * 0.4f), sq = Math.abs((float) Math.cos(e.t * 9));
+                    p.setColor(Poly.alpha(e.color, a));
+                    c.drawRect(e.x + dx - rr, e.y - rr * sq, e.x + dx + rr, e.y + rr * sq, p);
+                    break;
+                }
                 default: break;
+            }
+        }
+    }
+
+    /**
+     * 종이 알 그리기: 색종이 네 귀를 가운데로 접은 네모(마름모). 접힌 귀는 종이 뒷면(연한 색)이 보이고 가운데에서 만난다.
+     * 펼칠 때 귀가 하나씩 바깥으로 넘어가며(가운데 → 접는 선 → 바깥) 앞면 색이 드러난다.
+     */
+    private void drawEggs(Canvas c, float l) {
+        for (Egg e : eggs) {
+            float s = e.size * (1 + 0.35f * e.pop * e.pop), fade = e.open > 0.75f ? 1 - (e.open - 0.75f) / 0.25f : 1;
+            float near = Math.max(0, (e.t - (EGG_TIME - 6)) / 6f);   // 깰 때가 다가오면 더 자주·세게 흔들림
+            float wob = e.rest > 0 && e.open == 0 ? (float) Math.sin(e.t * (5 + near * 9)) * (0.06f + near * 0.16f) * (float) Math.max(0, Math.sin(e.t * 0.9f) * 0.5f + 0.6f) : 0;
+            float rot = e.rot + wob, cs = (float) Math.cos(rot), sn = (float) Math.sin(rot);
+            float cx = e.x, cy = e.y - s * 0.55f;
+            int front = Poly.shade(e.col[0], 0.7f + 0.3f * l), back = Poly.shade(Poly.mix(e.col[0], 0xFFFFF8EC, 0.62f), 0.75f + 0.25f * l);
+            int crease = Poly.shade(e.col[0], 0.5f + 0.2f * l);
+            // 꼭짓점(마름모): 위·오른쪽·아래·왼쪽
+            float[] vx = {0, s, 0, -s}, vy = {-s, 0, s, 0};
+            float[] X = new float[4], Y = new float[4];
+            for (int k = 0; k < 4; k++) { X[k] = cx + vx[k] * cs - vy[k] * sn; Y[k] = cy + vx[k] * sn + vy[k] * cs; }
+            // 그림자
+            p.setColor(Poly.alpha(0xFF1E3A5A, 0.22f * fade));
+            c.drawOval(cx - s * 1.05f, e.y - s * 0.12f + (e.ground - Math.min(e.y, e.ground)) * 0f, cx + s * 1.05f, e.y + s * 0.18f, p);
+            // 바탕(앞면 색)
+            Poly.quad(c, p, X[0], Y[0], X[1], Y[1], X[2], Y[2], X[3], Y[3], Poly.alpha(front, fade));
+            // 접힌 귀 넷: 변 하나를 밑변으로, 끝이 가운데(닫힘) → 바깥(열림)
+            for (int k = 0; k < 4; k++) {
+                float o = e.open <= 0 ? 0 : Math.max(0, Math.min(1, (e.open - k * 0.15f) / 0.45f));
+                float ax = X[k], ay = Y[k], bx = X[(k + 1) % 4], by = Y[(k + 1) % 4];
+                float mx = (ax + bx) / 2, my = (ay + by) / 2;
+                float tipx = cx + (mx - cx) * 2 * o, tipy = cy + (my - cy) * 2 * o;
+                boolean flipped = o > 0.5f;
+                int fc = flipped ? Poly.shade(front, 1.06f) : back;
+                if (!flipped) fc = Poly.shade(fc, 1 - 0.06f * k);   // 귀마다 빛 받는 정도를 조금씩 다르게
+                Poly.tri(c, p, ax, ay, bx, by, tipx, tipy, Poly.alpha(fc, fade));
+                if (o < 0.98f) {
+                    p.setStyle(Paint.Style.STROKE);
+                    p.setStrokeWidth(0.8f * d);
+                    p.setColor(Poly.alpha(crease, 0.45f * fade));
+                    c.drawLine(ax, ay, tipx, tipy, p);
+                    c.drawLine(bx, by, tipx, tipy, p);
+                    p.setStyle(Paint.Style.FILL);
+                }
+            }
+            // 바깥 윤곽(배경에 묻히지 않게 진한 선) + 흰 종이 단면 테두리
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(1.3f * d);
+            p.setColor(Poly.alpha(Poly.shade(e.col[0], 0.45f), 0.7f * fade));
+            for (int k = 0; k < 4; k++) c.drawLine(X[k], Y[k], X[(k + 1) % 4], Y[(k + 1) % 4], p);
+            p.setStrokeWidth(0.9f * d);
+            p.setColor(Poly.alpha(0xFFFFFFFF, 0.55f * fade));
+            c.drawLine(X[3], Y[3], X[0], Y[0], p);
+            c.drawLine(X[0], Y[0], X[1], Y[1], p);
+            p.setStyle(Paint.Style.FILL);
+            // 가운데 작은 반짝(곧 깰 때)
+            if (near > 0.3f && e.open == 0) {
+                float tw = 0.5f + 0.5f * (float) Math.sin(e.t * 7);
+                p.setColor(Poly.alpha(0xFFFFF4DE, (near - 0.3f) * tw * 0.9f));
+                c.drawCircle(cx, cy, 1.8f * d, p);
             }
         }
     }
@@ -719,6 +897,13 @@ final class ReefScene {
     int fishOnScreen() { return fish.size(); }
     int pelletCount() { return pellets.size(); }
     int youngOnScreen() { int n = 0; for (Fish f : fish) if (f.young) n++; return n; }
+    int eggsOnScreen() { return eggs.size(); }
+    float eggX() { return eggs.isEmpty() ? -1 : eggs.get(0).x; }
+    float eggY() { return eggs.isEmpty() ? -1 : eggs.get(0).y; }
+    /** 엄마 곁에 붙어 있는 새끼 수 */
+    int youngWithMom() { int n = 0; for (Fish f : fish) if (f.young && f.mom != null) n++; return n; }
+    /** 새끼와 엄마 사이 거리(엄마 몸길이 배수), 엄마 없으면 -1 */
+    float momGap() { for (Fish f : fish) if (f.young && f.mom != null) return (float) Math.hypot(f.x - f.mom.x, f.y - f.mom.y) / f.mom.L; return -1; }
     boolean visitorShown() { return visitor != null; }
     float visitorX() { return visitor == null ? -1 : visitor.x; }
     float visitorY() { return visitor == null ? -1 : visitor.y; }
