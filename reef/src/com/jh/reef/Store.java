@@ -20,6 +20,9 @@ final class Store {
         if (reef != null) prefs(c).edit().putString("reef", reef.save()).apply();
     }
 
+    /** 배경화면 프레임(25 기본, 배터리 비교용 15) */
+    static int fps(Context c) { return prefs(c).getInt("fps", 25); }
+
     /** 켤 때 정산 후 저장. 요약 한 줄(없으면 null) */
     static synchronized String catchUp(Context c) {
         String s = reef(c).catchUp(System.currentTimeMillis());

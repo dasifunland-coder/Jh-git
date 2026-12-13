@@ -50,12 +50,19 @@ public class ReefWall extends WallpaperService {
         private boolean running;
         private long lastFrame, lastSave, lockAt, widgetAt, lastTap, downAt;
         private float downX, downY;
+        /** 확인 모드용: 톡 경로·페이지 넘김 횟수·실제 fps */
+        private String tapSrc = "-";
+        private int offsetMoves, frames;
+        private long fpsAt;
+        private float fps, lastXOff = -1;
+        private long frameMs = 40;
+        private boolean probe;
         private boolean downOk;
         private final Runnable loop = new Runnable() {
             @Override public void run() {
                 if (!running) return;
                 frame();
-                h.postDelayed(this, scene.lively() ? 40 : 200);
+                h.postDelayed(this, scene.lively() ? frameMs : 200);
             }
         };
 
@@ -75,6 +82,8 @@ public class ReefWall extends WallpaperService {
 
         @Override
         public void onOffsetsChanged(float xOffset, float yOffset, float xStep, float yStep, int xPixels, int yPixels) {
+            if (lastXOff >= 0 && Math.abs(xOffset - lastXOff) > 0.001f) offsetMoves++;
+            lastXOff = xOffset;
             scene.xOff = xOffset;
             if (!running) draw();
         }
@@ -108,7 +117,7 @@ public class ReefWall extends WallpaperService {
                     if (Math.hypot(e.getX() - downX, e.getY() - downY) > slop) downOk = false;
                     break;
                 case MotionEvent.ACTION_UP:
-                    if (downOk && SystemClock.uptimeMillis() - downAt < 400) tapAt(downX, downY);
+                    if (downOk && SystemClock.uptimeMillis() - downAt < 400) tapAt(downX, downY, "터치");
                     downOk = false;
                     break;
                 case MotionEvent.ACTION_CANCEL:
@@ -120,14 +129,15 @@ public class ReefWall extends WallpaperService {
 
         @Override
         public Bundle onCommand(String action, int x, int y, int z, Bundle extras, boolean resultRequested) {
-            if (WallpaperManager.COMMAND_TAP.equals(action)) tapAt(x, y);
+            if (WallpaperManager.COMMAND_TAP.equals(action)) tapAt(x, y, "런처");
             return null;
         }
 
-        private void tapAt(float x, float y) {
+        private void tapAt(float x, float y, String src) {
             long now = SystemClock.uptimeMillis();
             if (!running || now - lastTap < 350) return;
             lastTap = now;
+            tapSrc = src;
             int r = scene.tap(x, y);
             if (r == ReefScene.TAP_MENU) {
                 Store.save(ReefWall.this);
@@ -135,6 +145,7 @@ public class ReefWall extends WallpaperService {
                     startActivity(new Intent(ReefWall.this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
                 } catch (RuntimeException ignored) { }
             } else if (r == ReefScene.TAP_ACT) {
+                ReefAudio.get(ReefWall.this).tap(scene.lastCombo, scene.lastShower);
                 Store.save(ReefWall.this);
                 draw();
             }
@@ -145,6 +156,10 @@ public class ReefWall extends WallpaperService {
             active = this;
             scene.showRecap(Store.catchUp(ReefWall.this));
             running = true;
+            frameMs = 1000 / Math.max(5, Store.fps(ReefWall.this));
+            probe = Store.prefs(ReefWall.this).getBoolean("probe", false);
+            if (!probe) scene.probe = null;
+            ReefAudio.get(ReefWall.this).seaStart();
             lastFrame = SystemClock.uptimeMillis();
             h.post(loop);
         }
@@ -153,6 +168,7 @@ public class ReefWall extends WallpaperService {
             if (!running) return;
             running = false;
             h.removeCallbacks(loop);
+            ReefAudio.get(ReefWall.this).seaStop();
             Reef f = Store.reef(ReefWall.this);
             f.lastSeen = System.currentTimeMillis();
             Store.save(ReefWall.this);
@@ -174,6 +190,15 @@ public class ReefWall extends WallpaperService {
             } else {
                 scene.economy = false;
                 scene.step(dt);
+            }
+            if (probe) {
+                frames++;
+                if (now - fpsAt >= 1000) {
+                    fps = frames * 1000f / Math.max(1, now - fpsAt);
+                    frames = 0;
+                    fpsAt = now;
+                }
+                scene.probe = String.format(java.util.Locale.US, "확인 · xOff %.2f (넘김 %d) · 톡 %s · %.0ffps", scene.xOff, offsetMoves, tapSrc, fps);
             }
             draw();
         }

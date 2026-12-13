@@ -78,6 +78,10 @@ public class ReefRenderTest {
                 double g = s.r.glow;
                 assertEquals(ReefScene.TAP_ACT, s.tap(W * 0.3f, H * 0.45f));
                 assertTrue(s.r.glow > g);
+                // 콤보: 빠르게 10번 톡하면 소나기
+                for (int i = 2; i <= Reef.COMBO_SHOWER; i++) { s.clock += 300; s.tap(W * 0.3f, H * 0.45f); }
+                assertEquals(Reef.COMBO_SHOWER, s.lastCombo);
+                assertTrue(s.lastShower);
                 s.step(0.25);
             }
             Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);

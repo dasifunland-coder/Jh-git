@@ -36,6 +36,11 @@ final class ReefScene {
     float recapT;
     String toast;
     float toastT;
+    /** 마지막 톡의 콤보 수와 소나기 여부(소리용) */
+    int lastCombo;
+    boolean lastShower;
+    /** 확인 모드: 화면 아래에 xOff·톡 경로·fps 한 줄 */
+    String probe;
 
     double t;
     private final Random rnd = new Random(7);
@@ -62,7 +67,7 @@ final class ReefScene {
     }
 
     static final class Fx {
-        int kind; // 0 파문 1 글자 2 하트 3 반짝 4 거품
+        int kind; // 0 파문 1 글자 2 하트 3 반짝 4 거품 5 콤보 글자
         float x, y, t, life, vy;
         String s;
         int color;
@@ -276,6 +281,8 @@ final class ReefScene {
 
     // ── 톡 ──
     int tap(float x, float y) {
+        lastCombo = 0;
+        lastShower = false;
         if (w == 0) return TAP_NONE;
         if (!locked && pill.contains(x, y)) return TAP_MENU;
         if (locked) return TAP_NONE;
@@ -287,11 +294,25 @@ final class ReefScene {
             showToast(Reef.VISITOR[idx - Reef.SPECIES] + "와 친구가 됐어요! 물빛 +" + Reef.fmt(gift));
             visitor.x = w * 10; // 다음 step에서 퇴장 처리 대신 바로 치움
             visitor = null;
+            lastShower = true;
             return TAP_ACT;
         }
-        double v = r.tap();
-        addFx(0, x, y, null, 0xFFFFFFFF, 0.9f);
+        double v = r.tap(clock);
+        int combo = r.combo;
+        lastCombo = combo;
+        lastShower = combo % Reef.COMBO_SHOWER == 0;
+        addFx(0, x, y, null, combo >= 5 ? comboColor(combo) : 0xFFFFFFFF, 0.9f);
         addFx(1, x, y - 10 * d, "+" + Reef.fmt(Math.max(1, v)), 0xFFFFF4DE, 1.1f);
+        if (combo >= 3) {
+            fx.removeIf(e -> e.kind == 5); // 콤보 글자는 하나만
+            addFx(5, x, y - 34 * d, combo + " 콤보", comboColor(combo), 0.9f);
+        }
+        if (lastShower) {
+            burst(x, y, 18);
+            for (int i = 0; i < 14; i++) addFx(3, rnd.nextFloat() * w, h * (0.1f + rnd.nextFloat() * 0.4f), null, 0xFF7FF3FF, 1.4f + rnd.nextFloat());
+            for (Fish f : fish) { f.heart = 1.2f; addFx(2, f.x, f.y - f.L * 0.4f, null, 0xFFF6A6B8, 1.3f); }
+            showToast("물빛 소나기! ×" + String.format(java.util.Locale.US, "%.2f", Reef.comboMul(combo)));
+        }
         float reach = w * 0.38f;
         for (Fish f : fish) {
             float dd = (float) Math.hypot(f.x - x, f.y - y);
@@ -309,13 +330,21 @@ final class ReefScene {
         return TAP_ACT;
     }
 
+    /** 콤보가 오를수록 민트 → 라벤더 → 분홍 → 버터 */
+    static int comboColor(int combo) {
+        int[] cs = {0xFF9FE3CF, 0xFFB9A7E8, 0xFFF6A6B8, 0xFFFFE08A};
+        float k = Math.min(1f, (combo - 3) / (float) (Reef.COMBO_CAP - 3)) * (cs.length - 1);
+        int i = Math.min(cs.length - 2, (int) k);
+        return Poly.mix(cs[i], cs[i + 1], k - i);
+    }
+
     void showRecap(String s) { if (s != null) { recap = s; recapT = 7; } }
     void showToast(String s) { toast = s; toastT = 3.5f; }
 
     private void addFx(int kind, float x, float y, String s, int color, float life) {
         Fx e = new Fx();
         e.kind = kind; e.x = x; e.y = y; e.s = s; e.color = color; e.life = life;
-        e.vy = kind == 1 ? -30 * d : kind == 2 ? -24 * d : kind == 4 ? -40 * d : kind == 3 ? -6 * d : 0;
+        e.vy = kind == 1 ? -30 * d : kind == 2 ? -24 * d : kind == 4 ? -40 * d : kind == 3 ? -6 * d : kind == 5 ? -14 * d : 0;
         fx.add(e);
     }
 
@@ -776,6 +805,15 @@ final class ReefScene {
                     p.setStyle(Paint.Style.FILL);
                     break;
                 }
+                case 5: {
+                    float pop = 1 + 0.35f * (float) Math.max(0, 1 - e.t * 8);
+                    tp.setTextSize(19 * d * pop);
+                    tp.setColor(Poly.alpha(0xFF1E3A5A, a * 0.35f));
+                    c.drawText(e.s, e.x + d, e.y + d, tp);
+                    tp.setColor(Poly.alpha(e.color, a));
+                    c.drawText(e.s, e.x, e.y, tp);
+                    break;
+                }
                 default: break;
             }
         }
@@ -817,6 +855,7 @@ final class ReefScene {
         float y0 = locked ? h * 0.36f : h * 0.17f;
         if (recapT > 0 && recap != null) card(c, recap, y0, Math.min(1, recapT));
         if (toastT > 0 && toast != null) card(c, toast, y0 + (recapT > 0 ? 48 * d : 0), Math.min(1, toastT));
+        if (probe != null) card(c, probe, h * 0.50f, 1);
     }
 
     private void card(Canvas c, String s, float y, float a) {

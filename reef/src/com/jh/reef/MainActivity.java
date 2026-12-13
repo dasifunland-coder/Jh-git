@@ -217,8 +217,59 @@ public class MainActivity extends Activity {
         root.addView(grid);
         gap(14);
         root.addView(text("해류 손님은 몇 시간마다 배경화면을 지나가요. 지나갈 때 톡 하면 친구가 돼요(물빛 +5% 영구).", 12, SUB, false));
+        gap(18);
+
+        // 소리·확인
+        root.addView(text("소리와 실기 확인", 18, INK, true));
+        root.addView(text("휴대폰이 무음·진동이면 소리가 나지 않아요. 확인 모드를 켜면 배경화면 가운데에 페이지 넘김·톡 경로·fps가 보여요.", 12, SUB, false));
+        gap(6);
+        root.addView(toggle("톡 소리(물방울)", "sfx", true, () -> ReefAudio.get(this).tap(1, false)));
+        gap(6);
+        root.addView(toggle("잔잔한 물소리(배경화면이 보일 때)", "sea", false, () -> ReefAudio.get(this).refresh()));
+        gap(6);
+        root.addView(toggle("확인 모드", "probe", false, null));
+        gap(6);
+        LinearLayout fr = new LinearLayout(this);
+        fr.setOrientation(LinearLayout.HORIZONTAL);
+        fr.setGravity(Gravity.CENTER_VERTICAL);
+        fr.setPadding((int) (12 * d), (int) (8 * d), (int) (10 * d), (int) (8 * d));
+        fr.setBackground(round(CARD, 14));
+        fr.addView(text("배경화면 프레임 (배터리 비교용)", 14, INK, true), new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        Button fb = smallButton(Store.fps(this) + "fps", MINT, null);
+        fb.setOnClickListener(v -> {
+            int n = Store.fps(this) == 25 ? 15 : 25;
+            Store.prefs(this).edit().putInt("fps", n).apply();
+            fb.setText(n + "fps");
+            toast("홈 화면으로 나가면 " + n + "fps로 바뀌어요");
+        });
+        fr.addView(fb);
+        root.addView(fr);
 
         for (Runnable x : live) x.run();
+    }
+
+    /** 켜짐/꺼짐 한 줄. 바꾼 뒤 after 실행 */
+    private View toggle(String label, String key, boolean def, Runnable after) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding((int) (12 * d), (int) (8 * d), (int) (10 * d), (int) (8 * d));
+        row.setBackground(round(CARD, 14));
+        row.addView(text(label, 14, INK, true), new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        Button b = smallButton("", PINK, null);
+        Runnable show = () -> {
+            boolean on = Store.prefs(this).getBoolean(key, def);
+            b.setText(on ? "켜짐" : "꺼짐");
+            b.setBackground(round(on ? PINK : 0xFF5C7A90, 16));
+        };
+        b.setOnClickListener(v -> {
+            Store.prefs(this).edit().putBoolean(key, !Store.prefs(this).getBoolean(key, def)).apply();
+            show.run();
+            if (after != null) after.run();
+        });
+        show.run();
+        row.addView(b);
+        return row;
     }
 
     /** 도감·목록용 작은 물고기 그림 */

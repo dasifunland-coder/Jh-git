@@ -11,6 +11,7 @@
 ## 지금 상태
 
 - 시제품 v1 완성, 실제 폰 확인은 아직 안 함
+- 2026-12-13 1주 차 코드: 톡 콤보·소리 합성·실기 확인 모드·프레임 25/15 전환 (versionCode 2). **아직 gradle 빌드 못 함**: 기본 클라우드 환경은 dl.google.com(=maven.google.com)이 막혀 AGP·SDK를 못 받음. 프로젝트 설정에서 클라우드 환경을 "jh-git"으로 고른 뒤 새 세션에서 빌드할 것. javac(android-all 대역)로 전체 컴파일·ReefTest 통과까지만 확인
 - 저장소 `dasifunland-coder/jh-git`, 브랜치 `ccr-077fec4d-ffuwm2`, 폴더 `reef/` (커밋 f6a0074)
 - 패키지 `com.jh.reef`, versionCode 1, APK 135KB
 - 기획 문서(경쟁작 조사·재미 구조·아트·4주 계획): https://claude.ai/artifact/N2NNaTBRBXNYoa8Eng2CFP
@@ -58,7 +59,9 @@ cd reef && ANDROID_HOME=/opt/android-sdk gradle --no-daemon -q testDebugUnitTest
 | Poly.java | 삼각형 그리기·밝기·색 섞기 도구 |
 | ReefWall.java | 라이브 배경화면 엔진(보일 때만 약 25fps, 안 보이면 저장·정지, 런처 페이지 넘김 → xOff) |
 | MainActivity.java | 앱 화면(코드 UI): 배경화면 설정·거북 깨우기·물고기·꾸미기·도감·이사, 열려 있는 동안 1초마다 수입 |
-| Store.java | 앱 전체가 함께 쓰는 Reef 하나와 SharedPreferences 저장 |
+| Store.java | 앱 전체가 함께 쓰는 Reef 하나와 SharedPreferences 저장, 프레임 설정(fps) |
+| ReefSound.java | 소리 합성(순수 자바): 톡(물방울+종이 바스락)·콤보 소나기 아르페지오·12초 물소리 고리, WAV 쓰기 |
+| ReefAudio.java | SoundPool 재생. 캐시에 WAV 한 번 쓰고 불러옴. 무음·진동이면 안 냄. 물소리는 배경화면 보일 때만 |
 
 테스트: `reef/test/com/jh/reef/ReefTest.java`(규칙·저장·오프라인·시뮬), `ReefRenderTest.java`(렌더·톡·손님·알 깨기, 썸네일 `res/drawable-nodpi/reef_thumb.png`도 여기서 만듦).
 
@@ -70,6 +73,8 @@ cd reef && ANDROID_HOME=/opt/android-sdk gradle --no-daemon -q testDebugUnitTest
 - 이사: 물고기·물빛·단계 비움, 도감·친구·꾸미기 남김, 물빛 +30% 영구, 첫 물고기 3마리 값 선물(없으면 새 바다에서 막힘)
 - 해류 손님: 2~5시간마다, 45초 동안 지나감, 톡하면 친구(+5% 영구, 10분치 물빛)
 - 오프라인: 50%, 최대 8시간
+- 톡 콤보: 1.2초 안에 다음 톡이면 이어짐, 한 칸 +5%·20콤보에서 2배로 멈춤, 10콤보마다 '물빛 소나기'(톡 5번 값 덤). 콤보는 저장 안 함. 밸런스 시뮬은 콤보 없는 tap() 그대로
+- 소리 설정(prefs): sfx 톡 소리 기본 켬, sea 물소리 기본 끔, probe 확인 모드, fps 25/15. 콤보가 오를수록 톡 소리가 5음계로 높아짐
 - 시뮬(2시간마다 1분 보는 보통 사람): 첫 단계 1분, 둘째 5분, 첫 바다 1일 2시간, 4바다 끝 약 10일
 
 ## 아트 규칙

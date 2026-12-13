@@ -192,6 +192,34 @@ public final class Reef {
         return v;
     }
 
+    // ── 톡 콤보 ──
+    /** 이 시간 안에 다음 톡이 오면 콤보가 이어진다 */
+    public static final long COMBO_GAP_MS = 1200;
+    /** 콤보 한 칸당 +5%, 20콤보에서 2배로 멈춤 */
+    public static final double COMBO_STEP = 0.05;
+    public static final int COMBO_CAP = 20;
+    /** 이 콤보마다 물빛 소나기(톡 5번 값 덤) */
+    public static final int COMBO_SHOWER = 10;
+    /** 지금 콤보 수(저장 안 함). 0이면 끊김 */
+    public transient int combo;
+    private transient long lastTapAt = Long.MIN_VALUE / 2;
+
+    public static double comboMul(int combo) { return 1 + COMBO_STEP * Math.min(Math.max(combo - 1, 0), COMBO_CAP); }
+
+    /** 콤보가 끊겼으면 0으로(그리기용) */
+    public int comboAt(long now) { return now - lastTapAt <= COMBO_GAP_MS ? combo : 0; }
+
+    /** 콤보를 세는 톡. 값에 콤보 배수가 붙고, COMBO_SHOWER 마다 톡 5번 값 덤 */
+    public double tap(long now) {
+        combo = now - lastTapAt <= COMBO_GAP_MS ? combo + 1 : 1;
+        lastTapAt = now;
+        double v = tapValue() * comboMul(combo);
+        if (combo % COMBO_SHOWER == 0) v += tapValue() * 5;
+        earn(v);
+        taps++;
+        return v;
+    }
+
     public void earn(double v) { glow += v; glowTotal += v; }
 
     public void step(double dt) { earn(rate() * dt); }

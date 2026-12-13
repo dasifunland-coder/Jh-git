@@ -151,4 +151,44 @@ public class ReefTest {
         if (h < 24) return h + "시간 " + (m % 60) + "분";
         return (h / 24) + "일 " + (h % 24) + "시간";
     }
+
+    @Test
+    public void tapCombo() {
+        Reef r = new Reef();
+        long t = 5_000_000L;
+        double base = r.tapValue();
+        assertEquals(base, r.tap(t), 1e-9);
+        assertEquals(1, r.combo);
+        assertEquals(base * 1.05, r.tap(t + 500), 1e-9);
+        assertEquals(2, r.combo);
+        assertEquals("1.2초 넘으면 끊김", base, r.tap(t + 500 + Reef.COMBO_GAP_MS + 1), 1e-9);
+        assertEquals(1, r.combo);
+        long now = t + 10_000;
+        double v = 0;
+        for (int k = 1; k <= Reef.COMBO_SHOWER; k++) v = r.tap(now += 400);
+        assertEquals(Reef.COMBO_SHOWER, r.combo);
+        assertEquals("10콤보: 배수 + 톡 5번 덤", base * Reef.comboMul(10) + base * 5, v, 1e-9);
+        assertEquals(2.0, Reef.comboMul(500), 1e-9);
+        assertEquals(0, r.comboAt(now + Reef.COMBO_GAP_MS + 1));
+        assertFalse("콤보는 저장하지 않음", r.save().contains("combo"));
+    }
+
+    @Test
+    public void synthSounds() {
+        short[] d = ReefSound.drop(760);
+        assertEquals((int) (ReefSound.RATE * 0.2), d.length);
+        int peak = 0;
+        for (short x : d) peak = Math.max(peak, Math.abs(x));
+        assertTrue(peak > 20000 && peak <= 32767);
+        assertTrue("끝은 거의 조용", Math.abs(d[d.length - 1]) < 800);
+        assertEquals(d.length, ReefSound.tap(760).length);
+        short[] sea = ReefSound.sea(12);
+        assertEquals(ReefSound.RATE * 12, sea.length);
+        assertTrue("고리 이음매가 튀지 않음", Math.abs(sea[0] - sea[sea.length - 1]) < 3000);
+        byte[] w = ReefSound.wav(d);
+        assertEquals(44 + d.length * 2, w.length);
+        assertEquals('R', w[0]);
+        assertTrue(ReefSound.comboRate(1) < ReefSound.comboRate(5));
+        for (int c = 1; c < 60; c++) assertTrue(ReefSound.comboRate(c) >= 0.5f && ReefSound.comboRate(c) <= 2f);
+    }
 }
