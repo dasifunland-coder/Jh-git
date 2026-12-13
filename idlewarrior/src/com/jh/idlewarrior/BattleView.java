@@ -544,7 +544,7 @@ public class BattleView extends View {
         float br = s.dead || s.travel || acting ? 0 : (float) Math.sin(t * 3.2 + (me ? 0 : who * 2)) * 0.02f;
         c.save();
         c.rotate(Paper.jit(t, me ? 0 : who + 1), x, gy);   // 종이 인형: 스톱모션처럼 살짝 비뚤어진다
-        if (PX_LOOK_LEFT.contains(look)) c.scale(-1, 1, x, 0);   // 왼쪽을 보고 그려진 캐릭터는 뒤집어 늘 싸우는 쪽을 보게 한다
+        if (lookLeft(look)) c.scale(-1, 1, x, 0);   // 왼쪽을 보고 그려진 캐릭터는 뒤집어 늘 싸우는 쪽을 보게 한다
         if (me && s.dead) c.rotate(-80, x, gy - 11);
         else if (walking) { c.rotate(me ? 11 + step * 2 : 6, x, gy); c.translate(0, -Math.abs(step) * 3f); }   // 몸을 앞으로 숙이고 통통 뛰며 달린다
         else if (s.travel) { c.rotate(me ? 13 + step * 4 : 6, x, gy); c.translate(0, -Math.abs(step) * (me ? 4.5f : 3f)); }
@@ -556,7 +556,7 @@ public class BattleView extends View {
         c.scale(1 - br, 1 + br, x, gy + 2);
         float left = x - 45 * k, top = gy + 2 - 92 * k;
         r.set(left, top, left + 100 * k, top + 100 * k);
-        bmp.setFilterBitmap(false);
+        bmp.setFilterBitmap(Kiri.can("px_" + look + "_idle"));   // 코드 종이 그림은 부드럽게 줄인다(도트는 칸을 지킨다)
         bmp.setColorFilter(hurtK > 0.3f ? HURT : null);
         c.drawBitmap(b, null, r, bmp);
         bmp.setFilterBitmap(true);
@@ -732,14 +732,14 @@ public class BattleView extends View {
         c.save();
         c.rotate(Paper.jit(t, 11 + i), x, gy);
         c.scale(face, 1, x, 0);
-        if (b != null && PX_LOOK_LEFT.contains(look)) c.scale(-1, 1, x, 0);
+        if (b != null && lookLeft(look)) c.scale(-1, 1, x, 0);
         if (b == null) c.rotate(strike(a) * 8, x, gy);
         c.scale(1 - br, 1 + br, x, gy + 2);
         float l = x - 45 * k, top = gy + 2 - 92 * k;
         r.set(l, top, l + 100 * k, top + 100 * k);
         bmp.setAlpha((int) (255 * fade));
         bmp.setColorFilter(null);
-        if (b != null) { bmp.setFilterBitmap(false); c.drawBitmap(b, null, r, bmp); bmp.setFilterBitmap(true); }
+        if (b != null) { bmp.setFilterBitmap(Kiri.can("px_" + look + "_idle")); c.drawBitmap(b, null, r, bmp); bmp.setFilterBitmap(true); }
         else { draw(c, look + "_body"); draw(c, look + "_face_normal"); draw(c, look + "_weapon"); }
         bmp.setAlpha(255);
         c.restore();
@@ -971,7 +971,7 @@ public class BattleView extends View {
             if (fx && p == null && (n = frames("px_" + name + "_l")) > 0) p = sprite("px_" + name + "_l_" + (int) (state.time * 10) % n);
             if (p == null) p = sprite("px_" + name);
             if (p != null) {
-                bmp.setFilterBitmap(false);
+                bmp.setFilterBitmap(Paper.ON && Kiri.can("px_" + name));
                 c.drawBitmap(p, null, r, bmp);
                 bmp.setFilterBitmap(true);
                 return;
@@ -988,6 +988,9 @@ public class BattleView extends View {
             "lizardman", "scorpion", "kobold", "kraken_tentacle", "goblin_archer"));
 
     /** 도트 캐릭터는 오른쪽 보기가 기준. 왼쪽(또는 왼쪽 정면)을 보고 그려진 것. */
+    /** 왼쪽을 보고 그려진 도트 그림이라 뒤집어야 하는지 (코드 종이 그림은 늘 오른쪽을 본다) */
+    static boolean lookLeft(String look) { return PX_LOOK_LEFT.contains(look) && !(Paper.ON && Kiri.can("px_" + look + "_idle")); }
+
     static final java.util.Set<String> PX_LOOK_LEFT = new java.util.HashSet<>(java.util.Arrays.asList(
             "c02", "c12", "c13", "c31", "c34"));
     /** 도트 펫은 대부분 왼쪽을 본다. 오른쪽을 보고 그려진 것. */
@@ -1124,7 +1127,7 @@ public class BattleView extends View {
             if (!has && key.startsWith("px_mb_")) return bossSprite(key);
             if (!has) return null;
             b = Res.bitmap(getContext(), key);
-            if (b != null && Paper.ON && key.startsWith("px_") && !key.startsWith("px_fx_")) b = Paper.cut(b, 2.3f);   // 종이 인형으로 오려 둔다
+            if (b != null && Paper.ON && key.startsWith("px_") && !key.startsWith("px_fx_") && !Kiri.can(key)) b = Paper.cut(b, 2.3f);   // 도트는 종이 인형으로 오려 둔다(코드 종이 그림은 이미 종이)   // 종이 인형으로 오려 둔다
             if (b != null) sprites.put(key, b);
         }
         return b;

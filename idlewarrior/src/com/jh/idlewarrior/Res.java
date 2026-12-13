@@ -25,6 +25,7 @@ public final class Res {
 
     /** 그 이름의 그림이 있는지 (목록은 처음 한 번만 읽는다) */
     public static boolean has(Context c, String name) {
+        if (Paper.ON && Kiri.can(name)) return true;   // 코드 종이 그림으로 바뀐 이름
         return names(c).contains(name);
     }
 
@@ -42,6 +43,10 @@ public final class Res {
 
     /** 그림 한 장. 없으면 null. 화면 밀도에 맞춰 키우지 않는다(예전 drawable-nodpi와 같음) */
     public static Bitmap bitmap(Context c, String name) {
+        if (Paper.ON) {   // 코드로 그린 종이 그림이 있으면 그것을 먼저 (그림 파일은 단계마다 줄여 간다)
+            Bitmap k = Kiri.bitmap(name);
+            if (k != null) return k;
+        }
         if (!has(c, name)) return null;
         try (InputStream in = c.getAssets().open(ROOT + "img/" + name + ".png")) {
             BitmapFactory.Options o = new BitmapFactory.Options();

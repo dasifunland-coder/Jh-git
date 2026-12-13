@@ -10,7 +10,7 @@ push 전 `git fetch` + `rebase` 필수(여러 작업이 같은 브랜치 `ccr-07
 | 모음 앱 공통부(고르기 화면·엔진·결제/광고 자리) | reef/ (src·res) · com.jh.reef | 총괄 본부(Wallpaper 수족관 게임) | v9 빌드(versionCode 9, 종이 디자인 PaperUi 포함), 실기 확인 전 | (이 줄을 쓴 커밋) | 폰에서 고르기 화면·벽지 바꾸기 확인, 결제·보상형 광고 연동(3주 차) | 없음 | 2026-12-13 |
 | 종이 바다(수족관) | reef/sea/ · com.jh.sea | 총괄 본부(Wallpaper 수족관 게임) | 모음 앱 첫 벽지, 톡 콤보·왁뿌 소리·종이 바다 그림, 실기 확인 전 | (이 줄을 쓴 커밋) | 1주 차: 폰 확인·배터리 측정·알 깨는 연출 | 실기 확인 대기 | 2026-12-13 |
 | 벽지 벗기기 | bricks/ · com.jh.bricks | 벽지 벗기기 프로젝트 | 단독 v4(versionCode 5), 모음 앱 두 번째 벽지로 연결됨 | 36565e6 | 강화 +7·공 종류·환생, 밸런스 시뮬 | 없음 | 2026-12-13 |
-| 떠돌이 전사(추정, 확인 필요) | idlewarrior/ · com.jh.idlewarrior | 떠돌이 전사 프로젝트 | 단독 v41, 페이퍼 아트풍 입힘. 연결 규칙 아직 안 맞춤(R·그림 파일 사용) | fe81b18 | 모음 앱에 넣을지 결정 → 넣는다면 WALLPAPER_SPEC 2번 규칙 맞추기 | 사용자 결정 대기 | 2026-12-13 |
+| 떠돌이 전사 | idlewarrior/ · com.jh.idlewarrior | 떠돌이 전사 프로젝트(Wallpaper 리니지 라이크) | 단독 v43(versionCode 43). 연결 규칙 2번 맞춤: R 안 씀(그림·소리·글꼴은 assets/idlewarrior/ 를 Res가 이름으로 읽음), 장면 WarriorScene(size·offset·show·hide·step(dt,active)·draw·lively·tap 0/1/2·locked·probe·showRecap), Store.catchUp(c)→요약 문자열·Store.save(c)·Store.idlewarrior(c), 저장 prefs "idlewarrior", 미리보기는 Store.copy, 지정하기 단추, 썸네일 idlewarrior_thumb.png(세로). 그림은 전부 코드 종이로 바꾸는 중(v43 전사 완료) | (이 줄을 쓴 커밋) | v44 몬스터 132종 코드 종이 → v45 장비·아이콘 → v46 효과·소품 후 그림 파일 삭제. 모음 앱에 붙일 땐 assets.srcDirs에 ../idlewarrior/assets 필요(v46 전까지) | 없음 | 2026-12-13 |
 
 ## 역할
 
