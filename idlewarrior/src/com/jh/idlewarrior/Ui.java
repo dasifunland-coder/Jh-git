@@ -55,6 +55,23 @@ public final class Ui {
         return 0xFF000000 | (r << 16) | (g << 8) | bl;
     }
 
+    private static Paint grain;
+
+    /** 종이 결 무늬(64칸 바둑판을 반복). 밝은 섬유와 어두운 얼룩이 반투명으로 섞여 어느 색 위에도 얹힌다. */
+    static Paint grainPaint() {
+        if (grain != null) return grain;
+        int n = 96;
+        int[] px = new int[n * n];
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
+            int v = Paper.hash(x, y, 1) - 128 + (Paper.hash(x / 6, y, 3) - 128) / 2;
+            px[y * n + x] = v > 0 ? ((v * 34 / 192) << 24) | 0xFFF6E8 : ((-v * 40 / 192) << 24) | 0x3A2414;
+        }
+        android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(px, n, n, android.graphics.Bitmap.Config.ARGB_8888);
+        grain = new Paint();
+        grain.setShader(new android.graphics.BitmapShader(b, android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT));
+        return grain;
+    }
+
     /** 틀 하나. kind는 위 상수, color는 바탕색, unit은 도트 한 칸의 픽셀 크기. */
     public static final class Frame extends Drawable {
         private final int kind, unit;
@@ -128,6 +145,15 @@ public final class Ui {
         }
 
         @Override public void draw(Canvas c) {
+            drawFrame(c);
+            // 페이퍼 모드: 틀 위에 종이 결을 얇게 덮는다(테두리 한 칸 안쪽만)
+            if (Paper.ON && kind != RULE) {
+                Rect b = getBounds();
+                c.drawRect(b.left + unit, b.top + unit, b.right - unit, b.bottom - unit, grainPaint());
+            }
+        }
+
+        private void drawFrame(Canvas c) {
             px = Ui.pixel;
             Rect b = getBounds();
             float l = b.left, t = b.top, r = b.right, bt = b.bottom, u = unit;

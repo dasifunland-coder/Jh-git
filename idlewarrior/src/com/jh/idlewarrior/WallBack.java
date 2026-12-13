@@ -64,6 +64,7 @@ final class WallBack {
     // 픽셀랩 그림(지역마다 먼 배경 한 장 + 땅 소품 16장)과 코드로 짠 땅 무늬
     private final Bitmap[] backs = new Bitmap[REGION.length];
     private final Bitmap[][] props = new Bitmap[REGION.length][];
+    private final float[][] propDiv = new float[REGION.length][];
     private final Bitmap[] grounds = new Bitmap[REGION.length];
     private final float[][] placed = new float[REGION.length][];
     /** 땅 무늬 한 칸의 화면 크기, 배경 그림 아래끝(화면 y) */
@@ -74,7 +75,7 @@ final class WallBack {
     WallBack(android.content.Context c) {
         ctx = c;
         d = c.getResources().getDisplayMetrics().density;
-        nn.setFilterBitmap(false);
+        nn.setFilterBitmap(Paper.ON);   // 페이퍼 모드: 도트 대신 매끄럽게(먼 배경은 디오라마 사진처럼 살짝 흐릿)
         nn.setAntiAlias(false);
         nn.setDither(false);
     }
@@ -102,15 +103,25 @@ final class WallBack {
     }
 
     private Bitmap back(int reg) {
-        if (backs[reg] == null) backs[reg] = res("bg_" + reg);
+        if (backs[reg] == null) { backs[reg] = res("bg_" + reg); if (Paper.ON) backs[reg] = Paper.grainOnly(backs[reg]); }
         return backs[reg];
     }
 
     private Bitmap[] props(int reg) {
         if (props[reg] == null) {
             Bitmap[] a = new Bitmap[PROPS];
-            for (int k = 0; k < PROPS; k++) a[k] = res("px_g_" + reg + "_" + k);
+            float[] dv = new float[PROPS];
+            for (int k = 0; k < PROPS; k++) {
+                a[k] = res("px_g_" + reg + "_" + k);
+                dv[k] = 1;
+                if (Paper.ON && a[k] != null) {   // 소품도 종이로 오려 세운다. 오린 그림은 두 배 크기라 그릴 때 나눈다
+                    int w0 = a[k].getWidth();
+                    a[k] = Paper.cut(a[k], 2.0f);
+                    dv[k] = a[k].getWidth() / (float) w0;
+                }
+            }
             props[reg] = a;
+            propDiv[reg] = dv;
         }
         return props[reg];
     }
@@ -210,7 +221,7 @@ final class WallBack {
         for (int i = 0; i < pl.length; i += 4) {
             Bitmap b = pr[(int) pl[i + 3]];
             if (b == null) continue;
-            float ps = pl[i + 2], x = pl[i] - cx, y = pl[i + 1];
+            float ps = pl[i + 2] / propDiv[reg][(int) pl[i + 3]], x = pl[i] - cx, y = pl[i + 1];
             float bw = b.getWidth() * ps, bh = b.getHeight() * ps;
             if (x + bw / 2 < 0 || x - bw / 2 > w) continue;
             r.set(Math.round(x - bw / 2), Math.round(y - bh), Math.round(x - bw / 2) + Math.round(bw), Math.round(y));
@@ -231,7 +242,7 @@ final class WallBack {
             float t = Math.min(1, Math.max(0, (y - (float) FADE) / (gh - FADE)));
             for (int x = 0; x < gw; x++) {
                 float n = fbm(x / (5f + 6 * (1 - t)), y / (2.5f + 3 * t), reg * 13 + 1);
-                float th = BAYER[(y & 3) * 4 + (x & 3)];
+                float th = Paper.ON ? 0.5f : BAYER[(y & 3) * 4 + (x & 3)];   // 종이는 망점 대신 판판한 색 겹
                 float rm = roadMid + (fbm(x / 26f, 0.5f, reg + 40) - 0.5f) * 9;
                 float rh = roadHalf + (fbm(x / 7f, 3.5f, reg + 41) - 0.5f) * 7 + (fbm(x / 2.5f, y / 2f, reg + 42) - 0.5f) * 3;
                 float dy = Math.abs(y - rm);
@@ -244,12 +255,14 @@ final class WallBack {
                     if (dy < rh + 1.5f) v -= 0.25f;   // 길가 그늘
                     c = col[Math.max(0, Math.min(3, (int) (v * 4)))];
                 }
-                if (y < FADE && (y + 1f) / (FADE + 1) < th * 0.9f + 0.05f) c = 0;   // 위쪽은 점점이 비워 배경 그림과 섞는다
+                if (Paper.ON) { if (y < FADE * (0.15f + 0.8f * fbm(x / 4f, 0.5f, reg + 60))) c = 0; }   // 종이: 위쪽 끝을 손으로 찢은 듯 울퉁불퉁하게
+                else if (y < FADE && (y + 1f) / (FADE + 1) < th * 0.9f + 0.05f) c = 0;   // 위쪽은 점점이 비워 배경 그림과 섞는다
                 px[y * gw + x] = c;
             }
         }
         Bitmap b = Bitmap.createBitmap(gw, gh, Bitmap.Config.ARGB_8888);
         b.setPixels(px, 0, gw, 0, 0, gw, gh);
+        if (Paper.ON) b = Paper.cut(b, 0.9f);   // 땅도 한 장의 종이: 찢긴 위쪽 끝에 테두리와 그림자
         grounds[reg] = b;
         return b;
     }

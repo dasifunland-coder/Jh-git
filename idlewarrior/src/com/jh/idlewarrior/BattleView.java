@@ -32,7 +32,10 @@ public class BattleView extends View {
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
     private final Path path = new Path();
-    private final Paint bmp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    // 페이퍼 모드에서는 도트용으로 꺼 두던 필터링을 늘 켠다(종이 테두리가 매끄럽게)
+    private final Paint bmp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG) {
+        @Override public void setFilterBitmap(boolean f) { super.setFilterBitmap(f || Paper.ON); }
+    };
     private static final LightingColorFilter FLASH = new LightingColorFilter(0xFF808080, 0xFF7F7F7F);
     private final LruCache<String, Bitmap> sprites = new LruCache<>(360);
 
@@ -501,6 +504,7 @@ public class BattleView extends View {
 
     /** base_0, base_1 … 로 이어지는 프레임 그림의 수. */
     private int frames(String base) {
+        if (Paper.ON && (base.endsWith("_atk") || base.endsWith("_walk"))) return 0;   // 종이 인형은 동작 그림 대신 정지 그림을 관절처럼 움직인다
         Integer n = frameN.get(base);
         if (n == null) {
             if (base.startsWith("px_mb_")) {   // 보스 큰 판은 작은 판의 프레임 수를 따른다
@@ -540,11 +544,15 @@ public class BattleView extends View {
         float step = (float) Math.sin(t * (s.travel ? 19 : 11) + (me ? 0 : who));
         float br = s.dead || s.travel || acting ? 0 : (float) Math.sin(t * 3.2 + (me ? 0 : who * 2)) * 0.02f;
         c.save();
+        c.rotate(Paper.jit(t, me ? 0 : who + 1), x, gy);   // 종이 인형: 스톱모션처럼 살짝 비뚤어진다
         if (PX_LOOK_LEFT.contains(look)) c.scale(-1, 1, x, 0);   // 왼쪽을 보고 그려진 캐릭터는 뒤집어 늘 싸우는 쪽을 보게 한다
         if (me && s.dead) c.rotate(-80, x, gy - 11);
         else if (walking) { c.rotate(me ? 11 + step * 2 : 6, x, gy); c.translate(0, -Math.abs(step) * 3f); }   // 몸을 앞으로 숙이고 통통 뛰며 달린다
         else if (s.travel) { c.rotate(me ? 13 + step * 4 : 6, x, gy); c.translate(0, -Math.abs(step) * (me ? 4.5f : 3f)); }
-        else if (!framed) c.rotate(strike(a) * (me ? 9 : -6) - hurtK * 9, x, gy);   // 동작 그림이 없으면 몸을 기울여 대신한다
+        else if (!framed) {   // 동작 그림이 없으면(종이 인형 포함) 몸을 기울여 대신한다
+            if (Paper.ON) { float st = strike(a); c.translate(st * 7, -Math.abs(st) * 2); c.rotate(st * (me ? 16 : -10) - hurtK * 12, x, gy); }   // 발끝을 축으로 확 접혔다 펴지며 내리친다
+            else c.rotate(strike(a) * (me ? 9 : -6) - hurtK * 9, x, gy);
+        }
         else c.rotate(-hurtK * 9, x, gy);
         c.scale(1 - br, 1 + br, x, gy + 2);
         float left = x - 45 * k, top = gy + 2 - 92 * k;
@@ -723,6 +731,7 @@ public class BattleView extends View {
         }
         float br = (float) Math.sin(t * 3 + i) * 0.02f;
         c.save();
+        c.rotate(Paper.jit(t, 11 + i), x, gy);
         c.scale(face, 1, x, 0);
         if (b != null && PX_LOOK_LEFT.contains(look)) c.scale(-1, 1, x, 0);
         if (b == null) c.rotate(strike(a) * 8, x, gy);
@@ -1000,6 +1009,7 @@ public class BattleView extends View {
         if (b == null) b = sprite("m_" + m.key);
         if (b == null) return;
         c.save();
+        c.rotate(Paper.jit(s.time, (float) m.born), at.centerX(), at.bottom);
         if (flip != facesRight(pixel, m.key)) c.scale(-1, 1, at.centerX(), 0);
         bmp.setFilterBitmap(!pixel);
         bmp.setAlpha(255);
@@ -1061,6 +1071,7 @@ public class BattleView extends View {
             c.drawOval(r, fill);
         }
         c.save();
+        c.rotate(Paper.jit(t, (float) m.born), x, GROUND + 3);
         // 그림은 왼쪽을 보고 있으므로 왼쪽에서 오는 몬스터는 뒤집는다
         // 맞으면 뒤로 젖혀지고, 걸을 때는 앞으로 기운다
         c.rotate(m.side * hit * (m.boss ? 5 : 13) - m.side * hop * 3, x, GROUND + 3);
@@ -1114,6 +1125,7 @@ public class BattleView extends View {
             if (id == 0 && key.startsWith("px_mb_")) return bossSprite(key);
             if (id == 0) return null;
             b = BitmapFactory.decodeResource(getResources(), id);
+            if (b != null && Paper.ON && key.startsWith("px_") && !key.startsWith("px_fx_")) b = Paper.cut(b, 2.3f);   // 종이 인형으로 오려 둔다
             if (b != null) sprites.put(key, b);
         }
         return b;
