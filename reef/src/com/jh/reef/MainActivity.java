@@ -223,7 +223,7 @@ public class MainActivity extends Activity {
         root.addView(text("소리와 실기 확인", 18, INK, true));
         root.addView(text("휴대폰이 무음·진동이면 소리가 나지 않아요. 확인 모드를 켜면 배경화면 가운데에 페이지 넘김·톡 경로·fps가 보여요.", 12, SUB, false));
         gap(6);
-        root.addView(toggle("톡 소리(물방울)", "sfx", true, () -> ReefAudio.get(this).tap(1, false)));
+        root.addView(toggle("톡 소리(물방울)", "sfx", true, () -> ReefAudio.get(this).tap(1, false, 0.5f)));
         gap(6);
         root.addView(toggle("잔잔한 물소리(배경화면이 보일 때)", "sea", false, () -> ReefAudio.get(this).refresh()));
         gap(6);

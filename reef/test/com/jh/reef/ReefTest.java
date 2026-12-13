@@ -181,7 +181,7 @@ public class ReefTest {
         for (short x : d) peak = Math.max(peak, Math.abs(x));
         assertTrue(peak > 20000 && peak <= 32767);
         assertTrue("끝은 거의 조용", Math.abs(d[d.length - 1]) < 800);
-        assertEquals(d.length, ReefSound.tap(760).length);
+        assertEquals((int) (ReefSound.RATE * 0.32), ReefSound.tap(760, 2).length);
         short[] sea = ReefSound.sea(12);
         assertEquals(ReefSound.RATE * 12, sea.length);
         assertTrue("고리 이음매가 튀지 않음", Math.abs(sea[0] - sea[sea.length - 1]) < 3000);

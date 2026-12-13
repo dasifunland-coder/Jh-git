@@ -145,7 +145,7 @@ public class ReefWall extends WallpaperService {
                     startActivity(new Intent(ReefWall.this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
                 } catch (RuntimeException ignored) { }
             } else if (r == ReefScene.TAP_ACT) {
-                ReefAudio.get(ReefWall.this).tap(scene.lastCombo, scene.lastShower);
+                ReefAudio.get(ReefWall.this).tap(scene.lastCombo, scene.lastShower, scene.lastPan);
                 Store.save(ReefWall.this);
                 draw();
             }

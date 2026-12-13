@@ -37,6 +37,8 @@ final class ReefScene {
     /** 마지막 톡의 콤보 수와 소나기 여부(소리용) */
     int lastCombo;
     boolean lastShower;
+    /** 마지막 톡의 가로 위치 0~1(소리 좌우) */
+    float lastPan = 0.5f;
     /** 확인 모드: 화면 아래에 xOff·톡 경로·fps 한 줄 */
     String probe;
 
@@ -252,6 +254,7 @@ final class ReefScene {
         lastCombo = 0;
         lastShower = false;
         if (w == 0) return TAP_NONE;
+        lastPan = x / w;
         if (!locked && pill.contains(x, y)) return TAP_MENU;
         if (locked) return TAP_NONE;
         if (visitor != null && Math.hypot(x - visitor.x, y - visitor.y) < visitor.L * 0.8f) {

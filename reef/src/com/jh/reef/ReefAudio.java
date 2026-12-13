@@ -15,15 +15,16 @@ import java.io.FileOutputStream;
  */
 final class ReefAudio {
     private static ReefAudio inst;
-    private static final String VER = "v1";
+    private static final String VER = "v2";
 
     private final Context app;
     private final AudioManager am;
     private SoundPool pool;
-    private int sDrop, sShower, sSea;
+    private final int[] sTap = new int[3];
+    private int sShower, sSea, nextTap;
     private int seaStream;
     private int seaUsers;
-    private final boolean[] loaded = new boolean[8];
+    private final boolean[] loaded = new boolean[16];
 
     static synchronized ReefAudio get(Context c) {
         if (inst == null) inst = new ReefAudio(c.getApplicationContext());
@@ -55,7 +56,7 @@ final class ReefAudio {
             if (status == 0 && id < loaded.length) loaded[id] = true;
             if (id == sSea && seaUsers > 0 && seaStream == 0) startSeaNow();
         });
-        sDrop = pool.load(file("tap", ReefSound.tap(760)), 1);
+        for (int v = 0; v < sTap.length; v++) sTap[v] = pool.load(file("tap" + v, ReefSound.tap(760, v)), 1);
         sShower = pool.load(file("shower", ReefSound.shower()), 1);
         sSea = pool.load(file("sea", ReefSound.sea(12)), 1);
     }
@@ -72,12 +73,19 @@ final class ReefAudio {
 
     private boolean ready(int id) { return id > 0 && id < loaded.length && loaded[id]; }
 
-    /** 톡 소리. combo가 오를수록 높아지고, shower면 아르페지오를 덧붙인다 */
-    synchronized void tap(int combo, boolean shower) {
+    /**
+     * 톡 소리(ASMR). combo가 오를수록 높아지고, shower면 아르페지오를 덧붙인다.
+     * pan 0~1: 톡한 가로 위치 → 이어폰에서 그쪽 귀에 더 가깝게. 변형 3개를 돌려 써서 같은 소리 반복을 피함
+     */
+    synchronized void tap(int combo, boolean shower, float pan) {
         if (!sfxOn(app) || !audible()) return;
         ensure();
-        if (ready(sDrop)) pool.play(sDrop, 0.45f, 0.45f, 1, 0, ReefSound.comboRate(combo));
-        if (shower && ready(sShower)) pool.play(sShower, 0.5f, 0.5f, 2, 0, 1f);
+        pan = Math.max(0, Math.min(1, pan));
+        float vol = 0.6f, l = vol * (float) Math.cos(pan * Math.PI / 2) * 1.41f, r = vol * (float) Math.sin(pan * Math.PI / 2) * 1.41f;
+        int id = sTap[nextTap];
+        nextTap = (nextTap + 1) % sTap.length;
+        if (ready(id)) pool.play(id, Math.min(1, l), Math.min(1, r), 1, 0, ReefSound.comboRate(combo));
+        if (shower && ready(sShower)) pool.play(sShower, 0.55f, 0.55f, 2, 0, 1f);
     }
 
     /** 배경화면이 보이기 시작함 */
@@ -101,7 +109,7 @@ final class ReefAudio {
 
     private void startSeaNow() {
         if (!ready(sSea) || !seaOn(app)) return;
-        seaStream = pool.play(sSea, 0.28f, 0.28f, 0, -1, 1f);
+        seaStream = pool.play(sSea, 0.32f, 0.32f, 0, -1, 1f);
     }
 
     private void stopSeaNow() {

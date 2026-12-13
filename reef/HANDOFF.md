@@ -60,8 +60,8 @@ cd reef && ANDROID_HOME=/opt/android-sdk gradle --no-daemon -q testDebugUnitTest
 | ReefWall.java | 라이브 배경화면 엔진(보일 때만 약 25fps, 안 보이면 저장·정지, 런처 페이지 넘김 → xOff) |
 | MainActivity.java | 앱 화면(코드 UI): 배경화면 설정·거북 깨우기·물고기·꾸미기·도감·이사, 열려 있는 동안 1초마다 수입 |
 | Store.java | 앱 전체가 함께 쓰는 Reef 하나와 SharedPreferences 저장, 프레임 설정(fps) |
-| ReefSound.java | 소리 합성(순수 자바): 톡(물방울+종이 바스락)·콤보 소나기 아르페지오·12초 물소리 고리, WAV 쓰기 |
-| ReefAudio.java | SoundPool 재생. 캐시에 WAV 한 번 쓰고 불러옴. 무음·진동이면 안 냄. 물소리는 배경화면 보일 때만 |
+| ReefSound.java | 소리 합성(순수 자바, ASMR 방향): 톡(물방울+종이 바스락 알갱이+뒤따르는 작은 거품, 변형 3개)·콤보 소나기 아르페지오·12초 물소리 고리(바닥 물소리+가까운 사각 알갱이+보글 거품 줄기), WAV 쓰기 |
+| ReefAudio.java | SoundPool 재생. 캐시에 WAV 한 번 쓰고 불러옴(VER 바꾸면 다시 씀). 무음·진동이면 안 냄. 톡한 가로 위치로 좌우 소리, 물소리는 배경화면 보일 때만 |
 
 테스트: `reef/test/com/jh/reef/ReefTest.java`(규칙·저장·오프라인·시뮬), `ReefRenderTest.java`(렌더·톡·손님·알 깨기, 썸네일 `res/drawable-nodpi/reef_thumb.png`도 여기서 만듦).
 
@@ -74,6 +74,7 @@ cd reef && ANDROID_HOME=/opt/android-sdk gradle --no-daemon -q testDebugUnitTest
 - 해류 손님: 2~5시간마다, 45초 동안 지나감, 톡하면 친구(+5% 영구, 10분치 물빛)
 - 오프라인: 50%, 최대 8시간
 - 톡 콤보: 1.2초 안에 다음 톡이면 이어짐, 한 칸 +5%·20콤보에서 2배로 멈춤, 10콤보마다 '물빛 소나기'(톡 5번 값 덤). 콤보는 저장 안 함. 밸런스 시뮬은 콤보 없는 tap() 그대로
+- 소리는 ASMR을 강조(2026-12-13 사용자 요청): 귀 옆처럼 또렷한 질감, 좌우 위치감, 반복 피하기
 - 소리 설정(prefs): sfx 톡 소리 기본 켬, sea 물소리 기본 끔, probe 확인 모드, fps 25/15. 콤보가 오를수록 톡 소리가 5음계로 높아짐
 - 시뮬(2시간마다 1분 보는 보통 사람): 첫 단계 1분, 둘째 5분, 첫 바다 1일 2시간, 4바다 끝 약 10일
 
