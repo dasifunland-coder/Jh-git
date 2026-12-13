@@ -492,12 +492,13 @@ final class ReefScene {
         addFx(1, x, y - 10 * d, "+" + Reef.fmt(Math.max(1, v)), 0xFFFFF4DE, 1.1f);
         if (combo >= 3) {
             fx.removeIf(e -> e.kind == 5); // 콤보 글자는 하나만
-            addFx(5, x, y - 34 * d, combo + " 콤보", comboColor(combo), 0.9f);
+            addFx(5, w / 2f, h * 0.055f + 66 * d, combo + " 콤보", comboColor(combo), 0.9f);   // 위쪽 테이프 아래(홈 화면 아이콘과 안 겹치게)
         }
         if (lastShower) {
             burst(x, y, 18);
             for (int i = 0; i < 14; i++) addFx(3, rnd.nextFloat() * w, h * (0.1f + rnd.nextFloat() * 0.4f), null, 0xFF7FF3FF, 1.4f + rnd.nextFloat());
-            for (Fish f : fish) { f.heart = 1.2f; addFx(2, f.x, f.y - f.L * 0.4f, null, 0xFFF6A6B8, 1.3f); }
+            int hearts = 0;   // 하트는 몇 마리만(화면이 어수선하지 않게)
+            for (Fish f : fish) { f.heart = 1.2f; if (hearts < 5 && rnd.nextFloat() < 0.4f) { addFx(2, f.x, f.y - f.L * 0.4f, null, 0xFFF6A6B8, 1.1f); hearts++; } }
             showToast("물빛 소나기! ×" + String.format(java.util.Locale.US, "%.2f", Reef.comboMul(combo)));
         }
         for (Fish f : fish) {
@@ -744,6 +745,7 @@ final class ReefScene {
         drawFx(c);
         if (!locked) drawPill(c);
         drawTexts(c);
+        drawFirstHint(c);
     }
 
     /** 플랑크톤 빛점: 밤에 늘고 심해는 늘 */
@@ -807,12 +809,18 @@ final class ReefScene {
                     p.setStyle(Paint.Style.FILL);
                     break;
                 }
-                case 5: {
+                case 5: {   // 콤보: 크림색 종이 테두리 글자(물빛 위에서도 또렷하게)
                     float pop = 1 + 0.35f * (float) Math.max(0, 1 - e.t * 8);
                     tp.setTextSize(19 * d * pop);
-                    tp.setColor(Poly.alpha(0xFF1E3A5A, a * 0.35f));
-                    c.drawText(e.s, e.x + d, e.y + d, tp);
-                    tp.setColor(Poly.alpha(e.color, a));
+                    tp.setColor(Poly.alpha(0xFF1E3A5A, a * 0.3f));
+                    c.drawText(e.s, e.x + d, e.y + 1.5f * d, tp);
+                    tp.setStyle(Paint.Style.STROKE);
+                    tp.setStrokeWidth(3.2f * d);
+                    tp.setStrokeJoin(Paint.Join.ROUND);
+                    tp.setColor(Poly.alpha(0xFFFFF8EC, a));
+                    c.drawText(e.s, e.x, e.y, tp);
+                    tp.setStyle(Paint.Style.FILL);
+                    tp.setColor(Poly.alpha(Poly.shade(e.color, 0.78f), a));
                     c.drawText(e.s, e.x, e.y, tp);
                     break;
                 }
@@ -948,17 +956,44 @@ final class ReefScene {
         if (probe != null) card(c, probe, h * 0.50f, 1);
     }
 
+    /** 알림: 크림색 종이 쪽지 한 장(살짝 기울고, 위 귀퉁이에 마스킹테이프, 아래로 번지는 그림자) */
     private void card(Canvas c, String s, float y, float a) {
         tp.setTextSize(13 * d);
-        float tw = Math.min(tp.measureText(s), w * 0.84f);
-        RectF rc = new RectF(w / 2f - tw / 2 - 16 * d, y, w / 2f + tw / 2 + 16 * d, y + 36 * d);
-        p.setColor(Poly.alpha(0xFF14304A, 0.45f * a));
-        c.drawRoundRect(rc, 18 * d, 18 * d, p);
-        tp.setColor(Poly.alpha(0xFFFFF4DE, a));
         String t2 = s;
-        while (tp.measureText(t2) > w * 0.84f && t2.length() > 4) t2 = t2.substring(0, t2.length() - 2);
+        while (tp.measureText(t2) > w * 0.78f && t2.length() > 4) t2 = t2.substring(0, t2.length() - 2);
         if (!t2.equals(s)) t2 += "…";
-        c.drawText(t2, w / 2f, y + 23 * d, tp);
+        float tw = tp.measureText(t2);
+        RectF rc = new RectF(w / 2f - tw / 2 - 18 * d, y, w / 2f + tw / 2 + 18 * d, y + 38 * d);
+        float tilt = (s.hashCode() % 3 - 1) * 0.9f;
+        c.save();
+        c.rotate(tilt, rc.centerX(), rc.centerY());
+        for (int k = 3; k >= 1; k--) {
+            p.setColor(Poly.alpha(0xFF061224, 0.07f * a));
+            c.drawRoundRect(rc.left + k * 0.4f * d, rc.top + k * 1.1f * d, rc.right + k * 0.4f * d, rc.bottom + k * 1.1f * d, 5 * d, 5 * d, p);
+        }
+        p.setColor(Poly.alpha(0xFFFFF8EC, 0.95f * a));
+        c.drawRoundRect(rc, 4 * d, 4 * d, p);
+        p.setColor(Poly.alpha(0xFFF0E2C8, 0.9f * a));   // 아래쪽 종이 결 한 줄
+        c.drawRect(rc.left + 6 * d, rc.bottom - 3 * d, rc.right - 6 * d, rc.bottom - 2.2f * d, p);
+        c.restore();
+        if (a > 0.5f) art.tape(c, rc.left + 14 * d, rc.top + 1 * d, 30 * d, 11 * d, -18 + tilt, PaperArt.TAPE_MINT);
+        tp.setColor(Poly.alpha(0xFF5A3C4A, a));
+        c.drawText(t2, w / 2f, y + 24.5f * d, tp);
+    }
+
+    /** 처음 켰을 때(아직 한 번도 톡 안 함): 가운데에 '톡 해 보세요' 종이 쪽지와 손가락 파문 */
+    private void drawFirstHint(Canvas c) {
+        if (r.taps > 0 || locked) return;
+        float y = h * 0.40f + (float) Math.sin(t * 1.6) * 4 * d;
+        card(c, "빈 곳을 톡! 종이 사료를 뿌려요", y, 1);
+        float k = (float) ((t * 0.8) % 1.0), cx = w / 2f, cy = y + 74 * d;
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(2 * d);
+        p.setColor(Poly.alpha(0xFFFFF8EC, (1 - k) * 0.85f));
+        c.drawCircle(cx, cy, (6 + 22 * k) * d, p);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(Poly.alpha(0xFFFFF8EC, 0.8f));
+        c.drawCircle(cx, cy, 5 * d * (1 - 0.25f * (float) Math.sin(k * 3.14f)), p);
     }
 
     // 시험용

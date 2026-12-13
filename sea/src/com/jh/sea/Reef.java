@@ -413,6 +413,11 @@ public final class Reef {
         return awake() ? "거북이 깨어났어요" : "물빛 " + fmt(sc) + "이면 거북이 " + STAGE_NAME[stage + 1] + " 단계로";
     }
 
+    /** 처음 켠 바다: 첫 물고기(분홍줄돔) 한 마리 선물 → 첫 화면부터 물고기가 헤엄친다 */
+    public static void welcome(Reef r) {
+        if (r.fishCount() == 0 && r.taps == 0 && r.glowTotal == 0) { r.fish[r.sea * PER_SEA] = 1; r.seen[r.sea * PER_SEA] = true; }
+    }
+
     // ── 저장 ──
     public String save() {
         StringBuilder b = new StringBuilder();

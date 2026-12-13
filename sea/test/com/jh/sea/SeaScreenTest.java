@@ -28,17 +28,25 @@ public class SeaScreenTest {
         assertNull("단독 앱엔 지도 단추 없음", a.topButton());
         ViewGroup content = a.findViewById(android.R.id.content);
         View sv = content.getChildAt(0);
-        View child = ((ViewGroup) sv).getChildAt(0);
-        child.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-        int h = Math.max(2340, child.getMeasuredHeight());
-        child.layout(0, 0, 1080, h);
-        Bitmap b = Bitmap.createBitmap(1080, h, Bitmap.Config.ARGB_8888);
-        Canvas c = new Canvas(b);
-        sv.getBackground().setBounds(0, 0, 1080, h);
-        sv.getBackground().draw(c);
-        child.draw(c);
+        int tabs = 5, W = 1080, H = 3000;
+        Bitmap all = Bitmap.createBitmap(W * tabs + 20 * (tabs - 1), H, Bitmap.Config.ARGB_8888);
+        Canvas big = new Canvas(all);
+        big.drawColor(0xFF222222);
+        for (int k = 0; k < tabs; k++) {
+            a.showTab(k);
+            View child = ((ViewGroup) sv).getChildAt(0);
+            child.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            int h = Math.max(H, child.getMeasuredHeight());
+            child.layout(0, 0, W, h);
+            Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(b);
+            sv.getBackground().setBounds(0, 0, W, H);
+            sv.getBackground().draw(c);
+            child.draw(c);
+            big.drawBitmap(b, k * (W + 20), 0, null);
+        }
         File f = new File("build/render/screen.png");
         f.getParentFile().mkdirs();
-        try (FileOutputStream o = new FileOutputStream(f)) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
+        try (FileOutputStream o = new FileOutputStream(f)) { all.compress(Bitmap.CompressFormat.PNG, 100, o); }
     }
 }

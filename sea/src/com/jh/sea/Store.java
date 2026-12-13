@@ -12,7 +12,11 @@ final class Store {
     }
 
     static synchronized Reef reef(Context c) {
-        if (reef == null) reef = Reef.load(prefs(c).getString("reef", null));
+        if (reef == null) {
+            String saved = prefs(c).getString("reef", null);
+            reef = Reef.load(saved);
+            if (saved == null) Reef.welcome(reef);   // 처음: 빈 바다 대신 첫 물고기 한 마리 선물
+        }
         return reef;
     }
 
