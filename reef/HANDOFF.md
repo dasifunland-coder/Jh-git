@@ -11,7 +11,7 @@
 ## 지금 상태
 
 - 시제품 v1 완성, 실제 폰 확인은 아직 안 함
-- 2026-12-13 1주 차 코드: 톡 콤보·소리 합성·실기 확인 모드·프레임 25/15 전환 (versionCode 2). **아직 gradle 빌드 못 함**: 기본 클라우드 환경은 dl.google.com(=maven.google.com)이 막혀 AGP·SDK를 못 받음. 프로젝트 설정에서 클라우드 환경을 "jh-git"으로 고른 뒤 새 세션에서 빌드할 것. javac(android-all 대역)로 전체 컴파일·ReefTest 통과까지만 확인
+- 2026-12-13 1주 차 코드: 톡 콤보·소리 합성·실기 확인 모드·프레임 25/15 전환 (versionCode 2). jh-git 환경에서 gradle 빌드 성공, 테스트 11개 통과, **reef-proto-v2.apk 전달(실기 확인 대기)**. 다음 빌드는 versionCode 3
 - 저장소 `dasifunland-coder/jh-git`, 브랜치 `ccr-077fec4d-ffuwm2`, 폴더 `reef/` (커밋 f6a0074)
 - 패키지 `com.jh.reef`, versionCode 1, APK 135KB
 - 기획 문서(경쟁작 조사·재미 구조·아트·4주 계획): https://claude.ai/artifact/N2NNaTBRBXNYoa8Eng2CFP
