@@ -115,25 +115,6 @@ public class LineageTest {
     }
 
     @Test
-    public void alignmentLeansWithHunting() {
-        GameState s = make(10);
-        s.lastSeen = 1796970000000L;
-        s.catchUp(1796970000000L + 3 * 3600 * 1000L);
-        assertTrue(s.align > 0);
-        assertTrue(s.lawK() > 0);
-        double cost = s.potCost();
-        s.align = Lin.ALIGN_MAX;
-        assertTrue(s.potCost() < cost);
-        assertEquals("라우풀", s.alignName());
-        s.toggleWay();
-        int a = s.align;
-        s.lastSeen = 1796980000000L;
-        s.catchUp(1796980000000L + 3 * 3600 * 1000L);
-        assertTrue(s.align < a);
-        assertTrue(s.journal.contains("자리 비운"));
-    }
-
-    @Test
     public void setsAndInscriptions() {
         GameState s = make(40);
         s.wRar = 4; s.aRar = 4; s.cRar = 3; s.wLv = s.aLv = s.cLv = 40;
@@ -187,21 +168,17 @@ public class LineageTest {
         for (int i = 0; i < 80; i++) s.log("기록 " + i);
         assertEquals(Lin.LOG_MAX, s.journal.split("\n").length);
         assertTrue(s.logRecent(3).get(0).endsWith("기록 79"));
-        s.align = -12000; s.chaoticWay = true; s.polyN = "1,0,2,0,0,0,0,1"; s.poly = 7; s.insA = 305; s.clanLv = 3; s.siegeWon = 99;
+        s.polyN = "1,0,2,0,0,0,0,1"; s.poly = 7; s.insA = 305; s.clanLv = 3; s.siegeWon = 99;
         HashMap<String, Object> m = new HashMap<>();
         s.save((k, v) -> m.put(k, v));
         GameState t = new GameState();
         t.load(m);
-        assertEquals(-12000, t.align);
-        assertTrue(t.chaoticWay);
         assertEquals(2, t.polyCount(2));
         assertEquals("demon_lord", t.polyKey());
         assertEquals(305, t.insA);
         assertEquals(3, t.clanLv);
         assertEquals(s.journal, t.journal);
-        assertEquals("카오틱", t.alignName());
         t.resetProgress();
-        assertEquals(0, t.align);
         assertEquals("", t.journal);
     }
 
@@ -218,7 +195,6 @@ public class LineageTest {
             HashMap<String, Object> sv = new HashMap<>();
             sv.put("polyN", "1,1,1,1,1,1,1,1"); sv.put("poly", String.valueOf(i));
             sv.put("dollN", "1,1,1,1,1,1,1,1"); sv.put("doll", String.valueOf(i));
-            sv.put("align", String.valueOf(i < 3 ? 20000 : i < 6 ? 0 : -20000));
             g.load(sv);
             if (i == 7) g.pixel = false;
             for (int k = 0; k < 30; k++) g.update(0.05);
@@ -242,7 +218,7 @@ public class LineageTest {
             cell(c, ctx, g, 1 + p, 2);
         }
         GameState k = make(60);
-        k.align = -32000; k.job = 1; k.topLevel = 120;
+        k.job = 1; k.topLevel = 120;
         for (int i = 0; i < 30; i++) k.update(0.05);
         cell(c, ctx, k, 3, 2);
         save(b, "lineage.png");
@@ -255,7 +231,7 @@ public class LineageTest {
         GameState s = make(45);
         HashMap<String, Object> sv = new HashMap<>();
         sv.put("polyN", "2,1,0,3,1,0,1,0"); sv.put("poly", "4"); sv.put("dollN", "1,0,2,1,0,0,0,0"); sv.put("doll", "2");
-        sv.put("align", "14500"); sv.put("clanLv", "4"); sv.put("clanExp", "3"); sv.put("resScrolls", "5"); sv.put("deaths", "7"); sv.put("resUsed", "4");
+        sv.put("clanLv", "4"); sv.put("clanExp", "3"); sv.put("resScrolls", "5"); sv.put("deaths", "7"); sv.put("resUsed", "4");
         s.load(sv);
         s.tabsOpen = GameState.TABS_ALL;
         s.gold = 5e7; s.wRar = 3; s.aRar = 3; s.cRar = 2; s.wLv = s.aLv = s.cLv = 44; s.insW = 108; s.insA = 203; s.insC = 702;
@@ -280,28 +256,18 @@ public class LineageTest {
     }
 
     @Test
-    public void scrollsAndHardcore() {
+    public void blessScrollAndRiskyEnhance() {
         GameState s = make(30);
         s.gold = 1e15; s.wRar = 3; s.wLv = 30;
         s.blessScrolls = 3; s.scrollMode = 1;
         s.enhance(0);
         assertTrue(s.enhW >= 1 && s.enhW <= 3);
         assertEquals(2, s.blessScrolls);
-        // 저주: +2 또는 -1
-        s.scrollMode = 2; s.curseScrolls = 1;
-        int e0 = s.enhW;
-        try { Thread.sleep(400); } catch (InterruptedException ignored) { }
-        s.enhance(0);
-        assertTrue(s.enhW == e0 + 2 || s.enhW == e0 - 1);
-        assertEquals(0, s.curseScrolls);
-        // 하드코어: 안전선 위 실패를 막을 주문서가 없으면 증발
-        s.scrollMode = 0; s.hardEnh = true; s.wards = 0; s.enhW = 15;
-        int tries = 0;
-        while (s.wRar >= 0 && tries++ < 200) { try { Thread.sleep(360); } catch (InterruptedException ignored) { } s.enhW = Math.max(s.enhW, 15); s.enhance(0); }
-        assertEquals(-1, s.wRar);
-        assertEquals(0, s.enhW);
-        assertEquals(1, s.evaporated);
-        assertTrue(s.journal.contains("증발"));
+        // 안전선 위 실패: 수호 주문서가 없으면 장비는 남고 +7로 떨어지거나 그대로
+        s.scrollMode = 0; s.wards = 0;
+        for (int tries = 0; tries < 30; tries++) { try { Thread.sleep(360); } catch (InterruptedException ignored) { } s.enhW = 15; s.enhance(0); }
+        assertTrue(s.wRar >= 0);
+        assertTrue(s.enhW >= GameState.SAFE_ENH);
     }
 
     @Test

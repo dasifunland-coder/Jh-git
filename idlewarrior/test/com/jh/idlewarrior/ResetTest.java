@@ -22,7 +22,7 @@ public class ResetTest {
         s.rnd = new Random(7);
         s.stage = 120; s.bestStage = 130; s.level = 240; s.topLevel = 240; s.gold = 1e9;
         s.souls = 40; s.soulsTotal = 90; s.rebirths = 3; s.elix = "3,2,1";
-        s.haptic = false; s.sound = true; s.roam = false;
+        s.haptic = false; s.sound = true;
         s.update(0.5);
     }
 
@@ -42,7 +42,7 @@ public class ResetTest {
             if (java.util.Arrays.asList(GameState.KEEP_ON_RESET).contains(k)) continue;
             assertEquals(k, fresh.get(k), got.get(k));
         }
-        assertFalse(s.haptic); assertTrue(s.sound); assertFalse(s.roam);
+        assertFalse(s.haptic); assertTrue(s.sound);
         assertFalse(s.ready);
         s.update(0.05);
         assertEquals(1, s.stage); assertEquals(1, s.level);

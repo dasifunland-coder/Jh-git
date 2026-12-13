@@ -23,8 +23,7 @@ public class MainActivity extends Activity {
     private LinearLayout root;
     private Boolean pixel;   // 지금 화면에 적용된 그림 방식 (처음엔 아직 없음)
     private BattleView preview;
-    private LinearLayout dex;
-    private TextView dexHead, resetBtn;
+    private TextView resetBtn;
     private long resetAskedAt;
     private float d;
     // 라이브 배경화면판이면 '다른 앱 위에 표시' 대신 배경화면 설정·사진 고르기·메뉴 단추를 보여 준다
@@ -136,16 +135,6 @@ public class MainActivity extends Activity {
             @Override public void onClick(View v) { reset(); }
         });
 
-        dexHead = text("", 17, Ui.GOLD_LT, true);
-        dexHead.setShadowLayer(0.01f, dp(1), dp(1), Ui.OUTLINE);
-        dexHead.setBackground(new Ui.Frame(Ui.BANNER, Ui.wdk(), dp(2)));
-        dexHead.setGravity(Gravity.CENTER);
-        dexHead.setPadding(dp(8), dp(8), dp(8), dp(10));
-        root.addView(dexHead, lp(-1, 28));
-        dex = new LinearLayout(this);
-        dex.setOrientation(LinearLayout.VERTICAL);
-        root.addView(dex, lp(-1, 8));
-
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
         sv.setBackgroundColor(BG);
         sv.setFitsSystemWindows(true);
@@ -187,39 +176,6 @@ public class MainActivity extends Activity {
         status.setText("Lv." + s.level + " · STAGE " + s.stage + " · " + GameState.fmt(s.gold) + "G\n"
                 + (s.hasPending() ? s.takePending() : need != null ? need : "열심히 싸우는 중이에요 ⚔️"));
         wallRefresh(s);
-        fillDex(s);
-    }
-
-    /** 만난 몬스터는 그림과 설명을, 아직 못 만난 몬스터는 그림자만 보여준다. */
-    private void fillDex(GameState s) {
-        dexHead.setText("몬스터 도감 " + s.seenCount() + "/" + Goals.DEX_KEY.length);
-        dex.removeAllViews();
-        for (int i = 0; i < Goals.DEX_KEY.length; i++) {
-            int id = getResources().getIdentifier("m_" + Goals.DEX_KEY[i], "drawable", getPackageName());
-            if (id == 0) continue;   // 그림이 없는 몬스터는 게임에 나오지 않는다
-            boolean seen = s.hasSeen(Goals.DEX_KEY[i]);
-            LinearLayout row = new LinearLayout(this);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setBackground(new Ui.Frame(Ui.PLAQUE, seen ? Ui.PARCH : 0xFF4A3828, dp(2)));
-            row.setPadding(dp(12), dp(10), dp(12), dp(10));
-            android.widget.ImageView iv = new android.widget.ImageView(this);
-            int px = pixel ? getResources().getIdentifier("px_m_" + Goals.DEX_KEY[i], "drawable", getPackageName()) : 0;
-            if (px != 0) {
-                // 도트 그림은 흐리게 늘리지 않고 칸을 그대로 키운다
-                android.graphics.drawable.BitmapDrawable bd = (android.graphics.drawable.BitmapDrawable) getDrawable(px);
-                bd.setFilterBitmap(false);
-                bd.setAntiAlias(false);
-                iv.setImageDrawable(bd);
-            } else iv.setImageResource(id);
-            if (!seen) { iv.setColorFilter(0xFF1C110A); iv.setAlpha(0.55f); }
-            row.addView(iv, new LinearLayout.LayoutParams(dp(52), dp(52)));
-            TextView t = text(seen ? Goals.DEX_NAME[i] + "\n" + Goals.DEX_DESC[i] + ("?".equals(Goals.DEX_WEAK[i]) ? "" : "\n약점: " + Goals.DEX_WEAK[i])
-                    : "???\n아직 만나지 못했어요", 13, seen ? Ui.INK : 0xFFB89A74, false);
-            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -2, 1);
-            tl.leftMargin = dp(10);
-            row.addView(t, tl);
-            dex.addView(row, lp(-1, 6));
-        }
     }
 
     /** 테스트용 초기화. 되돌릴 수 없으므로 5초 안에 두 번 눌러야 한다. */
@@ -227,7 +183,7 @@ public class MainActivity extends Activity {
         long now = android.os.SystemClock.uptimeMillis();
         if (now - resetAskedAt > 5000) {
             resetAskedAt = now;
-            resetBtn.setText("정말 처음부터 다시 할까요? 레벨·영혼석·엘릭서·도감이 모두 지워져요(설정은 남아요).\n한 번 더 누르면 초기화합니다");
+            resetBtn.setText("정말 처음부터 다시 할까요? 레벨·영혼석·엘릭서·카드가 모두 지워져요(설정은 남아요).\n한 번 더 누르면 초기화합니다");
             return;
         }
         resetAskedAt = 0;
@@ -263,7 +219,7 @@ public class MainActivity extends Activity {
         t.setTypeface(Boolean.TRUE.equals(pixel) ? Game.pixelFont(this, bold) : bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
     }
 
-    /** 도트 방식이 바뀌면 글꼴과 배경을 다시 그린다. 도감 그림은 fillDex 가 새로 만든다. */
+    /** 도트 방식이 바뀌면 글꼴과 배경을 다시 그린다. */
     private void redraw(View v) {
         if (v instanceof TextView) font((TextView) v);
         v.invalidate();

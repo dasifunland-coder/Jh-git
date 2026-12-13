@@ -73,15 +73,11 @@ public class GameState {
     public int job = -1, topLevel = 1;
     // 장비 강화 (환생하면 초기화)
     public int enhW, enhA, enhC;
-    public boolean roam = true;
     public boolean sound;         // 효과음 (다른 앱 위에 떠 있으므로 기본은 꺼짐)
     public boolean haptic = true; // 진동 (강화·득템·보스 처치 손맛, 누를 때 톡)
     // 의뢰·도감용 기록
     public long bossKills, upgrades, itemsGot, stageUps;
     public double playSec;
-    public String qBase = "", seen = "";
-    public long qDay;
-    public int qDone;
     public double holdAtk;        // 연달아 쓰러져 물러난 스테이지에서, 이만큼 강해질 때까지 보스에 도전하지 않는다   // 싸우는 사이사이 화면 안을 돌아다닌다
     // 환생해도 남는 값
     public int souls, rebirths, bestStage = 1;
@@ -119,7 +115,7 @@ public class GameState {
     public transient double buffAtkUntil = -1, buffGoldUntil = -1, bossUntil = -1, bossLimit = 30;
     public transient int deathStreak, bossStreak;
     public int bossFails;
-    public transient double holdUntil, goalT, guardUntil = -1, jobSkillT = 8;
+    public transient double holdUntil, guardUntil = -1, jobSkillT = 8;
     public transient boolean travelWanted, travel;
     public transient double lastTravel;
     public transient Mon target;
@@ -242,91 +238,6 @@ public class GameState {
         return "환생 완료! 영혼석 +" + gain + "." + doll + (dashOn() ? " 스테이지 " + dashTo + "까지 질주!" : "");
     }
 
-    // ---------- 의뢰 · 도감 ----------
-
-    /** 의뢰가 세는 값. 순서는 Goals.TYPE_KO 와 같다. */
-    public long stat(int type) {
-        switch (type) {
-            case 0: return totalKills;
-            case 1: return bestStage;
-            case 2: return bossKills;
-            case 3: return topLevel;
-            case 4: return upgrades;
-            case 5: return (long) (playSec / 3600);
-            case 7: return itemsGot;
-            case 8: return rebirths;
-            default: return stageUps;
-        }
-    }
-
-    private static long[] csv(String s, int n) {
-        long[] a = new long[n];
-        String[] p = s.isEmpty() ? new String[0] : s.split(",");
-        for (int i = 0; i < n && i < p.length; i++) try { a[i] = Long.parseLong(p[i]); } catch (NumberFormatException ignored) { }
-        return a;
-    }
-
-    private static String csv(long[] a) {
-        StringBuilder b = new StringBuilder();
-        for (int i = 0; i < a.length; i++) b.append(i > 0 ? "," : "").append(a[i]);
-        return b.toString();
-    }
-
-    /** 다이어트로 없앤 의뢰 종류 (훈련·응원·펫·먹이) */
-    public static boolean questGone(int type) { return type == 4 || type == 6 || type == 9 || type == 10; }
-
-    /** 오늘의 의뢰 세 개의 번호 (날짜가 같으면 늘 같다). */
-    public int[] quests() {
-        Random r = new Random(qDay * 7919 + 13);
-        int[] q = new int[3];
-        for (int i = 0; i < 3; i++) {
-            for (int tries = 0; tries < 50; tries++) {
-                q[i] = r.nextInt(Goals.Q_TYPE.length);
-                boolean dup = questGone(Goals.Q_TYPE[q[i]]);
-                for (int j = 0; j < i; j++) if (Goals.Q_TYPE[q[j]] == Goals.Q_TYPE[q[i]]) dup = true;
-                if (!dup) break;
-            }
-        }
-        return q;
-    }
-
-    public long questProgress(int slot) {
-        int q = quests()[slot];
-        return Math.min(Goals.Q_GOAL[q], Math.max(0, stat(Goals.Q_TYPE[q]) - csv(qBase, 3)[slot]));
-    }
-
-    public boolean questDone(int slot) { return (qDone & (1 << slot)) != 0; }
-
-    public String questText(int slot) {
-        int q = quests()[slot];
-        return (questDone(slot) ? "✓ " : "") + Goals.Q_GIVER[q] + ": " + Goals.Q_LINE[q] + "\n   " + Goals.TYPE_KO[Goals.Q_TYPE[q]] + " "
-                + questProgress(slot) + "/" + Goals.Q_GOAL[q];
-    }
-
-    /** 날짜가 바뀌면 의뢰를 새로 받고, 끝낸 의뢰의 보상을 준다. 1초에 한 번쯤 부른다. */
-    private void goals(long now) {
-        long day = (now + 9 * 3600000L) / 86400000L;   // 한국 시간 자정 기준
-        if (day != qDay) {
-            qDay = day; qDone = 0;
-            int[] q = quests();
-            qBase = csv(new long[]{stat(Goals.Q_TYPE[q[0]]), stat(Goals.Q_TYPE[q[1]]), stat(Goals.Q_TYPE[q[2]])});
-        }
-        for (int i = 0; i < 3; i++) {
-            int q = quests()[i];
-            if (questDone(i) || questProgress(i) < Goals.Q_GOAL[q]) continue;
-            qDone |= 1 << i;
-            double g = goldAt(bestStage) * 150 * soulMult();
-            gold += g;
-            sfx |= SFX_GOAL;
-            pop("의뢰 완료! +" + fmt(g) + "G", 0xFF7CE0FF, WX, true);
-            if (qDone == 7) { addSouls(1); pop("오늘의 의뢰 완수! 영혼석 +1", 0xFFFFE14D, WX, true); }
-        }
-    }
-
-    private void see(String key) { if (("," + seen + ",").indexOf("," + key + ",") < 0) seen = seen.isEmpty() ? key : seen + "," + key; }
-    public boolean hasSeen(String key) { return ("," + seen + ",").indexOf("," + key + ",") >= 0; }
-    public int seenCount() { return seen.isEmpty() ? 0 : seen.split(",").length; }
-
     // ---------- 전직 ----------
 
     public static final int JOB_LV = 20;
@@ -389,7 +300,7 @@ public class GameState {
     }
 
     /** 기본 보정: 예전 배부름(공격 +20%)·사기(보상 +20%)를 늘 켜진 기본값으로 녹였다 (v34 기능 다이어트, 진행 속도는 그대로) */
-    static double BASE_POW = 1.2, BASE_LOOT = 1.2;
+    static double BASE_POW = 1.2, BASE_LOOT = 1.3;
 
     // ---------- 레벨 능력치 (다이어트 v35: 골드 훈련을 없애고 레벨로 옮김) ----------
     // 리니지처럼 힘은 레벨과 장비 강화에서 나온다. 예전 훈련(공격·체력 2단계/레벨 + 25단계마다 ×1.25)과 비슷한 곡선.
@@ -460,7 +371,7 @@ public class GameState {
         int e = enh(slot);
         if (e < SAFE_ENH) return 1;
         return Math.min(0.95, Math.max(0.2, 0.75 - 0.08 * (e - SAFE_ENH)) + 0.05 * enhPity
-                + (hardEnh ? 0.10 : 0) + (scrollMode == 1 && blessScrolls > 0 ? 0.15 : 0));
+                + (scrollMode == 1 && blessScrolls > 0 ? 0.15 : 0));
     }
 
     /** 강화를 반영한 장비 보너스. 한 단계마다 10%씩, +7을 넘긴 단계는 25%씩 커진다. */
@@ -479,8 +390,8 @@ public class GameState {
         double c = enhCost(slot);
         if (gold < c) return "골드가 부족해요 (" + fmt(c) + "G 필요)";
         boolean risky = enhRisky(slot);
-        boolean curse = scrollMode == 2 && curseScrolls > 0, bless = scrollMode == 1 && blessScrolls > 0;
-        if (risky || curse) {
+        boolean bless = scrollMode == 1 && blessScrolls > 0;
+        if (risky) {
             // 위험 강화는 한 번 누를 때 한 번만: 손을 대고 있는 동안 연달아 시도되지 않게 막는다
             long now = System.nanoTime();
             if (now - riskyNs < 350_000_000L) return "위험 강화는 한 번씩 눌러 주세요";
@@ -489,22 +400,6 @@ public class GameState {
         String nm = itemName(slot);
         gold -= c;
         upgrades++;
-        if (curse) {
-            // 저주 주문서: 반반 확률로 +2 또는 -1. 수호 주문서로 막을 수 없다
-            curseScrolls--;
-            int e0 = enh(slot);
-            if (rnd.nextBoolean()) {
-                setEnh(slot, e0 + 2);
-                if (ready) { flashAt = time; fx("fx_levelup", WX, GROUND - 34, 80, 0.9, true, false); pop(SLOT[slot] + " +" + (e0 + 2) + "!", 0xFFC080FF, WX, true); }
-                if (e0 + 2 >= 8) log(nm + " 저주 주문서로 +" + (e0 + 2) + "!");
-                sfx |= SFX_ENH_BIG;
-                return nm + "이(가) 검붉게 빛나며 힘이 솟구칩니다. (+" + (e0 + 2) + ")";
-            }
-            setEnh(slot, Math.max(0, e0 - 1));
-            if (ready) { shakeAt = time; fx("fx_poof", WX + 14, GROUND - 30, 50, 0.4, false, false); }
-            sfx |= SFX_ENH_FAIL;
-            return nm + "이(가) 검게 물들며 힘을 조금 잃습니다. (+" + enh(slot) + ")";
-        }
         if (bless && !risky) {
             // 축복 주문서: 안전선 아래에서는 한 번에 +1~3 (안전선까지)
             blessScrolls--;
@@ -535,11 +430,6 @@ public class GameState {
             if (ready) fx("fx_shock", WX, GROUND - 30, 50, 0.4, false, false);
             log(nm + " +" + (enh(slot) + 1) + " 강화 실패 (수호 주문서가 막음)");
             return "강화 실패… 수호 주문서가 지켜 줬어요 (+" + enh(slot) + " 그대로 · 남은 주문서 " + wards + "장 · 다음 확률 +5%)";
-        }
-        if (hardEnh) {
-            evaporate(slot);
-            sfx |= SFX_ENH_BREAK;
-            return "강화 실패… " + nm + "이(가) 증발했어요 (하드코어 강화)";
         }
         if (rnd.nextBoolean()) { sfx |= SFX_ENH_FAIL; return "강화 실패… 다행히 +" + enh(slot) + " 그대로예요 (다음 확률 +5%)"; }
         sfx |= SFX_ENH_BREAK;
@@ -693,7 +583,6 @@ public class GameState {
             }
         }
         m.tAtk = 0.7 + rnd.nextDouble() * 0.6;
-        see(m.key);
         mons.add(m);
         if (boss) { bossLimit = bossSec(stage); bossUntil = m.born + bossLimit; }
         if (boss) { sfx |= SFX_BOSS; say(Lines.BOSS_START); fx("fx_warning", WX, 46, 40, 1.1, false, false); }
@@ -787,7 +676,7 @@ public class GameState {
 
         // 몬스터가 화면 곳곳에서 나온다
         spawnT -= dt;
-        if (roam && !frenzy && !boss && fboss == null && siegeMon == null && !travelWanted && time - lastTravel > (fieldLive ? 9 : 40)) travelWanted = true;   // 바탕화면에서는 자주 자리를 옮겨 다닌다
+        if (!frenzy && !boss && fboss == null && siegeMon == null && !travelWanted && time - lastTravel > (fieldLive ? 9 : 40)) travelWanted = true;   // 바탕화면에서는 자주 자리를 옮겨 다닌다
         if (travelWanted && mons.isEmpty()) {
             travel = true;   // 서비스가 도착하면 endTravel()을 부른다
             return;
@@ -939,7 +828,6 @@ public class GameState {
                 a.x = WX + a.side * (44 + rnd.nextInt(40));
                 a.born = time; a.tAtk = 1 + rnd.nextDouble();
                 a.lane = rnd.nextFloat() * 2 - 1;
-                see(a.key);
                 mons.add(a);
             }
         }
@@ -1123,7 +1011,7 @@ public class GameState {
                 fx("fx_coins", WX, GROUND - 40, 60, 0.9, true, false);
             }
             spawnT = 0.6;
-            if (roam) travelWanted = true;
+            travelWanted = true;
         } else if (boss) {
             // 보스가 나온 뒤에 잡힌 잔몹은 세지 않는다
         } else if (rush()) {
@@ -1170,7 +1058,7 @@ public class GameState {
     }
 
     /** x는 떨어진 자리(200x120 장면 기준). 희귀 이상은 그 자리에 빛기둥이 선다. */
-    private boolean drop(boolean fromBoss, boolean show, float x, int min) {
+    boolean drop(boolean fromBoss, boolean show, float x, int min) {
         int slot = rnd.nextInt(3);
         int rar = rollRarity(fromBoss, huntLuck(), min);
         if (rar > offTop) offTop = rar;
@@ -1329,7 +1217,6 @@ public class GameState {
 
     public void touch(long now) {
         lastSeen = now; bankSec = 0;
-        if (time >= goalT) { goalT = time + 1; goals(now); }
     }
 
     public boolean hasPending() { return pendKills > 0 || pendSold > 0; }
@@ -1395,7 +1282,7 @@ public class GameState {
             "레벨이 오르면 저절로 세져요. 기술을 배우고, 레벨 " + JOB_LV + "에 직업을 골라요",
             "",
             "주운 장비를 강화해요. 스테이지 " + REBIRTH_STAGE + "부터는 환생하고 영혼석으로 엘릭서를 마셔요",
-            "사냥터와 물약·귀환을 정해요. 2시간마다 필드 보스, 오늘의 의뢰와 사냥 일지도 여기에",
+            "사냥터와 물약·귀환을 정해요. 2시간마다 필드 보스, 사냥 일지도 여기에",
             "",
             "",
             "혈맹원이 사냥을 거들어요. 주 1회 공성전에 도전하고, 다른 사람과 기록을 겨뤄요",
@@ -1415,7 +1302,7 @@ public class GameState {
             case 4: return bestStage >= 15 || rebirths > 0 || soulsTotal > 0;
             case 1: return topLevel >= 15 || bestStage >= 18 || job >= 0;
             case 7: return bestStage >= 25 || polyOwned() > 0;
-            case 6: return bestStage >= 30 || rebirths > 0 || !nick.isEmpty();
+            case 6: return bestStage >= 30 || rebirths > 0;
             case 8: return bestStage >= 12 || !bag.isEmpty();
         }
         return true;
@@ -1642,7 +1529,7 @@ public class GameState {
     private transient double potT, buyT;
     public transient double recallAt = -99;
 
-    public double potCost() { return Math.ceil(goldAt(stage) * 1.5 * POT_PRICE[potTier()] * lawDiscount()); }
+    public double potCost() { return Math.ceil(goldAt(stage) * 1.5 * POT_PRICE[potTier()]); }
 
     /** 물약을 n개 산다 (돈이 모자라면 살 수 있는 만큼) */
     public String buyPotions(int n) {
@@ -1771,7 +1658,6 @@ public class GameState {
         m.born = time;
         if (fieldLive) { m.lead = 1.5; m.born = time + m.lead; m.fromX = 0.5f; m.fromY = 0.05f; }
         m.tAtk = 1.2;
-        see(m.key);
         mons.add(m);
         fboss = m;
         sfx |= SFX_BOSS;
@@ -1853,10 +1739,8 @@ public class GameState {
 
     /** 처음부터 다시: 이 객체를 새로 만든 것과 같게 되돌린다 (설정은 남김).
      *  배경화면 엔진·떠 있는 창·메뉴가 모두 같은 객체를 들고 있으므로, 새 객체로 바꾸지 않고 그 자리에서 지운다. */
-    public static final String[] KEEP_ON_RESET = {"roam", "sound", "haptic", "potKeep", "potAt", "backAt",
-            "scrollMode", "hardEnh", "autoHaste", "autoBrave", "mkAsk",
-            // 함께하기: 이름·혈맹과 이번 주 공성 기록은 서버에도 있으므로 처음부터 다시 해도 이어 간다
-            "nick", "clan", "clanName", "netWeek", "netPts", "netSent", "netTier", "netPct"};
+    public static final String[] KEEP_ON_RESET = {"sound", "haptic", "potKeep", "potAt", "backAt",
+            "scrollMode", "autoHaste", "autoBrave", "mkAsk"};
 
     public void resetProgress() {
         GameState fresh = new GameState();
@@ -1928,31 +1812,10 @@ public class GameState {
             diet = DIET;
             pixel = true;
             dark = true;
+            if (scrollMode > 1) scrollMode = 0;   // 옛 저주 주문서 모드
         } catch (IllegalAccessException e) {
             throw new RuntimeException(e);
         }
-    }
-
-    // ---------- 함께하기: 랭킹·혈맹 공성 (계산은 Net, 서버는 Online) ----------
-
-    /** 랭킹에 보일 이름, 가입한 혈맹 코드와 이름 (없으면 빈 글자) */
-    public String nick = "", clan = "", clanName = "";
-    /** 공성 주 번호, 이번 주 내 공성 피해, 그중 서버에 올린 몫, 받은 단계 보상 수, 마지막으로 본 공성 진행률 */
-    public long netWeek = -1, netPts, netSent;
-    public int netTier;
-    public double netPct;
-    /** 공성 피해를 마지막으로 센 때의 처치 수 (-1이면 아직 안 셈) */
-    public long netKillBase = -1, netBossBase;
-
-    /** 공성 단계 보상 t(0~3): {골드, 수호 주문서, 장비 수}. 25%는 골드, 50%부터 주문서, 100%는 희귀 이상 장비까지 */
-    double[] siegeReward(int t) {
-        double g = fbGold() * (1 + 0.5 * t);
-        int w = t, items = 0;
-        gold += g;
-        if (w > 0) addWards(w);
-        if (t >= 3 && drop(true, false, WX, RARE)) items++;
-        sfx |= SFX_COIN;
-        return new double[]{g, w, items};
     }
 
     // ---------- 배경화면판: 톡 쳐서 베기 ----------
@@ -2082,8 +1945,8 @@ public class GameState {
 
     /** 뽑을 때마다 다음 뽑기 값이 이만큼 곱으로 오른다 (끝없이: 카드가 금방 다 차지 않게) */
     static double CARD_G = 1.06;
-    public double polyCost() { return Math.ceil(goldAt(bestStage) * 60 * Math.pow(CARD_G, polyDraws) * lawDiscount()); }
-    public double dollCost() { return Math.ceil(goldAt(bestStage) * 50 * Math.pow(CARD_G, dollDraws) * lawDiscount()); }
+    public double polyCost() { return Math.ceil(goldAt(bestStage) * 60 * Math.pow(CARD_G, polyDraws)); }
+    public double dollCost() { return Math.ceil(goldAt(bestStage) * 50 * Math.pow(CARD_G, dollDraws)); }
 
     /** 등급을 뽑아 그 등급의 카드 하나 (min 아래 등급은 나오지 않는다) */
     private int rollCard(int[] rarOf, int min) {
@@ -2166,47 +2029,6 @@ public class GameState {
         return Lin.DOLL_FX_NAME[i] + (i == 7 ? " -" : " +") + Math.round(Lin.DOLL_FX_VAL[i] * k) + (i == 5 ? "%p" : "%");
     }
 
-    // ----- 성향: 라우풀(사냥할수록 오른다)과 카오틱(카오틱의 길을 고르면 사냥할수록 내려간다) -----
-    /** -32767 ~ 32767 */
-    public int align;
-    /** false면 라우풀의 길(처치마다 +), true면 카오틱의 길(처치마다 -) */
-    public boolean chaoticWay;
-    private transient int alignTag = 9;
-
-    public double lawK() { return align > 0 ? Math.min(1, align / (double) Lin.ALIGN_MAX) : 0; }
-    public double chaosK() { return align < 0 ? Math.min(1, -align / (double) Lin.ALIGN_MAX) : 0; }
-    double lawDiscount() { return 1 - 0.2 * lawK(); }
-    public String alignName() { return align >= Lin.ALIGN_TAG ? "라우풀" : align <= -Lin.ALIGN_TAG ? "카오틱" : "중립"; }
-    public int alignColor() { return align >= Lin.ALIGN_TAG ? Lin.NAME_LAWFUL : align <= -Lin.ALIGN_TAG ? Lin.NAME_CHAOTIC : Lin.NAME_NEUTRAL; }
-
-    private void alignBy(long n) {
-        if (n <= 0) return;
-        int before = align >= Lin.ALIGN_TAG ? 1 : align <= -Lin.ALIGN_TAG ? -1 : 0;
-        align = (int) Math.max(-Lin.ALIGN_MAX, Math.min(Lin.ALIGN_MAX, align + (chaoticWay ? -n : n)));
-        int after = align >= Lin.ALIGN_TAG ? 1 : align <= -Lin.ALIGN_TAG ? -1 : 0;
-        if (alignTag == 9) alignTag = before;
-        if (after != alignTag) {
-            alignTag = after;
-            log("성향이 " + alignName() + "(으)로 바뀌었다");
-            if (ready) pop("성향: " + alignName(), alignColor(), WX, true);
-        }
-    }
-
-    public String toggleWay() {
-        chaoticWay = !chaoticWay;
-        return chaoticWay ? "카오틱의 길: 사냥할수록 성향이 내려가요. 골드·드랍·치명타가 오르지만 쓰러질 때 잃는 게 조금 늘어요"
-                : "라우풀의 길: 사냥할수록 성향이 올라요. 경험치가 오르고 상점·뽑기가 싸지고 쓰러질 때 덜 잃어요";
-    }
-
-    public String alignInfo() {
-        int lp = (int) Math.round(lawK() * 100), cp = (int) Math.round(chaosK() * 100);
-        String fx = align > 0 ? "경험치 +" + Math.round(15 * lawK()) + "% · 물약·뽑기 -" + Math.round(20 * lawK()) + "% · 사망 손실 -" + Math.round(50 * lawK()) + "%"
-                : align < 0 ? "골드 +" + Math.round(20 * chaosK()) + "% · 드랍 +" + Math.round(30 * chaosK()) + "% · 치명타 +" + Math.round(3 * chaosK()) + "%p · 사망 손실 +" + Math.round(50 * chaosK()) + "%"
-                : "아직 기울지 않았어요";
-        return "성향 " + alignName() + " (" + String.format(java.util.Locale.KOREA, "%,d", align) + ")" + (align > 0 ? " · 라우풀 " + lp + "%" : align < 0 ? " · 카오틱 " + cp + "%" : "")
-                + "\n" + fx + "\n지금 " + (chaoticWay ? "카오틱의 길 (처치마다 -1)" : "라우풀의 길 (처치마다 +1)") + " · 방치 중 사냥도 쳐요";
-    }
-
     // ----- 사망 패널티(가볍게)와 부활 주문서 -----
     public static final int RES_MAX = 20;
     public int resScrolls = 2;
@@ -2224,7 +2046,7 @@ public class GameState {
     }
 
     /** 쓰러진 순간(필드 보스·공성·질주 제외): 주문서가 있으면 한 장 써서 아무것도 잃지 않고,
-     *  없으면 다음 레벨까지 필요한 경험치의 4%를 잃는다(레벨은 내려가지 않음). 카오틱이면 가끔 골드 주머니도 흘린다. */
+     *  없으면 다음 레벨까지 필요한 경험치의 4%를 잃는다(레벨은 내려가지 않음). */
     private void deathPenalty() {
         deaths++;
         if (resScrolls > 0) {
@@ -2233,15 +2055,9 @@ public class GameState {
             log("쓰러졌지만 부활 주문서로 무사히 일어났다");
             return;
         }
-        double k = (1 - 0.5 * lawK()) * (1 + 0.5 * chaosK());
-        double lose = Math.min(exp, expNeed() * 0.04 * k);
+        double lose = Math.min(exp, expNeed() * 0.04);
         exp -= lose;
         String m = "경험치 -" + Math.round(lose / expNeed() * 1000) / 10.0 + "%";
-        if (chaosK() > 0 && rnd.nextDouble() < 0.3 * chaosK()) {
-            double g = gold * 0.03;
-            gold -= g;
-            m += ", 골드 주머니 -" + fmt(g) + "G";
-        }
         pop(m, 0xFFFF8A8A, WX, false);
         log("쓰러졌다… " + m);
     }
@@ -2329,11 +2145,11 @@ public class GameState {
     double linAtk() { return (1 + polyFx(0) + collectAtk() + setFx(0) + insSum(0) + dollFx(6)) * clanBuff(); }
     double linHp() { return 1 + polyFx(1) + collectHp() + setFx(1) + insSum(1) + dollFx(2); }
     double linSpd() { return 1 + polyFx(2) + insSum(5) + dollFx(1); }
-    double linCrit() { return insSum(2) + dollFx(5) + 0.03 * chaosK(); }
+    double linCrit() { return insSum(2) + dollFx(5); }
     double linTaken() { return Math.max(0.5, 1 - insSum(6) - dollFx(7)); }
-    double linGold() { return (1 + setFx(2) + insSum(3) + dollFx(0) + 0.2 * chaosK()) * (1 + 0.02 * (clanLv - 1)); }
-    double linExp() { return (1 + insSum(4) + dollFx(3) + 0.15 * lawK()) * (1 + 0.02 * (clanLv - 1)); }
-    double linDrop() { return 1 + dollFx(4) + 0.3 * chaosK(); }
+    double linGold() { return (1 + setFx(2) + insSum(3) + dollFx(0)) * (1 + 0.02 * (clanLv - 1)); }
+    double linExp() { return (1 + insSum(4) + dollFx(3)) * (1 + 0.02 * (clanLv - 1)); }
+    double linDrop() { return 1 + dollFx(4); }
 
     // ----- 혈맹 (가상의 혈맹원이 가끔 사냥을 거들고, 공성전에는 모두 모인다) -----
     public int clanLv = 1, clanExp;
@@ -2344,7 +2160,7 @@ public class GameState {
     private transient double clanT = 25;
 
     /** 혈맹 이름: 함께하기에서 가입한 혈맹이 있으면 그 이름, 없으면 기본 이름 */
-    public String clanTitle() { return clanName == null || clanName.isEmpty() ? Lin.CLAN_NAME : clanName; }
+    public String clanTitle() { return Lin.CLAN_NAME; }
 
     /** 혈맹 버프: 혈맹 레벨마다 공격 +2% */
     double clanBuff() { return 1 + 0.02 * (clanLv - 1); }
@@ -2415,7 +2231,6 @@ public class GameState {
         m.max = Math.max(monHpAt(stage) * bossHpMult(stage), estDps() * 400);   // 혈맹과 함께 75초씩 두세 번 도전해야 무너진다
         m.hp = m.max * Math.max(0.02, siegeLeft);
         m.side = face; m.lane = 0; m.x = WX + m.side * 130; m.born = time; m.tAtk = 1.4;
-        see(m.key);
         mons.add(m);
         siegeMon = m;
         siegeUntil = time + Lin.SIEGE_SEC;
@@ -2503,15 +2318,11 @@ public class GameState {
 
     /** 처치 한 번마다: 성향, 혈맹 기여 */
     private void linKill() {
-        alignBy(1);
-        if (rnd.nextDouble() < 0.002 * (1 + 3 * chaosK())) { curseScrolls = Math.min(SCROLL_MAX, curseScrolls + 1); log("저주받은 강화 주문서를 얻었다"); }
         if (++clanKills % 1000 == 0) clanXp(1);
     }
 
     /** 자리를 비운 동안 n마리를 잡았을 때 */
     private void linAway(long n, int bossN) {
-        alignBy(n);
-        curseScrolls = (int) Math.min(SCROLL_MAX, curseScrolls + Math.round(n * 0.0005 * (1 + 3 * chaosK())));
         long before = clanKills;
         clanKills += n;
         clanXp((int) (clanKills / 1000 - before / 1000));
@@ -2519,13 +2330,11 @@ public class GameState {
         for (int i = 0; i < bossN; i++) if (rnd.nextDouble() < 0.04) { if (rnd.nextBoolean()) gainPoly(0, false); else gainDoll(0, false); cards++; }
     }
 
-    // ---------- 더 리니지스럽게: 바닥 드랍 줍기, 축복·저주 주문서, 하드코어 강화, 물약 단계, 버프 ----------
+    // ---------- 더 리니지스럽게: 바닥 드랍 줍기, 축복 주문서, 물약 단계, 버프 ----------
 
     /** 어두운 중세 색감. 다이어트 v36부터 늘 켬(끄는 단추 없음, 옛 저장도 load에서 켬) */
     public boolean dark = true;
 
-
-    /** 가끔 다른 모험가들의 소식이 월드 채팅으로 흐른다 (가상의 이름) */
     // ----- 바닥에 떨어진 아이템: 잠깐 바닥에 놓였다가 전사에게 빨려 들어온다 (자동 줍기) -----
     public static class Loot { public String art; public float x, dy, vx; public int rar; public double born; }
     public transient ArrayList<Loot> loots = new ArrayList<>();
@@ -2539,39 +2348,20 @@ public class GameState {
         if (loots.size() > 6) loots.remove(0);
     }
 
-    // ----- 축복·저주 주문서와 하드코어(증발) 강화 -----
-    public int blessScrolls = 1, curseScrolls;
-    /** 다음 강화에 쓸 주문서: 0 일반, 1 축복, 2 저주 */
+    // ----- 축복 주문서 (저주 주문서·하드코어 증발은 다이어트 v37에서 뺌) -----
+    public int blessScrolls = 1;
+    /** 다음 강화에 쓸 주문서: 0 일반, 1 축복 */
     public int scrollMode;
-    /** 하드코어 강화: 안전선 위 실패를 수호 주문서가 못 막으면 장비가 증발한다. 대신 성공 확률 +10% */
-    public boolean hardEnh;
-    public long evaporated;
     public static final int SCROLL_MAX = 99;
-    public static final String[] SCROLL = {"일반", "축복", "저주"};
+    public static final String[] SCROLL = {"일반", "축복"};
 
     public String cycleScroll() {
-        scrollMode = (scrollMode + 1) % 3;
-        return SCROLL[scrollMode] + " 주문서로 강화해요 · " + (scrollMode == 1 ? "+" + SAFE_ENH + "까지는 한 번에 +1~3, 그 위는 성공 확률 +15%" + " (" + blessScrolls + "장)"
-                : scrollMode == 2 ? "반반 확률로 +2 또는 -1 (수호 주문서로 못 막아요) (" + curseScrolls + "장)" : "보통 강화");
-    }
-
-    public String toggleHard() {
-        hardEnh = !hardEnh;
-        return hardEnh ? "하드코어 강화 켬: +" + SAFE_ENH + " 위 실패를 수호 주문서가 못 막으면 장비가 증발해요. 대신 성공 확률 +10%"
-                : "하드코어 강화 끔: 실패해도 장비는 사라지지 않아요";
+        scrollMode = (scrollMode + 1) % 2;
+        return SCROLL[scrollMode] + " 주문서로 강화해요 · " + (scrollMode == 1 ? "+" + SAFE_ENH + "까지는 한 번에 +1~3, 그 위는 성공 확률 +15%" + " (" + blessScrolls + "장)" : "보통 강화");
     }
 
     /** 강화 수치 빛깔 이름 (문구용) */
     static String enhWord(int e) { return e >= 13 ? "금빛" : e >= 11 ? "붉은빛" : e >= 9 ? "보랏빛" : e >= 7 ? "푸른빛" : "하얀빛"; }
-
-    private void evaporate(int slot) {
-        String nm = itemName(slot);
-        if (slot == 0) { wRar = -1; wLv = 0; } else if (slot == 1) { aRar = -1; aLv = 0; } else { cRar = -1; cLv = 0; }
-        setEnh(slot, 0); setIns(slot, 0);
-        evaporated++;
-        log(nm + "이(가) 강렬하게 빛나더니 증발했다…");
-        if (ready) { shakeAt = time; flashAt = time; fx("fx_boom", WX + 14, GROUND - 30, 70, 0.5, false, false); pop("증발!", 0xFFFF5A4A, WX, true); }
-    }
 
     // ----- 물약 단계: 스테이지가 오르면 더 진한 물약을 산다 -----
     public static final String[] POT_NAME = {"빨간 물약", "주황 물약", "맑은 물약"};

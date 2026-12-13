@@ -42,9 +42,8 @@ public final class Lin {
     static final int[][] INS_RANGE = {null, null, {3, 6}, {6, 10}, {10, 15}};
     static int insScale(int type, int v) { return type == 2 ? Math.max(1, v / 3) : type == 5 || type == 6 ? Math.max(1, v / 2) : v; }
 
-    // ----- 성향 -----
-    public static final int ALIGN_MAX = 32767, ALIGN_TAG = 10000;
-    public static final int NAME_LAWFUL = 0xFF6FB6FF, NAME_NEUTRAL = 0xFFF2F2F2, NAME_CHAOTIC = 0xFFFF5A4A;
+    /** 머리 위 이름표 색 */
+    public static final int NAME_COLOR = 0xFFF2F2F2;
 
     // ----- 혈맹 -----
     public static final String CLAN_NAME = "떠돌이 혈맹";

@@ -63,7 +63,7 @@ public class TradeTest {
         GameState s = game();
         s.wRar = 4; s.aRar = 4; s.cRar = 4; s.wLv = s.aLv = s.cLv = 999;   // 무엇이 나와도 지금 것보다 못함
         int before = s.bagItems().size();
-        for (int i = 0; i < 300; i++) s.siegeReward(3);   // 희귀 이상 확정 드랍을 여러 번
+        for (int i = 0; i < 300; i++) s.drop(true, false, GameState.WX, GameState.RARE);   // 희귀 이상 확정 드랍을 여러 번
         assertTrue(s.bagItems().size() > before);
         assertTrue(s.bagItems().size() <= Trade.BAG_MAX);
         for (Trade.Item it : s.bagItems()) assertTrue(it.rar >= GameState.RARE);

@@ -119,9 +119,5 @@ public class DietTest {
         s.checkTabs();
         for (int i = 0; i < GameState.TAB.length; i++) assertEquals(GameState.TAB[i], !GameState.tabGone(i), s.tabOpen(i));
         assertEquals(-1, s.tabNext());
-        for (long d = 0; d < 60; d++) {
-            s.qDay = d;
-            for (int q : s.quests()) assertFalse(GameState.questGone(Goals.Q_TYPE[q]));
-        }
     }
 }

@@ -22,10 +22,8 @@ final class MenuActs {
             case MenuPanel.AUTO_HASTE: s.autoHaste = !s.autoHaste; return s.autoHaste ? "가속 물약을 알아서 써요 (골드가 비용의 5배 이상일 때)" : "가속 물약 자동 사용을 껐어요";
             case MenuPanel.AUTO_BRAVE: s.autoBrave = !s.autoBrave; return s.autoBrave ? "용기의 주문을 알아서 써요 (골드가 비용의 5배 이상일 때)" : "용기의 주문 자동 사용을 껐어요";
             case MenuPanel.SCROLL: return s.cycleScroll();
-            case MenuPanel.HARD: return s.toggleHard();
             case MenuPanel.DOLL_DRAW: return s.drawDoll();
             case MenuPanel.SIEGE: return s.startSiege();
-            case MenuPanel.WAY: return s.toggleWay();
             case MenuPanel.RES_BUY: return s.buyRes();
             case MenuPanel.MK_ENH: return s.mkEnhance();
             case MenuPanel.MK_ASK: return s.mkAskCycle();

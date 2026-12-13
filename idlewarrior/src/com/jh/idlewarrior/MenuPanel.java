@@ -20,22 +20,21 @@ public class MenuPanel extends LinearLayout {
         void close();
     }
 
-    public static final int REBIRTH = 5, ROAM = 7, SOUND = 8, HAPTIC = 39, ENH0 = 40, JOB0 = 10,
+    public static final int REBIRTH = 5, SOUND = 8, HAPTIC = 39, ENH0 = 40, JOB0 = 10,
             ELIX0 = 60,
             HUNT0 = 100, POT_BUY = 110, POT_KEEP = 111, POT_AT = 112, BACK_AT = 113,
-            NET_B0 = 120, NET_NICK = 123, NET_A = 124, NET_B = 125, NET_C = 126,
-            POLY0 = 160, POLY_DRAW = 170, DOLL0 = 180, DOLL_DRAW = 190, SIEGE = 191, WAY = 192, RES_BUY = 193, INS0 = 194,
+            POLY0 = 160, POLY_DRAW = 170, DOLL0 = 180, DOLL_DRAW = 190, SIEGE = 191, RES_BUY = 193, INS0 = 194,
             MK_BUY0 = 220, MK_BAG0 = 230, MK_LIST0 = 244, MK_ENH = 250, MK_ASK = 251, MK_SELL = 252, MK_NPC = 253, MK_ROLL = 254,
-            HASTE = 200, BRAVE = 201, AUTO_HASTE = 202, AUTO_BRAVE = 203, SCROLL = 204, HARD = 205;
-    private TextView hasteBtn, braveBtn, autoHasteBtn, autoBraveBtn, buffInfo, scrollBtn, hardBtn;
+            HASTE = 200, BRAVE = 201, AUTO_HASTE = 202, AUTO_BRAVE = 203, SCROLL = 204;
+    private TextView hasteBtn, braveBtn, autoHasteBtn, autoBraveBtn, buffInfo, scrollBtn;
     static final int TABS = 9, NET_TAB = 6, LIN_TAB = 7, MK_TAB = 8;
     private final TextView[] polyBtn = new TextView[Lin.POLY.length], dollBtn = new TextView[Lin.DOLL.length], insBtn = new TextView[3];
-    private TextView polyHead, dollHead, polyDrawBtn, dollDrawBtn, clanInfo, siegeInfo, siegeBtn, logList, alignInfo, wayBtn, resInfo, resBtn, setInfo;
+    private TextView polyHead, dollHead, polyDrawBtn, dollDrawBtn, clanInfo, siegeInfo, siegeBtn, logList, resInfo, resBtn, setInfo;
 
     private final Host host;
     private final float d;
     private final TextView title, gold, stats, care, msg;
-    private final TextView rebirthBtn, rebirthInfo, roamBtn;
+    private final TextView rebirthBtn, rebirthInfo;
     private final TextView[] enhBtn = new TextView[3], item = new TextView[3];
     private final ImageView[] icon = new ImageView[3], skill = new ImageView[GameState.SKILL.length];
     private final LinearLayout[] page = new LinearLayout[TABS];
@@ -45,7 +44,6 @@ public class MenuPanel extends LinearLayout {
     private final TextView[] tab = new TextView[TABS], huntBtn = new TextView[GameState.HUNT.length], jobBtn = new TextView[4];
     private TextView lvInfo, enhHead, fbInfo, huntInfo, potInfo, potBuyBtn, potKeepBtn, potAtBtn, backAtBtn;
     private TextView jobInfo, soundBtn, hapticBtn, goal;
-    private final TextView[] quest = new TextView[3];
     private final TextView[] skillLabel = new TextView[GameState.SKILL.length];
     // 설명 창: 기술 그림을 누르면 무엇인지 보여 준다
     private TextView skillInfo;
@@ -124,7 +122,6 @@ public class MenuPanel extends LinearLayout {
                     show(n);
                     helpTab = fresh ? n : -1;
                     if (fresh) { last.tabSeen(n); refresh(last, null); }
-                    if (n == NET_TAB) { Online.sync(getContext(), false); if (last != null) refresh(last, null); }
                     if (n == MK_TAB && last != null) refresh(last, null);
                 }
             });
@@ -205,13 +202,6 @@ public class MenuPanel extends LinearLayout {
         elixInfo.setMinLines(2);
         pg.addView(elixInfo, top(4));
 
-        LinearLayout rr = row();
-        TextView rl = label(12, Ui.MUTED, true);
-        rl.setText("싸우는 사이사이 화면 안을 돌아다녀요");
-        rr.addView(rl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 2.2f));
-        roamBtn = button(rr, ROAM, Ui.BTN_MOSS);
-        roamBtn.setPadding(dp(4), dp(6), dp(4), dp(6));
-        pg.addView(rr, top(10));
 
         enhHead = section("");
         pg.addView(enhHead, top(10));
@@ -230,11 +220,10 @@ public class MenuPanel extends LinearLayout {
             holdRepeat(enhBtn[i], ENH0 + i);
             pg.addView(ir, top(3));
         }
-        // 주문서 고르기와 하드코어(증발) 강화
+        // 주문서 고르기
         LinearLayout rsc = row();
         scrollBtn = button(rsc, SCROLL, Ui.BTN_GOLD);
-        hardBtn = button(rsc, HARD, Ui.BTN_ROSE);
-        for (TextView b : new TextView[]{scrollBtn, hardBtn}) { b.setTextSize(11); b.setPadding(dp(2), dp(6), dp(2), dp(6)); }
+        scrollBtn.setTextSize(11); scrollBtn.setPadding(dp(2), dp(6), dp(2), dp(6));
         pg.addView(rsc, top(4));
         // 세트·각인: 희귀 이상 같은 등급 2·3개면 세트 효과, 희귀 이상에는 무작위 각인
         pg.addView(section("세트 · 각인 (희귀 이상 장비에 무작위 옵션이 붙고, 골드로 다시 새길 수 있어요)"), top(10));
@@ -296,14 +285,6 @@ public class MenuPanel extends LinearLayout {
         buffInfo = label(11, Ui.INK2, false);
         buffInfo.setMinLines(2);
         pg.addView(buffInfo, top(4));
-        pg.addView(section("성향 (사냥할수록 기울어요 · 이름표 빛깔이 바뀌어요)"), top(10));
-        LinearLayout ral = row();
-        alignInfo = infoBox();
-        ral.addView(alignInfo, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 3f));
-        wayBtn = button(ral, WAY, Ui.BTN);
-        wayBtn.setTextSize(11);
-        wayBtn.setPadding(dp(2), dp(8), dp(2), dp(8));
-        pg.addView(ral, top(4));
         pg.addView(section("쓰러지면 (경험치를 조금 잃어요 · 부활 주문서가 있으면 막아 줘요)"), top(10));
         LinearLayout rrs = row();
         resInfo = label(11, Ui.INK2, false);
@@ -314,14 +295,6 @@ public class MenuPanel extends LinearLayout {
         resBtn.setPadding(dp(2), dp(7), dp(2), dp(7));
         pg.addView(rrs, top(4));
 
-        pg.addView(section("오늘의 의뢰 (셋 다 끝내면 영혼석 +1 · 자정에 새로 받아요)"), top(10));
-        for (int i = 0; i < 3; i++) {
-            quest[i] = label(12, Ui.INK, false);
-            quest[i].setBackground(new Ui.Frame(Ui.CARD, Ui.PARCH_LT, dp(2)));
-            quest[i].setPadding(dp(10), dp(8), dp(10), dp(8));
-            pg.addView(quest[i], top(4));
-        }
-        buildNet(c);
         buildMarket(c);
 
         // 사냥 일지는 사냥 탭 맨 아래
@@ -359,9 +332,9 @@ public class MenuPanel extends LinearLayout {
         dollDrawBtn.setTextSize(11);
         dollDrawBtn.setPadding(dp(2), dp(6), dp(2), dp(6));
         pg.addView(rdd, top(4));
-        // 혈맹원·공성전은 랭킹과 함께 혈맹 탭에
+        // 혈맹원·공성전은 혈맹 탭에 (온라인 랭킹·혈맹 가입은 다이어트 v37에서 뺌)
         pg = page[NET_TAB];
-        pg.addView(section("혈맹원 · 공성전 (혈맹원이 사냥을 거들고, 주 1회 성주를 함께 쳐요)"), top(10));
+        pg.addView(section("혈맹원 · 공성전 (혈맹원이 사냥을 거들고, 주 1회 성주를 함께 쳐요)"), top(2));
         clanInfo = infoBox();
         pg.addView(clanInfo, top(4));
         LinearLayout rsg = row();
@@ -456,20 +429,13 @@ public class MenuPanel extends LinearLayout {
                 + "\n마신 물약 " + s.potUsed + "개 · 귀환 " + s.recalls + "번 · 귀환은 쓰러짐으로 치지 않아요");
         refreshLin(s);
         goal.setText("다음 목표 · " + s.nextGoal());
-        refreshNet(s);
         refreshMarket(s);
         soundBtn.setText(s.sound ? "효과음 켬" : "효과음 끔");
         soundBtn.setAlpha(s.sound ? 1f : 0.55f);
         hapticBtn.setText(s.haptic ? "진동 켬" : "진동 끔");
         hapticBtn.setAlpha(s.haptic ? 1f : 0.55f);
-        for (int i = 0; i < 3; i++) {
-            quest[i].setText(s.questText(i));
-            quest[i].setAlpha(s.questDone(i) ? 0.5f : 1f);
-        }
-        dexInfo.setText("도감 · 몬스터 " + s.seenCount() + "/" + Goals.DEX_KEY.length + " (앱을 열면 볼 수 있어요)\n변신 " + s.polyOwned() + "/" + Lin.POLY.length
+        dexInfo.setText("도감 · 변신 " + s.polyOwned() + "/" + Lin.POLY.length
                 + " (종류마다 공격 +1%) · 인형 " + s.dollOwned() + "/" + Lin.DOLL.length + " (종류마다 체력 +1%) · 다 모으면 +5% 더");
-        roamBtn.setText(s.roam ? "돌아다니기 켬" : "돌아다니기 끔");
-        roamBtn.setAlpha(s.roam ? 1f : 0.55f);
         for (int i = 0; i < skill.length; i++) {
             boolean has = s.hasSkill(i);
             skill[i].setAlpha(has ? 1f : 0.3f);
@@ -528,18 +494,13 @@ public class MenuPanel extends LinearLayout {
         autoBraveBtn.setText("자동 용기\n" + (s.autoBrave ? "켬" : "끔"));
         autoBraveBtn.setAlpha(s.autoBrave ? 1f : 0.6f);
         buffInfo.setText(s.buffInfo());
-        scrollBtn.setText("주문서: " + GameState.SCROLL[s.scrollMode] + "\n축복 " + s.blessScrolls + " · 저주 " + s.curseScrolls + "장");
-        hardBtn.setText(s.hardEnh ? "하드코어 강화 켬\n실패하면 증발 · 확률 +10%" : "하드코어 강화 끔\n켜면 증발 위험 · 확률 +10%");
-        hardBtn.setAlpha(s.hardEnh ? 1f : 0.6f);
+        scrollBtn.setText("주문서: " + GameState.SCROLL[s.scrollMode] + " (누르면 바꾸기) · 축복 주문서 " + s.blessScrolls + "장");
         for (int i = 0; i < 3; i++) {
             boolean ok = s.itemRarity(i) >= GameState.RARE;
             insBtn[i].setText(GameState.SLOT[i] + " 각인\n" + (ok ? GameState.fmt(s.insCost(i)) + " G" : "희귀부터"));
             insBtn[i].setAlpha(ok && s.gold >= s.insCost(i) ? 1f : 0.45f);
         }
         setInfo.setText(s.setInfo());
-        alignInfo.setText(s.alignInfo());
-        alignInfo.setTextColor(s.align >= Lin.ALIGN_TAG ? 0xFF1F5FA8 : s.align <= -Lin.ALIGN_TAG ? 0xFF9A2418 : Ui.INK);
-        wayBtn.setText(s.chaoticWay ? "라우풀의\n길로" : "카오틱의\n길로");
         resInfo.setText("부활 주문서 " + s.resScrolls + "/" + GameState.RES_MAX + "장 · 쓰러짐 " + s.deaths + "번 · 주문서로 막음 " + s.resUsed + "번"
                 + "\n지역 보스·필드 보스·공성전에서 얻어요. 필드 보스·공성전·질주 중엔 잃는 게 없어요");
         resBtn.setText("주문서 1장\n" + GameState.fmt(s.resCost()) + " G");
@@ -647,133 +608,7 @@ public class MenuPanel extends LinearLayout {
 
     @Override protected void onDetachedFromWindow() {
         stopHold();
-        if (Online.listener == netListener) Online.listener = null;
         super.onDetachedFromWindow();
-    }
-
-    @Override protected void onAttachedToWindow() {
-        super.onAttachedToWindow();
-        Online.listener = netListener;
-    }
-
-    // ---------- 랭킹·혈맹 (함께하기) ----------
-
-    private final TextView[] netBoardBtn = new TextView[3];
-    private TextView netHead, netNickBtn, netList, netSiege, netMembers, netNote, netA, netB, netC;
-    private ImageView netBoss;
-    private String netBossKey;
-    private long leaveArm;
-    private final Runnable netListener = new Runnable() {
-        @Override public void run() { if (last != null) refresh(last, null); }
-    };
-
-    private void buildNet(Context c) {
-        LinearLayout pg = page[NET_TAB];
-        netHead = section("");
-        pg.addView(netHead, top(2));
-        LinearLayout rb = row();
-        for (int i = 0; i < 3; i++) {
-            netBoardBtn[i] = button(rb, NET_B0 + i, Ui.BTN_SKY);
-            netBoardBtn[i].setTextSize(11);
-            netBoardBtn[i].setPadding(dp(2), dp(8), dp(2), dp(8));
-        }
-        netNickBtn = button(rb, NET_NICK, Ui.BTN_GOLD);
-        netNickBtn.setTextSize(11);
-        netNickBtn.setPadding(dp(2), dp(4), dp(2), dp(4));
-        pg.addView(rb, top(4));
-        netList = infoBox();
-        netList.setMinLines(6);
-        pg.addView(netList, top(4));
-        pg.addView(section("혈맹 · 주간 공성 (잡은 몬스터 수가 곧 피해 · 방치 포함 · 월요일 0시에 새 보스)"), top(10));
-        LinearLayout sr = row();
-        netBoss = new ImageView(c);
-        netBoss.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        netBoss.setBackground(new Ui.Frame(Ui.SLOT, SLOT_COL, dp(2)));
-        netBoss.setPadding(dp(6), dp(6), dp(6), dp(6));
-        sr.addView(netBoss, new LayoutParams(dp(72), dp(72)));
-        netSiege = infoBox();
-        netSiege.setMinLines(4);
-        LayoutParams sl = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1);
-        sl.leftMargin = dp(6);
-        sr.addView(netSiege, sl);
-        pg.addView(sr, top(4));
-        LinearLayout rc = row();
-        netA = button(rc, NET_A, Ui.BTN_GOLD);
-        netB = button(rc, NET_B, Ui.BTN_MOSS);
-        netC = button(rc, NET_C, Ui.BTN);
-        for (TextView b : new TextView[]{netA, netB, netC}) { b.setTextSize(12); b.setPadding(dp(2), dp(8), dp(2), dp(8)); }
-        pg.addView(rc, top(4));
-        netMembers = label(11, Ui.INK2, false);
-        netMembers.setLineSpacing(dp(1), 1f);
-        pg.addView(netMembers, top(6));
-        netNote = label(11, 0xFF8A3F10, true);
-        pg.addView(netNote, top(4));
-    }
-
-    private void refreshNet(GameState s) {
-        long now = GameState.wallNow();
-        String m = Net.tally(s, now);
-        if (m != null) Online.note = m;
-        boolean on = Online.configured();
-        netHead.setText("랭킹 (" + (on ? "서버 연결 · 30분마다 내 기록을 올려요" : "연습 모드 · 서버를 붙이기 전엔 그림자 전사 24명과 겨뤄요") + ")");
-        for (int i = 0; i < 3; i++) {
-            netBoardBtn[i].setText((i == Online.boardN ? "✓ " : "") + Net.BOARD[i]);
-            netBoardBtn[i].setAlpha(i == Online.boardN ? 1f : 0.65f);
-        }
-        netNickBtn.setText("내 이름\n" + (s.nick.isEmpty() ? "정하기" : s.nick));
-        netList.setText(Online.board == null ? (Online.busy ? "불러오는 중…" : "탭을 열면 랭킹을 불러와요") : Net.boardText(Online.board));
-        boolean in = !s.clan.isEmpty();
-        Net.Clan cl = in ? Online.clan : null;
-        if (cl != null && !cl.code.equals(s.clan)) cl = null;
-        String key = Net.bossKey(Net.weekId(now));
-        if (!key.equals(netBossKey)) {
-            netBossKey = key;
-            Drawable dr = art("m_" + key);
-            netBoss.setImageDrawable(dr);
-        }
-        netSiege.setText(in && cl == null ? "혈맹 「" + s.clanName + "」 공성 현황을 불러오는 중…" : Net.siegeText(s, cl, now));
-        netBoss.setAlpha(cl == null ? 0.6f : 1f - 0.5f * (float) cl.pct());
-        if (!in) {
-            netA.setText("혈맹 세우기");
-            netB.setText("코드로 가입");
-            netC.setVisibility(INVISIBLE);
-            netA.setAlpha(1f);
-        } else {
-            boolean can = s.netPts > 0 && Net.tiers(s.netPct) > s.netTier;
-            netA.setText("공성 보상\n받기");
-            netA.setAlpha(can ? 1f : 0.45f);
-            netB.setText("새로고침");
-            netC.setVisibility(VISIBLE);
-            netC.setText(System.currentTimeMillis() - leaveArm < 4000 ? "정말\n나가기" : "혈맹\n나가기");
-        }
-        netMembers.setText(in ? Net.membersText(cl) : "혈맹: 친구와 맺고(최대 " + Net.MAX_MEMBERS + "명) 이번 주 공성 보스를 함께 깎아요. 체력 25·50·75·100%마다 골드·수호 주문서·장비 보상");
-        netNote.setText(Online.busy ? "서버와 주고받는 중…" : Online.note == null ? "" : Online.note);
-    }
-
-    private void net(int id) {
-        Context c = getContext();
-        GameState s = last;
-        if (s == null) return;
-        if (id >= NET_B0 && id < NET_B0 + 3) Online.showBoard(c, id - NET_B0);
-        else if (id == NET_NICK) ask(TextAsk.NICK);
-        else if (id == NET_A) {
-            if (s.clan.isEmpty()) ask(TextAsk.CREATE);
-            else { Online.note = Net.claim(s); Game.save(c); }
-        } else if (id == NET_B) {
-            if (s.clan.isEmpty()) ask(TextAsk.JOIN);
-            else Online.sync(c, true);
-        } else if (id == NET_C) {
-            if (System.currentTimeMillis() - leaveArm < 4000) { leaveArm = 0; Online.leave(c); }
-            else { leaveArm = System.currentTimeMillis(); Online.note = "한 번 더 누르면 혈맹에서 나가요 (이번 주 내 피해는 혈맹에서 빠져요)"; }
-        }
-        refresh(s, null);
-    }
-
-    /** 글자 입력 창을 띄운다. 떠 있는 창 메뉴라면 키보드를 가리지 않게 먼저 닫는다 */
-    private void ask(int kind) {
-        Context c = getContext();
-        if (!(c instanceof android.app.Activity)) host.close();
-        TextAsk.open(c, kind);
     }
 
     // ---------- 거래소·수익 장부 ----------
@@ -1135,7 +970,7 @@ public class MenuPanel extends LinearLayout {
         b.setBackground(new Ui.Frame(Ui.BUTTON, color, dp(2)));
         b.setPadding(dp(4), dp(10), dp(4), dp(10));
         b.setOnClickListener(new OnClickListener() {
-            @Override public void onClick(View v) { if (id >= NET_B0 && id <= NET_C) net(id); else host.act(id); }
+            @Override public void onClick(View v) { host.act(id); }
         });
         LayoutParams lp = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1);
         lp.leftMargin = lp.rightMargin = dp(3);

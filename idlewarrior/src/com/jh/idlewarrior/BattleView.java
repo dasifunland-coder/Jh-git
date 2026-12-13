@@ -788,7 +788,7 @@ public class BattleView extends View {
         warrior(c, s, t);
         c.restore();
         // 이름표: 성향 빛깔 (라우풀 파랑 · 중립 하양 · 카오틱 빨강)
-        outlined(c, s.polyKey() != null ? Lin.POLY[s.poly] : s.jobTitle(), WX, GROUND - 64, 6f, s.alignColor(), 235);
+        outlined(c, s.polyKey() != null ? Lin.POLY[s.poly] : s.jobTitle(), WX, GROUND - 64, 6f, Lin.NAME_COLOR, 235);
         bar(c, WX, GROUND - 60, 36, (float) (s.hp / s.maxHp()), 0xFF4CD080);
         // 피버 게이지: 때릴수록 차고, 가득 차면 피버가 터진다
         float fk = s.feverOn() ? (float) ((s.feverUntil - t) / 8) : s.fever / (float) GameState.FEVER_HITS;

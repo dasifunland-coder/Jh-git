@@ -7,8 +7,6 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- 함께하기(랭킹·혈맹 공성) 서버와 주고받기 -->
-    <uses-permission android:name="android.permission.INTERNET" />
 
     <uses-feature android:name="android.software.live_wallpaper" android:required="true" />
 
@@ -48,15 +46,6 @@
             android:screenOrientation="portrait"
             android:taskAffinity=""
             android:theme="@android:style/Theme.Material.Wallpaper.NoTitleBar" />
-
-        <!-- 이름·혈맹 이름·가입 코드 한 줄 받기 -->
-        <activity
-            android:name=".TextAsk"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:taskAffinity=""
-            android:theme="@android:style/Theme.Translucent.NoTitleBar"
-            android:windowSoftInputMode="stateVisible" />
 
         <receiver
             android:name=".AlarmReceiver"

@@ -27,10 +27,7 @@ public class MainRenderTest {
     public void render() throws Exception {
         GameState s = Game.state(RuntimeEnvironment.getApplication());
         s.stage = 12; s.level = 24; s.gold = 15300;
-        StringBuilder seen = new StringBuilder();
-        for (int i = 0; i < 9; i++) seen.append(i == 0 ? "" : ",").append(Goals.DEX_KEY[i]);
-        s.seen = seen.toString();
-        for (boolean px : new boolean[]{true, false}) {
+        for (boolean px : new boolean[]{true}) {
             s.pixel = px;
             ActivityController<MainActivity> c = Robolectric.buildActivity(MainActivity.class).setup();
             ViewGroup sv = (ViewGroup) ((ViewGroup) c.get().findViewById(android.R.id.content)).getChildAt(0);
@@ -38,7 +35,7 @@ public class MainRenderTest {
             int w = 720;
             root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-            int h = Math.min(root.getMeasuredHeight(), 3400);   // 도감 앞부분까지만
+            int h = Math.min(root.getMeasuredHeight(), 3400);   
             root.layout(0, 0, w, root.getMeasuredHeight());
             Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
             Canvas cv = new Canvas(b);

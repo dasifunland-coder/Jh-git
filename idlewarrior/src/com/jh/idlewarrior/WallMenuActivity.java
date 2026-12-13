@@ -66,11 +66,6 @@ public class WallMenuActivity extends Activity implements MenuPanel.Host {
     public void act(int id) {
         String m;
         switch (id) {
-            case MenuPanel.ROAM:
-                s.roam = !s.roam;
-                if (!s.roam) s.endTravel();
-                m = s.roam ? "이제 배경화면을 돌아다니며 싸워요" : "이제 한자리에서 싸워요";
-                break;
             case MenuPanel.SOUND:
                 s.sound = !s.sound;
                 if (s.sound) Sfx.load(this);

@@ -92,7 +92,6 @@ public final class Game {
         if (fb) s.fbNoti = id;
         int top = s.offTop;
         save(c);
-        Online.auto(c);   // 랭킹·공성 피해는 10분에 한 번 조용히 올린다
         if ((ev & GameState.EV_BANK_FULL) != 0) notifyCare(c, "방치 보상이 8시간치 가득 찼어요! 들어와서 받아 가세요 💰");
         if (top >= GameState.EPIC) notifyCare(c, "자리 비운 사이 [" + GameState.RARITY[top] + "] 장비가 떨어졌어요! ✨");
         if (fb) notifyCare(c, "필드 보스 「" + GameState.fbName(id) + "」 출현! " + GameState.FB_MIN + "분 안에 화면을 켜면 직접 잡아요 (보상 ×" + GameState.FB_LIVE + ")");
