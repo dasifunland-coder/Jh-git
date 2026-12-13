@@ -72,12 +72,17 @@ public class MainActivity extends Activity {
     }
 
     private LinearLayout body;
+    private WorldMap map;
 
     private void build() {
         root.removeAllViews();
+        // 장소마다 게임 진행을 보고 종이 조각을 정산(지도 오른쪽 위 잔고, 새로 모은 만큼 +N)
+        Papers.settle(this);
         String cur = Papers.current(this).id;
-        // Paper World 지도: 벽지 하나 = 장소 하나. 장소를 톡 하면 들어가거나 그곳을 홈 화면에 붙인다
-        root.addView(new WorldMap(this, Papers.ALL, cur, this::act));
+        // Paper World 지도: 벽지 하나 = 장소 하나. 장소를 톡 하면 들어가거나 그곳을 홈 화면에 붙인다. 접힌 땅은 조각으로 펼친다
+        map = new WorldMap(this, Papers.ALL, cur, this::act);
+        root.addView(map);
+        Pieces.markSeen(this);
         body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
         int pad = (int) (16 * d);
@@ -94,8 +99,11 @@ public class MainActivity extends Activity {
             gap(16);
         }
 
+        body.addView(piecesCard());
+        gap(16);
+
         int ready = 0;
-        for (Paper p : Papers.ALL) if (!p.comingSoon()) ready++;
+        for (Paper p : Papers.ALL) if (!p.comingSoon() && Papers.open(this, p)) ready++;
         body.addView(title("갈 수 있는 곳 " + ready + "곳", 0x66FFE08A));
         gap(8);
 
@@ -104,7 +112,7 @@ public class MainActivity extends Activity {
             body.addView(card(p, p.id.equals(cur), i++));
             gap(10);
         }
-        TextView foot = text("Paper World는 업데이트마다 접힌 종이를 펼쳐 새 장소가 늘어나요. 장소마다 진행은 따로 저장돼요.", 12, SUB, false);
+        TextView foot = text("Paper World는 원래 한 장의 커다란 종이 지도였어요. 바람에 찢겨 접힌 땅을 종이 조각으로 하나씩 펼치면, 업데이트마다 그 자리에 새 장소가 와요. 장소마다 진행은 따로 저장돼요.", 12, SUB, false);
         foot.setGravity(Gravity.CENTER);
         body.addView(foot, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
     }
@@ -114,7 +122,8 @@ public class MainActivity extends Activity {
     private View card(Paper p, boolean using, int idx) {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.HORIZONTAL);
-        boolean soon = p.comingSoon();
+        boolean folded = !Papers.open(this, p);
+        boolean soon = p.comingSoon() || folded;
         c.setBackground(PaperUi.card(d, soon ? 0xFFF8EEDB : CARD, soon ? 0 : TAPES[idx % TAPES.length], using, using ? 0x99E58FA6 : 0));
 
         // 썸네일: 흰 테두리 사진처럼, 살짝 기울여 테이프로 붙임
@@ -141,7 +150,8 @@ public class MainActivity extends Activity {
         LinearLayout mid = new LinearLayout(this);
         mid.setOrientation(LinearLayout.VERTICAL);
         mid.setPadding((int) (12 * d), (int) (4 * d), 0, 0);
-        TextView tag = text(p.place() + " · " + (using ? "지금 홈 화면" : soon ? "곧 펼쳐져요" : !Shop.owned(this, p) ? "영구 해금" : "갈 수 있어요"), 11, INK, true);
+        String where = folded ? "접힌 땅" : p.comingSoon() ? "새 장소 터" : p.place();
+        TextView tag = text(where + " · " + (using ? "지금 홈 화면" : folded ? "종이 조각 " + p.unfoldCost() + "개로 펼쳐요" : soon ? "펼쳤어요 · 곧 와요" : !Shop.owned(this, p) ? "영구 해금" : "갈 수 있어요"), 11, INK, true);
         tag.setPadding((int) (12 * d), (int) (3 * d), (int) (12 * d), (int) (4 * d));
         tag.setBackground(PaperUi.tapeLabel(d, using ? 0xCCF6A6B8 : soon ? 0x99D9CBB0 : 0xCCF3D9A4));
         mid.addView(tag, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -150,6 +160,7 @@ public class MainActivity extends Activity {
         mid.addView(tt);
         mid.addView(text(p.blurb, 12.5f, SUB, false));
         String st = soon ? null : p.status(this);
+        if (!soon && p.earnHow() != null) st = (st == null ? "" : st + "\n") + "조각 버는 법: " + p.earnHow();
         if (st != null) {
             TextView sv = text(st, 12, INK, true);
             sv.setPadding(0, (int) (6 * d), 0, 0);
@@ -159,8 +170,11 @@ public class MainActivity extends Activity {
         if (using) {
             // 처음 켰을 때 지금 벽지를 여는 것도 '고름'으로 친다(다음부터 바로 게임 화면)
             mid.addView(button("들어가기", MINT, v -> act(p)));
+        } else if (folded) {
+            int have = Pieces.balance(this), cost = p.unfoldCost();
+            mid.addView(button(have >= cost ? "종이 조각 " + cost + "개로 펼치기" : "조각 " + have + "/" + cost + " 모으는 중", have >= cost ? 0xFFFFE08A : LINE, v -> act(p)));
         } else if (soon) {
-            // 고를 수 없음: 단추 없음
+            // 펼쳤지만 아직 게임이 없음: 단추 없음
         } else if (!Shop.owned(this, p)) {
             mid.addView(button("영구 해금", TAPE, v -> act(p)));
         } else {
@@ -172,13 +186,49 @@ public class MainActivity extends Activity {
 
     /** 장소(벽지) 하나를 골랐을 때: 지금 곳이면 들어가고, 다른 곳이면 홈 화면 벽지를 바꾼 뒤 들어간다 */
     private void act(Paper p) {
-        if (p.comingSoon()) { toast("아직 접혀 있는 땅이에요. 업데이트로 펼쳐져요"); return; }
+        if (map != null && map.animating()) return;
+        if (!Papers.open(this, p)) { unfold(p); return; }
+        if (p.comingSoon()) { toast("펼친 땅이에요. 다음 업데이트에 이 자리로 새 장소가 와요"); return; }
         if (!Shop.owned(this, p)) { Shop.buy(this, p, this::build); return; }
         boolean moved = !p.id.equals(Papers.current(this).id);
         // 처음 켰을 때 지금 곳에 들어가는 것도 '고름'으로 친다(다음부터 바로 게임 화면)
         if (!Papers.choose(this, p)) return;
         if (moved && ReefWall.isSet(this)) toast("홈 화면으로 나가면 " + p.place() + "(" + p.title + ")로 바뀌어요");
         openPaper(p);
+    }
+
+    /** 접힌 땅 펼치기: 조각이 넉넉하면 내고 지도에서 펼치는 연출, 모자라면 얼마나 더 필요한지 */
+    private void unfold(Paper p) {
+        int have = Pieces.balance(this), cost = p.unfoldCost();
+        if (have < cost) {
+            toast("종이 조각이 " + (cost - have) + "개 더 필요해요. 장소에서 놀면 조각이 모여요");
+            return;
+        }
+        if (!Pieces.unfold(this, p.land(), cost)) return;
+        map.playUnfold(p);
+        toast("접힌 땅을 펼쳤어요!");
+        // 연출이 끝나면 목록도 새로 그린다
+        map.postDelayed(() -> { if (!isFinishing()) build(); }, WorldMap.UNFOLD_MS + 250);
+    }
+
+    /** 종이 조각 안내 카드: 잔고 + 장소마다 버는 법 + 쓰는 곳 */
+    private View piecesCard() {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setBackground(PaperUi.card(d, CARD, 0xB09FE3CF, false, 0));
+        c.setPadding((int) (16 * d), (int) (14 * d), (int) (16 * d), (int) (14 * d));
+        c.addView(text("종이 조각 " + Pieces.balance(this) + "개", 17, INK, true));
+        StringBuilder sb = new StringBuilder();
+        for (Paper p : Papers.ALL) {
+            if (p.earnHow() == null || !Papers.open(this, p)) continue;
+            if (sb.length() > 0) sb.append("\n");
+            sb.append("· ").append(p.place()).append(": ").append(p.earnHow());
+        }
+        TextView how = text(sb.toString(), 12.5f, SUB, false);
+        how.setPadding(0, (int) (6 * d), 0, (int) (6 * d));
+        c.addView(how);
+        c.addView(text("모은 조각으로 지도의 접힌 땅을 펼쳐요. 장소마다 하루 " + Pieces.DAILY_CAP + "개까지 모여요.", 12, SUB, false));
+        return c;
     }
 
     private TextView title(String s, int marker) {

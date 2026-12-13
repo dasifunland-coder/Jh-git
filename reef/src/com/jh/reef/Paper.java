@@ -52,12 +52,31 @@ abstract class Paper {
     /** 고르기 화면 카드에 보일 한 줄 진행 상황. 없으면 null */
     String status(Context c) { return null; }
 
+    /**
+     * 이 장소가 놓인 접힌 땅 id(Pieces.unfold). null이면 처음부터 펼쳐져 있다.
+     * 새 벽지는 맨 앞 접힌 땅(Papers의 첫 Soon) id를 이어받아 그 자리를 차지한다(WORLD.md "새 장소 넣기")
+     */
+    String land() { return null; }
+
+    /** 접힌 땅을 펼치는 데 드는 종이 조각. land()가 null이면 0 */
+    int unfoldCost() { return 0; }
+
+    /** 이 장소에서 종이 조각을 버는 방법(지도 화면 안내 한 줄). 없으면 null */
+    String earnHow() { return null; }
+
+    /** 게임 진행을 보고 종이 조각을 정산한다(지도를 열 때·배경화면이 숨을 때). 다리의 pieces(c)를 부른다 */
+    void earnPieces(Context c) { }
+
     /** 다음 업데이트로 올 벽지 자리. 고를 수 없다 */
     static final class Soon extends Paper {
-        Soon(String id, String title, String blurb) { super(id, title, blurb, null, 0); }
+        private final int cost;
+        Soon(String id, String title, String blurb, int cost) { super(id, title, blurb, null, 0); this.cost = cost; }
         @Override boolean comingSoon() { return true; }
+        @Override String land() { return id; }
+        @Override int unfoldCost() { return cost; }
         @Override String place() { return "접힌 땅"; }
-        @Override void drawPlace(Canvas c, Paint p, RectF r, float d) { WorldMap.foldedLand(c, p, r, d); }
+        /** 펼친 뒤: 새 장소가 올 빈 터(접힌 상태 그림은 WorldMap이 덮는다) */
+        @Override void drawPlace(Canvas c, Paint p, RectF r, float d) { WorldMap.openLand(c, p, r, d); }
         @Override PaperScene scene(Context c, float density, boolean preview) { throw new UnsupportedOperationException(id + "는 아직 준비 중"); }
         @Override Class<? extends Activity> screen() { return MainActivity.class; }
     }

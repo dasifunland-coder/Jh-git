@@ -27,4 +27,13 @@ final class TmplPaper extends Paper {
 
     /** 지도 위 장소 그림. 처음엔 색종이 한 장, 나중에 WorldMap에 전용 그림 함수를 만들어 바꾼다 */
     @Override void drawPlace(Canvas c, Paint p, RectF r, float d) { WorldMap.paperPiece(c, p, r, d, 0xFFF3D9A4, 0xFFE6C88E); }
+
+    /** 종이 조각 버는 법 한 줄(reef/WORLD.md 표와 같게) */
+    @Override String earnHow() { return "@PLACE@에서 놀기"; }
+
+    @Override void earnPieces(Context c) { TmplBridge.pieces(c); }
+
+    // 접힌 땅 이어받기(WORLD.md 4절): 맨 앞 Paper.Soon의 id와 값으로 바꾼다
+    // @Override String land() { return "next"; }
+    // @Override int unfoldCost() { return 20; }
 }

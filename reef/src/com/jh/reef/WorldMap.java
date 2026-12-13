@@ -22,13 +22,17 @@ import java.util.List;
 final class WorldMap extends View {
     interface OnPlace { void tap(Paper p); }
 
-    /** 장소 자리(지도 종이 안 비율 l,t,r,b). 앞에서부터 벽지 순서대로 쓴다 */
+    /** 장소 자리(지도 종이 안 비율 l,t,r,b). 앞에서부터 벽지 순서대로 쓴다. 마지막 둘은 보통 접힌 땅 */
     private static final float[][] SLOTS = {
-            {0.05f, 0.27f, 0.60f, 0.78f},
-            {0.60f, 0.20f, 0.95f, 0.56f},
-            {0.62f, 0.63f, 0.94f, 0.92f},
-            {0.24f, 0.80f, 0.54f, 0.97f},
+            {0.03f, 0.23f, 0.58f, 0.57f},
+            {0.60f, 0.23f, 0.97f, 0.47f},
+            {0.58f, 0.49f, 0.97f, 0.73f},
+            {0.04f, 0.58f, 0.50f, 0.81f},
+            {0.54f, 0.75f, 0.96f, 0.98f},
+            {0.21f, 0.82f, 0.53f, 0.99f},
     };
+    /** 펼치기 연출 길이(ms) */
+    static final long UNFOLD_MS = 1500;
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -40,6 +44,10 @@ final class WorldMap extends View {
     private final RectF[] hit;
     private final RectF sheet = new RectF();
     private Shader grain;
+    /** 펼치는 중인 장소(-1이면 없음)와 시작 시각 */
+    private int unfolding = -1;
+    private long unfoldAt;
+    private int pieces, fresh;
 
     WorldMap(Context c, List<Paper> papers, String current, OnPlace listener) {
         super(c);
@@ -51,11 +59,35 @@ final class WorldMap extends View {
         for (int i = 0; i < hit.length; i++) hit[i] = new RectF();
         tp.setTypeface(Font.get(c));
         tp.setTextAlign(Paint.Align.CENTER);
+        refresh();
+    }
+
+    /** 종이 조각 잔고를 다시 읽는다(펼친 뒤·화면에 돌아올 때) */
+    void refresh() {
+        pieces = Pieces.balance(getContext());
+        fresh = Pieces.unseen(getContext());
+        invalidate();
+    }
+
+    /** 이 장소의 접힌 땅이 펼쳐지는 연출을 시작한다(조각은 이미 낸 뒤) */
+    void playUnfold(Paper pp) {
+        unfolding = papers.indexOf(pp);
+        unfoldAt = android.os.SystemClock.uptimeMillis();
+        refresh();
+    }
+
+    boolean animating() { return unfolding >= 0; }
+
+    /** 0 = 접혀 있음, 1 = 다 펼쳐짐 */
+    private float openness(int i) {
+        Paper pp = papers.get(i);
+        if (i == unfolding) return Math.min(1f, (android.os.SystemClock.uptimeMillis() - unfoldAt) / (float) UNFOLD_MS);
+        return Papers.open(getContext(), pp) ? 1f : 0f;
     }
 
     @Override protected void onMeasure(int w, int h) {
         int W = MeasureSpec.getSize(w);
-        setMeasuredDimension(W, (int) Math.max(360 * d, W * 1.02f));
+        setMeasuredDimension(W, (int) Math.max(460 * d, W * 1.32f));
     }
 
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
@@ -90,11 +122,74 @@ final class WorldMap extends View {
         drawPaths(c);
         for (int i = 0; i < hit.length; i++) {
             Paper pp = papers.get(i);
-            pp.drawPlace(c, p, hit[i], d);
-            label(c, pp, hit[i], pp.id.equals(current));
+            float t = openness(i);
+            if (t > 0) {
+                int save = t < 1 ? c.saveLayerAlpha(hit[i], (int) (255 * Math.min(1, t * 1.6f))) : -1;
+                pp.drawPlace(c, p, hit[i], d);
+                if (save >= 0) c.restoreToCount(save);
+            }
+            if (t < 1) folded(c, p, hit[i], d, t, pp.unfoldCost(), pieces, i == hit.length - 1 ? 6 : 4);
+            label(c, pp, hit[i], pp.id.equals(current), t >= 1);
         }
-        compass(c, sheet.left + sheet.width() * 0.13f, sheet.top + sheet.height() * 0.89f, 22 * d);
+        compass(c, sheet.left + sheet.width() * 0.12f, sheet.top + sheet.height() * 0.90f, 20 * d);
         cartouche(c);
+        badge(c);
+        if (unfolding >= 0) {
+            if (openness(unfolding) >= 1) unfolding = -1;
+            postInvalidateOnAnimation();
+        }
+    }
+
+    // ── 종이 조각 잔고: 오른쪽 위 작은 종이 딱지
+    private void badge(Canvas c) {
+        String s = String.valueOf(pieces);
+        tp.setTextSize(15 * d);
+        float w = tp.measureText(s) + 40 * d, h = 28 * d;
+        float r = sheet.right - 8 * d, t = sheet.top + 30 * d;
+        RectF b = new RectF(r - w, t, r, t + h);
+        c.save();
+        c.rotate(3, b.centerX(), b.centerY());
+        p.setColor(0x26000000);
+        c.drawRoundRect(b.left + 1.5f * d, b.top + 2.5f * d, b.right + 1.5f * d, b.bottom + 2.5f * d, h / 2, h / 2, p);
+        p.setColor(0xFFFFFBF2);
+        c.drawRoundRect(b, h / 2, h / 2, p);
+        scrapIcon(c, p, b.left + 14 * d, b.centerY(), 8 * d, d);
+        tp.setColor(0xFF14304A);
+        c.drawText(s, b.left + 24 * d + (w - 30 * d) / 2, b.centerY() + 5 * d, tp);
+        tp.setTextSize(9.5f * d);
+        tp.setColor(0xFF8A7A66);
+        c.drawText("종이 조각", b.centerX(), b.bottom + 12 * d, tp);
+        if (fresh > 0) {
+            tp.setTextSize(11 * d);
+            tp.setColor(0xFFC2546E);
+            c.drawText("+" + fresh, b.right - 4 * d, b.top - 3 * d, tp);
+        }
+        c.restore();
+    }
+
+    /** 종이 조각 아이콘: 찢긴 가장자리의 작은 색종이 두 장 */
+    static void scrapIcon(Canvas c, Paint p, float x, float y, float R, float d) {
+        Path s = new Path();
+        s.moveTo(x - R, y - R * 0.55f);
+        s.lineTo(x + R * 0.6f, y - R * 0.85f);
+        s.lineTo(x + R * 0.95f, y + R * 0.2f);
+        s.lineTo(x + R * 0.55f, y + R * 0.35f);
+        s.lineTo(x + R * 0.7f, y + R * 0.75f);
+        s.lineTo(x - R * 0.8f, y + R * 0.8f);
+        s.lineTo(x - R * 0.6f, y + R * 0.2f);
+        s.close();
+        c.save();
+        c.rotate(-18, x, y);
+        p.setColor(0xFF9FE3CF);
+        c.drawPath(s, p);
+        c.restore();
+        c.save();
+        c.rotate(14, x, y);
+        c.translate(R * 0.15f, R * 0.1f);
+        c.scale(0.8f, 0.8f, x, y);
+        p.setColor(0xFFF6A6B8);
+        c.drawPath(s, p);
+        c.restore();
     }
 
     // ── 지도 종이: 4칸 세로 접힘 + 가로 접힘 한 번, 칸마다 빛이 다르게
@@ -176,9 +271,9 @@ final class WorldMap extends View {
     }
 
     // ── 장소 이름표(테이프), 지금 붙인 곳엔 빨간 압정
-    private void label(Canvas c, Paper pp, RectF r, boolean here) {
-        boolean soon = pp.comingSoon();
-        String s = pp.place();
+    private void label(Canvas c, Paper pp, RectF r, boolean here, boolean open) {
+        boolean soon = pp.comingSoon() || !open;
+        String s = !open ? "접힌 땅" : pp.comingSoon() ? "새 장소 터" : pp.place();
         tp.setTextSize(12.5f * d);
         float tw = tp.measureText(s) + 20 * d, th = 21 * d;
         float cx = r.centerX(), y = r.bottom - th * 0.4f;
@@ -239,7 +334,8 @@ final class WorldMap extends View {
 
     // ── 지도 제목: 위쪽 가운데 큰 종이 꼬리표
     private void cartouche(Canvas c) {
-        float cx = sheet.centerX(), top = sheet.top + 16 * d;
+        // 오른쪽 위 종이 조각 딱지 자리를 비우려고 조금 왼쪽으로
+        float cx = sheet.centerX() - 26 * d, top = sheet.top + 16 * d;
         tp.setTextSize(30 * d);
         float tw = Math.max(tp.measureText("Paper World"), 180 * d) + 44 * d, th = 76 * d;
         RectF r = new RectF(cx - tw / 2, top, cx + tw / 2, top + th);
@@ -496,43 +592,149 @@ final class WorldMap extends View {
         c.drawOval(bx - 3.5f * d, bg - h * 0.16f - 9 * d, bx + 3.5f * d, bg - h * 0.16f + 2 * d, p);
     }
 
-    /** 다음 장소(접힌 땅): 귀퉁이가 접힌 빈 종이와 물음표 */
-    static void foldedLand(Canvas c, Paint p, RectF r, float d) {
+    /**
+     * 접힌 땅: 아코디언처럼 접힌 종이 묶음. t(0~1)가 오르면 주름이 펴지며 옆으로 넓어지고 흐려져 아래 장소가 드러난다.
+     * 접혀 있을 때는 가운데 동그란 딱지에 필요한 조각(가진 조각/필요 조각)을 보여 준다
+     */
+    static void folded(Canvas c, Paint p, RectF r, float d, float t, int cost, int have, int panels) {
+        float e = (float) (1 - Math.pow(1 - t, 3));
         float w = r.width(), h = r.height();
-        RectF in = new RectF(r.left + w * 0.18f, r.top + h * 0.10f, r.right - w * 0.18f, r.bottom - h * 0.30f);
-        float f = Math.min(in.width(), in.height()) * 0.38f;
-        Path s = new Path();
-        s.moveTo(in.left, in.top);
-        s.lineTo(in.right - f, in.top);
-        s.lineTo(in.right, in.top + f);
-        s.lineTo(in.right, in.bottom);
-        s.lineTo(in.left, in.bottom);
-        s.close();
-        layer(c, p, s, 0xFFEDE3CF, d);
+        float fw = w * (0.40f + 0.55f * e), fh = h * (0.62f + 0.12f * e);
+        float cx = r.centerX(), top = r.top + h * 0.10f;
+        float left = cx - fw / 2, pw = fw / panels;
+        float fade = t < 0.6f ? 1f : Math.max(0, 1 - (t - 0.6f) / 0.4f);
+        int a = (int) (255 * fade);
+        if (a <= 0) return;
+        float zig = 5 * d * (1 - e);
+        // 그림자
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(((int) (0x30 * fade) << 24) | 0x1B2A3A);
+        c.drawRect(left + 2 * d, top + 4 * d, left + fw + 2 * d, top + fh + 4 * d, p);
+        for (int k = 0; k < panels; k++) {
+            float x0 = left + pw * k, x1 = x0 + pw;
+            boolean lit = k % 2 == 0;
+            Path s = new Path();
+            // 접힌 산·골이 위아래로 살짝 어긋나 보이게
+            float y0 = top + (lit ? 0 : zig), y1 = top + fh - (lit ? 0 : zig);
+            s.moveTo(x0, y0);
+            s.lineTo(x1, top + (lit ? zig : 0));
+            s.lineTo(x1, top + fh - (lit ? zig : 0));
+            s.lineTo(x0, y1);
+            s.close();
+            p.setShader(new LinearGradient(x0, 0, x1, 0, lit ? 0xFFF8EEDA : 0xFFE3D5B8, lit ? 0xFFEADCC0 : 0xFFD4C3A2, Shader.TileMode.CLAMP));
+            p.setAlpha(a);
+            c.drawPath(s, p);
+            p.setShader(null);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(0.8f * d);
+            p.setColor((a * 0x40 / 255 << 24) | 0x5B4B3A);
+            c.drawLine(x1, top + (lit ? zig : 0), x1, top + fh - (lit ? zig : 0), p);
+            p.setStyle(Paint.Style.FILL);
+        }
+        // 접힌 종이 위 희미한 지도 무늬(펼치면 이어질 길)
         p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(1.3f * d);
-        p.setColor(0x88B0A08A);
-        p.setPathEffect(new DashPathEffect(new float[]{4 * d, 4 * d}, 0));
-        c.drawRect(in.left + 5 * d, in.top + 5 * d, in.right - 5 * d, in.bottom - 5 * d, p);
+        p.setStrokeWidth(1.4f * d);
+        p.setColor((a * 0x55 / 255 << 24) | 0xB0805A);
+        p.setPathEffect(new DashPathEffect(new float[]{2 * d, 5 * d}, 0));
+        c.drawLine(left + 6 * d, top + fh * 0.72f, left + fw - 6 * d, top + fh * 0.62f, p);
         p.setPathEffect(null);
         p.setStyle(Paint.Style.FILL);
-        Path flap = new Path();
-        flap.moveTo(in.right - f, in.top);
-        flap.lineTo(in.right - f, in.top + f);
-        flap.lineTo(in.right, in.top + f);
-        flap.close();
-        p.setColor(0x22000000);
-        c.save();
-        c.translate(-d, 2 * d);
-        c.drawPath(flap, p);
-        c.restore();
-        p.setColor(0xFFD9CBB0);
-        c.drawPath(flap, p);
+        // 묶은 끈(접혀 있을 때만)
+        if (t <= 0) {
+            p.setColor(0xCCE0566F);
+            c.drawRect(left - 2 * d, top + fh * 0.30f, left + fw + 2 * d, top + fh * 0.30f + 3 * d, p);
+            float R = Math.min(fw, fh) * 0.30f, by = top + fh * 0.58f;
+            p.setColor(0x33000000);
+            c.drawCircle(cx + d, by + 2 * d, R, p);
+            boolean ok = have >= cost;
+            p.setColor(ok ? 0xFFFFE08A : 0xFFFFFBF2);
+            c.drawCircle(cx, by, R, p);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(d);
+            p.setColor(0x88B0805A);
+            p.setPathEffect(new DashPathEffect(new float[]{3 * d, 3 * d}, 0));
+            c.drawCircle(cx, by, R - 3 * d, p);
+            p.setPathEffect(null);
+            p.setStyle(Paint.Style.FILL);
+            scrapIcon(c, p, cx, by - R * 0.35f, R * 0.30f, d);
+            Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            tp.setTextAlign(Paint.Align.CENTER);
+            tp.setTypeface(Font.loaded());
+            tp.setTextSize(Math.min(R * 0.42f, 13 * d));
+            tp.setColor(0xFF14304A);
+            c.drawText(Math.min(have, cost) + "/" + cost, cx, by + R * 0.45f, tp);
+        }
+        // 펼치는 동안 흩날리는 작은 종이 조각
+        if (t > 0 && t < 1) {
+            java.util.Random g = new java.util.Random(7);
+            int[] cols = {0xFFF6A6B8, 0xFF9FE3CF, 0xFFFFE08A, 0xFFB9A7E8};
+            for (int k = 0; k < 16; k++) {
+                float ang = g.nextFloat() * 6.283f, sp = (0.3f + g.nextFloat() * 0.7f) * Math.max(w, h) * 0.55f;
+                float px = cx + (float) Math.cos(ang) * sp * e, py = top + fh * 0.5f + (float) Math.sin(ang) * sp * e * 0.6f + 30 * d * t * t;
+                p.setColor((((int) (255 * (1 - t))) << 24) | (cols[k % 4] & 0xFFFFFF));
+                c.save();
+                c.rotate(ang * 57f + t * 360, px, py);
+                c.drawRect(px - 3 * d, py - 2 * d, px + 3 * d, py + 2 * d, p);
+                c.restore();
+            }
+        }
+    }
+
+    /** 펼친 접힌 땅(새 장소 터): 갓 펼친 주름 자국 종이 위에 싹 두 개와 "곧" 팻말 */
+    static void openLand(Canvas c, Paint p, RectF r, float d) {
+        float w = r.width(), h = r.height();
+        RectF in = new RectF(r.left + w * 0.08f, r.top + h * 0.12f, r.right - w * 0.08f, r.bottom - h * 0.26f);
+        Path s = new Path();
+        s.addRoundRect(in, 3 * d, 3 * d, Path.Direction.CW);
+        layer(c, p, s, 0xFFF5ECD8, d);
+        // 펼친 주름 자국
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(0.8f * d);
+        for (int k = 1; k < 4; k++) {
+            float x = in.left + in.width() * k / 4f;
+            p.setColor(0x285B4B3A);
+            c.drawLine(x, in.top, x, in.bottom, p);
+            p.setColor(0x66FFFFFF);
+            c.drawLine(x + d, in.top, x + d, in.bottom, p);
+        }
+        p.setStyle(Paint.Style.FILL);
+        // 풀밭 띠
+        Path g = new Path();
+        g.moveTo(in.left, in.bottom - in.height() * 0.28f);
+        g.quadTo(in.centerX(), in.bottom - in.height() * 0.45f, in.right, in.bottom - in.height() * 0.30f);
+        g.lineTo(in.right, in.bottom);
+        g.lineTo(in.left, in.bottom);
+        g.close();
+        layer(c, p, g, 0xFFD3E9C9, d);
+        // 싹 두 개
+        p.setStrokeCap(Paint.Cap.ROUND);
+        float[] xs = {0.30f, 0.44f};
+        for (float fx : xs) {
+            float x = in.left + in.width() * fx, y = in.bottom - in.height() * 0.30f;
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(1.6f * d);
+            p.setColor(0xFF8CC49A);
+            c.drawLine(x, y, x, y - 9 * d, p);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(0xFFA8D8A0);
+            c.drawOval(x - 6 * d, y - 13 * d, x, y - 8 * d, p);
+            c.drawOval(x, y - 14 * d, x + 6 * d, y - 9 * d, p);
+        }
+        p.setStrokeCap(Paint.Cap.BUTT);
+        // 팻말
+        float px = in.left + in.width() * 0.70f, py = in.bottom - in.height() * 0.32f;
+        p.setColor(0xFFB0805A);
+        c.drawRect(px - 1.2f * d, py - 18 * d, px + 1.2f * d, py, p);
+        RectF sign = new RectF(px - 15 * d, py - 30 * d, px + 15 * d, py - 15 * d);
+        p.setColor(0x33000000);
+        c.drawRoundRect(sign.left + d, sign.top + 2 * d, sign.right + d, sign.bottom + 2 * d, 2 * d, 2 * d, p);
+        p.setColor(0xFFFFFBF2);
+        c.drawRoundRect(sign, 2 * d, 2 * d, p);
         Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
         tp.setTextAlign(Paint.Align.CENTER);
         tp.setTypeface(Font.loaded());
-        tp.setTextSize(Math.min(in.height() * 0.5f, 28 * d));
-        tp.setColor(0xFFC9B48C);
-        c.drawText("?", in.centerX(), in.centerY() + tp.getTextSize() * 0.35f, tp);
+        tp.setTextSize(9.5f * d);
+        tp.setColor(0xFFC2546E);
+        c.drawText("곧 와요", sign.centerX(), sign.centerY() + 3.3f * d, tp);
     }
 }

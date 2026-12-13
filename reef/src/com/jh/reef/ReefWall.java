@@ -188,6 +188,10 @@ public class ReefWall extends WallpaperService {
             running = false;
             h.removeCallbacks(loop);
             scene.hide();
+            // 숨을 때 지금 장소의 진행으로 종이 조각 정산(미리보기 엔진은 진행이 따로라 안 함)
+            if (!isPreview()) {
+                try { Papers.current(ReefWall.this).earnPieces(ReefWall.this); } catch (RuntimeException e) { /* 정산 실패는 무시 */ }
+            }
         }
 
         private void frame() {

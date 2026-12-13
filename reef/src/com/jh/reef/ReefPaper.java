@@ -28,4 +28,8 @@ final class ReefPaper extends Paper {
     @Override String place() { return "바다 마을"; }
 
     @Override void drawPlace(Canvas c, Paint p, RectF r, float d) { WorldMap.seaIsland(c, p, r, d); }
+
+    @Override String earnHow() { return "사료 주기·물고기 성장"; }
+
+    @Override void earnPieces(Context c) { SeaBridge.pieces(c); }
 }

@@ -1,0 +1,112 @@
+package com.jh.reef;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+/**
+ * Paper World 공통 재화 "종이 조각". 장소(게임)마다 버는 방법은 다르고, 쓰는 곳은 지도 한 곳(접힌 땅 펼치기 등)이다.
+ * 규칙 문서: reef/WORLD.md
+ *
+ * 게임이 쓰는 법(다리 파일에서만 부른다. 게임 내부는 안 고친다):
+ *  - meter(c, 장소, 이름, 지금 값, 한 칸당 조각): 게임 진행 숫자(먹인 사료 수·도감 수 등)를 넘기면
+ *    지난번보다 늘어난 만큼 조각을 준다. 값이 줄면(이사·환생) 기준만 새로 잡고 빼앗지 않는다
+ *  - earn(c, 장소, 조각): 사건이 날 때 바로 준다(소수 가능, 모였다가 정수가 되면 잔고에 오름)
+ * 장소마다 하루 DAILY_CAP 조각까지만 오른다(자동 연타·밀린 진행이 한꺼번에 몰리지 않게).
+ * 저장은 앱 공용 설정(App.prefs)의 "pc_" 키들. 배경화면 스레드와 화면 스레드가 같이 부르므로 synchronized.
+ */
+public final class Pieces {
+    /** 장소 하나가 하루에 벌 수 있는 조각 */
+    public static final int DAILY_CAP = 30;
+    private static final String SPENT = "pc_spent", SEEN = "pc_seen", DAY = "pc_day";
+
+    private Pieces() { }
+
+    private static SharedPreferences sp(Context c) { return App.prefs(c); }
+
+    /** 지금 가진 조각 */
+    public static synchronized int balance(Context c) {
+        return (int) Math.floor(earnedAll(c) + 1e-6) - sp(c).getInt(SPENT, 0);
+    }
+
+    /** 지금까지 번 조각 전부(쓴 것 포함, 소수 포함) */
+    static synchronized double earnedAll(Context c) {
+        double s = 0;
+        for (String k : sp(c).getAll().keySet())
+            if (k.startsWith("pc_e_")) s += sp(c).getFloat(k, 0);
+        return s;
+    }
+
+    /** 이 장소에서 번 조각(소수 포함) */
+    public static synchronized double earned(Context c, String place) {
+        return sp(c).getFloat("pc_e_" + place, 0);
+    }
+
+    /** 조각을 바로 준다. 하루 한도를 넘는 몫은 버린다. 실제로 오른 양을 돌려준다 */
+    public static synchronized double earn(Context c, String place, double amount) {
+        if (amount <= 0) return 0;
+        SharedPreferences p = sp(c);
+        long day = today();
+        SharedPreferences.Editor e = p.edit();
+        if (p.getLong(DAY, -1) != day) {
+            // 날이 바뀌면 장소별 오늘 번 양을 비운다
+            for (String k : p.getAll().keySet()) if (k.startsWith("pc_d_")) e.remove(k);
+            e.putLong(DAY, day);
+            e.commit();
+            e = p.edit();
+        }
+        float todayGot = p.getFloat("pc_d_" + place, 0);
+        double got = Math.min(amount, Math.max(0, DAILY_CAP - todayGot));
+        if (got <= 0) return 0;
+        e.putFloat("pc_d_" + place, (float) (todayGot + got));
+        e.putFloat("pc_e_" + place, (float) (p.getFloat("pc_e_" + place, 0) + got));
+        e.apply();
+        return got;
+    }
+
+    /**
+     * 게임 진행 숫자로 조각을 준다. 처음 보는 이름이면 0에서 출발한 것으로 친다(그동안 한 진행도 하루 한도 안에서 쳐 준다).
+     * @param perUnit 값 1이 늘 때 주는 조각(예: 사료 30알에 1조각이면 1/30.0)
+     */
+    public static synchronized double meter(Context c, String place, String name, long value, double perUnit) {
+        String k = "pc_m_" + place + "_" + name;
+        long last = sp(c).getLong(k, 0);
+        sp(c).edit().putLong(k, value).apply();
+        return value > last ? earn(c, place, (value - last) * perUnit) : 0;
+    }
+
+    /** 조각을 쓴다. 모자라면 false(아무것도 안 바뀜) */
+    public static synchronized boolean spend(Context c, int n) {
+        if (n < 0 || balance(c) < n) return false;
+        sp(c).edit().putInt(SPENT, sp(c).getInt(SPENT, 0) + n).commit();
+        return true;
+    }
+
+    /** 지도를 마지막으로 본 뒤 새로 모은 조각(지도에 "+N" 보여 주고 seen으로 맞춘다) */
+    static synchronized int unseen(Context c) {
+        int all = (int) Math.floor(earnedAll(c) + 1e-6);
+        return Math.max(0, all - sp(c).getInt(SEEN, 0));
+    }
+
+    static synchronized void markSeen(Context c) {
+        sp(c).edit().putInt(SEEN, (int) Math.floor(earnedAll(c) + 1e-6)).apply();
+    }
+
+    // ── 접힌 땅 ──
+
+    /** 이 땅을 펼쳤는지 */
+    static synchronized boolean unfolded(Context c, String land) {
+        return land == null || sp(c).getBoolean("unf_" + land, false);
+    }
+
+    /** 조각을 내고 땅을 펼친다. 이미 펼쳤거나 조각이 모자라면 false */
+    static synchronized boolean unfold(Context c, String land, int cost) {
+        if (unfolded(c, land) || !spend(c, cost)) return false;
+        sp(c).edit().putBoolean("unf_" + land, true).commit();
+        return true;
+    }
+
+    private static long today() {
+        java.util.Calendar k = java.util.Calendar.getInstance();
+        return k.get(java.util.Calendar.YEAR) * 1000L + k.get(java.util.Calendar.DAY_OF_YEAR);
+    }
+}

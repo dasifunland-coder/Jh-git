@@ -20,6 +20,11 @@ public final class TmplBridge {
         return "점수 " + Tmpl.fmt(Store.tmpl(c).points);
     }
 
+    /** 종이 조각 정산(reef/WORLD.md). 줄지 않는 누적 진행 숫자를 넘긴다. 게임에 맞게 바꾼다 */
+    public static void pieces(Context c) {
+        com.jh.reef.Pieces.meter(c, "tmpl", "points", (long) Store.tmpl(c).points, 1 / 100.0);
+    }
+
     private static final class Scene implements PaperScene {
         private final Context app;
         private final boolean preview;

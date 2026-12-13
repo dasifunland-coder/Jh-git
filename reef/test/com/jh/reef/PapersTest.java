@@ -50,6 +50,63 @@ public class PapersTest {
         assertEquals(ReefPaper.ID, Papers.current(c).id);
     }
 
+    /** 공통 재화 종이 조각: 진행 숫자로 벌고(줄면 기준만 새로), 하루 한도, 쓰기, 접힌 땅 펼치기 */
+    @Test
+    public void piecesAndUnfold() {
+        assertEquals(0, Pieces.balance(c));
+        // 사료 30번 = 1조각, 늘어난 만큼만
+        Pieces.meter(c, "reef", "feed", 60, 1 / 30.0);
+        assertEquals(2, Pieces.balance(c));
+        Pieces.meter(c, "reef", "feed", 60, 1 / 30.0);
+        assertEquals(2, Pieces.balance(c));
+        // 값이 줄면(이사·환생) 빼앗지 않고 기준만 새로
+        Pieces.meter(c, "reef", "feed", 10, 1 / 30.0);
+        assertEquals(2, Pieces.balance(c));
+        Pieces.meter(c, "reef", "feed", 40, 1 / 30.0);
+        assertEquals(3, Pieces.balance(c));
+        // 장소마다 하루 한도
+        Pieces.earn(c, "reef", 1000);
+        assertEquals(Pieces.DAILY_CAP, Pieces.balance(c));
+        Pieces.earn(c, "garden", 5.5);
+        assertEquals(Pieces.DAILY_CAP + 5, Pieces.balance(c));
+        // 접힌 땅: 펼치기 전엔 열리지 않고, 조각을 내면 열린다
+        Paper next = Papers.byId("next");
+        assertFalse(Papers.open(c, next));
+        assertEquals(20, next.unfoldCost());
+        assertTrue(Pieces.unfold(c, next.land(), next.unfoldCost()));
+        assertTrue(Papers.open(c, next));
+        assertEquals(Pieces.DAILY_CAP + 5 - 20, Pieces.balance(c));
+        assertFalse("두 번 펼치지 않음", Pieces.unfold(c, next.land(), next.unfoldCost()));
+        Paper far = Papers.byId("next2");
+        assertFalse("모자라면 못 펼침", Pieces.unfold(c, far.land(), far.unfoldCost()));
+        assertEquals(Pieces.DAILY_CAP + 5 - 20, Pieces.balance(c));
+        // 펼친 땅도 게임이 오기 전엔 고를 수 없다
+        assertFalse(Papers.choose(c, next));
+        // 접힌 땅에 놓인 새 장소는 땅을 펼쳐야 고를 수 있다
+        Paper gated = new Paper("gated", "새 장소", "시험", null, 0) {
+            @Override String land() { return "next2"; }
+            @Override int unfoldCost() { return 45; }
+            @Override PaperScene scene(Context x, float dd, boolean pv) { return null; }
+            @Override Class<? extends android.app.Activity> screen() { return com.jh.sea.SeaActivity.class; }
+        };
+        assertFalse(Papers.selectable(c, gated));
+        App.prefs(c).edit().putBoolean("unf_next2", true).commit();
+        assertTrue(Papers.selectable(c, gated));
+    }
+
+    /** 실제 게임 다리로 정산: 종이 바다에서 톡(사료)하면 조각이 오른다 */
+    @Test
+    public void settleFromGames() {
+        Papers.settle(c);
+        int before = Pieces.balance(c);
+        PaperScene s = Papers.byId(ReefPaper.ID).scene(c, 1.5f, false);
+        s.size(540, 1170);
+        for (int i = 0; i < 70; i++) { s.tap(540 * 0.3f, 1170 * 0.45f); s.step(0.05, true, false); }
+        s.save();
+        Papers.settle(c);
+        assertTrue("사료 주기로 조각: " + before + " → " + Pieces.balance(c), Pieces.balance(c) >= before + 2);
+    }
+
     @Test
     public void chooseAndFallback() {
         assertFalse(Papers.chosenOnce(c));
@@ -191,6 +248,29 @@ public class PapersTest {
         ic.setBounds(0, 0, 432, 432);
         ic.draw(new Canvas(ib));
         try (FileOutputStream f = new FileOutputStream("build/render/icon.png")) { ib.compress(Bitmap.CompressFormat.PNG, 100, f); }
+    }
+
+    /** 지도: 조각이 넉넉할 때 접힌 땅 두 곳, 펼치는 중간, 펼친 뒤를 그려 둔다(build/render/unfold_*.png) */
+    @Test
+    @Config(sdk = 34, qualifiers = "w360dp-h780dp-xxhdpi")
+    public void unfoldRender() throws Exception {
+        Pieces.earn(c, "reef", 22);
+        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get();
+        full(a, "build/render/unfold_0_folded.png");
+        Paper next = Papers.byId("next");
+        assertTrue(Pieces.unfold(c, next.land(), next.unfoldCost()));
+        WorldMap m = new WorldMap(a, Papers.ALL, ReefPaper.ID, x -> { });
+        m.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        m.layout(0, 0, 1080, m.getMeasuredHeight());
+        m.playUnfold(next);
+        for (int k : new int[]{35, 70}) {
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(WorldMap.UNFOLD_MS * (k == 35 ? 35 : 35) / 100));
+            Bitmap bm = Bitmap.createBitmap(1080, m.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
+            m.draw(new Canvas(bm));
+            try (FileOutputStream f = new FileOutputStream("build/render/unfold_1_mid" + k + ".png")) { bm.compress(Bitmap.CompressFormat.PNG, 100, f); }
+        }
+        MainActivity b = Robolectric.buildActivity(MainActivity.class, new Intent(c, MainActivity.class).putExtra(MainActivity.EXTRA_SHELF, true)).setup().visible().get();
+        full(b, "build/render/unfold_2_open.png");
     }
 
     @Test

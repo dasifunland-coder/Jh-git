@@ -21,6 +21,13 @@ public final class GardenBridge {
         return "꽃잎 " + Garden.fmt(g.petals) + " · 도감 " + g.book.size() + "종";
     }
 
+    /** 종이 조각 정산(reef/WORLD.md). 꽃 언덕은 개화로 번다: 새 품종이 처음 필 때 1조각 · 꽃잎 120장 모일 때 1조각 */
+    public static void pieces(Context c) {
+        Garden g = Store.garden(c);
+        com.jh.reef.Pieces.meter(c, "garden", "book", g.book.size(), 1);
+        com.jh.reef.Pieces.meter(c, "garden", "petal", (long) g.petals, 1 / 120.0);
+    }
+
     private static final class Scene implements PaperScene {
         private final Context app;
         private final boolean preview;

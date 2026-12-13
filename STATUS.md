@@ -1,13 +1,13 @@
 # Paper World 현황판
 
-모음 앱 **"Paper World"**(종이 세계, 예전 이름 수족관 벽지, 폴더 `reef/`)와 그 안의 장소(종이 벽지 게임)들의 현황. 게임 하나 = 세계 지도 위 장소 하나. 규칙은 `reef/WALLPAPER_SPEC.md`, 새 벽지 만드는 순서는 `reef/NEW_WALLPAPER_TEMPLATE.md`.
+모음 앱 **"Paper World"**(종이 세계, 예전 이름 수족관 벽지, 폴더 `reef/`)와 그 안의 장소(종이 벽지 게임)들의 현황. 게임 하나 = 세계 지도 위 장소 하나. 세계관·공통 재화 "종이 조각"은 `reef/WORLD.md`, 규칙은 `reef/WALLPAPER_SPEC.md`, 새 벽지 만드는 순서는 `reef/NEW_WALLPAPER_TEMPLATE.md`.
 
 **고치는 법**: 각 프로젝트는 작업을 끝낼 때마다 **자기 줄만** 고친다(다른 줄·다른 폴더는 안 건드림). 칸 안에 `|`는 쓰지 않는다.
 push 전 `git fetch` + `rebase` 필수(여러 작업이 같은 브랜치 `ccr-077fec4d-ffuwm2`를 쓴다).
 
 | 게임 | 폴더 · 패키지 | 맡은 곳 | 상태 | 마지막 커밋 | 다음 할 일 | 막힌 것 | 고친 날 |
 |---|---|---|---|---|---|---|---|
-| 모음 앱 공통부(고르기 화면·엔진·결제/광고 자리) | reef/ (src·res) · com.jh.reef | 총괄 본부(Wallpaper 수족관 게임) | v15 빌드(versionCode 15, 종이 바다 v14 사료 포함): 네 번째 장소 '꽃 언덕'(종이 정원 garden/) 연결, 새 벽지 템플릿(reef/NEW_WALLPAPER_TEMPLATE.md·reef/template·reef/tools/new_wallpaper.py). v13: 떠돌이 전사를 세 번째 장소 '전사의 언덕'으로 연결(IdlewarriorBridge·IdlewarriorPaper/Activity, WallMenuActivity 등록, srcDirs·assets ../idlewarrior). v12: Paper World 지도 입구·새 아이콘, 글꼴 주아체 통일. 실기 확인 전 | (이 줄을 쓴 커밋) | 폰에서 고르기 화면·벽지 바꾸기 확인, 결제·보상형 광고 연동(3주 차) | 없음 | 2026-12-13 |
+| 모음 앱 공통부(고르기 화면·엔진·결제/광고 자리) | reef/ (src·res) · com.jh.reef | 총괄 본부(Wallpaper 수족관 게임) | v16 빌드(versionCode 16): 세계관 "찢어진 종이 지도를 다시 펼친다"와 공통 재화 "종이 조각"(reef/WORLD.md, Pieces.java, 장소마다 하루 30개). 각 게임 다리에 pieces(c) 정산(진행 숫자 비교, 게임 내부 안 고침). 지도 칸 6개로 접힌 땅 2곳(조각 20·45) 보이고, 톡하면 펼치는 연출 → 새 장소 터. v15: 꽃 언덕·새 벽지 템플릿. 실기 확인 전 | (이 줄을 쓴 커밋) | 폰에서 조각 모이는 양·펼치기 확인 후 숫자 조정, 2단계 장소끼리 선물·지도 꾸미기·스크랩북(WORLD.md 5절), 결제·보상형 광고(3주 차) | 없음 | 2026-12-13 |
 | 종이 바다(수족관) | reef/sea/ · com.jh.sea | 총괄 본부(Wallpaper 수족관 게임) | v14(versionCode 14, 전사의 언덕 연결 v13 포함): 톡 = 사료 주기(찢은 종이 사료가 팔랑이며 가라앉고 물고기들이 몰려와 먹음, 먹는 소리 뽁) + 사료 14알마다 새끼(같은 종 최대 5마리·새끼 동시 4·전체 24 상한), 새끼는 3시간에 걸쳐 자람(꺼 둔 시간 포함, 켤 때 정산). 톡 콤보·왁뿌 소리·종이 바다 그림 그대로. reef-proto-v14.apk | (이 줄을 쓴 커밋) | 1주 차: 폰 확인(사료·새끼)·배터리 측정·알 깨는 연출 | 실기 확인 대기 | 2026-12-13 |
 | 벽지 벗기기 | bricks/ · com.jh.bricks | 벽지 벗기기 프로젝트 | 단독 v5(versionCode 6): 글꼴 주아체 통일(assets/bricks/font/jua.ttf, Font.get). 모음 앱 두 번째 벽지로 연결됨 | (이 줄을 쓴 커밋) | 강화 +7·공 종류·환생, 밸런스 시뮬 | 모음 앱에서 주아로 보이려면 reef assets.srcDirs에 ../bricks/assets 추가와 BricksBridge에서 Font.get(app) 호출 필요(총괄 몫) | 2026-12-13 |
 | 떠돌이 전사 | idlewarrior/ · com.jh.idlewarrior | 떠돌이 전사 프로젝트(Wallpaper 리니지 라이크) | 단독 v46(versionCode 46), 모음 앱 세 번째 벽지로 연결됨(reef v13, 상태 막대 톡 → 배경화면 위 메뉴, 진동은 권한 있을 때만·알림 예약은 ic_stat 있을 때만). 연결 규칙 2번 맞춤: R 안 씀(그림은 파일 없이 전부 코드 종이, 소리·글꼴은 assets/idlewarrior/ 를 Res가 이름으로 읽음), 장면 WarriorScene(size·offset·show·hide·step(dt,active)·draw·lively·tap 0/1/2·locked·probe·showRecap), Store.catchUp(c)→요약 문자열·Store.save(c)·Store.idlewarrior(c), 저장 prefs "idlewarrior", 미리보기는 Store.copy, 지정하기 단추, 썸네일 idlewarrior_thumb.png(세로). 그림 전부 코드 종이로 바꿈(v43 전사, v44 몬스터, v45 장비·아이콘·기술, v46 효과·소품, 그림 파일 삭제 → APK 0.9MB) | (이 줄을 쓴 커밋) | 폰에서 모음 앱 속 전사 확인(톡·메뉴·페이지), 게임 쪽 장면 API 바꾸면 reef/src/com/jh/idlewarrior/IdlewarriorBridge 맞추기 | 없음 | 2026-12-13 |

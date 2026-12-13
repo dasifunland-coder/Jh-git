@@ -20,7 +20,8 @@ final class Papers {
             new BricksPaper(),
             new IdlewarriorPaper(),
             new GardenPaper(),
-            new Paper.Soon("next", "다음 장소", "아직 접혀 있는 땅이에요. 업데이트로 종이를 펼치면 새 장소가 나와요.")
+            new Paper.Soon("next", "다음 장소", "아직 접혀 있는 땅이에요. 종이 조각을 모아 펼치면 다음 업데이트의 새 장소가 이 자리에 와요.", 20),
+            new Paper.Soon("next2", "먼 장소", "지도 끝에 겹겹이 접힌 땅이에요. 더 많은 종이 조각이 있어야 펼쳐져요.", 45)
     ));
 
     private Papers() { }
@@ -30,9 +31,21 @@ final class Papers {
         return null;
     }
 
-    /** 고를 수 있는지: 준비가 끝났고, 무료이거나 해금했을 때 */
+    /** 고를 수 있는지: 준비가 끝났고, 땅이 펼쳐졌고, 무료이거나 해금했을 때 */
     static boolean selectable(Context c, Paper p) {
-        return p != null && !p.comingSoon() && Shop.owned(c, p);
+        return p != null && !p.comingSoon() && open(c, p) && Shop.owned(c, p);
+    }
+
+    /** 이 장소의 땅이 펼쳐졌는지(접힌 땅에 놓이지 않았으면 늘 true) */
+    static boolean open(Context c, Paper p) {
+        return p.land() == null || Pieces.unfolded(c, p.land());
+    }
+
+    /** 모든 장소의 게임 진행을 보고 종이 조각을 정산한다 */
+    static void settle(Context c) {
+        for (Paper p : ALL) {
+            try { p.earnPieces(c); } catch (RuntimeException e) { /* 한 게임이 실패해도 나머지는 정산 */ }
+        }
     }
 
     static Paper current(Context c) {

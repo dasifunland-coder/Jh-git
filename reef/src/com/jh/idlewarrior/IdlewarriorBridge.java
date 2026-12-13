@@ -23,6 +23,14 @@ public final class IdlewarriorBridge {
         return "Lv." + s.level + " " + s.jobTitle() + " · STAGE " + s.stage;
     }
 
+    /** 종이 조각 정산(reef/WORLD.md). 전사의 언덕은 전투로 번다: 몬스터 80마리 1조각 · 보스 1조각 · 스테이지 2번 오를 때 1조각 */
+    public static void pieces(Context c) {
+        GameState s = Store.idlewarrior(c);
+        com.jh.reef.Pieces.meter(c, "idlewarrior", "kill", s.totalKills, 1 / 80.0);
+        com.jh.reef.Pieces.meter(c, "idlewarrior", "boss", s.bossKills, 1);
+        com.jh.reef.Pieces.meter(c, "idlewarrior", "stage", s.stageUps, 0.5);
+    }
+
     private static final class Scene implements PaperScene {
         private final Context app;
         private final boolean preview;

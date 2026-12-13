@@ -34,6 +34,11 @@
 - 2026-12-13 versionCode 12: **글꼴 주아체로 통일**(사용자 결정, 제목·단추·본문·배경화면 글자 전부). 공통부·종이 바다용 부분 글꼴 `reef/assets/reef/font/jua.ttf`(OFL, reef/licenses/Jua-OFL.md), 읽기 `com.jh.reef.Font.get(c)`/`loaded()`, 글자 다시 고르기 `reef/tools/subset_jua.py <Jua-Regular.ttf>`(원본: 구글 폰트 css2?family=Jua의 gstatic ttf). 새 문구 넣으면 스크립트 다시 돌리기. 벽지 벗기기는 자기 글꼴(assets/bricks)
 - 다른 게임을 붙이는 규칙: `reef/WALLPAPER_SPEC.md`(다른 프로젝트에 붙여 넣을 안내 문구 포함)
 
+## 세계관·종이 조각 (2026-12-13, versionCode 16)
+
+- 이야기·장소 역할·재화 규칙·다음 단계는 `reef/WORLD.md`. 재화 `Pieces.java`(meter/earn/spend/unfold, App.prefs `pc_*`·`unf_*`), 정산은 다리마다 `pieces(c)`, 지도 열 때 `Papers.settle`, 배경화면 숨을 때 지금 장소만
+- 지도 칸 6개(`WorldMap.SLOTS`), 끝 둘은 접힌 땅 `Paper.Soon("next",20)`·`("next2",45)`. 새 장소는 맨 앞 접힌 땅 id를 이어받는다(WORLD.md 4절)
+
 ## 사용자 규칙
 
 - 한국어로, 결론 먼저 짧게, 선택지가 있으면 추천안 하나 먼저

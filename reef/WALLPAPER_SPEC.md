@@ -39,7 +39,8 @@
 5. **미리보기 엔진**(배경화면 고르기 화면)은 진행을 복사해서 돌린다(`isPreview()` → `Load(save())`). 재화가 두 번 쌓이지 않게
 6. **게임 화면**은 `public class MainActivity extends Activity`(final 금지), `onCreate`에서 `setContentView` 한 번. 배경화면 설정 단추 글자는 **"배경화면으로 지정하기"**로 통일(모음 앱이 이 단추를 자기 배경화면으로 돌려 준다)
 7. **썸네일**: `res/drawable-nodpi/<게임>_thumb.png`(세로, 렌더 테스트가 만듦). 모음 앱이 복사해 고르기 화면에 쓴다
-8. **권한 없음**(접근성·저장소 권한 쓰지 않기, 사진은 시스템 선택기), **광고·결제 코드 넣지 않기**(아래 4번)
+8. **종이 조각용 진행 숫자**: 줄지 않는 누적 숫자(누적 처치·누적 개화·도감 수 등)를 public 필드나 정적 메서드로 읽을 수 있게 둔다. 재화 코드는 넣지 않는다(정산은 모음 앱 다리가 함, `reef/WORLD.md`)
+9. **권한 없음**(접근성·저장소 권한 쓰지 않기, 사진은 시스템 선택기), **광고·결제 코드 넣지 않기**(아래 4번)
 
 ## 3. 공용 종이 그림·소리
 
@@ -50,6 +51,12 @@
 - 공용 코드는 지금은 **복사해서 쓴다**(패키지가 다르므로). 공용 모듈로 묶는 건 벽지가 3개 넘을 때 검토
 - 배터리: 보일 때만 그림, 최대 25fps, 안 보이면 저장하고 멈춤
 
+## 3-1. 세계관·공통 재화 (모음 앱만 한다)
+
+- 모든 장소는 `reef/WORLD.md`의 이야기("찢어진 종이 지도를 다시 펼친다")를 따른다. 장소 이름·역할·조각 버는 법은 그 표에 한 줄
+- 공통 재화 **"종이 조각"**: 게임마다 버는 법만 다르고 쓰는 곳은 지도 한 곳. 모음 앱 다리에 `public static void pieces(Context c)`를 두고 `com.jh.reef.Pieces.meter(c, 게임id, 이름, 진행 숫자, 한 칸당 조각)`만 부른다. `<게임>Paper`는 `earnHow()`(안내 한 줄)와 `earnPieces(c)`(다리 `pieces` 호출)를 덮어쓴다
+- 장소마다 하루 30개 상한, 처음 정산은 0부터(하루 상한 안). 게임 화면 안에서는 조각을 쓰지 않는다
+
 ## 4. 광고·결제 (모음 앱만 한다)
 
 - 광고는 **앱 화면 안에서만, 사용자가 눌러서 보는 보상형만**. 배경화면·잠금화면·홈 화면 위에는 절대 안 띄운다(Play 정책)
@@ -58,7 +65,7 @@
 ## 5. 모음 앱으로 가져오는 절차 (모음 앱 작업이 한다, 원본 폴더는 안 건드림)
 
 1. `reef/build.gradle`의 `java.srcDirs`에 `'../<게임>/src'` 추가, 썸네일은 `paperThumbs` 복사 작업에 한 줄(원본에서 빌드 때 가져옴)
-2. `reef/src/com/jh/<게임>/<게임>Bridge.java`: 게임 패키지 안에서 `com.jh.reef.PaperScene`을 구현해 `<게임>Wall` 엔진이 하던 일(정산·저장·소리·사진)을 옮긴다. `status(Context)` 한 줄도
+2. `reef/src/com/jh/<게임>/<게임>Bridge.java`: 게임 패키지 안에서 `com.jh.reef.PaperScene`을 구현해 `<게임>Wall` 엔진이 하던 일(정산·저장·소리·사진)을 옮긴다. `status(Context)` 한 줄, 종이 조각 `pieces(Context)`도(3-1)
 3. `reef/src/com/jh/reef/<게임>Paper.java`(`Paper` 상속: id·이름·소개·sku·썸네일, 지도용 `place()` 장소 이름과 `drawPlace()` 오린 종이 장소 그림 — 그림 도구는 `WorldMap`) + `<게임>Activity extends com.jh.<게임>.MainActivity`(`MainActivity.SHELF_LABEL` 'Paper World 지도' 단추, 지정하기 단추 돌리기)
 4. `reef/AndroidManifest.xml`에 `<게임>Activity` 등록, `Papers.ALL`에 한 줄
 5. `PapersTest`에 장면·화면 시험 추가 → 빌드(versionCode 올림) → `reef-proto-vN.apk` → `STATUS.md` 그 게임 줄에 '연결됨'
@@ -66,4 +73,4 @@
 
 ## 다른 프로젝트 Claude에게 붙여 넣을 안내
 
-> 이 게임은 모음 앱 "Paper World"(종이 세계)에 한 장소로 '종이 벽지'로 들어가. 총괄은 "Wallpaper 수족관 게임" 프로젝트가 하고, 여기는 이 게임만 만들어. 저장소 jh-git 브랜치 ccr-077fec4d-ffuwm2에서 시작할 때 맨 위 `STATUS.md`와 `reef/WALLPAPER_SPEC.md`를 먼저 읽고 그 규칙대로 해 줘. 핵심: 자기 폴더·패키지 `com.jh.<게임>`로 혼자 깔리는 앱을 계속 만들되 자바 코드에서 R 쓰지 않기, 장면 클래스가 size·xOff·step·draw·tap(0/1/2)·lively·locked·showRecap을 갖기, 저장 파일 이름은 게임 id, 게임 화면은 public MainActivity에 "배경화면으로 지정하기" 단추, 썸네일 `<게임>_thumb.png`, 권한·광고·결제 코드 넣지 않기. APK는 단독 시험용만(모음 앱 빌드·versionCode는 총괄이 함). `reef/` 폴더는 건드리지 말고, 작업이 끝날 때마다 `STATUS.md`의 자기 줄(상태·마지막 커밋·다음 할 일·막힌 것·고친 날)만 고쳐. push 전엔 fetch·rebase.
+> 이 게임은 모음 앱 "Paper World"(종이 세계)에 한 장소로 '종이 벽지'로 들어가. 총괄은 "Wallpaper 수족관 게임" 프로젝트가 하고, 여기는 이 게임만 만들어. 저장소 jh-git 브랜치 ccr-077fec4d-ffuwm2에서 시작할 때 맨 위 `STATUS.md`와 `reef/WALLPAPER_SPEC.md`를 먼저 읽고 그 규칙대로 해 줘. 핵심: 자기 폴더·패키지 `com.jh.<게임>`로 혼자 깔리는 앱을 계속 만들되 자바 코드에서 R 쓰지 않기, 장면 클래스가 size·xOff·step·draw·tap(0/1/2)·lively·locked·showRecap을 갖기, 저장 파일 이름은 게임 id, 종이 조각 정산용으로 줄지 않는 누적 진행 숫자를 public으로 두기(재화 코드는 안 넣음, reef/WORLD.md), 게임 화면은 public MainActivity에 "배경화면으로 지정하기" 단추, 썸네일 `<게임>_thumb.png`, 권한·광고·결제 코드 넣지 않기. APK는 단독 시험용만(모음 앱 빌드·versionCode는 총괄이 함). `reef/` 폴더는 건드리지 말고, 작업이 끝날 때마다 `STATUS.md`의 자기 줄(상태·마지막 커밋·다음 할 일·막힌 것·고친 날)만 고쳐. push 전엔 fetch·rebase.

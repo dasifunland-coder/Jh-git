@@ -58,4 +58,8 @@ final class IdlewarriorPaper extends Paper {
         if (hero != null) c.drawBitmap(hero, null, new RectF(l + w * 0.36f - sz * 0.45f, gy - sz * 0.9f, l + w * 0.36f + sz * 0.55f, gy + sz * 0.1f), bp);
         if (mon != null) c.drawBitmap(mon, null, new RectF(l + w * 0.68f - sz * 0.32f, gy - sz * 0.62f, l + w * 0.68f + sz * 0.32f, gy + sz * 0.02f), bp);
     }
+
+    @Override String earnHow() { return "사냥·보스·스테이지"; }
+
+    @Override void earnPieces(Context c) { IdlewarriorBridge.pieces(c); }
 }

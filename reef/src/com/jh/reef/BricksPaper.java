@@ -26,4 +26,8 @@ final class BricksPaper extends Paper {
     @Override String place() { return "벽지 골목"; }
 
     @Override void drawPlace(Canvas c, Paint p, RectF r, float d) { WorldMap.wallAlley(c, p, r, d); }
+
+    @Override String earnHow() { return "벽지 찢기·더 깊은 겹"; }
+
+    @Override void earnPieces(Context c) { BricksBridge.pieces(c); }
 }

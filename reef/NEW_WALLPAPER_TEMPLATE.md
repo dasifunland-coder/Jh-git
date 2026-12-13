@@ -5,6 +5,8 @@ Paper World에 장소(게임)를 하나 더 붙일 때 이 순서대로 한다. 
 
 ## 0. 정하기 (5분)
 
+- 세계관(`reef/WORLD.md`): 이 장소가 찢긴 종이 지도의 어떤 조각인지 한 줄, 종이 조각을 무엇으로 벌지(게임 핵심 행동)
+
 | 정할 것 | 예(종이 정원) | 메모 |
 |---|---|---|
 | 게임 id(폴더·패키지·저장 이름) | `garden` | 영어 소문자, 한 번 정하면 안 바꿈. `reef`·`sea` 금지 |
@@ -62,6 +64,8 @@ cd <id> && ANDROID_HOME=/opt/android-sdk gradle --no-daemon -q testDebugUnitTest
 
 - [ ] 1단계 스크립트가 고친 `reef/build.gradle`(srcDirs·assets·paperThumbs)·`AndroidManifest.xml`·`Papers.ALL` 확인(충돌 나면 손으로)
 - [ ] 지도 장소 그림: `WorldMap`에 전용 함수(예: `flowerHill`) → `<Class>Paper.drawPlace`
+- [ ] 종이 조각(`reef/WORLD.md`): 다리 `pieces(Context)`에 진행 숫자 `Pieces.meter(...)`, `<Class>Paper.earnHow()` 한 줄, WORLD.md 2·3절 표에 한 줄
+- [ ] 접힌 땅 이어받기(WORLD.md 4절): 새 장소는 맨 앞 `Paper.Soon`의 `land()` id·`unfoldCost()`를 이어받고, 그 Soon 줄을 빼고 끝에 새 접힌 땅(새 id) 하나 더하기
 - [ ] `reef/test/.../PapersTest`에 장면·화면 시험(예: `gardenPaper`)
 - [ ] `reef/build.gradle` versionCode 올림 → `reef-proto-vN.apk` → `/mnt/project-files/reef-builds/`
 - [ ] push 전 `git fetch` + `rebase`(다른 작업이 같은 브랜치·같은 Papers 줄을 고칠 수 있음)

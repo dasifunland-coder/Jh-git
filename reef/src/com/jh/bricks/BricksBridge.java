@@ -22,6 +22,13 @@ public final class BricksBridge {
         return Bricks.layerName(g.layer) + " · 가장 깊이 " + (g.bestLayer + 1) + "겹";
     }
 
+    /** 종이 조각 정산(reef/WORLD.md). 벽지 골목은 벗기기로 번다: 칸 25개 찢을 때 1조각 · 더 깊은 겹에 처음 닿을 때 3조각 */
+    public static void pieces(Context c) {
+        Bricks g = Store.bricks(c);
+        com.jh.reef.Pieces.meter(c, "bricks", "torn", g.torn, 1 / 25.0);
+        com.jh.reef.Pieces.meter(c, "bricks", "deep", g.bestLayer, 3);
+    }
+
     private static final class Scene implements PaperScene {
         private final Context app;
         private final boolean preview;

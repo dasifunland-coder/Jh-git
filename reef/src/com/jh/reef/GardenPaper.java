@@ -27,4 +27,8 @@ final class GardenPaper extends Paper {
 
     /** 지도 위 장소 그림: 오린 종이 언덕에 꽃 세 송이(접힌 땅이 펼쳐진 자리) */
     @Override void drawPlace(Canvas c, Paint p, RectF r, float d) { WorldMap.flowerHill(c, p, r, d); }
+
+    @Override String earnHow() { return "꽃 피우기·꽃잎 모으기"; }
+
+    @Override void earnPieces(Context c) { GardenBridge.pieces(c); }
 }

@@ -20,6 +20,21 @@ public final class SeaBridge {
         return Reef.SEA_NAME[r.sea] + " · 물고기 " + r.fishCount() + "마리 · 거북 " + Reef.STAGE_NAME[r.stage];
     }
 
+    /**
+     * 종이 조각 정산(Paper World 공통 재화, reef/WORLD.md). 바다 마을은 사료 주기와 성장으로 번다:
+     * 사료 30번 1조각 · 물고기가 한 마리 늘 때(새끼가 다 자람·새로 들임) 1조각 · 도감 새 종 1조각 · 거북 한 단계 3조각
+     */
+    public static void pieces(Context c) {
+        Reef r = Store.reef(c);
+        String id = "reef";
+        com.jh.reef.Pieces.meter(c, id, "feed", r.taps, 1 / 30.0);
+        com.jh.reef.Pieces.meter(c, id, "fish", r.fishCount(), 1);
+        int seen = 0;
+        for (boolean b : r.seen) if (b) seen++;
+        com.jh.reef.Pieces.meter(c, id, "book", seen, 1);
+        com.jh.reef.Pieces.meter(c, id, "turtle", (long) r.moved * Reef.STAGES + r.stage, 3);
+    }
+
     /** 앱 화면 장식용 물고기 한 마리(sp = 물고기 종 번호, 범위 밖이면 끝으로 맞춤) */
     public static void drawFish(Canvas c, android.graphics.Paint p, int sp, float x, float y, float L, float dir) {
         int k = Math.max(0, Math.min(Reef.COL.length - 1, sp));
