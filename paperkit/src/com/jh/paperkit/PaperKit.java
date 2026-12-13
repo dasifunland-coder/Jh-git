@@ -35,7 +35,7 @@ public final class PaperKit {
     private PaperKit() { }
 
     /** 이 라이브러리 판. 크게 바뀌면 올리고 README에 적는다 */
-    public static final int VERSION = 1;
+    public static final int VERSION = 2;
 
     // ───────────────────────────── 색
 
@@ -450,37 +450,78 @@ public final class PaperKit {
     }
 
     /**
-     * 초점 흐림(미니어처 사진의 얕은 심도): 아주 작은 비트맵에 그린 뒤 크게 늘려 붙인다.
-     * 먼 층은 k≈0.16, 맨 앞 잎은 k≈0.08. 비트맵은 다시 씀.
+     * 초점 흐림(미니어처 사진의 얕은 심도): 작게 그린 뒤 키워 붙인다. 먼 층은 k≈0.16, 맨 앞 잎은 k≈0.08.
+     * 한 번에 1/k배(6~12배)로 키우면 비스듬한 윤곽이 작은 픽셀 크기의 계단으로 보여서(판 1의 문제),
+     * 판 2부터는 종이배 나루 SoftFocus 방식: 2배 크기로 그려 k배로 줄이고(가는 테두리 빛이 끊기지 않게),
+     * 두 배씩 여러 번 키워(이중선형을 거듭 → 부드러운 흐림) 절반 크기까지 만든 다음, draw는 그것을 두 배로 붙이기만 한다.
+     * 키우는 단계는 begin 뒤 첫 draw(또는 finish) 때 한 번만 하니 매 프레임 비용은 그대로 비트맵 한 장 붙이기.
      */
     public static final class Focus {
-        private Bitmap bm;
-        private float k;
-        private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
+        private Bitmap small, half;
+        private float k, hk;
+        private int w, h;
+        private boolean dirty;
+        private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
+        private final Rect src = new Rect(), dst = new Rect();
 
-        /** w×h 영역을 k배로 작게 그릴 캔버스(이미 k배 축소되어 있어 원래 좌표로 그리면 된다) */
+        /** w×h 영역을 k배로 작게 그릴 캔버스(이미 축소되어 있어 원래 좌표로 그리면 된다) */
         public Canvas begin(int w, int h, float k) {
-            this.k = k;
-            int bw = Math.max(1, (int) (w * k)), bh = Math.max(1, (int) (h * k));
-            if (bm == null || bm.getWidth() != bw || bm.getHeight() != bh) bm = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
-            else bm.eraseColor(0);
-            Canvas c = new Canvas(bm);
-            c.scale(k, k);
+            this.w = w; this.h = h; this.k = k;
+            int bw = Math.max(1, (int) (w * k * 2)), bh = Math.max(1, (int) (h * k * 2));
+            if (small == null || small.getWidth() != bw || small.getHeight() != bh) small = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
+            else small.eraseColor(0);
+            dirty = true;
+            Canvas c = new Canvas(small);
+            c.scale(k * 2, k * 2);
             return c;
+        }
+
+        /** 다 그렸으면 키우는 단계를 미리 해 둔다(안 불러도 첫 draw가 한다) */
+        public void finish() {
+            if (!dirty || small == null) return;
+            dirty = false;
+            Bitmap cur = up(small, Math.max(1, (int) (w * k)), Math.max(1, (int) (h * k)), null);
+            float s = k;
+            Bitmap last;
+            if (k >= 0.5f) {
+                last = cur;
+                hk = k;
+            } else {
+                while (s * 2 < 0.5f - 1e-3f) {
+                    s *= 2;
+                    cur = up(cur, Math.max(1, (int) (w * s)), Math.max(1, (int) (h * s)), cur);
+                }
+                hk = Math.min(0.5f, s * 2);
+                last = up(cur, Math.max(1, (int) (w * hk)), Math.max(1, (int) (h * hk)), cur);
+            }
+            if (half != null && half != last) half.recycle();
+            half = last;
+        }
+
+        private Bitmap up(Bitmap from, int tw, int th, Bitmap recycle) {
+            Bitmap to = Bitmap.createBitmap(tw, th, Bitmap.Config.ARGB_8888);
+            src.set(0, 0, from.getWidth(), from.getHeight());
+            dst.set(0, 0, tw, th);
+            paint.setAlpha(255);
+            new Canvas(to).drawBitmap(from, src, dst, paint);
+            if (recycle != null) recycle.recycle();
+            return to;
         }
 
         /** 흐린 그림을 (x,y)에 원래 크기로 붙인다. alpha 0~1 */
         public void draw(Canvas c, float x, float y, float alpha) {
-            if (bm == null) return;
+            if (dirty) finish();
+            if (half == null) return;
             c.save();
             c.translate(x, y);
-            c.scale(1 / k, 1 / k);
+            c.scale(1 / hk, 1 / hk);
             paint.setAlpha((int) (255 * alpha));
-            c.drawBitmap(bm, 0, 0, paint);
+            c.drawBitmap(half, 0, 0, paint);
+            paint.setAlpha(255);
             c.restore();
         }
 
-        public boolean ready() { return bm != null; }
+        public boolean ready() { return small != null; }
     }
 
     /** 몽환 빛 알갱이(보케): 아주 천천히 떠오르며 깜빡이는 부드러운 원들. 매 프레임 할당 없음 */

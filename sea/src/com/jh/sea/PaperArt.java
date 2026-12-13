@@ -37,7 +37,8 @@ final class PaperArt {
     private int cacheKey = -1;
     /** v10 종이 붓(물감 번짐·섬유·흰 단면·번지는 그림자): 공용 PaperKit.Brush */
     private PaperKit.Brush brush;
-    private Bitmap fgLeaf;
+    private PaperKit.Focus fgLeaf;
+    private final PaperKit.Focus farFocus = new PaperKit.Focus();
     // 바닥에 일렁이는 물빛(커스틱): 이음매 없는 빛 그물 타일 하나를 두 겹으로 엇갈려 흘린다
     private Bitmap caustic;
     private final Paint cau = new Paint(Paint.FILTER_BITMAP_FLAG);
@@ -193,19 +194,13 @@ final class PaperArt {
         gp.setShader(new RadialGradient(w * 0.85f, h * 0.55f, w * 0.7f, new int[]{Poly.alpha(0xFFF6B8D0, 0.10f + 0.12f * s.blush()), 0x00F6B8D0}, null, Shader.TileMode.CLAMP));
         bc.drawRect(-w * PAD, 0, w * (1 + PAD), h, gp);
         // 먼 층은 아주 작게 그려 늘려 붙여 초점이 나간 것처럼(미니어처 사진의 얕은 심도)
-        float kf = 0.16f;
-        Bitmap tmp = Bitmap.createBitmap(Math.max(1, (int) (w * (1 + PAD * 2) * kf)), Math.max(1, (int) (h * kf)), Bitmap.Config.ARGB_8888);
-        Canvas tc = new Canvas(tmp);
-        tc.scale(kf, kf);
+        // 공용 PaperKit.Focus: 2배로 그려 줄인 뒤 두 배씩 키워 윤곽이 계단지지 않게
+        Canvas tc = farFocus.begin((int) (w * (1 + PAD * 2)), h, 0.16f);
         tc.translate(w * PAD, 0);
         brush.fiber(false);
         softLayer(tc, far, Poly.mix(dream(s.pal(3), 1), waterMid(), 0.5f), 3);
         brush.fiber(true);
-        bc.save();
-        bc.translate(-w * PAD, 0);
-        bc.scale(1 / kf, 1 / kf);
-        bc.drawBitmap(tmp, 0, 0, bmp);
-        bc.restore();
+        farFocus.draw(bc, -w * PAD, 0, 1);
         if (sea == 2) {
             Random g = new Random(9);
             for (int i = 0; i < 5; i++) {
@@ -255,9 +250,8 @@ final class PaperArt {
         int w = s.w, h = s.h;
         float k = 0.08f;
         if (fgLeaf == null) {
-            fgLeaf = Bitmap.createBitmap(Math.max(1, (int) (w * 0.5f * k)), Math.max(1, (int) (h * 0.5f * k)), Bitmap.Config.ARGB_8888);
-            Canvas lc = new Canvas(fgLeaf);
-            lc.scale(k, k);
+            fgLeaf = new PaperKit.Focus();
+            Canvas lc = fgLeaf.begin(Math.max(1, (int) (w * 0.5f)), Math.max(1, (int) (h * 0.5f)), k);
             Path lp = new Path();
             float bw = w * 0.5f, bh = h * 0.5f;
             lp.moveTo(-bw * 0.1f, bh);
@@ -274,15 +268,10 @@ final class PaperArt {
             lp.close();
             lpnt.setColor(0xFF3E8273);
             lc.drawPath(lp, lpnt);
+            fgLeaf.finish();
         }
         float sway = (float) Math.sin(s.t * 0.25) * 6 * s.d;
-        c.save();
-        c.translate(-w * 0.06f + (0.5f - s.xOff) * w * 0.45f + sway, h * 0.55f);
-        c.scale(1 / k, 1 / k);
-        bmp.setAlpha((int) (255 * (0.42f + 0.2f * l)));
-        c.drawBitmap(fgLeaf, 0, 0, bmp);
-        bmp.setAlpha(255);
-        c.restore();
+        fgLeaf.draw(c, -w * 0.06f + (0.5f - s.xOff) * w * 0.45f + sway, h * 0.55f, 0.42f + 0.2f * l);
     }
 
     /** 몽환 빛 알갱이: 아주 천천히 떠오르며 깜빡이는 큰 보케(물고기 앞) */
