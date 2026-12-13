@@ -1,0 +1,85 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:2:1-36:12
+INJECTED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:2:1-36:12
+INJECTED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:2:1-36:12
+INJECTED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:2:1-36:12
+	package
+		INJECTED from /home/user/jh-git/claudebuddy/AndroidManifest.xml
+	android:versionName
+		INJECTED from /home/user/jh-git/claudebuddy/AndroidManifest.xml
+	android:versionCode
+		INJECTED from /home/user/jh-git/claudebuddy/AndroidManifest.xml
+	xmlns:android
+		ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:2:11-69
+uses-permission#android.permission.INTERNET
+ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:4:5-67
+	android:name
+		ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:4:22-64
+uses-feature#android.software.live_wallpaper
+ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:5:5-92
+	android:required
+		ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:5:66-89
+	android:name
+		ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:5:19-65
+application
+ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:7:5-35:19
+INJECTED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:7:5-35:19
+	android:extractNativeLibs
+		INJECTED from /home/user/jh-git/claudebuddy/AndroidManifest.xml
+	android:label
+		ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:10:9-41
+	android:icon
+		ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:9:9-43
+	android:allowBackup
+		ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:8:9-35
+	android:theme
+		ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:11:9-66
+activity#com.jh.claudebuddy.MainActivity
+ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:13:9-21:20
+	android:screenOrientation
+		ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:16:13-49
+	android:exported
+		ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:15:13-36
+	android:name
+		ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:14:13-41
+intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
+ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:17:13-20:29
+action#android.intent.action.MAIN
+ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:18:17-69
+	android:name
+		ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:18:25-66
+category#android.intent.category.LAUNCHER
+ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:19:17-77
+	android:name
+		ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:19:27-74
+service#com.jh.claudebuddy.BuddyWallpaper
+ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:23:9-34:19
+	android:label
+		ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:26:13-45
+	android:exported
+		ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:25:13-36
+	android:permission
+		ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:27:13-67
+	android:name
+		ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:24:13-43
+intent-filter#action:name:android.service.wallpaper.WallpaperService
+ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:28:13-30:29
+action#android.service.wallpaper.WallpaperService
+ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:29:17-85
+	android:name
+		ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:29:25-82
+meta-data#android.service.wallpaper
+ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:31:13-33:54
+	android:resource
+		ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:33:17-51
+	android:name
+		ADDED from /home/user/jh-git/claudebuddy/AndroidManifest.xml:32:17-57
+uses-sdk
+INJECTED from /home/user/jh-git/claudebuddy/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /home/user/jh-git/claudebuddy/AndroidManifest.xml
+INJECTED from /home/user/jh-git/claudebuddy/AndroidManifest.xml
+	android:targetSdkVersion
+		INJECTED from /home/user/jh-git/claudebuddy/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /home/user/jh-git/claudebuddy/AndroidManifest.xml

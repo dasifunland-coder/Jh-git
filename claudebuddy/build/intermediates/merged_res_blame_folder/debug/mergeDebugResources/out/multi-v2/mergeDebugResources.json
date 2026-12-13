@@ -1,0 +1,26 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.jh.claudebuddy-debug-4:/values_values.arsc.flat",
+            "map": [
+                {
+                    "source": "/home/user/jh-git/claudebuddy/res/values/strings.xml",
+                    "from": {
+                        "startLines": "4,2,3",
+                        "startColumns": "4,4,4",
+                        "startOffsets": "175,55,98",
+                        "endColumns": "41,42,76",
+                        "endOffsets": "212,93,170"
+                    },
+                    "to": {
+                        "startLines": "2,3,4",
+                        "startColumns": "4,4,4",
+                        "startOffsets": "55,97,140",
+                        "endColumns": "41,42,76",
+                        "endOffsets": "92,135,212"
+                    }
+                }
+            ]
+        }
+    ]
+}

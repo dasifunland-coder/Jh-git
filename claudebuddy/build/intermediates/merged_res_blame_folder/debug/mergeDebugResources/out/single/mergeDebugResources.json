@@ -1,0 +1,14 @@
+[
+    {
+        "merged": "com.jh.claudebuddy-debug-4:/xml_buddy_wall.xml.flat",
+        "source": "com.jh.claudebuddy-claudebuddy-5:/xml/buddy_wall.xml"
+    },
+    {
+        "merged": "com.jh.claudebuddy-debug-4:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.jh.claudebuddy-claudebuddy-5:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "com.jh.claudebuddy-debug-4:/drawable_ic_fg.xml.flat",
+        "source": "com.jh.claudebuddy-claudebuddy-5:/drawable/ic_fg.xml"
+    }
+]

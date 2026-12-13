@@ -1,0 +1,6 @@
+com.jh.claudebuddy:xml/buddy_wall = 0x7f050000
+com.jh.claudebuddy:string/app_name = 0x7f040000
+com.jh.claudebuddy:string/wall_desc = 0x7f040001
+com.jh.claudebuddy:mipmap/ic_launcher = 0x7f030000
+com.jh.claudebuddy:drawable/ic_fg = 0x7f020000
+com.jh.claudebuddy:color/icon_bg = 0x7f010000

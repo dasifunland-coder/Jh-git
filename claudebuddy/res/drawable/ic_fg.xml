@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 도트 로봇 얼굴 (108칸 중 가운데 72칸 안전 영역, 한 칸 = 4) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFD25A" android:pathData="M48,26h12v4h-12z M52,30h4v8h-4z"/>
+    <path android:fillColor="#2B1D2A" android:pathData="M26,38h56v40h-56z"/>
+    <path android:fillColor="#D97757" android:pathData="M30,42h48v32h-48z"/>
+    <path android:fillColor="#F0A07E" android:pathData="M30,42h48v4h-48z"/>
+    <path android:fillColor="#231C33" android:pathData="M34,48h40v20h-40z"/>
+    <path android:fillColor="#FFF1DC" android:pathData="M42,54h8v8h-8z M58,54h8v8h-8z"/>
+</vector>

@@ -1,0 +1,7 @@
+com.jh.claudebuddy-pngs-0 /home/user/jh-git/claudebuddy/build/generated/res/pngs/debug
+com.jh.claudebuddy-resValues-1 /home/user/jh-git/claudebuddy/build/generated/res/resValues/debug
+com.jh.claudebuddy-packageDebugResources-2 /home/user/jh-git/claudebuddy/build/intermediates/incremental/debug/packageDebugResources/merged.dir
+com.jh.claudebuddy-packageDebugResources-3 /home/user/jh-git/claudebuddy/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
+com.jh.claudebuddy-debug-4 /home/user/jh-git/claudebuddy/build/intermediates/merged_res/debug/mergeDebugResources
+com.jh.claudebuddy-claudebuddy-5 /home/user/jh-git/claudebuddy/res
+com.jh.claudebuddy-debug-6 /home/user/jh-git/claudebuddy/src/debug/res
