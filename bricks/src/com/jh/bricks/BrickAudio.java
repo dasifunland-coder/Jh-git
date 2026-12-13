@@ -149,6 +149,8 @@ final class BrickAudio {
         if (s.thudNow) fx(1, fp, 0.9f);
         if (s.splitNow) fx(2, fp, 0.6f);
         if (s.pierceNow) fx(0, fp, 0.5f);
+        if (s.cutNow) fx(4, fp, 0.7f);
+        if (s.stormNow) { fx(2, 0.5f, 1f); layer(); }
     }
 
     /** 칸을 맞혔는데 안 찢어짐. 0.09초에 한 번까지, 찢김 소리와 같은 조건 */

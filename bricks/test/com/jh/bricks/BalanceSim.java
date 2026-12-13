@@ -21,6 +21,9 @@ public class BalanceSim {
         double[] bossFight = new double[8];
         int bosses;
         int layer;
+        /** 첫 1시간: 찢은 칸 수, 번 껍질 */
+        long tears;
+        double earned;
     }
 
     static Result run(double minutes, double buyEverySec) {
@@ -35,6 +38,7 @@ public class BalanceSim {
             b.step(DT);
             t += DT;
             for (Board.Ev e : b.events) {
+                if (t <= 3600 && e.type == Board.Ev.TEAR && e.value > 0) { res.tears++; res.earned += e.value; }
                 if (e.type == Board.Ev.BOSS_IN) bossStart = t;
                 if (e.type == Board.Ev.BOSS_DOWN && bossStart >= 0 && res.bosses < res.bossFight.length) {
                     res.bossFight[res.bosses++] = t - bossStart;
@@ -79,6 +83,7 @@ public class BalanceSim {
     public void simulate() throws IOException {
         Result r = run(150, 30);
         StringBuilder out = new StringBuilder(r.log);
+        out.append(String.format(Locale.US, "첫 1시간: 찢은 칸 %d개(분당 %.0f), 칸으로 번 껍질 %s%n", r.tears, r.tears / 60.0, Bricks.fmt(r.earned)));
         out.append("낙서 대장 싸움(초):");
         for (int i = 0; i < r.bosses; i++) out.append(String.format(Locale.US, " %.0f", r.bossFight[i]));
         out.append('\n');

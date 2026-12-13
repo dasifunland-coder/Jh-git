@@ -43,7 +43,7 @@ final class BrickScene {
     int tornNow, hitNow;
     boolean layerNow;
     /** v8 소리용: 이번 프레임에 압정·물 얼룩·딱지·종이별·종이학 일이 있었나, 그 가로 위치(0~1, 없으면 -1) */
-    boolean pinNow, waterNow, thudNow, splitNow, pierceNow;
+    boolean pinNow, waterNow, thudNow, splitNow, pierceNow, cutNow, stormNow;
     float fxPan = -1;
     /** 연달아 찢기: 0.6초 안에 이어 찢은 수(흩날림이 커지고 소리가 올라감) */
     int tearCombo;
@@ -308,7 +308,7 @@ final class BrickScene {
         tornNow = 0;
         hitNow = 0;
         layerNow = false;
-        pinNow = waterNow = thudNow = splitNow = pierceNow = false;
+        pinNow = waterNow = thudNow = splitNow = pierceNow = cutNow = stormNow = false;
         fxPan = -1;
         if (t - lastTearT > 0.6) tearCombo = 0;
         if (peelT >= 0) { peelT += (float) dt; if (peelT > PEEL_SEC + 0.1f) { peelT = -1; peelBm = null; } }
@@ -519,9 +519,31 @@ final class BrickScene {
                 }
                 break;
             case Board.Ev.PIERCE:
-                pierceNow = true;
+                // 종이학만 '휙' 소리와 부스러기(남은 힘으로 뚫는 건 찢김 연출로 충분)
+                if (e.ball == Bricks.CRANE) {
+                    pierceNow = true;
+                    fxPan = pan(e.x);
+                    if (fx.size() < 70) for (int i = 0; i < 2; i++) bit(e.x, e.y, g.layer);
+                }
+                break;
+            case Board.Ev.ROWCUT: {
+                // 가위가 줄을 따라 싹둑: 자르는 선이 양쪽으로 뻗어 나감
+                cutNow = true;
                 fxPan = pan(e.x);
-                if (fx.size() < 70) for (int i = 0; i < 2; i++) bit(e.x, e.y, g.layer);
+                Fx f = new Fx();
+                f.kind = 16;
+                f.x = e.x + e.w / 2;
+                f.y = e.y + e.h / 2;
+                f.sw = b.fw;
+                f.life = 0.45f;
+                fx.add(f);
+                break;
+            }
+            case Board.Ev.STORM:
+                stormNow = true;
+                bannerHead = Board.STORM_CHAIN + "칸 연속!";
+                banner = "종이 폭풍! 모든 공이 뚫고 지나가요";
+                bannerT = 2.2f;
                 break;
             case Board.Ev.BOSS_IN:
                 banner = "크레용 낙서가 살아났어요!";
@@ -601,6 +623,28 @@ final class BrickScene {
         }
     }
 
+    /** 종이 폭풍 중: 띠 둘레가 금빛으로 일렁이고 반짝이가 돎, 남은 초 */
+    private void stormGlow(Canvas c) {
+        float a = Math.min(1, b.storm / 0.6f) * (0.6f + 0.4f * (float) Math.sin(t * 9));
+        line.setColor(Poly.alpha(0xFFF2C14E, 0.8f * a));
+        line.setStrokeWidth(3.2f * d);
+        c.drawRect(band, line);
+        float per = 2 * (band.width() + band.height());
+        for (int i = 0; i < 6; i++) {
+            float u = (float) ((t * 0.25 + i / 6.0) % 1.0) * per, x, y;
+            if (u < band.width()) { x = band.left + u; y = band.top; }
+            else if (u < band.width() + band.height()) { x = band.right; y = band.top + u - band.width(); }
+            else if (u < 2 * band.width() + band.height()) { x = band.right - (u - band.width() - band.height()); y = band.bottom; }
+            else { x = band.left; y = band.bottom - (u - 2 * band.width() - band.height()); }
+            twinkle(c, x, y, 3 * d, 0xFFFFF3B8, a);
+        }
+        tp.setTextAlign(Paint.Align.RIGHT);
+        tp.setTextSize(11 * d);
+        tp.setColor(Poly.alpha(0xFFB8862A, Math.min(1, b.storm / 0.6f)));
+        c.drawText("종이 폭풍 " + (int) Math.ceil(b.storm) + "초", band.right - 6 * d, band.top - 6 * d, tp);
+        tp.setTextAlign(Paint.Align.CENTER);
+    }
+
     private float pan(float x) { return w > 0 ? Math.max(0, Math.min(1, x / w)) : 0.5f; }
 
     /** 종이가 뜯기는 충격: 들쭉날쭉한 선이 퍼지는 동그라미 */
@@ -671,6 +715,7 @@ final class BrickScene {
         balls(c);
         c.restore();
         cutLines(c);
+        if (b.storm > 0) stormGlow(c);
         peelSheet(c);
         scraps(c);
         // 몽환 빛 알갱이(Paper World 공통)
@@ -848,6 +893,13 @@ final class BrickScene {
         if (cell.kind == Board.TAPE) tape(c, (x0 + x1) / 2, (y0 + y1) / 2, cw * 1.02f, ch * 0.42f, (cell.seed % 2 == 0 ? -1 : 1) * 14, 0x99F6E7B0);
         else if (cell.kind == Board.WATER) blot(c, x0 + cw * 0.55f, y0 + ch * 0.5f, ch * 0.42f, cell.seed);
         else if (cell.kind == Board.PIN) pin(c, x0 + cw * 0.5f, y0 + ch * 0.45f, ch * 0.2f);
+        else if (cell.kind == Board.SCISSORS) {
+            // 가위 칸: 점선(자르는 선) 위에 작은 가위
+            line.setColor(0x99705A44);
+            line.setStrokeWidth(Math.max(1, 1.1f * d));
+            for (float x = x0 + 3 * d; x < x1 - 3 * d; x += 6 * d) c.drawLine(x, y0 + ch * 0.5f, Math.min(x1 - 3 * d, x + 3 * d), y0 + ch * 0.5f, line);
+            scissors(c, x0 + cw * 0.42f, y0 + ch * 0.5f, ch * 0.17f);
+        }
 
         // 들린 모서리: 종이 뒷면 + 접힌 선 + 그 밑 그늘
         if (f > 0) {
@@ -1595,6 +1647,19 @@ final class BrickScene {
                 doodleHalf(c, f, a);
             } else if (f.kind == 15) {
                 stamp(c, f, a);
+            } else if (f.kind == 16) {
+                // 가위 자국: 가운데서 양끝으로 점선이 뻗고, 가위가 오른쪽으로 달려감
+                float k = Math.min(1, f.t / (f.life * 0.6f));
+                float half = (b.fw) * k;
+                line.setColor(Poly.alpha(INK, 0.75f * (1 - Math.max(0, (f.t / f.life - 0.6f) / 0.4f))));
+                line.setStrokeWidth(1.8f * d);
+                float dash = 6 * d;
+                for (float x = f.x - half; x < f.x + half; x += dash * 1.7f) {
+                    if (x < b.fx || x > b.fx + b.fw) continue;
+                    c.drawLine(x, f.y, Math.min(x + dash, b.fx + b.fw), f.y, line);
+                }
+                float sxp = Math.min(b.fx + b.fw - 8 * d, f.x + half);
+                scissors(c, sxp, f.y, 7 * d);
             } else if (f.kind == 3) {
                 // 연필로 그린 동그라미가 퍼짐
                 float k = f.t / f.life;

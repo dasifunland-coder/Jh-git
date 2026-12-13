@@ -74,16 +74,17 @@ public final class Bricks {
     /** 10겹째, 20겹째…: 낙서 대장 겹 */
     public static boolean isBoss(int layer) { return layer % 10 == 9; }
     /** 낙서 대장 체력: 큰 과녁이라 모든 공이 계속 맞힘 → 시뮬(BalanceSim)로 싸움이 30초~2분쯤 되게 맞춤 */
-    public static double bossHp(int layer) { return cellHp(layer) * quota(layer) * 7 * Math.pow(0.955, Math.max(0, layer - 40)); }
+    public static double bossHp(int layer) { return cellHp(layer) * quota(layer) * 3.5 * Math.pow(0.955, Math.max(0, layer - 40)); }
     /** 쓰러뜨리면 받는 조각: 보통 겹 하나의 1.5배 */
     public static double bossValue(int layer) { return cellValue(layer) * quota(layer) * 1.5; }
 
     /** 겹 하나를 벗기려면 찢어야 할 칸 수 */
-    public static int quota(int layer) { return 28 + 3 * Math.min(layer, 24); }
+    /** v9 '더 많이 부수기': 칸은 절반으로 무르게, 성기면 대열이 빨리 내려오고, 남은 힘으로 뚫고 지나감 → 찢는 칸이 약 4~5배. 그만큼 겹당 칸 4배·칸 값 1/4로 겹 진행·벌이는 전과 비슷하게(BalanceSim) */
+    public static int quota(int layer) { return 112 + 12 * Math.min(layer, 24); }
     /** 칸 하나의 질김(보통 칸) */
-    public static double cellHp(int layer) { return 2 * Math.pow(1.17, layer); }
-    /** 칸 하나가 주는 조각(보통 칸) */
-    public static double cellValue(int layer) { return Math.pow(1.15, layer); }
+    public static double cellHp(int layer) { return Math.pow(1.17, layer); }
+    /** 칸 하나가 주는 껍질(보통 칸) */
+    public static double cellValue(int layer) { return 0.25 * Math.pow(1.15, layer); }
 
     public int balls() { return 1 + ballLvl; }
     /** 종이공 강화 배율 */

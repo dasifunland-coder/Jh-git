@@ -149,6 +149,11 @@ public class BrickRenderTest {
             c.kind = kind;
             return s.b.damage(r, col, 1e9);
         }
+        // 이웃이 다 있는 칸이 없으면 띠 안의 아무 칸
+        for (Board.Row r : rows) {
+            if (r.y < s.b.fy) continue;
+            for (int col = 0; col < Board.COLS; col++) if (r.c[col] != null) { r.c[col].kind = kind; return s.b.damage(r, col, 1e9); }
+        }
         return false;
     }
 
@@ -261,6 +266,21 @@ public class BrickRenderTest {
         big.drawBitmap(b, W + 10, 0, null);
         save(all, "build/render/v8.png");
         Bricks.clock = 0;
+    }
+
+    /** v9: 가위 칸이 줄을 싹둑 + 종이 폭풍 → build/render/v9.png */
+    @Test
+    public void v9Render() throws Exception {
+        BrickScene s = scene(4, 6, 5.0, 11);
+        s.g.powLvl = 6;
+        int before = s.b.cellsAlive();
+        assertTrue(blowCell(s, Board.SCISSORS, 3));
+        assertTrue("가위가 줄을 통째로", before - s.b.cellsAlive() >= 3);
+        s.b.storm = Board.STORM_SEC;
+        for (int i = 0; i < 6; i++) s.step(0.04);
+        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        s.draw(new Canvas(b));
+        save(b, "build/render/v9.png");
     }
 
     /** 블럭 뒤 사진: 가짜 풍경 사진을 넣고 찢긴 자리로 보이는지 */

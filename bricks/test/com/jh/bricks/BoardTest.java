@@ -241,4 +241,24 @@ public class BoardTest {
         assertEquals("12.13", Bricks.day(Bricks.today()));
         Bricks.clock = 0;
     }
+
+    @Test
+    public void manyTearsAndStormStarts() {
+        Bricks g = new Bricks();
+        g.ballLvl = 5;
+        g.powLvl = 8;
+        Board b = board(g);
+        long tears = 0;
+        boolean storm = false;
+        for (int i = 0; i < 25 * 120; i++) {
+            b.step(0.04);
+            for (Board.Ev e : b.events) {
+                if (e.type == Board.Ev.TEAR && e.value > 0) tears++;
+                if (e.type == Board.Ev.STORM) storm = true;
+            }
+            b.events.clear();
+        }
+        assertTrue("2분에 많이 찢음 " + tears, tears > 300);
+        assertTrue("종이 폭풍이 한 번은 옴", storm);
+    }
 }

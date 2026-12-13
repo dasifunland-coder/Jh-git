@@ -13,7 +13,10 @@ import java.util.Random;
  */
 final class Board {
     static final int COLS = 7;
-    static final int PLAIN = 0, TAPE = 1, WATER = 2, PIN = 3;
+    static final int PLAIN = 0, TAPE = 1, WATER = 2, PIN = 3, SCISSORS = 4;
+    /** 종이 폭풍: 0.6초 안에 이어서 이만큼 찢으면, 이 시간 동안 모든 공이 찢을 수 있는 칸을 뚫고 지나감 */
+    static final int STORM_CHAIN = 20;
+    static final float STORM_SEC = 6f;
     /** 대열이 한 줄 내려오는 간격(초) */
     static final float DESCEND_SEC = 9f;
     /** 톡으로 쏜 공이 사는 시간(초) */
@@ -44,12 +47,14 @@ final class Board {
         /** 종류(Bricks.BALL…), 종이학이 더 뚫을 수 있는 칸 수, 종이별이 갈라진 작은 별 */
         int kind, pierce;
         boolean shard;
+        /** 남은 힘: 칸을 찢고 남은 피해로 다음 칸까지 뚫고 들어감(벽·배에 닿으면 사라짐, 음수=없음) */
+        double carry = -1;
     }
 
     /** 그림 쪽에 알리는 일: 찢김(조각 날림)·맞음·겹 벗김·밀려남 */
     static final class Ev {
         static final int TEAR = 0, HIT = 1, LAYER = 2, PUSH = 3, BOUNCE = 4, BOSS_HIT = 5, BOSS_DOWN = 6, BOSS_IN = 7,
-                WATER = 8, PIN = 9, SPLIT = 10, PIERCE = 11;
+                WATER = 8, PIN = 9, SPLIT = 10, PIERCE = 11, ROWCUT = 12, STORM = 13;
         int type, kind, seed, layer;
         /** 친 공 종류(없으면 -1) */
         int ball = -1;
@@ -81,6 +86,10 @@ final class Board {
     private Ball hitter;
     private float blastX = Float.NaN, blastY;
     static final int MAX_SHARDS = 8;
+    /** 종이 폭풍 남은 시간, 이어 찢은 수 */
+    float storm;
+    int chain;
+    private double chainT = -9;
 
     /** 판 위치(px) */
     float fx, fy, fw, fh;
@@ -192,17 +201,18 @@ final class Board {
         r.seed = rnd.nextInt(1 << 16);
         int lay = g.layer;
         // 처음 몇 겹은 빈칸을 많이, 특수 칸은 겹이 깊을수록 조금 더
-        float empty = 0.18f;
-        float special = Math.min(0.22f, 0.06f + lay * 0.01f);
+        float empty = 0.11f;
+        float special = Math.min(0.24f, 0.07f + lay * 0.01f);
         for (int i = 0; i < COLS; i++) {
             if (rnd.nextFloat() < empty) continue;
             Cell c = new Cell();
             c.layer = lay;
             c.seed = rnd.nextInt(1 << 20);
             float s = rnd.nextFloat();
-            if (s < special * 0.45f) c.kind = TAPE;
-            else if (s < special * 0.8f) c.kind = WATER;
-            else if (s < special) c.kind = PIN;
+            if (s < special * 0.38f) c.kind = TAPE;
+            else if (s < special * 0.66f) c.kind = WATER;
+            else if (s < special * 0.86f) c.kind = PIN;
+            else if (s < special) c.kind = SCISSORS;
             c.max = Bricks.cellHp(lay) * (c.kind == TAPE ? 3 : 1);
             c.hp = c.max;
             r.c[i] = c;
@@ -268,7 +278,8 @@ final class Board {
         t += dt;
         earned = 0;
         // 대열 내려오기
-        descendT += dt;
+        // 칸이 성기면 다음 줄이 빨리 내려와 늘 찢을 게 넉넉하게(v9 '더 많이 부수기')
+        descendT += dt * feed();
         if (descendT >= DESCEND_SEC) { descendT -= DESCEND_SEC; drop += cellH; }
         if (drop != 0) {
             float v = cellH * 1.4f * dt;
@@ -277,6 +288,7 @@ final class Board {
             drop -= m;
         }
         if (boss != null) stepBoss(dt); else topUp();
+        if (storm > 0) storm = Math.max(0, storm - dt);
         // 번질 차례가 된 것만 먼저 빼 둠(번지다 겹이 벗겨지면 목록이 비워지므로)
         List<Seep> due = null;
         for (int i = seeps.size() - 1; i >= 0; i--) {
@@ -340,6 +352,16 @@ final class Board {
         if (earned > 0 || dt > 0) g.observe(earned, dt);
     }
 
+    /** 띠에 남은 칸이 적을수록 대열이 빨리 내려옴 */
+    float feed() {
+        if (boss != null) return 1;
+        int alive = 0;
+        for (Row r : rows) if (r.y + cellH > fy) for (Cell c : r.c) if (c != null) alive++;
+        float cap = COLS * Math.max(1, (dangerY() - fy) / cellH);
+        float k = alive / cap;
+        return k < 0.3f ? 6 : k < 0.5f ? 3 : k < 0.65f ? 1.6f : 1;
+    }
+
     private static boolean alive(Row r) {
         for (Cell c : r.c) if (c != null) return true;
         return false;
@@ -349,9 +371,9 @@ final class Board {
         b.x += b.vx * h;
         b.y += b.vy * h;
         float r = ballR;
-        if (b.x < fx + r) { b.x = fx + r; b.vx = Math.abs(b.vx); }
-        if (b.x > fx + fw - r) { b.x = fx + fw - r; b.vx = -Math.abs(b.vx); }
-        if (b.y < fy + r) { b.y = fy + r; b.vy = Math.abs(b.vy); }
+        if (b.x < fx + r) { b.x = fx + r; b.vx = Math.abs(b.vx); b.carry = -1; }
+        if (b.x > fx + fw - r) { b.x = fx + fw - r; b.vx = -Math.abs(b.vx); b.carry = -1; }
+        if (b.y < fy + r) { b.y = fy + r; b.vy = Math.abs(b.vy); b.carry = -1; }
         if (b.y > boatY - r && b.vy > 0) {
             // 종이배가 받아서 다시 위로. 받은 자리에 따라 각도가 달라지고, 너무 눕지 않게
             b.y = boatY - r;
@@ -362,6 +384,7 @@ final class Board {
             b.vx = (float) Math.sin(ang) * sp;
             b.vy = -(float) Math.cos(ang) * sp;
             if (b.kind == Bricks.CRANE) b.pierce = 3;
+            b.carry = -1;
             ev(Ev.BOUNCE, b.x, b.y, null, 0);
         }
         if (boss != null) {
@@ -384,11 +407,27 @@ final class Board {
                 float cx = Math.max(x0, Math.min(x1, b.x)), cy = Math.max(y0, Math.min(y1, b.y));
                 float dx = b.x - cx, dy = b.y - cy, d2 = dx * dx + dy * dy;
                 if (d2 >= r * r) continue;
-                double dmg = dmgOf(b);
+                double dmg = b.carry > 0 ? b.carry : dmgOf(b);
                 hitter = b;
-                if (b.kind == Bricks.CRANE && !b.shard && b.pierce > 0 && c.hp <= dmg) {
-                    // 종이학: 찢을 수 있는 칸은 튕기지 않고 뚫고 지나감
-                    b.pierce--;
+                if (!(b.kind == Bricks.CRANE && !b.shard && b.pierce > 0) && storm <= 0 && c.hp < dmg * 0.999) {
+                    // 힘이 남으면 튕기지 않고 찢고 지나감: 남은 힘으로 다음 칸
+                    b.carry = dmg - Math.max(0, c.hp);
+                    ev(Ev.PIERCE, b.x, b.y, null, 0);
+                    damage(row, k, dmg);
+                    hitter = null;
+                    if (b.kind == Bricks.STAR && !b.shard) split(b);
+                    if (b.carry < dmgOf(b) * 0.15) b.carry = -1;
+                    if (b.carry <= 0) {
+                        // 힘이 다 빠짐: 그 자리에서 튕김
+                        b.vy = -b.vy;
+                    }
+                    return;
+                }
+                b.carry = -1;
+                boolean craneGo = b.kind == Bricks.CRANE && !b.shard && b.pierce > 0;
+                if ((craneGo || storm > 0) && c.hp <= dmg) {
+                    // 종이학(또는 종이 폭풍 중 모든 공): 찢을 수 있는 칸은 튕기지 않고 뚫고 지나감
+                    if (storm <= 0) b.pierce--;
                     ev(Ev.PIERCE, b.x, b.y, null, 0);
                     damage(row, k, dmg);
                     hitter = null;
@@ -491,6 +530,14 @@ final class Board {
         ev(Ev.TEAR, fx + k * cellW, row.y, c, v);
         boolean done = g.tore(v);
         int ri = rows.indexOf(row), lay = g.layer;
+        // 이어 찢기 → 종이 폭풍
+        chain = t - chainT < 0.6 ? chain + 1 : 1;
+        chainT = t;
+        if (chain >= STORM_CHAIN && storm <= 0 && boss == null) {
+            storm = STORM_SEC;
+            chain = 0;
+            ev(Ev.STORM, fx, fy, null, 0);
+        }
         if (c.kind == WATER) {
             // 물 얼룩: 잠깐 뒤 좌우·위아래 칸으로 번져 최대 체력의 60%만큼 상함
             Ev w = ev(Ev.WATER, fx + k * cellW, row.y, c, 0);
@@ -503,6 +550,18 @@ final class Board {
                 sp.wait = SEEP_SEC * (0.8f + rnd.nextFloat() * 0.5f);
                 seeps.add(sp);
             }
+        } else if (c.kind == SCISSORS) {
+            // 가위: 그 줄을 통째로 싹둑
+            ev(Ev.ROWCUT, fx + k * cellW, row.y, c, 0);
+            float bx = blastX, by = blastY;
+            blastX = fx + (k + 0.5f) * cellW;
+            blastY = row.y + cellH / 2;
+            for (int k2 = 0; k2 < COLS; k2++) {
+                if (g.layer != lay) break;
+                Cell c2 = row.c[k2];
+                if (c2 != null) damage(row, k2, c2.hp + 1);
+            }
+            blastX = bx; blastY = by;
         } else if (c.kind == PIN) {
             // 압정: 터지며 주변 3×3이 바깥으로 뜯겨 나감
             ev(Ev.PIN, fx + k * cellW, row.y, c, 0);
@@ -544,6 +603,7 @@ final class Board {
         g.nextLayer();
         rows.clear();
         seeps.clear();
+        storm = 0;
         if (Bricks.isBoss(g.layer)) {
             g.bossHp = -1;
             spawnBoss(true);
