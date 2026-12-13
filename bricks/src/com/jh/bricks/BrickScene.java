@@ -88,7 +88,7 @@ final class BrickScene {
         this.g = g;
         this.d = density;
         this.b = new Board(g, 1234);
-        tp.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+        tp.setTypeface(Font.loaded());
         tp.setTextAlign(Paint.Align.CENTER);
         line.setStyle(Paint.Style.STROKE);
         line.setStrokeCap(Paint.Cap.ROUND);

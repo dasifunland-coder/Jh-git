@@ -76,6 +76,7 @@ public class BrickWall extends WallpaperService {
             super.onCreate(holder);
             // 고르기 화면 미리보기는 진행을 복사해서 따로 돌린다(조각이 두 번 쌓이지 않게)
             Bricks g = Store.bricks(BrickWall.this);
+            Font.get(BrickWall.this);
             scene = new BrickScene(isPreview() ? Bricks.load(g.save()) : g, getResources().getDisplayMetrics().density);
             setTouchEventsEnabled(true);
         }

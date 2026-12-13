@@ -200,7 +200,7 @@ public class MainActivity extends Activity {
         t.setText(s);
         t.setTextSize(sp);
         t.setTextColor(color);
-        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTypeface(Font.get(this));
         t.setLineSpacing(0, 1.15f);
         return t;
     }
@@ -211,7 +211,7 @@ public class MainActivity extends Activity {
         b.setAllCaps(false);
         b.setTextColor(INK);
         b.setTextSize(15);
-        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setTypeface(Font.get(this));
         b.setBackground(round(color, 10));
         if (l != null) b.setOnClickListener(l);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (int) (48 * d));

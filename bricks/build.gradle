@@ -11,8 +11,8 @@ android {
         applicationId 'com.jh.bricks'
         minSdk 26
         targetSdk 34
-        versionCode 5
-        versionName '0.4'
+        versionCode 6
+        versionName '0.5'
     }
 
     sourceSets {
@@ -20,6 +20,7 @@ android {
             manifest.srcFile 'AndroidManifest.xml'
             java.srcDirs = ['src']
             res.srcDirs = ['res']
+            assets.srcDirs = ['assets']
         }
         test {
             java.srcDirs = ['test']

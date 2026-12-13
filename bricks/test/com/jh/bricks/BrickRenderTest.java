@@ -26,6 +26,7 @@ public class BrickRenderTest {
     private static final int W = 540, H = 1170;
 
     private BrickScene scene(int layer, int balls, double sec, long seed) {
+        Font.get(org.robolectric.RuntimeEnvironment.getApplication());
         Bricks g = new Bricks();
         g.layer = layer;
         g.ballLvl = balls - 1;
@@ -159,6 +160,24 @@ public class BrickRenderTest {
         s.draw(c);
         icons(c);
         save(b, "build/render/photo.png");
+    }
+
+    /** 앱 화면(주아체) 한 장: build/render/app.png */
+    @Test
+    @Config(sdk = 34, qualifiers = "w360dp-h780dp-xxhdpi")
+    public void appRender() throws Exception {
+        MainActivity a = org.robolectric.Robolectric.buildActivity(MainActivity.class).setup().visible().get();
+        android.view.ViewGroup content = a.findViewById(android.R.id.content);
+        android.view.View sv = content.getChildAt(0);
+        android.view.View child = ((android.view.ViewGroup) sv).getChildAt(0);
+        int w = 1080;
+        child.measure(android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED));
+        child.layout(0, 0, w, child.getMeasuredHeight());
+        Bitmap bm = Bitmap.createBitmap(w, child.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(bm);
+        cv.drawColor(MainActivity.BG);
+        child.draw(cv);
+        save(bm, "build/render/app.png");
     }
 
     private static void save(Bitmap b, String path) throws Exception {

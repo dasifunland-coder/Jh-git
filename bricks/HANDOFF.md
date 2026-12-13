@@ -123,4 +123,5 @@ reef/WALLPAPER_SPEC.md 기준. 모음 앱 '수족관 벽지'가 bricks/src를 �
 - v4에서 맞춤: 썸네일 bricks_thumb.png로 이름 변경, 캐시 소리 파일 bricks_snd_*, 사진 파일 bricks_under_photo.jpg(옛 under_photo.jpg는 자동으로 옮김)
 - 그대로 둠: 엔진 이름 BrickWall(규칙상 BricksWall이지만, 바꾸면 이미 지정한 배경화면이 풀려 다시 지정해야 해서 유지)
 - BricksBridge가 쓰는 API(BrickScene 필드 tornNow·hitNow·layerNow·lastCombo·lastPan·b.boatX, Photo.version/load, BrickAudio tap/tear/hit/layer/warm)를 바꾸면 모음 앱 빌드가 깨지니 주의
-- 다음 빌드는 versionCode 6부터
+- v5(versionCode 6, 0.5): 글꼴 주아체로 통일(사용자 결정 2026-12-13 '주아로 모든'). assets/bricks/font/jua.ttf(쓰는 글자만, 약 95KB, tools/subset_jua.py로 다시 만듦), licenses/Jua-OFL.md. Font.get(c)로 읽고 BrickScene은 Font.loaded()(엔진이 장면 만들기 전에 Font.get). 모음 앱에서도 주아로 보이려면 reef가 assets.srcDirs에 ../bricks/assets 추가 + BricksBridge에서 Font.get(app) 호출 필요(총괄 몫)
+- 다음 빌드는 versionCode 7부터
