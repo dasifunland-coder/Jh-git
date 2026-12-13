@@ -55,14 +55,18 @@ public class ReefWall extends WallpaperService {
         private int offsetMoves, frames;
         private long fpsAt;
         private float fps, lastXOff = -1;
-        private long frameMs = 40;
+        private long frameMs = 40, nextAt;
         private boolean probe;
         private boolean downOk;
         private final Runnable loop = new Runnable() {
             @Override public void run() {
                 if (!running) return;
                 frame();
-                h.postDelayed(this, scene.lively() ? frameMs : 200);
+                // 일정한 간격으로: 그리는 데 걸린 시간만큼 다음 대기를 줄여 프레임 간격이 흔들리지 않게
+                long step = scene.lively() ? frameMs : 200, now = SystemClock.uptimeMillis();
+                nextAt = Math.max(nextAt + step, now + 4);
+                if (nextAt > now + step) nextAt = now + step;
+                h.postAtTime(this, nextAt);
             }
         };
 
@@ -161,6 +165,7 @@ public class ReefWall extends WallpaperService {
             if (!probe) scene.probe = null;
             ReefAudio.get(ReefWall.this).seaStart();
             lastFrame = SystemClock.uptimeMillis();
+            nextAt = lastFrame;
             h.post(loop);
         }
 

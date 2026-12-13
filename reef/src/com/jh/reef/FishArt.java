@@ -22,7 +22,7 @@ final class FishArt {
     private static final float[] X = new float[N + 1], YT = new float[N + 1], YB = new float[N + 1];
     private static final Path BODY = new Path(), PART = new Path();
     private static final Paint GLOW = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private static final int SHADOW = 0x40061224, CREAM = 0xFFFFF4DE, INK = 0xFF22233A;
+    private static final int SOFT_SHADOW = 0x22061224, SHADOW = 0x40061224, CREAM = 0xFFFFF4DE, INK = 0xFF22233A;
     private static float sdx;                             // 그림자 가로 방향: 좌우 반전돼도 늘 오른쪽 아래
 
     // 모양별 기본 몸 높이(몸길이 비율)
@@ -43,8 +43,14 @@ final class FishArt {
      * @param glow 0~1, 몸 둘레 빛(심해·밤·손님)
      */
     static void draw(Canvas c, Paint p, int shape, int[] col, float x, float y, float L, float dir, float ph, float glow) {
+        draw(c, p, shape, col, x, y, L, dir, ph, glow, 0);
+    }
+
+    /** @param tilt 머리 숙임(라디안, +면 화면 기준 아래로). 오르내릴 때 몸을 살짝 기울여 움직임이 매끄러워 보이게 */
+    static void draw(Canvas c, Paint p, int shape, int[] col, float x, float y, float L, float dir, float ph, float glow, float tilt) {
         c.save();
         c.translate(x, y);
+        if (tilt != 0) c.rotate((float) Math.toDegrees(tilt) * (dir < 0 ? -1 : 1));
         c.scale(dir, 1);
         if (glow > 0.01f) {
             for (int i = 3; i >= 1; i--) {
@@ -86,15 +92,17 @@ final class FishArt {
     }
 
     private static void bodyPath(Path path, float fold, boolean lowerOnly) {
+        // 점 사이를 2차 곡선으로 이어 매끈한 종이 가장자리
         path.rewind();
-        if (lowerOnly) {
-            path.moveTo(X[0], YT[0] + (YB[0] - YT[0]) * fold);
-            for (int i = 1; i <= N; i++) path.lineTo(X[i], YT[i] + (YB[i] - YT[i]) * fold);
-        } else {
-            path.moveTo(X[0], YT[0]);
-            for (int i = 1; i <= N; i++) path.lineTo(X[i], YT[i]);
+        float t0 = lowerOnly ? fold : 0;
+        path.moveTo(X[0], YT[0] + (YB[0] - YT[0]) * t0);
+        for (int i = 1; i < N; i++) {
+            float ya = YT[i] + (YB[i] - YT[i]) * t0, yb = YT[i + 1] + (YB[i + 1] - YT[i + 1]) * t0;
+            path.quadTo(X[i], ya, (X[i] + X[i + 1]) / 2, (ya + yb) / 2);
         }
-        for (int i = N; i >= 0; i--) path.lineTo(X[i], YB[i]);
+        path.lineTo(X[N], YT[N] + (YB[N] - YT[N]) * t0);
+        for (int i = N - 1; i > 0; i--) path.quadTo(X[i], YB[i], (X[i] + X[i - 1]) / 2, (YB[i] + YB[i - 1]) / 2);
+        path.lineTo(X[0], YB[0]);
         path.close();
     }
 
@@ -110,16 +118,16 @@ final class FishArt {
         float H = YB[N / 2] - YT[N / 2];
 
         // 1) 그림자: 몸 실루엣을 오른쪽 아래로 살짝 떨어뜨려 한 장
-        c.save();
-        c.translate(sdx, 0.07f * L);
         bodyPath(BODY, 0, false);
-        p.setColor(SHADOW);
-        c.drawPath(BODY, p);
-        if (tail >= 0) {
-            tailPath(tail, L, ph, H);
-            c.drawPath(PART, p);
+        if (tail >= 0) tailPath(tail, L, ph, H);
+        for (int k = 2; k >= 1; k--) {
+            c.save();
+            c.translate(sdx * k * 0.6f, 0.045f * L * k);
+            p.setColor(SOFT_SHADOW);
+            c.drawPath(BODY, p);
+            if (tail >= 0) c.drawPath(PART, p);
+            c.restore();
         }
-        c.restore();
 
         // 2) 뒤쪽 종이: 꼬리·등지느러미·배지느러미
         if (tail >= 0) {
@@ -159,7 +167,7 @@ final class FishArt {
         p.setColor(base);
         c.drawPath(BODY, p);
         bodyPath(PART, fold, true);
-        p.setColor(Poly.shade(base, 0.84f));
+        p.setColor(Poly.shade(base, 0.88f));
         c.drawPath(PART, p);
         int hi = N * 12 / 16;
         PART.rewind();
@@ -169,6 +177,21 @@ final class FishArt {
         PART.close();
         p.setColor(Poly.alpha(0xFFFFFAF0, 0.18f));
         c.drawPath(PART, p);
+
+        // 등 위 빛 한 줄: 종이 가장자리에 빛이 걸린 느낌
+        {
+            PART.rewind();
+            int a0 = 2, a1 = N - 2;
+            PART.moveTo(X[a0], YT[a0] + H * 0.08f);
+            for (int i = a0 + 1; i <= a1; i++) PART.lineTo(X[i], YT[i] + H * 0.08f);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeWidth(Math.max(1, L * 0.018f));
+            p.setColor(Poly.alpha(0xFFFFFAF0, 0.35f));
+            c.drawPath(PART, p);
+            p.setStyle(Paint.Style.FILL);
+            p.setStrokeCap(Paint.Cap.BUTT);
+        }
 
         // 4) 무늬: 몸 안으로만
         if (pattern != PAT_PLAIN && pat != base) {

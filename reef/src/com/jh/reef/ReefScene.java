@@ -58,7 +58,7 @@ final class ReefScene {
         int sp;
         int shape;
         int[] col;
-        float x, y, vx, vy, tx, ty, L, ph, face = 1, heart, spin, attract, hatch, retarget;
+        float x, y, vx, vy, tx, ty, L, ph, face = 1, heart, spin, attract, hatch, retarget, tilt;
         boolean visitor;
     }
 
@@ -224,7 +224,7 @@ final class ReefScene {
     }
 
     private void move(Fish f, float s) {
-        f.ph += s * (f.shape == Reef.JELLY ? 3 : 7);
+        f.ph += s * (f.shape == Reef.JELLY ? 2.6f : 5.5f);
         f.retarget -= s;
         if (f.attract > 0) f.attract -= s;
         if (f.heart > 0) f.heart -= s;
@@ -233,18 +233,22 @@ final class ReefScene {
         float dx = f.tx - f.x, dy = f.ty - f.y;
         float dist = (float) Math.hypot(dx, dy);
         if (dist < f.L * 0.6f || f.retarget <= 0) { if (f.attract <= 0) pick(f); }
-        float speed = (f.shape == Reef.JELLY ? 10 : f.shape == Reef.RAY ? 22 : 28) * d * (f.attract > 0 ? 2.6f : 1) * (f.hatch > 0 ? 1.8f : 1);
+        float speed = (f.shape == Reef.JELLY ? 9 : f.shape == Reef.RAY ? 19 : 24) * d * (f.attract > 0 ? 2.6f : 1) * (f.hatch > 0 ? 1.8f : 1);
         float ax = dist > 0 ? dx / dist * speed : 0, ay = dist > 0 ? dy / dist * speed * 0.6f : 0;
         if (f.shape == Reef.JELLY) { ax *= 0.4f; ay = (float) Math.sin(f.ph * 0.6f) * -12 * d + ay * 0.5f; }
-        float k = Math.min(1, s * 1.2f);
+        float k = Math.min(1, s * 0.9f);
         f.vx += (ax - f.vx) * k;
         f.vy += (ay - f.vy) * k;
         f.x += f.vx * s;
         f.y += f.vy * s;
         if (f.shape != Reef.JELLY && Math.abs(f.vx) > 3 * d) {
             float want = f.vx > 0 ? 1 : -1;
-            f.face += (want - f.face) * Math.min(1, s * 5);
+            f.face += (want - f.face) * Math.min(1, s * 3.2f);
         }
+        // 오르내릴 때 몸을 살짝 기울임(천천히 따라감)
+        float wantTilt = f.shape == Reef.JELLY ? 0 : (float) Math.atan2(f.vy, Math.abs(f.vx) + 6 * d) * 0.55f;
+        wantTilt = Math.max(-0.32f, Math.min(0.32f, wantTilt));
+        f.tilt += (wantTilt - f.tilt) * Math.min(1, s * 2.5f);
     }
 
     boolean lively() { return true; }
@@ -338,11 +342,11 @@ final class ReefScene {
             float L = f.L * (1 - f.hatch * 0.5f);
             float dir = f.spin > 0 ? (float) Math.cos(f.spin * 10) : f.face;
             if (Math.abs(dir) < 0.15f) dir = dir < 0 ? -0.15f : 0.15f;
-            FishArt.draw(c, p, f.shape, f.col, f.x, f.y, L, dir, f.ph, glow);
+            FishArt.draw(c, p, f.shape, f.col, f.x, f.y, L, dir, f.ph, glow, f.tilt * Math.abs(f.face));
         }
         if (visitor != null) FishArt.draw(c, p, visitor.shape, visitor.col, visitor.x, visitor.y, visitor.L, 1, visitor.ph, 1);
         drawBubbles(c, l);
-        art.grain(c);
+        art.motes(c, l);
         art.roll(c);
         art.frame(c);
         drawFx(c);

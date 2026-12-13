@@ -6,6 +6,11 @@ import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffXfermode;
+import android.graphics.RadialGradient;
+import android.graphics.Rect;
+import android.graphics.RectF;
 import android.graphics.Shader;
 
 import java.util.Random;
@@ -23,12 +28,22 @@ final class PaperArt {
     private final Paint grain = new Paint();
     private final Paint water = new Paint();
     private final Path path = new Path();
-    private int waterKey = -1;
     private Bitmap grainTile;
+    // 미리 그려 둔 배경 두 장(뒤: 물·빛·먼 층 / 앞: 가까운 층·모래). 0.6배 크기로 그려 늘려 쓰면 더 보드랍고 매 프레임 비용도 적다
+    static final float K = 0.6f, PAD = 0.15f;
+    private Bitmap back, front;
+    private int cacheKey = -1;
+    private final Paint bmp = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final Paint atop = new Paint();
+    // 몽환 빛 알갱이(보케): 미리 만든 부드러운 원 3색
+    private final Bitmap[] mote = new Bitmap[3];
+    private final Rect moteSrc = new Rect(0, 0, 64, 64);
+    private final RectF moteDst = new RectF();
+    private final float[] mx = new float[14], my = new float[14], ms = new float[14], mv = new float[14], mp = new float[14];
 
     // 층 가장자리 높이(가로 칸마다, 화면 높이 비율)
     private static final int RN = 28;
-    private final float[] far = new float[RN + 1], mid = new float[RN + 1], near = new float[RN + 1], sand = new float[RN + 1], front = new float[RN + 1];
+    private final float[] far = new float[RN + 1], mid = new float[RN + 1], near = new float[RN + 1], sand = new float[RN + 1], lip = new float[RN + 1];
     private final float[] kelpX = new float[9], kelpH = new float[9];
 
     // 도배 연출
@@ -47,11 +62,19 @@ final class PaperArt {
         wave(mid, g, 0.665f, 0.03f, 1.9f);
         wave(near, g, 0.745f, 0.02f, 2.4f);
         wave(sand, g, 0.815f, 0.012f, 1.6f);
-        wave(front, g, 0.925f, 0.008f, 2.2f);
+        wave(lip, g, 0.925f, 0.008f, 2.2f);
         for (int i = 0; i < kelpX.length; i++) { kelpX[i] = -0.1f + i * 0.15f + g.nextFloat() * 0.06f; kelpH[i] = 0.24f + g.nextFloat() * 0.22f; }
-        waterKey = -1;
         if (grainTile == null) grainTile = makeGrain();
         grain.setShader(new BitmapShader(grainTile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT));
+        atop.setShader(grain.getShader());
+        atop.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP));
+        grain.setAlpha(120);
+        atop.setAlpha(120);
+        if (mote[0] == null) { mote[0] = makeMote(0xFFFFF4E6); mote[1] = makeMote(0xFFD9CCFF); mote[2] = makeMote(0xFFC8F5E8); }
+        for (int i = 0; i < mx.length; i++) {
+            mx[i] = g.nextFloat(); my[i] = g.nextFloat(); ms[i] = 14 + g.nextFloat() * 46; mv[i] = 0.004f + g.nextFloat() * 0.01f; mp[i] = g.nextFloat() * 6.28f;
+        }
+        cacheKey = -1;
         if (lastSea < 0) lastSea = s.r.sea;
     }
 
@@ -78,81 +101,180 @@ final class PaperArt {
         return b;
     }
 
+    /** 가운데가 밝고 가장자리로 사라지는 부드러운 원(64×64) */
+    private static Bitmap makeMote(int col) {
+        int n = 64;
+        int[] px = new int[n * n];
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
+            float dx = (x + 0.5f) / n * 2 - 1, dy = (y + 0.5f) / n * 2 - 1, r = (float) Math.sqrt(dx * dx + dy * dy);
+            float a = r >= 1 ? 0 : (1 - r) * (1 - r) * (0.6f + 0.4f * (1 - r));
+            px[y * n + x] = ((int) (a * 255) << 24) | (col & 0xFFFFFF);
+        }
+        Bitmap b = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888);
+        b.setPixels(px, 0, n, 0, 0, n, n);
+        return b;
+    }
+
     // ───────────────────────────────── 바다 종이 층
+
+    /** 몽환 톤: 라벤더 쪽으로 살짝, 조금 밝게 */
+    static int dream(int col, float k) { return Poly.shade(Poly.mix(col, 0xFFC9B8F0, 0.12f * k), 1f + 0.04f * k); }
+
+    private int waterTop() { return Poly.mix(dream(s.pal(0), 1), 0xFFFFF4F2, 0.14f); }
+    private int waterMid() { return dream(s.pal(1), 1); }
+    private int waterBot() { return dream(s.pal(2), 0.8f); }
 
     void background(Canvas c, float l) {
         int w = s.w, h = s.h, sea = s.r.sea;
-        int key = sea * 1000 + (int) (s.hour() * 4) + (s.locked ? 500 : 0);
-        if (key != waterKey) {
-            waterKey = key;
-            water.setShader(new LinearGradient(0, 0, 0, h, new int[]{s.pal(0), s.pal(1), s.pal(2)}, new float[]{0, 0.45f, 1}, Shader.TileMode.CLAMP));
-        }
-        c.drawRect(0, 0, w, h, water);
-        float t = (float) s.t;
-        // 빛줄기: 반투명 종이 띠
-        float ray = (sea == 2 ? 0.03f : 0.085f) * (0.25f + 0.75f * l);
+        float t = (float) s.t, px = 0.5f - s.xOff;
+        ensureCache(l);
+        blit(c, back, px * w * 0.06f);
+        // 빛줄기: 가장자리가 흐린 반투명 종이 띠(겹친 세 장)
+        float ray = (sea == 2 ? 0.03f : 0.07f) * (0.3f + 0.7f * l);
         for (int i = 0; i < 4; i++) {
-            float sway = (float) Math.sin(t * 0.17 + i * 1.7) * w * 0.04f;
-            float x0 = w * (0.1f + i * 0.25f) + sway, top = w * (0.03f + (i % 2) * 0.02f);
-            Poly.quad(c, p, x0 - top, -10, x0 + top, -10, x0 + top + w * 0.24f, h * 0.8f, x0 - top + w * 0.24f, h * 0.8f, Poly.alpha(0xFFFFFAE6, ray * (i % 2 == 0 ? 1 : 0.6f)));
+            float sway = (float) Math.sin(t * 0.12 + i * 1.7) * w * 0.04f, pulse = 0.75f + 0.25f * (float) Math.sin(t * 0.21 + i * 2.3);
+            float x0 = w * (0.08f + i * 0.25f) + sway;
+            for (int k = 0; k < 3; k++) {
+                float top = w * (0.02f + (i % 2) * 0.015f) * (1 + k * 0.9f), bot = top * 1.8f;
+                Poly.quad(c, p, x0 - top, -10, x0 + top, -10, x0 + bot + w * 0.22f, h * 0.82f, x0 - bot + w * 0.22f, h * 0.82f,
+                        Poly.alpha(0xFFFFF8EA, ray * pulse * (i % 2 == 0 ? 1 : 0.65f) * (k == 0 ? 0.9f : 0.45f)));
+            }
         }
         if (sea == 3) aurora(c, l, t);
-        float px = 0.5f - s.xOff;
-        layer(c, far, px * w * 0.06f, Poly.mix(s.pal(3), s.pal(1), 0.45f), 3);
-        // 바다마다 다른 뒷배경 오린 조각
         if (sea == 0 || sea == 1) {
             int n = sea == 1 ? kelpX.length : 5;
-            int col = sea == 1 ? Poly.mix(0xFF4E8F6A, s.pal(1), 0.35f) : Poly.mix(0xFF5FB39A, s.pal(1), 0.45f);
+            int col = dream(sea == 1 ? Poly.mix(0xFF4E8F6A, s.pal(1), 0.4f) : Poly.mix(0xFF5FB39A, s.pal(1), 0.5f), 1);
             for (int i = 0; i < n; i++) {
                 float bx = (kelpX[i] + px * 0.12f) * w, hh = (sea == 1 ? kelpH[i] : kelpH[i] * 0.45f) * h;
                 ribbon(c, bx, mid[Math.min(RN, Math.max(0, (int) (kelpX[i] * RN)))] * h + 6 * s.d, hh, (sea == 1 ? 9 : 7) * s.d, col, i, t);
             }
-        } else if (sea == 2) {
+        }
+        s.drawDots(c, l);
+        blit(c, front, px * w * 0.2f);
+    }
+
+    private void blit(Canvas c, Bitmap b, float shift) {
+        c.save();
+        c.translate(-s.w * PAD + shift, 0);
+        c.scale(1 / K, 1 / K);
+        c.drawBitmap(b, 0, 0, bmp);
+        c.restore();
+    }
+
+    /** 물빛·시각·바다가 바뀔 때만 배경 두 장을 다시 그린다(평소엔 그림 두 장만 붙임 → 배터리 절약) */
+    private void ensureCache(float l) {
+        int w = s.w, h = s.h;
+        int cw = Math.max(1, (int) (w * (1 + PAD * 2) * K)), ch = Math.max(1, (int) (h * K));
+        int key = ((s.r.sea * 100 + (int) (s.hour() * 4)) * 2 + (s.locked ? 1 : 0));
+        if (back != null && back.getWidth() == cw && back.getHeight() == ch && key == cacheKey) return;
+        cacheKey = key;
+        if (back == null || back.getWidth() != cw || back.getHeight() != ch) {
+            back = Bitmap.createBitmap(cw, ch, Bitmap.Config.ARGB_8888);
+            front = Bitmap.createBitmap(cw, ch, Bitmap.Config.ARGB_8888);
+        }
+        int sea = s.r.sea;
+        // ── 뒤: 물 그라데이션 + 위에서 번지는 빛 + 아래 분홍 노을빛 + 먼 바위 층
+        Canvas bc = new Canvas(back);
+        bc.scale(K, K);
+        bc.translate(w * PAD, 0);
+        water.setShader(new LinearGradient(0, 0, 0, h, new int[]{waterTop(), waterMid(), waterBot()}, new float[]{0, 0.5f, 1}, Shader.TileMode.CLAMP));
+        bc.drawRect(-w * PAD, 0, w * (1 + PAD), h, water);
+        Paint gp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        gp.setShader(new RadialGradient(w * 0.3f, -h * 0.05f, h * 0.55f, new int[]{Poly.alpha(0xFFFFF6EA, 0.18f + 0.30f * l), 0x00FFF6EA}, null, Shader.TileMode.CLAMP));
+        bc.drawRect(-w * PAD, 0, w * (1 + PAD), h, gp);
+        gp.setShader(new RadialGradient(w * 0.85f, h * 0.55f, w * 0.7f, new int[]{Poly.alpha(0xFFF6B8D0, 0.10f + 0.12f * s.blush()), 0x00F6B8D0}, null, Shader.TileMode.CLAMP));
+        bc.drawRect(-w * PAD, 0, w * (1 + PAD), h, gp);
+        softLayer(bc, far, Poly.mix(dream(s.pal(3), 1), waterMid(), 0.5f), 3);
+        if (sea == 2) {
             Random g = new Random(9);
             for (int i = 0; i < 5; i++) {
-                float bx = g.nextFloat() * w * 1.2f - w * 0.1f + px * w * 0.1f, hh = h * (0.12f + g.nextFloat() * 0.16f), bw = (18 + g.nextFloat() * 18) * s.d;
+                float bx = g.nextFloat() * w * 1.2f - w * 0.1f, hh = h * (0.12f + g.nextFloat() * 0.16f), bw = (18 + g.nextFloat() * 18) * s.d;
                 float gy = h * 0.7f;
-                int col = Poly.mix(0xFF2A2F66, s.pal(1), 0.3f);
+                int col = Poly.mix(0xFF2A2F66, s.pal(1), 0.35f);
                 path.rewind();
                 path.moveTo(bx - bw, gy);
                 path.quadTo(bx - bw * 0.2f, gy - hh * 0.6f, bx, gy - hh);
                 path.quadTo(bx + bw * 0.25f, gy - hh * 0.5f, bx + bw, gy);
                 path.close();
-                sheet(c, col, 3);
-                c.save();
-                c.clipRect(bx, 0, bx + bw * 2, h);
-                p.setColor(Poly.shade(col, 0.85f));
-                c.drawPath(path, p);
-                c.restore();
+                softSheet(bc, col, 3, gy - hh);
             }
         }
-        layer(c, mid, px * w * 0.1f, Poly.mix(s.pal(4), s.pal(1), 0.3f), 4);
-        layer(c, near, px * w * 0.14f, Poly.mix(s.pal(4), s.pal(2), 0.15f), 5);
-        // 플랑크톤 빛점(밤·심해)
-        s.drawDots(c, l);
-        layer(c, sand, px * w * 0.2f, s.pal(5), 6);
-        // 모래 결: 접힌 띠 한 줄
-        edge(sand, px * w * 0.2f, 0.035f);
-        p.setColor(Poly.shade(s.pal(5), 0.94f));
+        bc.drawRect(-w * PAD, 0, w * (1 + PAD), h, grain);
+        // ── 앞: 가까운 층 둘 + 모래(투명 바탕), 종이결은 종이 위에만
+        front.eraseColor(0);
+        Canvas fc = new Canvas(front);
+        fc.scale(K, K);
+        fc.translate(w * PAD, 0);
+        softLayer(fc, mid, Poly.mix(dream(s.pal(4), 1), waterMid(), 0.32f), 4);
+        softLayer(fc, near, Poly.mix(dream(s.pal(4), 1), waterBot(), 0.14f), 5);
+        softLayer(fc, sand, dream(s.pal(5), 0.5f), 6);
+        edge(sand, 0, 0.035f);
+        p.setColor(Poly.alpha(Poly.shade(s.pal(5), 0.9f), 0.5f));
+        fc.drawPath(path, p);
+        fc.drawRect(-w * PAD, 0, w * (1 + PAD), h, atop);
+    }
+
+    private void softLayer(Canvas c, float[] a, int col, float shadowDp) {
+        edge(a, 0, 0);
+        float top = 1;
+        for (float v : a) top = Math.min(top, v);
+        softSheet(c, col, shadowDp, top * s.h);
+    }
+
+    /** 부드러운 종이 한 장: 번지는 그림자(겹친 다섯 장) → 위 밝고 아래 어두운 면 → 가장자리 빛 */
+    private void softSheet(Canvas c, int col, float shadowDp, float topY) {
+        for (int i = 5; i >= 1; i--) {
+            c.save();
+            c.translate(0, shadowDp * s.d * i * 0.42f);
+            p.setColor(0x0E061224);
+            c.drawPath(path, p);
+            c.restore();
+        }
+        Paint f = new Paint(Paint.ANTI_ALIAS_FLAG);
+        f.setShader(new LinearGradient(0, topY, 0, topY + s.h * 0.2f, Poly.shade(col, 1.08f), Poly.shade(col, 0.9f), Shader.TileMode.CLAMP));
+        c.drawPath(path, f);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(1.6f * s.d);
+        p.setColor(Poly.alpha(Poly.shade(col, 1.25f), 0.55f));
         c.drawPath(path, p);
+        p.setStyle(Paint.Style.FILL);
+    }
+
+    /** 몽환 빛 알갱이: 아주 천천히 떠오르며 깜빡이는 큰 보케(물고기 앞) */
+    void motes(Canvas c, float l) {
+        int w = s.w, h = s.h;
+        float t = (float) s.t, a0 = 0.35f + 0.65f * (s.r.sea == 2 ? 1 : 1 - l * 0.5f);
+        for (int i = 0; i < mx.length; i++) {
+            float y = ((my[i] - t * mv[i]) % 1 + 1) % 1;
+            float x = mx[i] * w + (float) Math.sin(t * 0.15 + mp[i]) * 24 * s.d + (0.5f - s.xOff) * w * 0.3f;
+            float r = ms[i] * s.d * (0.85f + 0.15f * (float) Math.sin(t * 0.3 + mp[i]));
+            float tw = 0.5f + 0.5f * (float) Math.sin(t * 0.5 + mp[i] * 3);
+            float edgeFade = Math.min(1, Math.min(y, 1 - y) * 6);
+            bmp.setAlpha((int) (255 * a0 * (0.16f + 0.24f * tw) * edgeFade));
+            moteDst.set(x - r, y * h * 0.9f - r, x + r, y * h * 0.9f + r);
+            c.drawBitmap(mote[i % 3], moteSrc, moteDst, bmp);
+        }
+        bmp.setAlpha(255);
     }
 
     /** 바다 앞쪽 마지막 모래 종이 (거북 앞) */
     void foreground(Canvas c) {
         float px = (0.5f - s.xOff) * s.w * 0.26f;
-        edge(front, px, 0);
-        c.save();
-        c.translate(0, -4 * s.d);
-        p.setColor(SHADOW);
+        edge(lip, px, 0);
+        for (int i = 3; i >= 1; i--) {
+            c.save();
+            c.translate(0, -2.2f * s.d * i);
+            p.setColor(0x12061224);
+            c.drawPath(path, p);
+            c.restore();
+        }
+        p.setColor(dream(s.pal(6), 0.5f));
         c.drawPath(path, p);
-        c.restore();
-        p.setColor(s.pal(6));
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(1.6f * s.d);
+        p.setColor(Poly.alpha(Poly.shade(s.pal(6), 1.2f), 0.6f));
         c.drawPath(path, p);
-    }
-
-    /** 종이결: 바다 종이 전체에 한 번(물고기까지 그린 뒤) */
-    void grain(Canvas c) {
-        c.drawRect(0, 0, s.w, s.h, grain);
+        p.setStyle(Paint.Style.FILL);
     }
 
     private void edge(float[] a, float shift, float down) {
@@ -169,11 +291,6 @@ final class PaperArt {
         path.lineTo(x0 + W, (a[RN] + down) * h);
         path.lineTo(x0 + W, h * 1.05f);
         path.close();
-    }
-
-    private void layer(Canvas c, float[] a, float shift, int col, float shadowDp) {
-        edge(a, shift, 0);
-        sheet(c, col, shadowDp);
     }
 
     /** path를 종이 한 장으로: 그림자 → 면 */
