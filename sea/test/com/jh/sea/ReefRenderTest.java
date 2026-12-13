@@ -259,6 +259,32 @@ public class ReefRenderTest {
         assertEquals("섞인 새끼", 1, s.mixedYoungOnScreen());
     }
 
+    /** 살아 있는 바다: 물고기 톡 → 이름 쪽지, 거북 꿈 거품, 밤 색. build/render/life.png(낮·밤) */
+    @Test
+    public void lifeRender() throws Exception {
+        Bitmap all = Bitmap.createBitmap(W * 2 + 10, H, Bitmap.Config.ARGB_8888);
+        Canvas big = new Canvas(all);
+        float[] hours = {11f, 22.5f};
+        for (int k = 0; k < 2; k++) {
+            ReefScene s = scene(0, 3, 1, hours[k]);
+            s.r.taps = 5;
+            s.r.mx.add(new int[]{4, 11, 0, 2});   // 금박 민트비늘(무늬는 무지개가시)
+            s.r.fish[4] = Math.max(1, s.r.fish[4]);
+            for (int i = 0; i < 100; i++) s.step(0.05);   // 꿈 거품이 뜰 때까지
+            int idx = -1;
+            for (int i = 0; i < s.fishOnScreen(); i++) if (s.fishX(i) > W * 0.15f && s.fishX(i) < W * 0.85f && s.fishY(i) > H * 0.25f && s.fishY(i) < H * 0.7f) { idx = i; break; }
+            assertTrue(idx >= 0);
+            s.tap(s.fishX(idx), s.fishY(idx));
+            assertTrue("물고기를 톡 하면 이름 쪽지", s.infoShown());
+            assertNotNull(s.infoNow());
+            s.step(0.3);
+            Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+            s.draw(new Canvas(b));
+            big.drawBitmap(b, k * (W + 10), 0, null);
+        }
+        save(all, "build/render/life.png");
+    }
+
     /** 화면을 새로 켰을 때: 갓 생긴 새끼(가게 선물 등)는 알로, 오래된 새끼는 바로 물고기로 */
     @Test
     public void freshYoungShowsAsEggOnResume() {

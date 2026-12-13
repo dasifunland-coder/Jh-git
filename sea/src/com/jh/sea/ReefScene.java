@@ -58,7 +58,10 @@ final class ReefScene {
     private static int unfoldPending;
     static synchronized void addUnfold() { unfoldPending++; }
     static synchronized boolean takeUnfold() { if (unfoldPending <= 0) return false; unfoldPending = 0; return true; }
-    private float growCheck;
+    private float growCheck, dreamT = 4;
+    /** 톡한 물고기 이름 쪽지 */
+    private Fish info;
+    private float infoT;
     private final float[] bubX = new float[18], bubY = new float[18], bubS = new float[18];
     private final float[] dotX = new float[46], dotY = new float[46], dotP = new float[46];
     private final RectF pill = new RectF();
@@ -275,7 +278,7 @@ final class ReefScene {
     }
 
     /** 새끼 몸길이 배수: 갓 태어나면 0.38, 다 자라면 1 */
-    static float youngScale(float g) { return 0.38f + 0.62f * g; }
+    static float youngScale(float g) { return 0.5f + 0.5f * g; }
 
     float turtleX() { return w * 0.5f + (0.5f - xOff) * w * 0.22f; }
     float turtleY() { return h * 0.81f; }
@@ -371,8 +374,20 @@ final class ReefScene {
             e.y += e.vy * s;
             if (e.t >= e.life) fx.remove(i);
         }
+        // 거북 꿈 거품: 잠든 동안 12초쯤마다 코에서 커다란 종이 거품이 떠오르고 안에 작은 물고기 꿈
+        if (!r.awake()) {
+            dreamT -= s;
+            if (dreamT <= 0) {
+                dreamT = 10 + rnd.nextFloat() * 6;
+                Fx e = new Fx();
+                e.kind = 8; e.x = turtleX() + shellW() * 0.72f; e.y = turtleY() - shellW() * 0.14f; e.life = 6; e.vy = -14 * d;
+                e.color = fish.isEmpty() ? 0 : fish.get(rnd.nextInt(fish.size())).sp;
+                fx.add(e);
+            }
+        }
         // 거북 숨 거품
         if (rnd.nextFloat() < s * 0.25f) addFx(4, turtleX() + shellW() * 0.66f, turtleY() - shellW() * 0.12f, null, 0xFFFFFFFF, 3f);
+        if (infoT > 0) { infoT -= s; if (!fish.contains(info)) infoT = 0; }
         if (recapT > 0) recapT -= s;
         if (toastT > 0) toastT -= s;
     }
@@ -422,8 +437,8 @@ final class ReefScene {
             // 대장 뒤 비스듬히 줄 서기(위아래 번갈아), 아주 천천히 흔들리며
             Fish ld = f.lead;
             float back = ld.vx >= 0 ? -1 : 1, side = f.rank % 2 == 1 ? -1 : 1;
-            f.tx = ld.x + back * ld.L * (0.75f + 0.55f * f.rank);
-            f.ty = ld.y + side * ld.L * 0.42f * ((f.rank + 1) / 2) + (float) Math.sin(t * 0.7 + f.rank * 2.1) * f.L * 0.12f;
+            f.tx = ld.x + back * ld.L * (0.85f + 0.6f * f.rank);
+            f.ty = ld.y + side * ld.L * 0.62f * ((f.rank + 1) / 2) + (float) Math.sin(t * 0.7 + f.rank * 2.1) * f.L * 0.12f;
             f.retarget = 5;
         }
         float dx = f.tx - f.x, dy = f.ty - f.y;
@@ -440,10 +455,10 @@ final class ReefScene {
         if (f.shape != Reef.JELLY) {
             for (Fish o : fish) {
                 if (o == f) continue;
-                float ox = f.x - o.x, oy = f.y - o.y, r = (f.L + o.L) * 0.32f;
+                float ox = f.x - o.x, oy = f.y - o.y, r = (f.L * fishScale(f) + o.L * fishScale(o)) * 0.45f;
                 float dd = ox * ox + oy * oy;
-                if (dd < r * r && dd > 0.01f) {
-                    float q = (float) Math.sqrt(dd), push = (r - q) / r * 30 * d;
+                if (dd < r * r && dd > 0.01f && o != f.mom && f != o.mom) {
+                    float q = (float) Math.sqrt(dd), push = (r - q) / r * 60 * d;
                     ax += ox / q * push;
                     ay += oy / q * push;
                 }
@@ -503,10 +518,13 @@ final class ReefScene {
             for (Fish f : fish) { f.heart = 1.2f; if (hearts < 5 && rnd.nextFloat() < 0.4f) { addFx(2, f.x, f.y - f.L * 0.4f, null, 0xFFF6A6B8, 1.1f); hearts++; } }
             showToast("물빛 소나기! ×" + String.format(java.util.Locale.US, "%.2f", Reef.comboMul(combo)));
         }
+        Fish near = null;
+        float nd = Float.MAX_VALUE;
         for (Fish f : fish) {
             float dd = (float) Math.hypot(f.x - x, f.y - y);
-            if (dd < f.L * 0.7f) { f.heart = 1.2f; f.spin = 0.6f; addFx(2, f.x, f.y - f.L * 0.4f, null, 0xFFF6A6B8, 1.3f); }
+            if (dd < Math.max(f.L * fishScale(f) * 0.8f, 22 * d)) { f.heart = 1.2f; f.spin = 0.6f; addFx(2, f.x, f.y - f.L * 0.4f, null, 0xFFF6A6B8, 1.3f); if (dd < nd) { nd = dd; near = f; } }
         }
+        if (near != null) { info = near; infoT = 3.2f; }
         // 톡 = 사료 주기: 그 자리에 종이 사료가 흩뿌려진다(콤보가 높으면 조금 더)
         dropFood(x, y, 3 + Math.min(3, combo / 4) + (lastShower ? 4 : 0));
         float sw = shellW();
@@ -633,7 +651,7 @@ final class ReefScene {
         e.grade = Reef.gradeOf(y);
         e.col = FishArt.mixCol(sp, e.mate, e.rare, e.grade);
         e.mom = mom;
-        e.size = 34 * d * Reef.SIZE[sp] * 0.3f + 9 * d;
+        e.size = 34 * d * Reef.SIZE[sp] * 0.3f + 11 * d;
         if (mom != null) { e.x = mom.x - mom.face * mom.L * 0.35f; e.y = mom.y + mom.L * 0.2f; }
         else { e.x = turtleX() + (rnd.nextFloat() - 0.5f) * shellW() * 0.6f; e.y = h * 0.45f; }
         e.x = Math.max(e.size * 2, Math.min(w - e.size * 2, e.x));
@@ -747,6 +765,7 @@ final class ReefScene {
         art.frame(c);
         drawFx(c);
         if (!locked) drawPill(c);
+        drawInfo(c);
         drawTexts(c);
         drawFirstHint(c);
     }
@@ -831,6 +850,24 @@ final class ReefScene {
                     p.setColor(Poly.alpha(e.color, a * 0.9f));
                     float rr = 1.4f * d * (1 - k * 0.5f);
                     c.drawRect(e.x - rr, e.y - rr, e.x + rr, e.y + rr, p);
+                    break;
+                }
+                case 8: {   // 꿈 거품: 점점 커지며 흔들려 오르는 투명 종이 원, 안에 작은 물고기
+                    float grow = Math.min(1, e.t / 1.2f), rr = (10 + 8 * grow) * d, fade = Math.min(1, (e.life - e.t) / 1.2f) * Math.min(1, e.t * 3);
+                    float bx = e.x + (float) Math.sin(e.t * 1.4) * 8 * d;
+                    p.setColor(Poly.alpha(0xFFFFFFFF, 0.16f * fade));
+                    c.drawCircle(bx, e.y, rr, p);
+                    p.setStyle(Paint.Style.STROKE);
+                    p.setStrokeWidth(1.2f * d);
+                    p.setColor(Poly.alpha(0xFFFFFFFF, 0.6f * fade));
+                    c.drawCircle(bx, e.y, rr, p);
+                    p.setStyle(Paint.Style.FILL);
+                    p.setColor(Poly.alpha(0xFFFFFFFF, 0.7f * fade));
+                    c.drawCircle(bx - rr * 0.4f, e.y - rr * 0.45f, rr * 0.14f, p);
+                    if (fade > 0.3f) {
+                        int sp = e.color;
+                        FishArt.draw(c, p, Reef.SHAPE[sp], Reef.COL[sp], bx, e.y, rr * 1.15f, (float) Math.cos(e.t * 0.8) >= 0 ? 1 : -1, e.t * 4, 0);
+                    }
                     break;
                 }
                 case 7: {   // 알이 깰 때 튀는 작은 색종이 조각(옆으로 퍼지며 팔랑)
@@ -984,6 +1021,48 @@ final class ReefScene {
         c.drawText(t2, w / 2f, y + 24.5f * d, tp);
     }
 
+    /** 이름 쪽지에 쓸 글: '금박 민트비늘', 둘째 줄 '무늬는 무지개가시 · 새끼 42%' */
+    String infoText(Fish f) {
+        StringBuilder a = new StringBuilder();
+        if (f.grade > 0) a.append(Reef.GRADE_NAME[f.grade]).append(' ');
+        if (f.rare) a.append("물감 번짐 ");
+        a.append(Reef.NAME[f.sp]);
+        StringBuilder b = new StringBuilder();
+        if (f.mate >= 0 && f.mate != f.sp) b.append("무늬는 ").append(Reef.NAME[f.mate]);
+        if (f.young) { if (b.length() > 0) b.append(" · "); b.append("새끼 ").append(Math.round(f.grow * 100)).append("% 자람"); }
+        else if (f.grade > 0) { if (b.length() > 0) b.append(" · "); b.append("수입 ").append((int) Reef.GRADE_MUL[f.grade]).append("배"); }
+        return b.length() > 0 ? a + "\n" + b : a.toString();
+    }
+
+    /** 톡한 물고기 위에 작은 종이 이름표(물고기를 따라다니다 사라짐) */
+    private void drawInfo(Canvas c) {
+        if (infoT <= 0 || info == null) return;
+        float a = Math.min(1, infoT / 0.4f) * Math.min(1, (3.2f - infoT) * 6);
+        String[] ln = infoText(info).split("\n");
+        tp.setTextSize(12 * d);
+        float tw = 0;
+        for (String l2 : ln) tw = Math.max(tw, tp.measureText(l2));
+        float bw = tw + 22 * d, bh = (ln.length == 1 ? 26 : 42) * d;
+        float cx = Math.max(bw / 2 + 8 * d, Math.min(w - bw / 2 - 8 * d, info.x)), top = info.y - info.L * fishScale(info) * 0.6f - bh - 8 * d;
+        if (top < h * 0.12f) top = info.y + info.L * 0.6f + 8 * d;
+        RectF rc = new RectF(cx - bw / 2, top, cx + bw / 2, top + bh);
+        p.setColor(Poly.alpha(0xFF061224, 0.16f * a));
+        c.drawRoundRect(rc.left + d, rc.top + 2 * d, rc.right + d, rc.bottom + 2 * d, 5 * d, 5 * d, p);
+        p.setColor(Poly.alpha(info.grade == 2 ? 0xFFFFF1C8 : 0xFFFFF8EC, 0.96f * a));
+        c.drawRoundRect(rc, 4 * d, 4 * d, p);
+        if (info.grade > 0) {
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(1.3f * d);
+            p.setColor(Poly.alpha(info.grade == 2 ? FishArt.GOLD : 0xFFB9A7E8, a));
+            c.drawRoundRect(rc.left + 2.5f * d, rc.top + 2.5f * d, rc.right - 2.5f * d, rc.bottom - 2.5f * d, 3 * d, 3 * d, p);
+            p.setStyle(Paint.Style.FILL);
+        }
+        art.tape(c, rc.centerX(), rc.top, 22 * d, 8 * d, 4, info.grade == 2 ? PaperArt.TAPE_BUTTER : PaperArt.TAPE_PINK);
+        tp.setColor(Poly.alpha(0xFF5A3C4A, a));
+        c.drawText(ln[0], cx, top + 17.5f * d, tp);
+        if (ln.length > 1) { tp.setTextSize(10.5f * d); tp.setColor(Poly.alpha(0xFF7A6070, a)); c.drawText(ln[1], cx, top + 33 * d, tp); }
+    }
+
     /** 처음 켰을 때(아직 한 번도 톡 안 함): 가운데에 '톡 해 보세요' 종이 쪽지와 손가락 파문 */
     private void drawFirstHint(Canvas c) {
         if (r.taps > 0 || locked) return;
@@ -1006,6 +1085,10 @@ final class ReefScene {
     int eggsOnScreen() { return eggs.size(); }
     /** 화면의 섞인 어른 수(유전자 맞추기 확인용) */
     int mixedAdultsOnScreen() { int n = 0; for (Fish f : fish) if (!f.young && (f.mate != f.sp || f.rare || f.grade > 0)) n++; return n; }
+    boolean infoShown() { return infoT > 0 && info != null; }
+    String infoNow() { return info == null ? null : infoText(info); }
+    float fishX(int i) { return fish.get(i).x; }
+    float fishY(int i) { return fish.get(i).y; }
     int gradedOnScreen(int g) { int n = 0; for (Fish f : fish) if (f.grade == g) n++; return n; }
     /** 화면의 섞인 새끼 수 */
     int mixedYoungOnScreen() { int n = 0; for (Fish f : fish) if (f.young && (f.mate != f.sp || f.rare)) n++; return n; }

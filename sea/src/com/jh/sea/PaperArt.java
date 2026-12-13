@@ -227,7 +227,7 @@ final class PaperArt {
         fc.translate(w * PAD, 0);
         softLayer(fc, mid, Poly.mix(dream(s.pal(4), 1), waterMid(), 0.32f), 4);
         softLayer(fc, near, Poly.mix(dream(s.pal(4), 1), waterBot(), 0.14f), 5);
-        softLayer(fc, sand, dream(s.pal(5), 0.5f), 6);
+        softLayer(fc, sand, sandCol(), 6);
         edge(sand, 0, 0.035f);
         p.setColor(Poly.alpha(Poly.shade(s.pal(5), 0.9f), 0.5f));
         fc.drawPath(path, p);
@@ -256,12 +256,13 @@ final class PaperArt {
             }
             path.lineTo(w * (1 + PAD), -10);
             path.close();
-            p.setColor(Poly.alpha(Poly.mix(waterTop(), 0xFFFFFFFF, 0.55f - k * 0.15f), (0.45f + 0.3f * l) * (k == 0 ? 0.6f : 1f)));
+            int moon = Poly.mix(Poly.mix(waterTop(), 0xFFFFFFFF, 0.55f - k * 0.15f), 0xFFC8D4FF, (1 - l) * 0.6f);   // 밤엔 달빛 푸른 기
+            p.setColor(Poly.alpha(moon, (0.16f + 0.59f * l) * (k == 0 ? 0.6f : 1f)));
             c.drawPath(path, p);
             // 물결 가장자리에 걸린 빛 한 줄
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth((1.6f - k * 0.5f) * d);
-            p.setColor(Poly.alpha(0xFFFFFFFF, (0.35f + 0.35f * l) * (k == 0 ? 0.6f : 1f)));
+            p.setColor(Poly.alpha(Poly.mix(0xFFFFFFFF, 0xFFD6E0FF, 1 - l), (0.2f + 0.5f * l) * (k == 0 ? 0.6f : 1f)));
             c.drawPath(path, p);
             p.setStyle(Paint.Style.FILL);
         }
@@ -274,7 +275,7 @@ final class PaperArt {
     private void sandRipples(Canvas c, int w, int h) {
         Random g = new Random(77);
         float d = s.d;
-        int base = s.pal(5);
+        int base = sandCol();
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeCap(Paint.Cap.ROUND);
         for (int i = 0; i < 9; i++) {
@@ -300,6 +301,9 @@ final class PaperArt {
             c.drawOval(x - r, y - r * 0.7f, x + r, y + r * 0.5f, p);
         }
     }
+
+    /** 모래 색: 밤엔 회색 대신 달빛 받은 라벤더빛 */
+    int sandCol() { return Poly.mix(dream(s.pal(5), 0.5f), 0xFF6E78B8, (1 - s.light()) * 0.38f * (s.r.sea == 2 ? 0.4f : 1)); }
 
     private void softLayer(Canvas c, float[] a, int col, float shadowDp) {
         edge(a, 0, 0);
@@ -373,7 +377,7 @@ final class PaperArt {
             c.drawPath(path, p);
             c.restore();
         }
-        p.setColor(dream(s.pal(6), 0.5f));
+        p.setColor(Poly.mix(dream(s.pal(6), 0.5f), 0xFF5E68A8, (1 - s.light()) * 0.38f * (s.r.sea == 2 ? 0.4f : 1)));
         c.drawPath(path, p);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(1.6f * s.d);
@@ -460,14 +464,14 @@ final class PaperArt {
 
     void turtle(Canvas c, float l) {
         float cx = s.turtleX(), by = s.turtleY(), S = s.shellW(), t = (float) s.t, d = s.d;
-        float breath = 1 + (float) Math.sin(t * 0.6) * 0.012f;
+        float breath = 1 + (float) Math.sin(t * 0.6) * 0.026f;   // 잠든 숨: 등딱지가 천천히 오르내림
         boolean awake = s.r.awake();
         int shell = 0xFF7FC4AE, skin = 0xFFA6D9C4, rim = 0xFFF0E2C0;
         if (s.r.sea == 2) { shell = 0xFF6E8FC8; skin = 0xFF9DB4E0; rim = 0xFFDDE4FF; }
         float dim = 0.55f + 0.45f * l;
         shell = Poly.shade(shell, dim); skin = Poly.shade(skin, dim); rim = Poly.shade(rim, dim);
         float rx = S * 0.5f, ry = S * 0.36f, sy = by - S * 0.02f;
-        float hb = awake ? (float) Math.sin(t * 1.2) * S * 0.015f : 0;
+        float hb = awake ? (float) Math.sin(t * 1.2) * S * 0.015f : (float) Math.sin(t * 0.6 - 0.6) * S * 0.008f;
         float fw = awake ? (float) Math.sin(t * 2) * S * 0.02f : 0;
 
         // 머리·다리를 한 장씩 (그림자 → 면)

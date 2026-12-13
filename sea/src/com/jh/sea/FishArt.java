@@ -171,6 +171,13 @@ final class FishArt {
             if (tail >= 0) c.drawPath(PART, p);
             c.restore();
         }
+        // 1-2) 흰 종이 단면: 오린 종이 두께가 아래쪽 가장자리에 크림색으로 살짝 보이게
+        c.save();
+        c.translate(sdx * 0.25f, Math.max(0.8f, 0.016f * L));
+        p.setColor(0xF2FFF8EC);
+        c.drawPath(BODY, p);
+        if (tail >= 0) c.drawPath(PART, p);
+        c.restore();
 
         // 2) 뒤쪽 종이: 꼬리·등지느러미·배지느러미
         if (tail >= 0) {
