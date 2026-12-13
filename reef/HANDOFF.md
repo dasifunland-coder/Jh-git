@@ -11,7 +11,7 @@
 ## 지금 상태
 
 - 시제품 v1 완성, 실제 폰 확인은 아직 안 함
-- 2026-12-13 1주 차 코드: 톡 콤보·소리(왁뿌 느낌 기준 97ba70c)·실기 확인 모드·프레임 25/15, 종이 바다 전체(PaperArt), 몽환·부드러움(7a76322). jh-git 환경에서 gradle 빌드 성공, 테스트 11개 통과, reef-proto-v5.apk(versionCode 5) 전달. reef-proto-v6.apk(모음 구조). **reef-proto-v7.apk(versionCode 7, 앱 이름 수족관 벽지 + 벽지 벗기기) 전달, 실기 확인 대기**. 다음 빌드는 versionCode 8
+- 2026-12-13 1주 차 코드: 톡 콤보·소리(왁뿌 느낌 기준 97ba70c)·실기 확인 모드·프레임 25/15, 종이 바다 전체(PaperArt), 몽환·부드러움(7a76322). jh-git 환경에서 gradle 빌드 성공, 테스트 11개 통과, reef-proto-v5.apk(versionCode 5) 전달. reef-proto-v6.apk(모음 구조). **reef-proto-v7.apk(versionCode 7, 앱 이름 수족관 벽지 + 벽지 벗기기) 전달, 실기 확인 대기**. reef-proto-v8.apk(versionCode 8): 앱 화면 종이 디자인(PaperUi). 다음 빌드는 versionCode 9
 - 저장소 `dasifunland-coder/jh-git`, 브랜치 `ccr-077fec4d-ffuwm2`, 폴더 `reef/` (커밋 f6a0074)
 - 패키지 `com.jh.reef`, versionCode 1, APK 135KB
 - 기획 문서(경쟁작 조사·재미 구조·아트·4주 계획): https://claude.ai/artifact/N2NNaTBRBXNYoa8Eng2CFP
@@ -28,6 +28,7 @@
 - 2026-12-13 versionCode 7: 앱 이름 **'수족관 벽지'**(수족관을 앞에). 두 번째 벽지 **'벽지 벗기기'**(bricks/) 붙임: build.gradle이 `../bricks/src`를 함께 컴파일(원본 안 건드림), 다리는 `reef/src/com/jh/bricks/BricksBridge.java`(BrickWall 엔진 일을 옮김), 등록 `BricksPaper`, 화면 `BricksActivity`(bricks MainActivity 상속 + '종이 벽지' 단추, '배경화면으로 지정하기'를 ReefWall로 돌림). 썸네일은 bricks/res의 brick_thumb.png 복사본. **bricks의 BrickScene·Store·BrickAudio·Photo API가 바뀌면 BricksBridge도 맞춰야 reef 빌드가 됨**
 - 테스트 `PapersTest`(목록·선택·해금·입구 길·고르기 화면 그림 build/render/shelf.png)
 
+- 2026-12-13 versionCode 8: 앱 화면을 종이 키리가미로 다듬음. `PaperUi.java`(종이결 바탕·그림자 진 카드+테이프·말린 모서리·두께 있는 종이 단추·테이프 꼬리표·형광펜 제목·종이 스위치·물결 종이 머리 그림)를 MainActivity(고르기 화면: 머리 그림, 폴라로이드 썸네일, 고른 벽지는 분홍 점선+말린 모서리)와 ReefActivity(어두운 바다 종이)에 적용. 단추 문구 '배경화면으로 지정하기'로 통일. 렌더 build/render/shelf.png·reef_screen.png(PapersTest, xxhdpi 전체 길이)
 - 다른 게임을 붙이는 규칙: `reef/WALLPAPER_SPEC.md`(다른 프로젝트에 붙여 넣을 안내 문구 포함)
 
 ## 사용자 규칙

@@ -13,7 +13,9 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewOutlineProvider;
+import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -45,11 +47,11 @@ public class MainActivity extends Activity {
         }
         d = getResources().getDisplayMetrics().density;
         ScrollView sv = new ScrollView(this);
-        sv.setBackgroundColor(PAPER);
+        sv.setBackground(PaperUi.background(d, PAPER, 0));
+        sv.setClipToPadding(false);
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        int pad = (int) (18 * d);
-        root.setPadding(pad, pad, pad, pad * 2);
+        root.setPadding(0, 0, 0, (int) (28 * d));
         sv.addView(root);
         setContentView(sv);
         getWindow().setStatusBarColor(PAPER);
@@ -67,66 +69,94 @@ public class MainActivity extends Activity {
         startActivity(new Intent(this, p.screen()));
     }
 
+    private LinearLayout body;
+
     private void build() {
         root.removeAllViews();
-        root.addView(text("종이 벽지", 26, INK, true));
-        root.addView(text("홈 화면에 붙일 종이를 골라요. 벽지를 바꿔도 배경화면을 다시 설정할 필요 없어요.", 13, SUB, false));
-        gap(14);
+        root.addView(new PaperUi.Header(this, "수족관 벽지", "홈 화면에 붙일 종이 벽지를 골라요"));
+        body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (16 * d);
+        body.setPadding(pad, (int) (6 * d), pad, 0);
+        root.addView(body);
+
+        TextView intro = text("벽지를 바꿔도 배경화면을 다시 지정할 필요 없어요.", 13, SUB, false);
+        intro.setGravity(Gravity.CENTER);
+        body.addView(intro, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        gap(12);
 
         if (!ReefWall.isSet(this)) {
-            root.addView(button("배경화면으로 설정하기", PINK, v -> ReefWall.pick(this)));
-            gap(14);
+            body.addView(button("배경화면으로 지정하기", PINK, v -> ReefWall.pick(this)));
+            gap(16);
         }
+
+        int ready = 0;
+        for (Paper p : Papers.ALL) if (!p.comingSoon()) ready++;
+        body.addView(title("종이 벽지 " + ready + "장", 0x66FFE08A));
+        gap(8);
 
         String cur = Papers.current(this).id;
+        int i = 0;
         for (Paper p : Papers.ALL) {
-            root.addView(card(p, p.id.equals(cur)));
-            gap(14);
+            body.addView(card(p, p.id.equals(cur), i++));
+            gap(10);
         }
-        root.addView(text("새 벽지는 업데이트로 이 목록에 붙어요. 벽지마다 진행은 따로 저장돼요.", 12, SUB, false));
+        TextView foot = text("새 벽지는 업데이트로 이 목록에 붙어요. 벽지마다 진행은 따로 저장돼요.", 12, SUB, false);
+        foot.setGravity(Gravity.CENTER);
+        body.addView(foot, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
     }
 
-    private View card(Paper p, boolean using) {
+    private static final int[] TAPES = {0xB0F6A6B8, 0xB09FE3CF, 0xB0B9A7E8, 0xB0F3D9A4};
+
+    private View card(Paper p, boolean using, int idx) {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.HORIZONTAL);
-        int pd = (int) (12 * d);
-        c.setPadding(pd, pd, pd, pd);
-        GradientDrawable bg = round(CARD, 16);
-        bg.setStroke((int) Math.max(1, 1.5f * d), using ? PINK : LINE);
-        c.setBackground(bg);
-        c.setElevation(2 * d);
+        boolean soon = p.comingSoon();
+        c.setBackground(PaperUi.card(d, soon ? 0xFFF8EEDB : CARD, soon ? 0 : TAPES[idx % TAPES.length], using, using ? 0x99E58FA6 : 0));
 
+        // 썸네일: 흰 테두리 사진처럼, 살짝 기울여 테이프로 붙임
+        FrameLayout pol = new FrameLayout(this);
+        pol.setBackground(PaperUi.card(d, 0xFFFFFFFF, soon ? 0 : 0xA0F3D9A4, false, 0));
+        pol.setPadding((int) (8 * d), (int) (10 * d), (int) (10 * d), (int) (14 * d));
+        pol.setRotation(idx % 2 == 0 ? -2.2f : 2f);
         View thumb;
         if (p.thumb != 0) {
             ImageView iv = new ImageView(this);
             iv.setImageResource(p.thumb);
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
             iv.setOutlineProvider(new ViewOutlineProvider() {
-                @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), 10 * d); }
+                @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), 3 * d); }
             });
             iv.setClipToOutline(true);
             thumb = iv;
         } else {
             thumb = new BlankPaper(this);
         }
-        c.addView(thumb, new LinearLayout.LayoutParams((int) (84 * d), (int) (150 * d)));
+        pol.addView(thumb, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        c.addView(pol, new LinearLayout.LayoutParams((int) (100 * d), (int) (178 * d)));
 
         LinearLayout mid = new LinearLayout(this);
         mid.setOrientation(LinearLayout.VERTICAL);
-        mid.setPadding((int) (12 * d), 0, 0, 0);
-        TextView tag = text(using ? "붙여 둔 벽지" : p.comingSoon() ? "곧 나와요" : !Shop.owned(this, p) ? "영구 해금" : "고를 수 있어요", 11, INK, true);
-        tag.setPadding((int) (8 * d), (int) (2 * d), (int) (8 * d), (int) (2 * d));
-        tag.setBackground(round(using ? PINK : TAPE, 4));
+        mid.setPadding((int) (12 * d), (int) (4 * d), 0, 0);
+        TextView tag = text(using ? "붙여 둔 벽지" : soon ? "곧 나와요" : !Shop.owned(this, p) ? "영구 해금" : "고를 수 있어요", 11, INK, true);
+        tag.setPadding((int) (12 * d), (int) (3 * d), (int) (12 * d), (int) (4 * d));
+        tag.setBackground(PaperUi.tapeLabel(d, using ? 0xCCF6A6B8 : soon ? 0x99D9CBB0 : 0xCCF3D9A4));
         mid.addView(tag, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        mid.addView(text(p.title, 18, INK, true));
-        mid.addView(text(p.blurb, 12, SUB, false));
-        String st = p.comingSoon() ? null : p.status(this);
-        if (st != null) mid.addView(text(st, 12, INK, false));
+        TextView tt = text(p.title, 19, soon ? SUB : INK, true);
+        tt.setPadding(0, (int) (6 * d), 0, (int) (2 * d));
+        mid.addView(tt);
+        mid.addView(text(p.blurb, 12.5f, SUB, false));
+        String st = soon ? null : p.status(this);
+        if (st != null) {
+            TextView sv = text(st, 12, INK, true);
+            sv.setPadding(0, (int) (6 * d), 0, 0);
+            mid.addView(sv);
+        }
 
         if (using) {
             // 처음 켰을 때 지금 벽지를 여는 것도 '고름'으로 친다(다음부터 바로 게임 화면)
             mid.addView(button("열기", MINT, v -> { Papers.choose(this, p); openPaper(p); }));
-        } else if (p.comingSoon()) {
+        } else if (soon) {
             // 고를 수 없음: 단추 없음
         } else if (!Shop.owned(this, p)) {
             mid.addView(button("영구 해금", TAPE, v -> Shop.buy(this, p, this::build)));
@@ -139,8 +169,17 @@ public class MainActivity extends Activity {
             }));
         }
         c.addView(mid, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-
         return c;
+    }
+
+    private TextView title(String s, int marker) {
+        TextView t = text(s, 18, INK, true);
+        t.setBackground(PaperUi.marker(d, marker));
+        t.setPadding((int) (2 * d), 0, (int) (4 * d), 0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.leftMargin = (int) (4 * d);
+        t.setLayoutParams(lp);
+        return t;
     }
 
     /** 아직 그림이 없는 벽지 자리: 점선 테두리의 빈 종이 */
@@ -154,18 +193,23 @@ public class MainActivity extends Activity {
             float dd = getResources().getDisplayMetrics().density, w = getWidth(), h = getHeight(), in = 2 * dd;
             p.setStyle(Paint.Style.FILL);
             p.setColor(0xFFF7ECD6);
-            c.drawRoundRect(in, in, w - in, h - in, 10 * dd, 10 * dd, p);
+            c.drawRoundRect(in, in, w - in, h - in, 3 * dd, 3 * dd, p);
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(1.5f * dd);
             p.setColor(0xFFC9B48C);
             p.setPathEffect(new DashPathEffect(new float[]{6 * dd, 5 * dd}, 0));
-            c.drawRoundRect(in, in, w - in, h - in, 10 * dd, 10 * dd, p);
+            c.drawRoundRect(in + 4 * dd, in + 4 * dd, w - in - 4 * dd, h - in - 4 * dd, 3 * dd, 3 * dd, p);
             p.setPathEffect(null);
             p.setStyle(Paint.Style.FILL);
-            p.setTextAlign(Paint.Align.CENTER);
-            p.setTextSize(28 * dd);
-            p.setColor(0xFFC9B48C);
-            c.drawText("?", w / 2, h / 2 + 10 * dd, p);
+            // 가운데 작은 가위(오려 낼 자리)
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(1.6f * dd);
+            float cx = w / 2, cy = h / 2, s = 9 * dd;
+            c.drawCircle(cx - s * 0.9f, cy - s * 0.4f, s * 0.4f, p);
+            c.drawCircle(cx - s * 0.9f, cy + s * 0.4f, s * 0.4f, p);
+            c.drawLine(cx - s * 0.55f, cy - s * 0.22f, cx + s * 1.5f, cy + s * 0.4f, p);
+            c.drawLine(cx - s * 0.55f, cy + s * 0.22f, cx + s * 1.5f, cy - s * 0.4f, p);
+            p.setStyle(Paint.Style.FILL);
         }
     }
 
@@ -187,10 +231,10 @@ public class MainActivity extends Activity {
         b.setTextColor(INK);
         b.setTextSize(14);
         b.setTypeface(Typeface.DEFAULT_BOLD);
-        b.setBackground(round(color, 20));
+        b.setBackground(PaperUi.button(d, color));
         b.setOnClickListener(l);
         b.setStateListAnimator(null);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (int) (42 * d));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (int) (48 * d));
         lp.topMargin = (int) (8 * d);
         b.setLayoutParams(lp);
         return b;
@@ -205,7 +249,7 @@ public class MainActivity extends Activity {
 
     private void gap(float dp) {
         View v = new View(this);
-        root.addView(v, new LinearLayout.LayoutParams(1, (int) (dp * d)));
+        body.addView(v, new LinearLayout.LayoutParams(1, (int) (dp * d)));
     }
 
     private void toast(String s) {

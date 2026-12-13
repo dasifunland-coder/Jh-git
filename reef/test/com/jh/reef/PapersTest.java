@@ -125,15 +125,34 @@ public class PapersTest {
     }
 
     @Test
+    @Config(sdk = 34, qualifiers = "w360dp-h780dp-xxhdpi")
     public void shelfRender() throws Exception {
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().visible().get();
-        View v = a.getWindow().getDecorView();
-        int w = 1080, h = 2340;
-        v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
-        v.layout(0, 0, w, h);
+        full(a, "build/render/shelf.png");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w360dp-h780dp-xxhdpi")
+    public void reefScreenRender() throws Exception {
+        Store.reef(c).glow = 5000;
+        ReefActivity a = Robolectric.buildActivity(ReefActivity.class).setup().visible().get();
+        full(a, "build/render/reef_screen.png");
+    }
+
+    /** 화면 내용 전체(스크롤 아래까지)를 한 장으로 */
+    static void full(android.app.Activity a, String path) throws Exception {
+        android.view.ViewGroup content = a.findViewById(android.R.id.content);
+        android.view.View sv = content.getChildAt(0);
+        android.view.View child = sv instanceof android.view.ViewGroup && ((android.view.ViewGroup) sv).getChildCount() > 0 ? ((android.view.ViewGroup) sv).getChildAt(0) : sv;
+        int w = 1080;
+        child.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int h = Math.max(2340, child.getMeasuredHeight());
+        child.layout(0, 0, w, child.getMeasuredHeight());
         Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        v.draw(new Canvas(bm));
-        File out = new File("build/render/shelf.png");
+        Canvas cv = new Canvas(bm);
+        if (sv.getBackground() != null) { sv.getBackground().setBounds(0, 0, w, h); sv.getBackground().draw(cv); }
+        child.draw(cv);
+        File out = new File(path);
         out.getParentFile().mkdirs();
         try (FileOutputStream f = new FileOutputStream(out)) { bm.compress(Bitmap.CompressFormat.PNG, 100, f); }
     }

@@ -43,9 +43,10 @@ public class ReefActivity extends Activity {
         super.onCreate(b);
         d = getResources().getDisplayMetrics().density;
         ScrollView sv = new ScrollView(this);
-        sv.setBackgroundColor(BG);
+        sv.setBackground(PaperUi.background(d, BG, 1));
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
+        root.setClipToPadding(false);
         int pad = (int) (18 * d);
         root.setPadding(pad, pad, pad, pad * 2);
         sv.addView(root);
@@ -74,19 +75,23 @@ public class ReefActivity extends Activity {
     private void build() {
         root.removeAllViews();
         live.clear();
+        cards = 0;
         Reef r = Store.reef(this);
 
-        root.addView(text("잠든 거북 바다", 26, INK, true));
-        root.addView(text("시제품 · 그림은 모두 코드로 그린 임시 그림이에요", 12, SUB, false));
-        gap(8);
+        PaperUi.Header head = new PaperUi.Header(this, "잠든 거북 바다", "종이 바다 · 그림은 모두 코드로 그렸어요");
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        hlp.leftMargin = hlp.rightMargin = -(int) (18 * d);
+        hlp.topMargin = -(int) (18 * d);
+        root.addView(head, hlp);
+        gap(4);
         Button shelf = smallButton("종이 벽지 고르기", BUTTER, v -> MainActivity.openShelf(this));
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (int) (36 * d));
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (int) (42 * d));
         slp.gravity = Gravity.START;
         root.addView(shelf, slp);
         gap(12);
 
         if (!ReefWall.isSet(this)) {
-            root.addView(button("배경화면으로 설정하기", PINK, v -> ReefWall.pick(this)));
+            root.addView(button("배경화면으로 지정하기", PINK, v -> ReefWall.pick(this)));
             root.addView(text("홈 화면이 바다가 돼요. 빈 곳을 톡 하면 물빛이 모이고, 위쪽 알약을 톡 하면 이 화면이 열려요.", 13, SUB, false));
             gap(14);
         }
@@ -133,7 +138,7 @@ public class ReefActivity extends Activity {
         gap(14);
 
         // 물고기
-        root.addView(text("물고기 들이기", 18, INK, true));
+        root.addView(sec("물고기 들이기"));
         gap(6);
         for (int i = r.sea * Reef.PER_SEA; i < (r.sea + 1) * Reef.PER_SEA; i++) {
             final int sp = i;
@@ -142,7 +147,7 @@ public class ReefActivity extends Activity {
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding((int) (10 * d), (int) (6 * d), (int) (10 * d), (int) (6 * d));
-            row.setBackground(round(CARD, 14));
+            row.setBackground(PaperUi.row(d, CARD));
             row.addView(new FishIcon(this, Reef.SHAPE[sp], Reef.COL[sp], open), new LinearLayout.LayoutParams((int) (64 * d), (int) (48 * d)));
             LinearLayout mid = new LinearLayout(this);
             mid.setOrientation(LinearLayout.VERTICAL);
@@ -173,7 +178,7 @@ public class ReefActivity extends Activity {
         gap(10);
 
         // 꾸미기
-        root.addView(text("꾸미기", 18, INK, true));
+        root.addView(sec("꾸미기"));
         root.addView(text("능력치는 없어요. 바다를 내 마음대로 꾸며요.", 12, SUB, false));
         gap(6);
         for (int i = 0; i < Reef.DECORS; i++) {
@@ -182,7 +187,7 @@ public class ReefActivity extends Activity {
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding((int) (12 * d), (int) (8 * d), (int) (10 * d), (int) (8 * d));
-            row.setBackground(round(CARD, 14));
+            row.setBackground(PaperUi.row(d, CARD));
             TextView nm = text(Reef.DECOR[i], 14, INK, true);
             row.addView(nm, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
             if (r.decor[i]) {
@@ -200,7 +205,7 @@ public class ReefActivity extends Activity {
         gap(10);
 
         // 도감
-        root.addView(text("도감 " + r.seenCount() + "/" + (Reef.SPECIES + Reef.SEAS), 18, INK, true));
+        root.addView(sec("도감 " + r.seenCount() + "/" + (Reef.SPECIES + Reef.SEAS)));
         gap(6);
         GridLayout grid = new GridLayout(this);
         grid.setColumnCount(4);
@@ -225,7 +230,7 @@ public class ReefActivity extends Activity {
         gap(18);
 
         // 소리·확인
-        root.addView(text("소리와 실기 확인", 18, INK, true));
+        root.addView(sec("소리와 실기 확인"));
         root.addView(text("휴대폰이 무음·진동이면 소리가 나지 않아요. 확인 모드를 켜면 배경화면 가운데에 페이지 넘김·톡 경로·fps가 보여요.", 12, SUB, false));
         gap(6);
         root.addView(toggle("톡 소리(물방울)", "sfx", true, () -> ReefAudio.get(this).tap(1, false, 0.5f)));
@@ -238,7 +243,7 @@ public class ReefActivity extends Activity {
         fr.setOrientation(LinearLayout.HORIZONTAL);
         fr.setGravity(Gravity.CENTER_VERTICAL);
         fr.setPadding((int) (12 * d), (int) (8 * d), (int) (10 * d), (int) (8 * d));
-        fr.setBackground(round(CARD, 14));
+        fr.setBackground(PaperUi.row(d, CARD));
         fr.addView(text("배경화면 프레임 (배터리 비교용)", 14, INK, true), new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         Button fb = smallButton(Store.fps(this) + "fps", MINT, null);
         fb.setOnClickListener(v -> {
@@ -259,15 +264,11 @@ public class ReefActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding((int) (12 * d), (int) (8 * d), (int) (10 * d), (int) (8 * d));
-        row.setBackground(round(CARD, 14));
+        row.setBackground(PaperUi.row(d, CARD));
         row.addView(text(label, 14, INK, true), new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-        Button b = smallButton("", PINK, null);
-        Runnable show = () -> {
-            boolean on = Store.prefs(this).getBoolean(key, def);
-            b.setText(on ? "켜짐" : "꺼짐");
-            b.setBackground(round(on ? PINK : 0xFF5C7A90, 16));
-        };
-        b.setOnClickListener(v -> {
+        PaperUi.Toggle b = new PaperUi.Toggle(this, PINK, 0xFF5C7A90);
+        Runnable show = () -> b.set(Store.prefs(this).getBoolean(key, def));
+        row.setOnClickListener(v -> {
             Store.prefs(this).edit().putBoolean(key, !Store.prefs(this).getBoolean(key, def)).apply();
             show.run();
             if (after != null) after.run();
@@ -316,7 +317,8 @@ public class ReefActivity extends Activity {
         b.setTextColor(0xFF14304A);
         b.setTextSize(15);
         b.setTypeface(Typeface.DEFAULT_BOLD);
-        b.setBackground(round(color, 22));
+        b.setBackground(PaperUi.button(d, color));
+        b.setStateListAnimator(null);
         b.setOnClickListener(l);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (int) (48 * d));
         lp.topMargin = (int) (8 * d);
@@ -331,11 +333,12 @@ public class ReefActivity extends Activity {
         b.setTextColor(0xFF14304A);
         b.setTextSize(13);
         b.setTypeface(Typeface.DEFAULT_BOLD);
-        b.setBackground(round(color, 16));
+        b.setBackground(PaperUi.button(d, color));
+        b.setStateListAnimator(null);
         b.setMinWidth((int) (76 * d));
         b.setMinimumWidth((int) (76 * d));
-        b.setMinHeight((int) (36 * d));
-        b.setMinimumHeight((int) (36 * d));
+        b.setMinHeight((int) (42 * d));
+        b.setMinimumHeight((int) (42 * d));
         b.setPadding((int) (10 * d), 0, (int) (10 * d), 0);
         b.setOnClickListener(l);
         return b;
@@ -344,10 +347,22 @@ public class ReefActivity extends Activity {
     private LinearLayout card() {
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL);
-        int p = (int) (14 * d);
-        l.setPadding(p, p, p, p);
-        l.setBackground(round(CARD, 18));
+        l.setBackground(PaperUi.card(d, CARD, CARD_TAPES[cards++ % CARD_TAPES.length], false, 0));
         return l;
+    }
+
+    private static final int[] CARD_TAPES = {0xB0F6A6B8, 0xB09FE3CF, 0xB0B9A7E8};
+    private int cards;
+
+    /** 단락 제목: 형광펜 밑줄 */
+    private TextView sec(String s) {
+        TextView t = text(s, 18, INK, true);
+        t.setBackground(PaperUi.marker(d, 0x663FA3C4));
+        t.setPadding((int) (2 * d), 0, (int) (4 * d), 0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.leftMargin = (int) (4 * d);
+        t.setLayoutParams(lp);
+        return t;
     }
 
     private GradientDrawable round(int color, float r) {
