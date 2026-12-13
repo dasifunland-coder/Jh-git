@@ -126,13 +126,13 @@ public final class Game {
         save(c);
         if ((ev & GameState.EV_BANK_FULL) != 0) notifyCare(c, "방치 보상이 8시간치 가득 찼어요! 들어와서 받아 가세요 💰");
         if (top >= GameState.EPIC) notifyCare(c, "자리 비운 사이 [" + GameState.RARITY[top] + "] 장비가 떨어졌어요! ✨");
-        if (fb) notifyCare(c, "필드 보스 「" + GameState.fbName(id) + "」 출현! " + GameState.FB_MIN + "분 안에 화면을 켜면 직접 잡아요 (보상 ×" + GameState.FB_LIVE + ")");
+        if (fb) notifyCare(c, "떠돌이 큰 구김 「" + GameState.fbName(id) + "」 출현! " + GameState.FB_MIN + "분 안에 화면을 켜면 직접 펴 줘요 (보상 ×" + GameState.FB_LIVE + ")");
     }
 
     static void channels(Context c) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
-        NotificationChannel care = new NotificationChannel(CH_CARE, "전사 알림", NotificationManager.IMPORTANCE_HIGH);
-        care.setDescription("방치 보상이 가득 찼을 때, 필드 보스가 나왔을 때, 좋은 장비가 떨어졌을 때 알려줘요");
+        NotificationChannel care = new NotificationChannel(CH_CARE, "여백이 알림", NotificationManager.IMPORTANCE_HIGH);
+        care.setDescription("방치 보상이 가득 찼을 때, 떠돌이 큰 구김이 나왔을 때, 좋은 장비가 떨어졌을 때 알려줘요");
         care.enableVibration(true);
         care.setVibrationPattern(new long[]{0, 120, 80, 120});
         nm.createNotificationChannel(care);

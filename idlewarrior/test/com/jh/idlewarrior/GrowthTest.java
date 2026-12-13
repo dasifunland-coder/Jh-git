@@ -138,7 +138,7 @@ public class GrowthTest {
         s.catchUp(GameState.clockMs);
         assertTrue(s.fbAway >= 2);
         assertTrue(s.gold > g);
-        assertTrue(s.takePending().contains("필드 보스 원정"));
+        assertTrue(s.takePending().contains("떠돌이 큰 구김 마중"));
     }
 
     @Test

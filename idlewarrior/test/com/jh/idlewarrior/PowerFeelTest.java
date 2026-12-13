@@ -50,7 +50,7 @@ public class PowerFeelTest {
         for (double t = 0; t < 2; t += 0.05) s.update(0.05);
         assertTrue(s.powSeen > before);
         boolean popped = false;
-        for (GameState.Pop p : s.pops) if (p.text.startsWith("전투력 ▲")) popped = true;
+        for (GameState.Pop p : s.pops) if (p.text.startsWith("펴는 힘 ▲")) popped = true;
         assertTrue(popped);
         // 환생처럼 떨어지면 조용히 맞춘다
         s.level = 1;
@@ -68,7 +68,7 @@ public class PowerFeelTest {
         for (double t = 0; t < 20; t += 0.05) {
             s.update(0.05);
             if (s.travel) s.endTravel();
-            for (GameState.Pop p : s.pops) if (p.text.startsWith("압도!") && p.born > s.time - 0.05) seen++;
+            for (GameState.Pop p : s.pops) if (p.text.startsWith("한 번에 쫙") && p.born > s.time - 0.05) seen++;
         }
         assertTrue("압도 " + seen + " shots " + s.oneShots + " kills " + s.totalKills + " st " + s.stage, seen >= 1);
         // 큰 일격 숫자는 크게

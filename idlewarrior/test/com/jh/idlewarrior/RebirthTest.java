@@ -15,7 +15,7 @@ public class RebirthTest {
         s.stage = 100; s.bestStage = 100; s.level = 99; s.topLevel = 99;
         s.update(0.05);
         String p = s.rebirthPreview();
-        assertTrue(p, p.contains("영혼석 " + s.rebirthGain() + "개") && p.contains("공격력 +") && p.contains("70"));
+        assertTrue(p, p.contains("접힘 자국 " + s.rebirthGain() + "개") && p.contains("공격력 +") && p.contains("70"));
         assertTrue(s.rebirthAtkGain() > 0.5);
         s.rebirth();
         assertTrue(s.dashOn());

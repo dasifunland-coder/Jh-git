@@ -377,8 +377,8 @@ final class WallScene {
         if (tut >= 3) return;
         if (tut == 0 && s.tapHits >= 3) { tut = 1; dirty = true; }
         if (tut == 2) { if (tutAt < 0) tutAt = anim; if (anim - tutAt > 9) { tut = 3; dirty = true; return; } }
-        String[] msg = {"👆 몬스터를 톡! 쳐서 베어 보세요  (" + Math.min(3, s.tapHits) + "/3)", "👆 맨 위 나무 막대를 누르면 성장·장비 메뉴가 열려요",
-                "👉 홈 화면을 옆으로 넘기면 다른 지역이 나와요. 스테이지 30부터는 환생으로 영구히 강해져요!"};
+        String[] msg = {"👆 구김이를 톡! 쳐서 펴 보세요  (" + Math.min(3, s.tapHits) + "/3)", "👆 맨 위 나무 막대를 누르면 성장·장비 메뉴가 열려요",
+                "👉 홈 화면을 옆으로 넘기면 다른 지역이 나와요. 스테이지 30부터는 새로 오리기로 영구히 강해져요!"};
         String m = msg[tut];
         p.setTypeface(Game.pixelFont(ctx, true));
         p.setTextAlign(Paint.Align.CENTER);
@@ -469,7 +469,7 @@ final class WallScene {
         p.setTypeface(Game.pixelFont(ctx, true));
         if (s.frenzy) {
             long l = GameState.frenzyLeft(GameState.wallNow()) / 1000;
-            String tt = "🔥 폭젠 " + l / 60 + ":" + (l % 60 < 10 ? "0" : "") + l % 60;
+            String tt = "🍃 틈바람 " + l / 60 + ":" + (l % 60 < 10 ? "0" : "") + l % 60;
             p.setTextSize(13 * d);
             float hw = p.measureText(tt) / 2 + 9 * d, ty = y - (on ? 44 : 0) * d;
             p.setColor(0xD9501810);
@@ -481,7 +481,7 @@ final class WallScene {
             int n = s.mobCombo;
             float bump = (float) Math.max(0, 1 - (s.time - s.mobComboAt) / 0.16);
             p.setTextSize((22 + Math.min(14, n / 10f) + bump * 6) * d);
-            String txt = n + " 몰이!";
+            String txt = n + " 몰아 펴기!";
             p.setColor(0xCC1A120B);
             c.drawText(txt, x + 2 * d, y + 2 * d, p);
             p.setColor(n >= 100 ? 0xFFFF4A6A : n >= 50 ? 0xFFFF7A3C : n >= 25 ? 0xFFFFA23F : 0xFFFFD34D);
@@ -514,7 +514,7 @@ final class WallScene {
         p.setTextSize(11 * d);
         p.setTextAlign(Paint.Align.CENTER);
         p.setColor(0xFFFFF4D6);
-        c.drawText("전사", ex, ey + 32 * d, p);
+        c.drawText("여백이", ex, ey + 32 * d, p);
     }
 
     private static void lay(View v, int vw, int vh) {

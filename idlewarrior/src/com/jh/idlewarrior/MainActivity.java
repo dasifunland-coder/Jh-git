@@ -51,7 +51,7 @@ public class MainActivity extends Activity {
         TextView title = text("떠돌이 전사", 30, Ui.GOLD_LT, true);
         title.setShadowLayer(0.01f, dp(2), dp(2), Ui.OUTLINE);
         root.addView(title, lp(-2, 12));
-        TextView sub = text("◆ 바탕화면 방치형 RPG ◆", 12, Ui.GOLD, true);
+        TextView sub = text("◆ 구김 펴는 종이 인형 배경화면 ◆", 12, Ui.GOLD, true);
         root.addView(sub, lp(-2, 2));
         // 전투 미리보기는 나무·금 테두리 액자 안에
         android.widget.FrameLayout pic = new android.widget.FrameLayout(this);
@@ -106,7 +106,7 @@ public class MainActivity extends Activity {
             lockBtn.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     WarriorWall.pick(MainActivity.this);
-                    status.setText("적용할 때 '홈 화면 및 잠금화면'을 고르면 폰을 켜자마자 전사가 보여요. 그 선택지가 없으면 이 폰은 잠금화면에 움직이는 배경화면을 못 써요");
+                    status.setText("적용할 때 '홈 화면 및 잠금화면'을 고르면 폰을 켜자마자 여백이가 보여요. 그 선택지가 없으면 이 폰은 잠금화면에 움직이는 배경화면을 못 써요");
                 }
             });
             bandBtn = button(root, Ui.BTN_SKY);
@@ -124,7 +124,7 @@ public class MainActivity extends Activity {
 
 
         TextView tip = text("게임이 움직이는 배경화면이 돼요. 권한은 필요 없어요.\n"
-                + "전사는 배경화면 위에서 알아서 몬스터와 싸워요. 빈 곳을 톡 치면 가까운 몬스터를 베고, 싸움이 없을 땐 그쪽으로 달려가요. 위쪽 상태 막대를 누르면 메뉴가 열려요.\n"
+                + "여백이는 배경화면 위에서 알아서 구김이를 펴 줘요. 빈 곳을 톡 치면 가까운 구김이를 펴 주고, 구김이가 없을 땐 그쪽으로 달려가요. 위쪽 상태 막대를 누르면 메뉴가 열려요.\n"
                 + "홈 화면 페이지를 넘기면 전장도 옆으로 이어져요. 다른 앱을 쓰는 동안엔 멈추고, 돌아오면 그동안의 보상이 쌓여 있어요(최대 8시간).", 13, Ui.INK2, false);
         tip.setGravity(Gravity.CENTER);
         tip.setBackground(new Ui.Frame(Ui.PLAQUE, Ui.PARCH, dp(2)));
@@ -175,8 +175,8 @@ public class MainActivity extends Activity {
     private void refresh() {
         GameState s = Game.state(this);
         String need = s.need();
-        status.setText("Lv." + s.level + " · STAGE " + s.stage + " · " + GameState.fmt(s.gold) + "G\n"
-                + (s.hasPending() ? s.takePending() : need != null ? need : "열심히 싸우는 중이에요 ⚔️"));
+        status.setText("Lv." + s.level + " · 스테이지 " + s.stage + " · " + GameState.fmt(s.gold) + " 조각\n"
+                + (s.hasPending() ? s.takePending() : need != null ? need : "열심히 펴 주는 중이에요 ✂️"));
         wallRefresh(s);
     }
 
@@ -185,7 +185,7 @@ public class MainActivity extends Activity {
         long now = android.os.SystemClock.uptimeMillis();
         if (now - resetAskedAt > 5000) {
             resetAskedAt = now;
-            resetBtn.setText("정말 처음부터 다시 할까요? 레벨·영혼석·엘릭서·카드가 모두 지워져요(설정은 남아요).\n한 번 더 누르면 초기화합니다");
+            resetBtn.setText("정말 처음부터 다시 할까요? 레벨·접힘 자국·진한 물감·카드가 모두 지워져요(설정은 남아요).\n한 번 더 누르면 초기화합니다");
             return;
         }
         resetAskedAt = 0;
@@ -194,7 +194,7 @@ public class MainActivity extends Activity {
         preview.state = Game.state(this);
         preview.invalidate();
         refresh();
-        status.setText("처음부터 다시 시작했어요! Lv.1 · STAGE 1");
+        status.setText("처음부터 다시 시작했어요! Lv.1 · 스테이지 1");
     }
 
     // ---------- 뷰 만들기 ----------
@@ -204,14 +204,14 @@ public class MainActivity extends Activity {
         boolean set = WarriorWall.isSet(this);
         overlayBtn.setText(SET_LABEL);   // 글자는 늘 같게: 모음 앱이 이 단추를 찾아 자기 배경화면으로 돌린다(종이 벽지 연결 규칙 2-6)
         overlayBtn.setAlpha(set ? 0.6f : 1f);
-        if (set && !s.hasPending() && status.getText().length() == 0) status.setText("배경화면으로 지정돼 있어요 ✓ 홈 화면에서 전사가 싸우는 중이에요");
-        if (!set && !s.hasPending()) status.setText("처음이세요? 위 미리보기처럼 전사가 내 배경화면에서 싸워요.\n아래 금색 단추 하나만 누르면 시작돼요!");
+        if (set && !s.hasPending() && status.getText().length() == 0) status.setText("배경화면으로 지정돼 있어요 ✓ 홈 화면에서 여백이가 구김이를 펴 주는 중이에요");
+        if (!set && !s.hasPending()) status.setText("처음이세요? 위 미리보기처럼 여백이가 내 배경화면에서 구김이를 펴 줘요.\n아래 금색 단추 하나만 누르면 시작돼요!");
         android.content.SharedPreferences pr = Game.prefs(this);
         liteBtn.setText(pr.getBoolean("liteGfx", false) ? "🔋 절전 그래픽: 늘 켬 (누르면 자동)" : "🔋 절전 그래픽: 자동 (절전 모드·발열 때만)");
         notiBtn.setVisibility(Game.notiIcon(this) != 0 ? View.VISIBLE : View.GONE);   // 알림 아이콘이 없는 곳(모음 앱)에선 알림을 안 쓴다
         notiBtn.setText(notiOk() ? "② 알림: 허용됨 ✓" : "② 알림 허용하기");
         notiBtn.setAlpha(notiOk() ? 0.5f : 1f);
-        toggleBtn.setText("메뉴 열기 (성장·장비·사냥)");
+        toggleBtn.setText("메뉴 열기 (성장·장비·구김 터)");
         bandBtn.setText("전장 높이: 화면 " + WallScene.BAND_NAME[Game.prefs(this).getInt("wallBand", 1)] + " (누르면 바꾸기)");
         Ui.pixel = s.pixel;
         if (pixel == null || pixel != s.pixel) { pixel = s.pixel; redraw(root); }

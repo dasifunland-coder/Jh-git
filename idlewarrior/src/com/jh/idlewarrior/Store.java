@@ -35,8 +35,8 @@ public final class Store {
         long min = awayMs / 60000;
         String t = min >= 60 ? (min / 60) + "시간" + (min % 60 > 0 ? " " + (min % 60) + "분" : "") : min + "분";
         StringBuilder b = new StringBuilder("💤 자리 비운 ").append(t).append(" 동안\n");
-        b.append(GameState.fmt(kills)).append("마리 처치");
-        if (stage1 > stage0) b.append(" · STAGE ").append(stage0).append("→").append(stage1);
+        b.append(GameState.fmt(kills)).append("마리 펴 줌");
+        if (stage1 > stage0) b.append(" · 스테이지 ").append(stage0).append("→").append(stage1);
         if (items > 0) b.append(" · 장비 ").append(items).append("개");
         return b.toString();
     }

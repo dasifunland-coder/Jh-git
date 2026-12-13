@@ -19,8 +19,8 @@ final class MenuActs {
             case MenuPanel.POLY_DRAW: return s.drawPoly();
             case MenuPanel.HASTE: return s.useHaste();
             case MenuPanel.BRAVE: return s.useBrave();
-            case MenuPanel.AUTO_HASTE: s.autoHaste = !s.autoHaste; return s.autoHaste ? "가속 물약을 알아서 써요 (골드가 비용의 5배 이상일 때)" : "가속 물약 자동 사용을 껐어요";
-            case MenuPanel.AUTO_BRAVE: s.autoBrave = !s.autoBrave; return s.autoBrave ? "용기의 주문을 알아서 써요 (골드가 비용의 5배 이상일 때)" : "용기의 주문 자동 사용을 껐어요";
+            case MenuPanel.AUTO_HASTE: s.autoHaste = !s.autoHaste; return s.autoHaste ? "바람 물감을 알아서 써요 (색종이 조각이 비용의 5배 이상일 때)" : "바람 물감 자동 사용을 껐어요";
+            case MenuPanel.AUTO_BRAVE: s.autoBrave = !s.autoBrave; return s.autoBrave ? "용기 스티커를 알아서 써요 (색종이 조각이 비용의 5배 이상일 때)" : "용기 스티커 자동 사용을 껐어요";
             case MenuPanel.SCROLL: return s.cycleScroll();
             case MenuPanel.DOLL_DRAW: return s.drawDoll();
             case MenuPanel.SIEGE: return s.startSiege();

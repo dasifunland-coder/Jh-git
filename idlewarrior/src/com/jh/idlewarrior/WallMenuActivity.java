@@ -69,17 +69,17 @@ public class WallMenuActivity extends Activity implements MenuPanel.Host {
             case MenuPanel.SOUND:
                 s.sound = !s.sound;
                 if (s.sound) Sfx.load(this);
-                m = s.sound ? "효과음을 켰어요. 강화·득템·보스 처치 때 소리가 나요 (톡 칠 땐 타격음도). 폰이 무음·진동이면 조용해요" : "효과음을 껐어요";
+                m = s.sound ? "효과음을 켰어요. 덧대기·득템·큰 구김 펴 줄 때 소리가 나요 (톡 칠 땐 바스락 소리도). 폰이 무음·진동이면 조용해요" : "효과음을 껐어요";
                 break;
             case MenuPanel.HAPTIC:
                 s.haptic = !s.haptic;
-                m = s.haptic ? "진동을 켰어요 (강화·득템·보스 처치 때 손맛)" : "진동을 껐어요";
+                m = s.haptic ? "진동을 켰어요 (덧대기·득템·큰 구김 펴 줄 때 손맛)" : "진동을 껐어요";
                 break;
             case MenuPanel.REBIRTH:
                 // 되돌릴 수 없으므로 4초 안에 두 번 눌러야 실행한다
                 if (s.rebirthGain() > 0 && SystemClock.uptimeMillis() - rebirthAskedAt > 4000) {
                     rebirthAskedAt = SystemClock.uptimeMillis();
-                    m = "레벨·골드·장비가 초기화돼요. 한 번 더 누르면 환생합니다!";
+                    m = "레벨·색종이 조각·장비가 초기화돼요. 한 번 더 누르면 새 종이에서 다시 오려요!";
                 } else {
                     rebirthAskedAt = 0;
                     m = s.rebirth();

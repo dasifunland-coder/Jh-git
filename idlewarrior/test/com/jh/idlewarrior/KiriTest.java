@@ -113,7 +113,7 @@ public class KiriTest {
         for (int i = 0; i < cols; i++) {
             float x = (i % 9) * cell, y = (i / 9) * (cell + 30);
             oc.drawBitmap(Kiri.bitmap("px_" + LOOKS[i] + "_idle"), x, y, null);
-            String nm = LOOKS[i].equals("w") ? "떠돌이" : GameState.JOB_TIER[LOOKS[i].charAt(2) - '0'] + " " + GameState.JOB[LOOKS[i].charAt(1) - '0'];
+            String nm = LOOKS[i].equals("w") ? "여백이" : KiriHero.PAPER[LOOKS[i].charAt(2) - '0'] + " " + KiriHero.JOB_NAME[LOOKS[i].charAt(1) - '0'];
             oc.drawText(nm, x + cell / 2f, y + cell + 20, lb);
         }
         // 메뉴 아이콘 줄
@@ -140,6 +140,48 @@ public class KiriTest {
         Bitmap b = Bitmap.createBitmap(540, 1140, Bitmap.Config.ARGB_8888);
         w.draw(new Canvas(b));
         save(Bitmap.createBitmap(b, 0, 380, 540, 420), "kiri_battle.png");
+    }
+
+    /** 여백이 표정 6가지와 펴 주기 팔 휘두름(층 셋 겹치기). 그림 build/render/kiri_mascot.png */
+    @Test
+    public void renderMascot() throws Exception {
+        int cell = 192;
+        Bitmap out = Bitmap.createBitmap(cell * 6, cell * 2 + 60, Bitmap.Config.ARGB_8888);
+        Canvas oc = new Canvas(out);
+        oc.drawColor(0xFFF3EEFC);
+        Paint lb = new Paint(Paint.ANTI_ALIAS_FLAG);
+        lb.setTextSize(16);
+        lb.setColor(0xFF33325A);
+        lb.setTextAlign(Paint.Align.CENTER);
+        String[] faces = {"basic", "smile", "fight", "sleep", "wow"};
+        String[] fn = {"기본", "웃음", "기합", "졸림", "놀람", "접혀 쉼"};
+        Paint f = new Paint(Paint.FILTER_BITMAP_FLAG);
+        for (int i = 0; i < 6; i++) {
+            float x = i * cell;
+            if (i < 5) {
+                oc.drawBitmap(Kiri.bitmap("px_w_torso"), x, 0, f);
+                oc.drawBitmap(Kiri.bitmap("px_w_arm"), x, 0, f);
+                oc.drawBitmap(Kiri.bitmap("px_w_head_" + faces[i]), x, 0, f);
+            } else {
+                oc.save();
+                oc.rotate(-80, x + cell * 0.45f, cell * 0.84f);
+                oc.drawBitmap(Kiri.bitmap("px_w_dead"), x, 0, f);
+                oc.restore();
+            }
+            oc.drawText(fn[i], x + cell / 2f, cell + 18, lb);
+        }
+        // 펴 주기: 어깨를 축으로 자를 위에서 아래로
+        float[] ang = {0, -32, 20, 70, 110, 40};
+        for (int i = 0; i < 6; i++) {
+            float x = i * cell, y = cell + 30;
+            oc.drawBitmap(Kiri.bitmap("px_c" + (i % 4) + (1 + i % 4) + "_torso"), x, y, f);
+            oc.save();
+            oc.rotate(ang[i], x + KiriHero.PX, y + KiriHero.PY);
+            oc.drawBitmap(Kiri.bitmap("px_c" + (i % 4) + (1 + i % 4) + "_arm"), x, y, f);
+            oc.restore();
+            oc.drawBitmap(Kiri.bitmap("px_c" + (i % 4) + (1 + i % 4) + "_head_fight"), x, y, f);
+        }
+        save(out, "kiri_mascot.png");
     }
 
     private void save(Bitmap b, String name) throws Exception {

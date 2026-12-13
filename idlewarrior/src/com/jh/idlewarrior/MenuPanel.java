@@ -49,7 +49,7 @@ public class MenuPanel extends LinearLayout {
     private int selSkill = -1;
     private GameState last;
     // 아이콘 칸(기술·장비·환생 문장) 바탕: 어두운 청동 소켓, 카드 칸: 빛바랜 양피지
-    private static final int SLOT_COL = 0xFF3B2B1E, RELIC_COL = 0xFFEAD7AE;
+    private static final int SLOT_COL = 0xFFF3EEFC, RELIC_COL = 0xFFFFF3E0;
 
     public MenuPanel(Context c, Host h) {
         super(c);
@@ -91,10 +91,10 @@ public class MenuPanel extends LinearLayout {
         // 다음 목표: 바로 다음 보상이 무엇이고 얼마나 남았는지 항상 보여 준다
         goal = label(12, Ui.INK, true);
         goal.setPadding(dp(20), dp(7), dp(20), dp(7));
-        goal.setBackground(new Ui.Frame(Ui.RIBBON, 0xFFF6DC93, dp(2)));
+        goal.setBackground(new Ui.Frame(Ui.RIBBON, 0xFFFBE38E, dp(2)));
         addView(goal, top(6));
 
-        msg = label(13, 0xFF8A3F10, true);
+        msg = label(13, 0xFFD9605A, true);
         msg.setGravity(Gravity.CENTER);
         msg.setMinHeight(dp(36));
         addView(msg, top(6));
@@ -160,7 +160,7 @@ public class MenuPanel extends LinearLayout {
         skillInfo = infoBox();
         pg.addView(skillInfo, top(4));
 
-        pg.addView(section("전직 (레벨 " + GameState.JOB_LV + "부터 · 언제든 바꿀 수 있어요)"), top(10));
+        pg.addView(section("종이 옷 (레벨 " + GameState.JOB_LV + "부터 · 언제든 바꿀 수 있어요)"), top(10));
         LinearLayout rj = row();
         for (int i = 0; i < 4; i++) {
             jobBtn[i] = button(rj, JOB0 + i, Ui.BTN_ARCANE);
@@ -172,7 +172,7 @@ public class MenuPanel extends LinearLayout {
         pg.addView(jobInfo, top(4));
 
         pg = page[2];
-        pg.addView(section("환생 (처음부터 다시 시작하고 영구 보너스를 받아요)"), top(2));
+        pg.addView(section("새로 오리기 (처음부터 다시 시작하고 영구 보너스를 받아요)"), top(2));
         LinearLayout r3 = row();
         ImageView emblem = new ImageView(c);
         emblem.setImageDrawable(art("i_rebirth"));
@@ -186,7 +186,7 @@ public class MenuPanel extends LinearLayout {
         rebirthBtn = button(r3, REBIRTH, Ui.BTN_EMBER);
         pg.addView(r3, top(4));
         // 엘릭서: 환생으로 모은 영혼석으로 마시는 영구 능력치 (영혼석을 써도 영구 보너스 +5%씩은 줄지 않는다)
-        pg.addView(section("엘릭서 (영혼석으로 마셔요 · 누르고 있으면 계속)"), top(10));
+        pg.addView(section("진한 물감 (접힘 자국으로 마셔요 · 누르고 있으면 계속)"), top(10));
         LinearLayout rel = row();
         int[] elixCol = {Ui.BTN_EMBER, Ui.BTN_MOSS, Ui.BTN_SKY, Ui.BTN_ARCANE, Ui.BTN_GOLD};
         for (int i = 0; i < elixBtn.length; i++) {
@@ -224,7 +224,7 @@ public class MenuPanel extends LinearLayout {
         scrollBtn.setTextSize(11); scrollBtn.setPadding(dp(2), dp(6), dp(2), dp(6));
         pg.addView(rsc, top(4));
         // 세트·각인: 희귀 이상 같은 등급 2·3개면 세트 효과, 희귀 이상에는 무작위 각인
-        pg.addView(section("세트 · 각인 (희귀 이상 장비에 무작위 옵션이 붙고, 골드로 다시 새길 수 있어요)"), top(10));
+        pg.addView(section("세트 · 각인 (희귀 이상 장비에 무작위 옵션이 붙고, 색종이 조각으로 다시 새길 수 있어요)"), top(10));
         setInfo = infoBox();
         setInfo.setMinLines(2);
         pg.addView(setInfo, top(4));
@@ -246,11 +246,11 @@ public class MenuPanel extends LinearLayout {
         page[2].addView(rsnd, top(6));
         // 사냥: 필드 보스 시간표, 사냥터 고르기, 물약·귀환 세팅
         pg = page[3];
-        pg.addView(section("필드 보스 (2시간마다 정각에 15분 · 화면을 켜 두면 직접 잡아요)"), top(2));
+        pg.addView(section("떠돌이 큰 구김 (2시간마다 정각에 15분 · 화면을 켜 두면 직접 펴 줘요)"), top(2));
         fbInfo = infoBox();
         fbInfo.setMinLines(2);
         pg.addView(fbInfo, top(4));
-        pg.addView(section("사냥터 (위험할수록 경험치·드랍↑ · 보스는 그대로)"), top(10));
+        pg.addView(section("구김 터 (위험할수록 경험치·드랍↑ · 큰 구김은 그대로)"), top(10));
         LinearLayout rh = row();
         int[] huntCol = {Ui.BTN_MOSS, Ui.BTN_SKY, Ui.BTN_ARCANE, Ui.BTN_EMBER};
         for (int i = 0; i < huntBtn.length; i++) {
@@ -261,7 +261,7 @@ public class MenuPanel extends LinearLayout {
         pg.addView(rh, top(4));
         huntInfo = infoBox();
         pg.addView(huntInfo, top(4));
-        pg.addView(section("물약 · 귀환 (정해 두면 방치 중에도 그대로 움직여요)"), top(10));
+        pg.addView(section("물감 방울 · 책갈피 쉼터 (정해 두면 방치 중에도 그대로 움직여요)"), top(10));
         LinearLayout rp = row();
         potBuyBtn = button(rp, POT_BUY, Ui.BTN_GOLD);
         potKeepBtn = button(rp, POT_KEEP, Ui.BTN);
@@ -272,7 +272,7 @@ public class MenuPanel extends LinearLayout {
         potInfo = label(11, Ui.INK2, false);
         potInfo.setMinLines(2);
         pg.addView(potInfo, top(4));
-        pg.addView(section("버프 (5분 · 자동을 켜 두면 골드가 넉넉할 때 알아서 써요)"), top(10));
+        pg.addView(section("버프 (5분 · 자동을 켜 두면 색종이 조각이 넉넉할 때 알아서 써요)"), top(10));
         LinearLayout rbf = row();
         hasteBtn = button(rbf, HASTE, Ui.BTN_MOSS);
         autoHasteBtn = button(rbf, AUTO_HASTE, Ui.BTN);
@@ -283,7 +283,7 @@ public class MenuPanel extends LinearLayout {
         buffInfo = label(11, Ui.INK2, false);
         buffInfo.setMinLines(2);
         pg.addView(buffInfo, top(4));
-        pg.addView(section("쓰러지면 (경험치를 조금 잃어요 · 부활 주문서가 있으면 막아 줘요)"), top(10));
+        pg.addView(section("접히면 (경험치가 조금 줄어요 · 풀이 있으면 막아 줘요)"), top(10));
         LinearLayout rrs = row();
         resInfo = label(11, Ui.INK2, false);
         resInfo.setMinLines(2);
@@ -368,23 +368,22 @@ public class MenuPanel extends LinearLayout {
         last = s;
         Ui.pixel = s.pixel;
         if (pixel != s.pixel) { pixel = s.pixel; redraw(this); }
-        if (Ui.iron != s.dark) { Ui.iron = s.dark; redraw(this); }
         title.setText("Lv." + s.level + " " + s.jobTitle() + " · " + GameState.ZONE[s.zone()] + " " + s.stage);
-        gold.setText(GameState.fmt(s.gold) + " G     경험치 " + (int) (100 * s.exp / s.expNeed()) + "%");
+        gold.setText(GameState.fmt(s.gold) + " 조각     경험치 " + (int) (100 * s.exp / s.expNeed()) + "%");
         stats.setText("공격력 " + GameState.fmt(s.atk()) + "  ·  체력 " + GameState.fmt(s.maxHp())
                 + "  ·  치명타 " + Math.round(s.critChance() * 100) + "%"
                 + "  ·  공격속도 " + String.format(java.util.Locale.US, "%.2f", s.atkSpeed()) + "회/초");
-        care.setText("수호 주문서 " + s.wards + "장  ·  " + GameState.POT_NAME[s.potTier()] + " " + s.potions + "개  ·  부활 주문서 " + s.resScrolls + "장"
+        care.setText("마스킹테이프 " + s.wards + "장  ·  " + GameState.POT_NAME[s.potTier()] + " " + s.potions + "개  ·  풀 " + s.resScrolls + "장"
                 + (s.attendN > 0 ? "  ·  출석 " + s.attendN + "일째" : ""));
         s.checkTabs();
         tabs(s);
         String m = message != null ? message : s.need();
         if (m == null && helpTab >= 0) m = "「" + GameState.TAB[helpTab] + "」 " + GameState.TAB_HELP[helpTab];
         if (m == null) m = s.tabTip();
-        msg.setText(m != null ? m : "열심히 싸우는 중이에요 ⚔️");
+        msg.setText(m != null ? m : "열심히 펴 주는 중이에요 ✂️");
         lvInfo.setText(s.levelInfo());
         for (int i = 0; i < 3; i++) {
-            enhBtn[i].setText(s.itemRarity(i) < 0 ? "강화" : (s.enhRisky(i) ? "⚠ 강화 +" : "강화 +") + (s.enh(i) + 1) + "\n" + GameState.fmt(s.enhCost(i)) + "G " + Math.round(s.enhRate(i) * 100) + "%");
+            enhBtn[i].setText(s.itemRarity(i) < 0 ? "덧대기" : (s.enhRisky(i) ? "⚠ 덧대기 +" : "덧대기 +") + (s.enh(i) + 1) + "\n" + GameState.fmt(s.enhCost(i)) + " 조각 " + Math.round(s.enhRate(i) * 100) + "%");
             enhBtn[i].setTextColor(s.enhRisky(i) ? 0xFF8A1F10 : Ui.INK);
             enhBtn[i].setAlpha(s.itemRarity(i) >= 0 && s.gold >= s.enhCost(i) ? 1f : 0.45f);
             String desc = s.itemDesc(i);
@@ -399,8 +398,8 @@ public class MenuPanel extends LinearLayout {
             icon[i].setAlpha(rar < 0 ? 0f : 1f);
             frame(i, rar);
         }
-        enhHead.setText("장비 · 수호 주문서 " + s.wards + "장" + (s.enhPity > 0 ? " · 다음 위험 강화 +" + 5 * s.enhPity + "%" : "")
-                + " (+" + GameState.SAFE_ENH + "까지 늘 성공 · 그 위는 실패하면 +" + GameState.SAFE_ENH + "로 떨어질 수 있고 주문서가 막아 줘요 · 90분마다 1장)");
+        enhHead.setText("장비 · 마스킹테이프 " + s.wards + "장" + (s.enhPity > 0 ? " · 다음 위험 덧대기 +" + 5 * s.enhPity + "%" : "")
+                + " (+" + GameState.SAFE_ENH + "까지 늘 성공 · 그 위는 실패하면 +" + GameState.SAFE_ENH + "로 떨어질 수 있고 마스킹테이프가 막아 줘요 · 90분마다 1장)");
         fbInfo.setText(s.fbInfo());
         int hn = s.hunt;
         for (int i = 0; i < huntBtn.length; i++) {
@@ -409,13 +408,13 @@ public class MenuPanel extends LinearLayout {
             huntBtn[i].setAlpha(!open ? 0.35f : i == hn ? 1f : 0.7f);
         }
         huntInfo.setText(s.huntInfo(hn));
-        potBuyBtn.setText("물약 10개\n" + GameState.fmt(s.potCost() * 10) + " G");
+        potBuyBtn.setText("물감 방울 10개\n" + GameState.fmt(s.potCost() * 10) + " 조각");
         potBuyBtn.setAlpha(s.gold >= s.potCost() ? 1f : 0.45f);
         potKeepBtn.setText("자동 구매\n" + (s.potKeep == 0 ? "끔" : s.potKeep + "개"));
-        potAtBtn.setText("물약 사용\n체력 " + s.potAt + "%");
-        backAtBtn.setText("귀환\n" + (s.backAt == 0 ? "끔" : "체력 " + s.backAt + "%"));
-        potInfo.setText("가진 " + GameState.POT_NAME[s.potTier()] + " " + s.potions + "개 (한 번에 체력 " + Math.round(s.potHeal() * 100) + "% · 하나 " + GameState.fmt(s.potCost()) + "G)"
-                + "\n마신 물약 " + s.potUsed + "개 · 귀환 " + s.recalls + "번 · 귀환은 쓰러짐으로 치지 않아요");
+        potAtBtn.setText("물감 방울 사용\n체력 " + s.potAt + "%");
+        backAtBtn.setText("책갈피 쉼터\n" + (s.backAt == 0 ? "끔" : "체력 " + s.backAt + "%"));
+        potInfo.setText("가진 " + GameState.POT_NAME[s.potTier()] + " " + s.potions + "개 (한 번에 체력 " + Math.round(s.potHeal() * 100) + "% · 하나 " + GameState.fmt(s.potCost()) + " 조각)"
+                + "\n마신 물감 방울 " + s.potUsed + "개 · 쉼터행 " + s.recalls + "번 · 쉼터행은 접혀 쉼으로 치지 않아요");
         refreshLin(s);
         goal.setText("다음 목표 · " + s.nextGoal());
         soundBtn.setText(s.sound ? "효과음 켬" : "효과음 끔");
@@ -435,12 +434,12 @@ public class MenuPanel extends LinearLayout {
             // 고른 직업은 지금 단계의 모습으로 보여준다
             if (s.job == i && s.tier() != shownTier[i]) { shownTier[i] = s.tier(); iconTop(jobBtn[i], "c" + i + s.tier() + "_icon", 40); }
         }
-        jobInfo.setText(!s.canJob() ? "레벨 " + GameState.JOB_LV + "이 되면 네 가지 길 중 하나를 고를 수 있어요.\n레벨 40·70·100에 한 단계씩 승급해요."
-                : s.job < 0 ? "직업을 골라 보세요. 레벨 40·70·100에 한 단계씩 승급하며 모습과 능력이 바뀌어요."
+        jobInfo.setText(!s.canJob() ? "레벨 " + GameState.JOB_LV + "이 되면 네 가지 종이 옷 중 하나를 고를 수 있어요.\n레벨 40·70·100에 종이가 한 단계씩 좋아져요(신문지 → 색종이 → 한지 → 금박지)."
+                : s.job < 0 ? "종이 옷을 골라 보세요. 레벨 40·70·100에 종이가 좋아지며(신문지 → 색종이 → 한지 → 금박지) 모습과 능력이 바뀌어요."
                 : s.jobTitle() + ": " + s.jobDesc(s.job) + "\n전용 기술 · " + s.jobSkillDesc(s.job));
         int gain = s.rebirthGain();
-        rebirthInfo.setText((gain > 0 ? s.rebirthPreview() + "\n" : "") + "모은 영혼석 " + s.soulsTotal + "개 (능력치·골드 +" + Math.round(s.soulsTotal * GameState.SOUL_PCT * 100) + "%) · 남은 " + s.souls + "개는 엘릭서에\n환생할 때마다 인형 카드 1장");
-        rebirthBtn.setText(gain > 0 ? "환생하기\n영혼석 +" + gain : "환생\n스테이지 " + GameState.REBIRTH_STAGE + "부터");
+        rebirthInfo.setText((gain > 0 ? s.rebirthPreview() + "\n" : "") + "모은 접힘 자국 " + s.soulsTotal + "개 (능력치·색종이 조각 +" + Math.round(s.soulsTotal * GameState.SOUL_PCT * 100) + "%) · 남은 " + s.souls + "개는 진한 물감에\n새로 오릴 때마다 인형 카드 1장");
+        rebirthBtn.setText(gain > 0 ? "새로 오리기\n접힘 자국 +" + gain : "새로 오리기\n스테이지 " + GameState.REBIRTH_STAGE + "부터");
         rebirthBtn.setAlpha(gain > 0 ? 1f : 0.45f);
         for (int i = 0; i < elixBtn.length; i++) {
             elixBtn[i].setText(GameState.ELIX[i] + " " + s.elix(i) + "\n◆" + s.elixCost(i));
@@ -473,25 +472,25 @@ public class MenuPanel extends LinearLayout {
     void pick(int skillI) { selSkill = skillI; info(); }
 
     private void refreshLin(GameState s) {
-        hasteBtn.setText("가속 물약\n" + GameState.fmt(s.hasteCost()) + " G");
+        hasteBtn.setText("바람 물감\n" + GameState.fmt(s.hasteCost()) + " 조각");
         hasteBtn.setAlpha(s.gold >= s.hasteCost() ? 1f : 0.45f);
-        braveBtn.setText("용기의 주문\n" + GameState.fmt(s.braveCost()) + " G");
+        braveBtn.setText("용기 스티커\n" + GameState.fmt(s.braveCost()) + " 조각");
         braveBtn.setAlpha(s.gold >= s.braveCost() ? 1f : 0.45f);
         autoHasteBtn.setText("자동 가속\n" + (s.autoHaste ? "켬" : "끔"));
         autoHasteBtn.setAlpha(s.autoHaste ? 1f : 0.6f);
         autoBraveBtn.setText("자동 용기\n" + (s.autoBrave ? "켬" : "끔"));
         autoBraveBtn.setAlpha(s.autoBrave ? 1f : 0.6f);
         buffInfo.setText(s.buffInfo());
-        scrollBtn.setText("주문서: " + GameState.SCROLL[s.scrollMode] + " (누르면 바꾸기) · 축복 주문서 " + s.blessScrolls + "장");
+        scrollBtn.setText("테이프: " + GameState.SCROLL[s.scrollMode] + " (누르면 바꾸기) · 반짝 테이프 " + s.blessScrolls + "장");
         for (int i = 0; i < 3; i++) {
             boolean ok = s.itemRarity(i) >= GameState.RARE;
-            insBtn[i].setText(GameState.SLOT[i] + " 각인\n" + (ok ? GameState.fmt(s.insCost(i)) + " G" : "희귀부터"));
+            insBtn[i].setText(GameState.SLOT[i] + " 각인\n" + (ok ? GameState.fmt(s.insCost(i)) + " 조각" : "희귀부터"));
             insBtn[i].setAlpha(ok && s.gold >= s.insCost(i) ? 1f : 0.45f);
         }
         setInfo.setText(s.setInfo());
-        resInfo.setText("부활 주문서 " + s.resScrolls + "/" + GameState.RES_MAX + "장 · 쓰러짐 " + s.deaths + "번 · 주문서로 막음 " + s.resUsed + "번"
-                + "\n지역 보스·필드 보스·공성전에서 얻어요. 필드 보스·공성전·질주 중엔 잃는 게 없어요");
-        resBtn.setText("주문서 1장\n" + GameState.fmt(s.resCost()) + " G");
+        resInfo.setText("풀 " + s.resScrolls + "/" + GameState.RES_MAX + "장 · 접혀 쉼 " + s.deaths + "번 · 풀로 막음 " + s.resUsed + "번"
+                + "\n지역 큰 구김·떠돌이 큰 구김·공성전에서 얻어요. 떠돌이 큰 구김·공성전·질주 중엔 줄어드는 게 없어요");
+        resBtn.setText("풀 1장\n" + GameState.fmt(s.resCost()) + " 조각");
         resBtn.setAlpha(s.gold >= s.resCost() && s.resScrolls < GameState.RES_MAX ? 1f : 0.45f);
         int pn = s.polyOwned(), dn = s.dollOwned();
         polyHead.setText("변신 카드 " + pn + "/" + Lin.POLY.length + " (모은 종류마다 공격 +1% · 같은 카드가 겹치면 단계 ↑ · 지금 " + (s.polyKey() != null ? Lin.POLY[s.poly] : "변신 안 함") + ")");
@@ -508,9 +507,9 @@ public class MenuPanel extends LinearLayout {
             dollBtn[i].setTextColor(n == 0 ? Ui.MUTED : GameState.RARITY_COLOR[Lin.DOLL_RAR[i]] == GameState.RARITY_COLOR[0] ? Ui.INK : Ui.mix(GameState.RARITY_COLOR[Lin.DOLL_RAR[i]], 0xFF000000, 0.35f));
             dollBtn[i].setAlpha(n == 0 ? 0.45f : s.doll == i ? 1f : 0.8f);
         }
-        polyDrawBtn.setText("변신 카드 뽑기\n" + GameState.fmt(s.polyCost()) + " G");
+        polyDrawBtn.setText("변신 카드 뽑기\n" + GameState.fmt(s.polyCost()) + " 조각");
         polyDrawBtn.setAlpha(s.gold >= s.polyCost() ? 1f : 0.45f);
-        dollDrawBtn.setText("인형 뽑기\n" + GameState.fmt(s.dollCost()) + " G");
+        dollDrawBtn.setText("인형 뽑기\n" + GameState.fmt(s.dollCost()) + " 조각");
         dollDrawBtn.setAlpha(s.gold >= s.dollCost() ? 1f : 0.45f);
         clanInfo.setText(s.clanInfo());
         siegeInfo.setText(s.siegeInfo());

@@ -10,8 +10,8 @@ android {
         applicationId 'com.jh.idlewarrior'
         minSdk 26
         targetSdk 34
-        versionCode 48
-        versionName '2.0'
+        versionCode 49
+        versionName '2.1'
     }
 
     // 폴더 구조를 단순하게 유지한다

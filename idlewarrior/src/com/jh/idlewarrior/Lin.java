@@ -21,7 +21,7 @@ public final class Lin {
     public static final String[] DOLL_KEY = {"mushroom", "bee", "snowman", "ghost", "mimic_chest", "fire_imp", "baby_dragon", "cursed_doll"};
     public static final int[] DOLL_RAR = {0, 0, 1, 1, 2, 2, 3, 4};
     /** 인형 효과 종류: 0 골드, 1 공격속도, 2 체력, 3 경험치, 4 드랍, 5 치명타(%p), 6 공격, 7 받는 피해 감소 */
-    public static final String[] DOLL_FX_NAME = {"골드", "공격속도", "체력", "경험치", "드랍", "치명타", "공격력", "받는 피해 감소"};
+    public static final String[] DOLL_FX_NAME = {"색종이 조각", "공격속도", "체력", "경험치", "드랍", "치명타", "공격력", "받는 피해 감소"};
     static final int[] DOLL_FX_VAL = {10, 5, 10, 10, 15, 3, 12, 10};
 
     /** 뽑기 등급 확률 (일반·고급·희귀·영웅·전설) */
@@ -37,7 +37,7 @@ public final class Lin {
     static final int[][] SET_FX = {null, null, {5, 10, 10, 0}, {10, 20, 20, 5}, {18, 35, 35, 10}};
 
     // ----- 각인: 희귀 이상 장비에 무작위로 붙는 옵션 -----
-    public static final String[] INS = {"공격력", "체력", "치명타", "골드", "경험치", "공격속도", "받는 피해 감소"};
+    public static final String[] INS = {"공격력", "체력", "치명타", "색종이 조각", "경험치", "공격속도", "받는 피해 감소"};
     /** 등급별 값 범위 [최소, 최대] (%). 치명타는 1/3, 공격속도·피해 감소는 1/2로 줄여 쓴다 */
     static final int[][] INS_RANGE = {null, null, {3, 6}, {6, 10}, {10, 15}};
     static int insScale(int type, int v) { return type == 2 ? Math.max(1, v / 3) : type == 5 || type == 6 ? Math.max(1, v / 2) : v; }
