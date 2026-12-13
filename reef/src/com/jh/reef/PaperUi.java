@@ -19,6 +19,8 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.StateListDrawable;
 import android.view.View;
 
+import com.jh.paperkit.PaperKit;
+
 import java.util.Random;
 
 /**
@@ -38,16 +40,26 @@ public final class PaperUi {
     private static Bitmap grainBmp;
     private static float grainD;
 
-    /** 종이결 타일(얼룩·섬유·티끌, 투명 바탕, 이음매 없음) */
+    /**
+     * 종이결 타일(투명 바탕, 이음매 없음): 공용 PaperKit의 v10 종이 섬유(엠보스)와 물감 번짐을 바닥에 깔고,
+     * 그 위에 얼룩·섬유 줄·티끌. 모든 바탕·카드·단추·지도가 이 한 장을 쓰니 여기만 고치면 공통 UI 전체가 바뀐다.
+     */
     public static synchronized Bitmap grain(float d) {
         if (grainBmp != null && grainD == d) return grainBmp;
-        int s = Math.max(128, Math.round(140 * d));
+        // 종이 바다와 같은 섬유 크기(192칸 타일을 1.6dp로 늘린 것)가 되게 타일을 크게
+        int s = Math.max(192, Math.round(192 * 1.6f * d));
         Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
         Random g = new Random(99);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        float u = s / 240f;
-        for (int i = 0; i < 22; i++) {
+        Paint tile = new Paint();
+        tile.setAlpha(150);
+        c.drawBitmap(PaperKit.dye(s), 0, 0, tile);
+        tile.setAlpha(255);
+        c.drawBitmap(PaperKit.fiberAlpha(s, 0.75f), 0, 0, tile);
+        float u = Math.max(128, Math.round(140 * d)) / 240f;   // 얼룩·섬유 줄 크기는 예전 그대로
+        int many = Math.max(1, Math.round((s / (140f * d)) * (s / (140f * d))));
+        for (int i = 0; i < 22 * many; i++) {
             float x = g.nextFloat() * s, y = g.nextFloat() * s, r = (18 + g.nextFloat() * 46) * u;
             int col = g.nextInt(3) == 0 ? 0x08FFFFFF : 0x0A3A2410;
             for (int ox = -1; ox <= 1; ox++) for (int oy = -1; oy <= 1; oy++) {
@@ -59,7 +71,7 @@ public final class PaperUi {
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeCap(Paint.Cap.ROUND);
         Path fp = new Path();
-        for (int i = 0; i < 130; i++) {
+        for (int i = 0; i < 130 * many; i++) {
             float x = g.nextFloat() * s, y = g.nextFloat() * s, a = g.nextFloat() * 6.28f, l = (4 + g.nextFloat() * 14) * u;
             float bend = (g.nextFloat() - 0.5f) * l * 0.6f;
             p.setColor(g.nextInt(3) == 0 ? 0x16FFFFFF : 0x113A2410);
@@ -74,13 +86,26 @@ public final class PaperUi {
             }
         }
         p.setStyle(Paint.Style.FILL);
-        for (int i = 0; i < 60; i++) {
+        for (int i = 0; i < 60 * many; i++) {
             p.setColor(g.nextInt(4) == 0 ? 0x245A4630 : 0x12FFFFFF);
             c.drawCircle(g.nextFloat() * s, g.nextFloat() * s, (0.4f + g.nextFloat() * 0.9f) * u, p);
         }
         grainBmp = b;
         grainD = d;
         return b;
+    }
+
+    /**
+     * 공용 종이 마감(종이 바다 v10 느낌): 다 그린 화면 r 위에 종이 섬유(OVERLAY)를 한 번 덮고,
+     * 왼쪽 위에서 번지는 은은한 빛과 아래쪽 옅은 라벤더 그늘을 얹는다. 지도처럼 가끔 다시 그리는 화면에만(매 프레임 X)
+     */
+    public static void finish(Canvas c, PaperKit.Brush kit, RectF r) {
+        kit.fiberOver(c, r.left, r.top, r.right, r.bottom);
+        Paint gp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        gp.setShader(new RadialGradient(r.left + r.width() * 0.25f, r.top, r.height() * 0.7f, 0x30FFF6EA, 0x00FFF6EA, Shader.TileMode.CLAMP));
+        c.drawRect(r, gp);
+        gp.setShader(new LinearGradient(0, r.bottom - r.height() * 0.35f, 0, r.bottom, 0x00C9B8F0, 0x1EC9B8F0, Shader.TileMode.CLAMP));
+        c.drawRect(r, gp);
     }
 
     public static Shader grainShader(float d) { return new BitmapShader(grain(d), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT); }

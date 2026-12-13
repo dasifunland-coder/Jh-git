@@ -48,6 +48,7 @@ final class WorldMap extends View {
     private int unfolding = -1;
     private long unfoldAt;
     private int pieces, fresh;
+    private com.jh.paperkit.PaperKit.Brush kit;
 
     WorldMap(Context c, List<Paper> papers, String current, OnPlace listener) {
         super(c);
@@ -131,6 +132,8 @@ final class WorldMap extends View {
             if (t < 1) folded(c, p, hit[i], d, t, pp.unfoldCost(), pieces, i == hit.length - 1 ? 6 : 4);
             label(c, pp, hit[i], pp.id.equals(current), t >= 1);
         }
+        if (kit == null) kit = new com.jh.paperkit.PaperKit.Brush(d);
+        PaperUi.finish(c, kit, sheet);   // 공용 종이 마감: 종이 섬유 + 은은한 빛
         compass(c, sheet.left + sheet.width() * 0.12f, sheet.top + sheet.height() * 0.90f, 20 * d);
         cartouche(c);
         badge(c);

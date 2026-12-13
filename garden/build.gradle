@@ -18,7 +18,7 @@ android {
     sourceSets {
         main {
             manifest.srcFile 'AndroidManifest.xml'
-            java.srcDirs = ['src']
+            java.srcDirs = ['src', '../paperkit/src']   // ../paperkit = Paper World 공용 종이 아트 라이브러리
             res.srcDirs = ['res']
             assets.srcDirs = ['assets']
         }

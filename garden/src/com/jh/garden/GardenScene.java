@@ -2,17 +2,22 @@ package com.jh.garden;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
 
+import com.jh.paperkit.PaperKit;
+
 import java.util.Calendar;
 
 /**
  * 종이 정원 배경화면 한 장면(연결 규칙 2번: size·xOff·step·draw·lively·tap·locked·probe·showRecap).
- * 그림: 계절 색 종이 하늘 + 오린 종이 언덕 세 겹(패럴랙스) + 맨 앞 언덕에 꽃 다섯 송이 + 종이결.
+ * 그림(공용 PaperKit, 종이 바다 v10과 같은 기법): 계절 색 몽환 하늘 + 번지는 빛 + 오린 종이 언덕 세 겹
+ * (먼 언덕은 초점 흐림, 가까운 종이는 물감 번짐·섬유·흰 단면) + 맨 앞 언덕에 꽃 다섯 송이 + 종이결
+ * + 매 프레임 빛 알갱이(보케)·흙 위 일렁이는 햇살·맨 앞 흐린 풀잎.
  * 밤(19시~6시)엔 하늘이 남색이 되고 반딧불이가 떠다닌다. 계절은 달로(봄 3~5 · 여름 6~8 · 가을 9~11 · 겨울 12~2).
  * 빈 곳 톡 = 물 주기(종이 물방울이 꽃 위로 떨어짐), 콤보 12마다 꽃비. 위쪽 꼬리표 톡 = 게임 화면.
  * 홈 화면 아이콘 줄(위·아래)은 비워 두고 가운데 띠에 꽃이 자란다.
@@ -41,6 +46,11 @@ public final class GardenScene {
     private final RectF tag = new RectF();
     private final FlowerArt art;
     private Bitmap back;
+    private PaperKit.Brush brush;
+    private final PaperKit.Focus far = new PaperKit.Focus(), leaf = new PaperKit.Focus();
+    private final PaperKit.Bokeh bokeh = new PaperKit.Bokeh(12, 41, 0xFFFFF4E6, 0xFFFFD9E6, 0xFFE6F7C8);
+    private final PaperKit.Caustics sun = new PaperKit.Caustics();
+    private boolean leafReady, leafNight;
     private int backKey = -1, season;
     private boolean night;
     private double t, recapLeft, clockLeft;
@@ -65,6 +75,7 @@ public final class GardenScene {
         this.w = w;
         this.h = h;
         back = null;
+        leafReady = false;
         float tw = 170 * d, th = 34 * d;
         tag.set(w / 2f - tw / 2, h * 0.115f - th / 2, w / 2f + tw / 2, h * 0.115f + th / 2);
     }
@@ -153,8 +164,12 @@ public final class GardenScene {
             float sw = sway * 0.6f + (float) Math.sin(t * 1.3 + i * 1.7) * 0.4f;
             art.draw(c, g.slots[i], slotX(i) + shift * 0.4f, ground(), unit(), sw, nk * 0.55f, pop[i]);
         }
+        // 흙 위 일렁이는 햇살(낮만, 아주 옅게): 나뭇잎 사이로 비치는 빛
+        if (!night) sun.draw(c, w, h, ground() - 4 * d, h, t, d, shift * 0.6f, 0.07f, 0.5f, 5, 2, -4, 3);
         drawDrops(c);
         if (night) fireflies(c);
+        bokeh.draw(c, w, h, t, d, shift * 0.5f, night ? 0.75f : 0.55f, 0.85f);
+        foregroundBlur(c, shift);
         drawTag(c);
         if (recapLeft > 0 && recap != null) banner(c, recap, (float) Math.min(1, recapLeft));
         if (probe != null) {
@@ -176,13 +191,21 @@ public final class GardenScene {
         int bw = (int) (w * (1 + PAD));
         Bitmap b = Bitmap.createBitmap(bw, h, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
+        if (brush == null) { brush = new PaperKit.Brush(d); brush.fiberAlpha(95); }
+        brush.reset();
         int[] sky = SKY[season];
-        if (night) PaperKit.sky(c, p, bw, h, 0xFF1E2747, 0xFF46497A);
-        else PaperKit.sky(c, p, bw, h, sky[0], sky[1]);
+        int top = night ? 0xFF1E2747 : PaperKit.dream(sky[0], 1), bot = night ? 0xFF46497A : PaperKit.dream(sky[1], 1);
+        PaperKit.sky(c, p, bw, h, top, bot);
+        // 번지는 빛: 해(달) 쪽에서 내려오는 따뜻한 빛 + 아래쪽 분홍 노을(종이 바다와 같은 몽환 톤)
+        Paint gp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        gp.setShader(new RadialGradient(bw * 0.76f, h * 0.30f, h * 0.5f, night ? 0x30FFF4C9 : 0x55FFF6EA, 0x00FFF6EA, Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, bw, h, gp);
+        gp.setShader(new RadialGradient(bw * 0.15f, h * 0.62f, w * 0.8f, night ? 0x18B9A7E8 : 0x26F6B8D0, 0x00F6B8D0, Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, bw, h, gp);
         // 해·달: 오린 종이 동그라미
         path.reset();
         path.addCircle(bw * 0.76f, h * 0.30f, 34 * d, Path.Direction.CW);
-        PaperKit.layer(c, p, path, night ? 0xFFFFF4C9 : 0xFFFFE6A8, d, 3 * d);
+        brush.sheet(c, path, night ? 0xFFFFF4C9 : 0xFFFFE6A8, 2.5f, h * 0.30f - 34 * d, 68 * d);
         if (night) {
             p.setColor(0xFF1E2747);
             c.drawCircle(bw * 0.76f + 14 * d, h * 0.30f - 8 * d, 30 * d, p);
@@ -201,22 +224,66 @@ public final class GardenScene {
         for (int k = 0; k < cols.length; k++) {
             float base = h * (0.58f + 0.10f * k);
             PaperKit.hill(path, 0, bw, base, h * 0.025f, 1.2f + k * 0.45f, k * 1.9f + season, h);
-            PaperKit.layer(c, p, path, night ? FlowerArt.dim(cols[k], 0.6f) : cols[k], d, (3 + 3 * k) * d);
+            int col = PaperKit.dream(night ? FlowerArt.dim(cols[k], 0.6f) : cols[k], 1);
+            if (k == 0) {
+                // 먼 언덕: 아주 작게 그려 늘려 붙여 초점이 나간 것처럼(미니어처 디오라마)
+                brush.fiber(false);
+                Canvas fc = far.begin(bw, h, 0.16f);
+                brush.sheet(fc, path, PaperKit.mix(col, bot, 0.25f), 3, base - h * 0.03f, h * 0.2f);
+                brush.fiber(true);
+                far.draw(c, 0, 0, 1);
+            } else {
+                brush.sheet(c, path, col, 3 + 2 * k, base - h * 0.03f, h * 0.2f);
+            }
         }
         // 맨 앞 흙 띠(꽃이 심긴 자리): 갈색 종이 한 장
         PaperKit.hill(path, 0, bw, h * 0.815f, h * 0.006f, 3, 0.5f, h);
-        PaperKit.layer(c, p, path, night ? 0xFF4A3F4F : season == 3 ? 0xFFF2F4F7 : 0xFFC9A57E, d, 8 * d);
-        PaperKit.grainOver(c, p, d, 0, 0, bw, h, 26);
+        brush.sheet(c, path, PaperKit.dream(night ? 0xFF4A3F4F : season == 3 ? 0xFFF2F4F7 : 0xFFC9A57E, 0.5f), 6, h * 0.81f, h * 0.2f);
+        brush.grainOver(c, 0, 0, bw, h, false);
         return b;
     }
 
+    /** 맨 앞 왼쪽 아래·오른쪽 아래, 초점이 나간 큰 풀잎 몇 장(작게 그려 늘림). 패럴랙스가 가장 크다 */
+    private void foregroundBlur(Canvas c, float shift) {
+        if (!leafReady || leafNight != night) {
+            leafNight = night;
+            int lw = (int) (w * 1.3f), lh = (int) (h * 0.4f);
+            Canvas lc = leaf.begin(lw, lh, 0.08f);
+            Paint lp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            Path b = new Path();
+            float[][] blades = {{0.02f, 0.10f, 0.20f}, {0.10f, 0.25f, 0.30f}, {0.92f, 0.20f, 1.12f}, {1.02f, 0.40f, 1.20f}};
+            int[] bc = {0xFF4F8F6A, 0xFF6FAE7E, 0xFF5E9E74, 0xFF7FBF8A};
+            for (int i = 0; i < blades.length; i++) {
+                float[] k = blades[i];
+                float x0 = k[0] * w, tipY = k[1] * lh, x1 = k[2] * w;
+                b.reset();
+                b.moveTo(x0, lh);
+                b.quadTo((x0 + x1) / 2 - 20 * d, lh * 0.5f, (x0 + x1) / 2 + 30 * d, tipY);
+                b.quadTo((x0 + x1) / 2 + 10 * d, lh * 0.55f, x1, lh);
+                b.close();
+                lp.setColor(night ? FlowerArt.dim(bc[i], 0.6f) : bc[i]);
+                lc.drawPath(b, lp);
+            }
+            leafReady = true;
+        }
+        float sway = (float) Math.sin(t * 0.3) * 5 * d;
+        leaf.draw(c, -w * 0.15f + shift * 2.2f + sway, h * 0.66f, night ? 0.28f : 0.36f);
+    }
+
     private void cloud(Canvas c, float x, float y, float r) {
+        // 동그라미 넷을 하나로 합친 모양(겹친 선이 안 보이게)
         path.reset();
         path.addCircle(x, y, r * 0.6f, Path.Direction.CW);
-        path.addCircle(x + r * 0.6f, y + r * 0.1f, r * 0.45f, Path.Direction.CW);
-        path.addCircle(x - r * 0.6f, y + r * 0.12f, r * 0.42f, Path.Direction.CW);
-        path.addRect(x - r * 0.95f, y + r * 0.1f, x + r * 0.95f, y + r * 0.5f, Path.Direction.CW);
-        PaperKit.layer(c, p, path, 0xFFFFFBF2, d, 3 * d);
+        Path o = new Path();
+        o.addCircle(x + r * 0.6f, y + r * 0.1f, r * 0.45f, Path.Direction.CW);
+        path.op(o, Path.Op.UNION);
+        o.reset();
+        o.addCircle(x - r * 0.6f, y + r * 0.12f, r * 0.42f, Path.Direction.CW);
+        path.op(o, Path.Op.UNION);
+        o.reset();
+        o.addRoundRect(x - r * 0.95f, y + r * 0.1f, x + r * 0.95f, y + r * 0.5f, r * 0.2f, r * 0.2f, Path.Direction.CW);
+        path.op(o, Path.Op.UNION);
+        brush.sheet(c, path, 0xFFFFFBF2, 2.5f, y - r * 0.6f, r * 1.1f);
     }
 
     private void drawDrops(Canvas c) {

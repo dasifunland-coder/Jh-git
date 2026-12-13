@@ -6,6 +6,8 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 
+import com.jh.paperkit.PaperKit;
+
 /**
  * 배경화면 한 장면을 혼자 다 한다(연결 규칙 2번). 엔진(TmplWall, 모음 앱에선 TmplBridge)은 프레임·보임·터치만.
  * 약속: size·xOff·step·draw·lively·tap(TAP_NONE/ACT/MENU)·locked·probe·showRecap.
@@ -34,6 +36,10 @@ public final class TmplScene {
     private final Path path = new Path();
     private final RectF tag = new RectF();
     private Bitmap back;
+    // 공용 종이 아트(paperkit/ README): 붓·초점 흐림·빛 알갱이. 새 벽지도 이 기준을 지킨다(WALLPAPER_SPEC 6번)
+    private PaperKit.Brush brush;
+    private final PaperKit.Focus far = new PaperKit.Focus();
+    private final PaperKit.Bokeh bokeh = new PaperKit.Bokeh(10, 7, 0, 0, 0);
     private double t, recapLeft;
     private String recap;
     /** 톡 물결: x, y, 나이 */
@@ -102,6 +108,7 @@ public final class TmplScene {
         float shift = -(xOff - 0.5f) * w * PAD;
         c.drawBitmap(back, shift - w * PAD / 2, 0, null);
         drawRipples(c);
+        bokeh.draw(c, w, h, t, d, shift * 0.5f, 0.55f, 0.85f);
         drawTag(c);
         if (recapLeft > 0 && recap != null) banner(c, recap, (float) Math.min(1, recapLeft));
         if (probe != null) {
@@ -111,19 +118,30 @@ public final class TmplScene {
         }
     }
 
-    // ── 미리 그려 두는 배경(크기가 바뀔 때만). 매 프레임 할당 없음
+    // ── 미리 그려 두는 배경(크기가 바뀔 때만). 무거운 종이 그리기(brush.sheet·Focus)는 여기서만
     private Bitmap makeBack() {
         int bw = (int) (w * (1 + PAD));
         Bitmap b = Bitmap.createBitmap(bw, h, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
-        PaperKit.sky(c, p, bw, h, 0xFFF7ECD3, 0xFFF3D9C4);
+        if (brush == null) { brush = new PaperKit.Brush(d); brush.fiberAlpha(100); }
+        brush.reset();
+        int top = PaperKit.dream(0xFFF7ECD3, 1), bot = PaperKit.dream(0xFFF3D9C4, 1);
+        PaperKit.sky(c, p, bw, h, top, bot);
         int[] cols = {0xFFE8D9F0, 0xFFCFE8D8, 0xFFF6C9B8};
         for (int k = 0; k < cols.length; k++) {
             float base = h * (0.55f + 0.12f * k);
             PaperKit.hill(path, 0, bw, base, h * 0.03f, 1.3f + k * 0.4f, k * 1.9f, h);
-            PaperKit.layer(c, p, path, cols[k], d, (3 + 3 * k) * d);
+            int col = PaperKit.dream(cols[k], 1);
+            if (k == 0) {            // 먼 층은 초점 흐림(작게 그려 늘림), 섬유 없이
+                brush.fiber(false);
+                brush.sheet(far.begin(bw, h, 0.16f), path, PaperKit.mix(col, bot, 0.25f), 3, base - h * 0.03f, h * 0.2f);
+                brush.fiber(true);
+                far.draw(c, 0, 0, 1);
+            } else {
+                brush.sheet(c, path, col, 3 + 2 * k, base - h * 0.03f, h * 0.2f);
+            }
         }
-        PaperKit.grainOver(c, p, d, 0, 0, bw, h, 26);
+        brush.grainOver(c, 0, 0, bw, h, false);
         return b;
     }
 

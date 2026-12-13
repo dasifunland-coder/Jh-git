@@ -312,6 +312,6 @@ public class MainActivity extends Activity {
     }
 
     private void toast(String s) {
-        android.widget.Toast.makeText(this, s, android.widget.Toast.LENGTH_SHORT).show();
+        Font.toast(this, s, false);
     }
 }

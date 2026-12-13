@@ -2,7 +2,6 @@ package com.jh.reef;
 
 import android.app.Activity;
 import android.content.Context;
-import android.widget.Toast;
 
 /**
  * 결제·광고 자리. 실제 연동(Play 결제 라이브러리·광고 SDK)은 3주 차에 붙이고, 지금은 화면과 흐름만 맞춰 둔다.
@@ -24,7 +23,7 @@ final class Shop {
     /** 영구 해금 결제. 연동 전에는 안내만 한다. 성공하면 grant 후 done 실행 */
     static void buy(Activity a, Paper p, Runnable done) {
         if (!billingReady()) {
-            Toast.makeText(a, "결제는 정식 출시 때 열려요", Toast.LENGTH_SHORT).show();
+            Font.toast(a, "결제는 정식 출시 때 열려요", false);
         }
     }
 

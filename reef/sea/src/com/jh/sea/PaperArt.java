@@ -13,6 +13,8 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 
+import com.jh.paperkit.PaperKit;
+
 import java.util.Random;
 
 /**
@@ -33,12 +35,9 @@ final class PaperArt {
     static final float K = 0.6f, PAD = 0.15f;
     private Bitmap back, front;
     private int cacheKey = -1;
-    /** 종이 재질 타일(섬유·구김 요철에 왼쪽 위 빛을 비춘 회색, 128 기준). Blender로 구운 시안과 같은 방식을 코드로(그림 파일 규칙) */
-    static Bitmap paperTile;
-    private final Paint fiber = new Paint(Paint.FILTER_BITMAP_FLAG), dye = new Paint(Paint.FILTER_BITMAP_FLAG);
-    private Bitmap dyeTile, fgLeaf;
-    private int sheetNo;
-    private boolean noFiber;
+    /** v10 종이 붓(물감 번짐·섬유·흰 단면·번지는 그림자): 공용 PaperKit.Brush */
+    private PaperKit.Brush brush;
+    private Bitmap fgLeaf;
     // 바닥에 일렁이는 물빛(커스틱): 이음매 없는 빛 그물 타일 하나를 두 겹으로 엇갈려 흘린다
     private Bitmap caustic;
     private final Paint cau = new Paint(Paint.FILTER_BITMAP_FLAG);
@@ -73,26 +72,19 @@ final class PaperArt {
         wave(sand, g, 0.815f, 0.012f, 1.6f);
         wave(lip, g, 0.925f, 0.008f, 2.2f);
         for (int i = 0; i < kelpX.length; i++) { kelpX[i] = -0.1f + i * 0.15f + g.nextFloat() * 0.06f; kelpH[i] = 0.24f + g.nextFloat() * 0.22f; }
-        if (grainTile == null) grainTile = makeGrain();
+        if (grainTile == null) grainTile = PaperKit.speck(64);
         grain.setShader(new BitmapShader(grainTile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT));
         atop.setShader(grain.getShader());
         atop.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP));
         grain.setAlpha(120);
         atop.setAlpha(120);
-        if (mote[0] == null) { mote[0] = makeMote(0xFFFFF4E6); mote[1] = makeMote(0xFFD9CCFF); mote[2] = makeMote(0xFFC8F5E8); }
+        if (mote[0] == null) { mote[0] = PaperKit.mote(0xFFFFF4E6); mote[1] = PaperKit.mote(0xFFD9CCFF); mote[2] = PaperKit.mote(0xFFC8F5E8); }
         for (int i = 0; i < mx.length; i++) {
             mx[i] = g.nextFloat(); my[i] = g.nextFloat(); ms[i] = 14 + g.nextFloat() * 46; mv[i] = 0.004f + g.nextFloat() * 0.01f; mp[i] = g.nextFloat() * 6.28f;
         }
-        if (dyeTile == null) dyeTile = makeDye();
-        dye.setShader(new BitmapShader(dyeTile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT));
-        if (paperTile == null) paperTile = makePaper();
-        if (paperTile != null) {
-            fiber.setShader(new BitmapShader(paperTile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT));
-            fiber.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.OVERLAY));
-            fiber.setAlpha(150);
-        }
+        if (brush == null || brush.d != s.d) brush = new PaperKit.Brush(s.d);
         fgLeaf = null;
-        if (caustic == null) caustic = makeCaustic();
+        if (caustic == null) caustic = PaperKit.caustic(160);
         cau.setShader(new BitmapShader(caustic, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT));
         cau.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SCREEN));
         cacheKey = -1;
@@ -107,141 +99,7 @@ final class PaperArt {
         }
     }
 
-    /** 종이결 64×64 타일: 밝고 어두운 점이 섞인 옅은 잡음(알파만) */
-    private static Bitmap makeGrain() {
-        int n = 64;
-        int[] px = new int[n * n];
-        Random g = new Random(5);
-        for (int i = 0; i < px.length; i++) {
-            float v = (float) g.nextGaussian();
-            int a = Math.min(30, (int) (Math.abs(v) * 10));
-            px[i] = (a << 24) | (v > 0 ? 0xFFFFFF : 0x2A1E10);
-        }
-        Bitmap b = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888);
-        b.setPixels(px, 0, n, 0, 0, n, n);
-        return b;
-    }
-
-    /** 가운데가 밝고 가장자리로 사라지는 부드러운 원(64×64) */
-    private static Bitmap makeMote(int col) {
-        int n = 64;
-        int[] px = new int[n * n];
-        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
-            float dx = (x + 0.5f) / n * 2 - 1, dy = (y + 0.5f) / n * 2 - 1, r = (float) Math.sqrt(dx * dx + dy * dy);
-            float a = r >= 1 ? 0 : (1 - r) * (1 - r) * (0.6f + 0.4f * (1 - r));
-            px[y * n + x] = ((int) (a * 255) << 24) | (col & 0xFFFFFF);
-        }
-        Bitmap b = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888);
-        b.setPixels(px, 0, n, 0, 0, n, n);
-        return b;
-    }
-
-    /**
-     * 종이 섬유 타일(192×192, 이음매 없음): 높이 = 잔결 + 세로·가로 섬유 + 은은한 구김(감싸 도는 값 노이즈),
-     * 그 높이를 왼쪽 위에서 낮게 비춘 빛으로 음영(엠보스) → 회색 128 기준 요철만 남긴다. OVERLAY로 입힌다.
-     */
-    static Bitmap makePaper() {
-        int n = 192;
-        float[] hgt = new float[n * n];
-        Random g = new Random(13);
-        addNoise(hgt, n, g, 48, 48, 0.55f);   // 잔결
-        addNoise(hgt, n, g, 96, 96, 0.30f);
-        addNoise(hgt, n, g, 12, 96, 0.35f);   // 세로 섬유
-        addNoise(hgt, n, g, 96, 12, 0.20f);   // 가로 섬유
-        addNoise(hgt, n, g, 3, 3, 1.4f);      // 구김
-        addNoise(hgt, n, g, 6, 6, 0.6f);
-        int[] px = new int[n * n];
-        float lx = -0.6f, ly = -0.6f;
-        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
-            float dx = hgt[y * n + (x + 1) % n] - hgt[y * n + (x + n - 1) % n];
-            float dy = hgt[((y + 1) % n) * n + x] - hgt[((y + n - 1) % n) * n + x];
-            float v = -(dx * lx + dy * ly) * 6f;
-            int c = Math.max(0, Math.min(255, (int) (128 + v * 128)));
-            px[y * n + x] = 0xFF000000 | (c << 16) | (c << 8) | c;
-        }
-        Bitmap b = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888);
-        b.setPixels(px, 0, n, 0, 0, n, n);
-        return b;
-    }
-
-    /** 감싸 도는 값 노이즈 한 겹을 더한다(가로 cx칸 × 세로 cy칸) */
-    private static void addNoise(float[] out, int n, Random g, int cx, int cy, float amp) {
-        float[] grid = new float[cx * cy];
-        for (int i = 0; i < grid.length; i++) grid[i] = g.nextFloat() - 0.5f;
-        for (int y = 0; y < n; y++) {
-            float fy = y * cy / (float) n;
-            int y0 = (int) fy, y1 = (y0 + 1) % cy;
-            float ty = fy - y0; ty = ty * ty * (3 - 2 * ty);
-            for (int x = 0; x < n; x++) {
-                float fx = x * cx / (float) n;
-                int x0 = (int) fx, x1 = (x0 + 1) % cx;
-                float tx = fx - x0; tx = tx * tx * (3 - 2 * tx);
-                float a = grid[y0 * cx + x0] + (grid[y0 * cx + x1] - grid[y0 * cx + x0]) * tx;
-                float b = grid[y1 * cx + x0] + (grid[y1 * cx + x1] - grid[y1 * cx + x0]) * tx;
-                out[y * n + x] += (a + (b - a) * ty) * amp / 10f;
-            }
-        }
-    }
-
-    /**
-     * 물감 번짐 타일(128×128, 이음매 없음): 큰 얼룩과 작은 얼룩을 겹친 값 노이즈.
-     * 종이 한 장마다 위치를 엇갈려 덮으면 단색 대신 손으로 물들인 색종이처럼 보인다.
-     */
-    private static Bitmap makeDye() {
-        int n = 128;
-        float[] v = new float[n * n];
-        Random g = new Random(31);
-        for (int oct = 0, cells = 3; oct < 4; oct++, cells *= 2) {
-            float[] grid = new float[cells * cells];
-            for (int i = 0; i < grid.length; i++) grid[i] = g.nextFloat();
-            float amp = 1f / (1 << oct);
-            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
-                float fx = x * cells / (float) n, fy = y * cells / (float) n;
-                int x0 = (int) fx, y0 = (int) fy, x1 = (x0 + 1) % cells, y1 = (y0 + 1) % cells;
-                float tx = fx - x0, ty = fy - y0;
-                tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
-                float a = grid[y0 * cells + x0] + (grid[y0 * cells + x1] - grid[y0 * cells + x0]) * tx;
-                float b = grid[y1 * cells + x0] + (grid[y1 * cells + x1] - grid[y1 * cells + x0]) * tx;
-                v[y * n + x] += (a + (b - a) * ty) * amp;
-            }
-        }
-        int[] px = new int[n * n];
-        for (int i = 0; i < px.length; i++) {
-            float k = v[i] / 1.875f - 0.5f;             // -0.5~0.5
-            int a = (int) (Math.min(1, Math.abs(k) * 2.2f) * 46);
-            px[i] = (a << 24) | (k > 0 ? 0xFFFFFF : 0x1A1030);
-        }
-        Bitmap b = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888);
-        b.setPixels(px, 0, n, 0, 0, n, n);
-        return b;
-    }
-
-    /**
-     * 빛 그물 타일(160×160, 이음매 없음): 감싸 도는 보로노이에서 가장 가까운 두 점 거리 차(F2−F1)가
-     * 작은 곳 = 칸 경계를 밝게. 물결이 빛을 모아 바닥에 그리는 무늬와 닮았다.
-     */
-    private static Bitmap makeCaustic() {
-        int n = 160, cells = 5;
-        Random g = new Random(77);
-        float[] cx = new float[cells * cells], cy = new float[cells * cells];
-        for (int i = 0; i < cx.length; i++) { cx[i] = (i % cells + 0.15f + g.nextFloat() * 0.7f) / cells; cy[i] = (i / cells + 0.15f + g.nextFloat() * 0.7f) / cells; }
-        int[] px = new int[n * n];
-        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
-            float u = x / (float) n, v = y / (float) n, f1 = 9, f2 = 9;
-            for (int i = 0; i < cx.length; i++) for (int oy = -1; oy <= 1; oy++) for (int ox = -1; ox <= 1; ox++) {
-                float dx = cx[i] + ox - u, dy = cy[i] + oy - v, dd = (float) Math.sqrt(dx * dx + dy * dy);
-                if (dd < f1) { f2 = f1; f1 = dd; } else if (dd < f2) f2 = dd;
-            }
-            float e = (f2 - f1) * cells;                 // 경계에서 0
-            float k = Math.max(0, 1 - e / 0.15f);
-            k = k * k * (3 - 2 * k);
-            int a = (int) (k * 255);
-            px[y * n + x] = (a << 24) | 0xFFFFFF;
-        }
-        Bitmap b = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888);
-        b.setPixels(px, 0, n, 0, 0, n, n);
-        return b;
-    }
+    // 타일(종이결·보케·섬유·물감 번짐·빛 그물)은 공용 라이브러리 paperkit/ 의 PaperKit 이 만든다(같은 씨앗·같은 값)
 
     /** 바닥·거북 위 일렁이는 물빛: 두 겹을 서로 다른 크기·방향으로 천천히 흘려 겹친 곳이 반짝인다(밝은 낮일수록 진하게) */
     void caustics(Canvas c, float l) {
@@ -317,7 +175,7 @@ final class PaperArt {
         int key = ((s.r.sea * 100 + (int) (s.hour() * 4)) * 2 + (s.locked ? 1 : 0));
         if (back != null && back.getWidth() == cw && back.getHeight() == ch && key == cacheKey) return;
         cacheKey = key;
-        sheetNo = 0;
+        brush.reset();
         if (back == null || back.getWidth() != cw || back.getHeight() != ch) {
             back = Bitmap.createBitmap(cw, ch, Bitmap.Config.ARGB_8888);
             front = Bitmap.createBitmap(cw, ch, Bitmap.Config.ARGB_8888);
@@ -340,9 +198,9 @@ final class PaperArt {
         Canvas tc = new Canvas(tmp);
         tc.scale(kf, kf);
         tc.translate(w * PAD, 0);
-        noFiber = true;
+        brush.fiber(false);
         softLayer(tc, far, Poly.mix(dream(s.pal(3), 1), waterMid(), 0.5f), 3);
-        noFiber = false;
+        brush.fiber(true);
         bc.save();
         bc.translate(-w * PAD, 0);
         bc.scale(1 / kf, 1 / kf);
@@ -384,45 +242,9 @@ final class PaperArt {
         softSheet(c, col, shadowDp, top * s.h);
     }
 
-    /** 부드러운 종이 한 장: 번지는 그림자(겹친 다섯 장) → 위 밝고 아래 어두운 면 → 가장자리 빛 */
+    /** 부드러운 종이 한 장(공용 PaperKit.Brush.sheet): 번지는 그림자 → 흰 단면 → 위 밝고 아래 어두운 면 → 물감 번짐·섬유 → 테두리 */
     private void softSheet(Canvas c, int col, float shadowDp, float topY) {
-        for (int i = 5; i >= 1; i--) {
-            c.save();
-            c.translate(0, shadowDp * s.d * i * 0.42f);
-            p.setColor(0x0E061224);
-            c.drawPath(path, p);
-            c.restore();
-        }
-        // 종이 두께: 잘린 단면(흰 속지)이 위 가장자리에 가늘게 보이게
-        c.save();
-        c.translate(0, -1.8f * s.d);
-        p.setColor(Poly.mix(Poly.shade(col, 1.45f), 0xFFFFFBF2, 0.5f));
-        c.drawPath(path, p);
-        c.restore();
-        Paint f = new Paint(Paint.ANTI_ALIAS_FLAG);
-        f.setShader(new LinearGradient(0, topY, 0, topY + s.h * 0.2f, Poly.shade(col, 1.08f), Poly.shade(col, 0.9f), Shader.TileMode.CLAMP));
-        c.drawPath(path, f);
-        // 물감 번짐 + 종이 섬유: 이 종이 안에만, 장마다 위치를 엇갈려
-        sheetNo++;
-        c.save();
-        c.clipPath(path);
-        c.translate(sheetNo * 173f * s.d, sheetNo * 97f * s.d);
-        c.scale(2.4f * s.d, 2.4f * s.d);
-        c.drawRect(-2000, -2000, 2000, 2000, dye);
-        c.restore();
-        if (paperTile != null && !noFiber) {
-            c.save();
-            c.clipPath(path);
-            c.translate(sheetNo * 211f, sheetNo * 131f);
-            c.scale(1.6f * s.d, 1.6f * s.d);
-            c.drawRect(-4000, -4000, 4000, 4000, fiber);
-            c.restore();
-        }
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(1.0f * s.d);
-        p.setColor(Poly.alpha(Poly.shade(col, 0.7f), 0.35f));
-        c.drawPath(path, p);
-        p.setStyle(Paint.Style.FILL);
+        brush.sheet(c, path, col, shadowDp, topY, s.h * 0.2f);
     }
 
     /**

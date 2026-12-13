@@ -21,8 +21,9 @@ android {
             // src = 모음 앱 공통부(com.jh.reef) · sea/ = 수족관 '종이 바다'(com.jh.sea)
             // ../idlewarrior/src·assets = 세 번째 벽지 '떠돌이 전사'(그림은 코드 종이, assets는 소리·글꼴. 원본은 idlewarrior/ 작업이 관리)
             // ../garden/src·assets = 네 번째 벽지 '종이 정원'(reef/template 으로 만듦, 원본은 garden/ 작업이 관리)
+            // ../paperkit/src = 공용 종이 아트 라이브러리(com.jh.paperkit.PaperKit, 모든 장소가 같이 씀)
             // ../bricks/src = 두 번째 벽지 '벽지 벗기기' 원본을 그대로 함께 컴파일(원본은 bricks/ 작업이 관리)
-            java.srcDirs = ['src', 'sea/src', '../bricks/src', '../idlewarrior/src', '../garden/src']
+            java.srcDirs = ['src', 'sea/src', '../paperkit/src', '../bricks/src', '../idlewarrior/src', '../garden/src']
             res.srcDirs = ['res', 'sea/res', 'build/generated/paperThumbs']
             // 게임 assets는 게임 id 폴더(assets/<게임>/...)라 겹치지 않는다
             assets.srcDirs = ['assets', '../bricks/assets', '../idlewarrior/assets', '../garden/assets']

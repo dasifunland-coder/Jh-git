@@ -378,6 +378,6 @@ public class SeaActivity extends Activity {
     }
 
     private void toast(String s) {
-        android.widget.Toast.makeText(this, s, android.widget.Toast.LENGTH_LONG).show();
+        com.jh.reef.Font.toast(this, s, true);
     }
 }
