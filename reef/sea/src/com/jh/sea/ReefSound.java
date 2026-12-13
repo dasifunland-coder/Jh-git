@@ -197,6 +197,15 @@ final class ReefSound {
         return pcm(out, 0.55f);
     }
 
+    /** 사료 먹는 소리: 낮은 물방울 '뽁' + 아주 짧은 종이 바삭 알갱이 하나(왁뿌의 축소판) */
+    static short[] eat() {
+        short[] dr = drop(520);
+        float[] a = new float[(int) (RATE * 0.16)];
+        addScaled(a, dr, 0, 0.7f);
+        bandGrain(a, (int) (RATE * 0.004), (int) (RATE * 0.006), 3200, 2.0, 0.25f, new Random(5));
+        return pcm(a, 0.6f);
+    }
+
     // ── 재료 ──
 
     /** 물방울 '퐁': 높이가 빠르게 올라가는 사인 + 짧은 감쇠 */

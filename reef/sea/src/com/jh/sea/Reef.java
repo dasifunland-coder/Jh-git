@@ -99,6 +99,18 @@ public final class Reef {
         return 0.15 * Math.pow(1.85, j) * seaMul(s);
     }
 
+    // ── 사료·새끼 ──
+    /** 사료 이만큼 먹으면 새끼 한 마리 */
+    public static final int BREED_FEED = 14;
+    /** 같은 종은 사서 3마리 + 낳아서 2마리까지 */
+    public static final int MAX_BRED = 5;
+    /** 한 바다 물고기(새끼 포함) 상한 — 화면·배터리 지킴 */
+    public static final int FISH_CAP = 24;
+    /** 한꺼번에 자라는 새끼 수 상한 */
+    public static final int MAX_YOUNG = 4;
+    /** 새끼가 다 자라는 데 걸리는 시간(배경화면을 꺼 둔 시간도 셈) */
+    public static final long GROW_MS = 3 * 3600_000L;
+
     public static final double OFFLINE_RATE = 0.5;
     public static final long OFFLINE_CAP_MS = 8 * 3600_000L;
     public static final double SEA_BONUS = 0.30;
@@ -119,6 +131,11 @@ public final class Reef {
     public long nextVisit;
     public long taps;
     public Random rnd = new Random();
+    /** 지난 새끼 뒤로 먹은 사료 수 */
+    public int fed;
+    /** 자라는 새끼: 종 번호와 태어난 시각(ms) */
+    public final java.util.ArrayList<int[]> youngSp = new java.util.ArrayList<>();
+    public final java.util.ArrayList<long[]> youngBorn = new java.util.ArrayList<>();
 
     // ── 계산 ──
     public double bonus() { return 1 + SEA_BONUS * moved + 0.05 * friendCount(); }
@@ -134,6 +151,59 @@ public final class Reef {
     public double tapValue() { return (1 + stage * 1.5) * seaMul(sea) * (moved > 0 ? bonus() : 1) + rate() * 0.15; }
 
     public int fishCount() { int n = 0; for (int c : fish) n += c; return n; }
+    public int youngCount() { return youngSp.size(); }
+    public int youngOf(int sp) { int n = 0; for (int[] y : youngSp) if (y[0] == sp) n++; return n; }
+
+    /** 새끼 i가 자란 정도 0~1 */
+    public float growth(int i, long now) {
+        return (float) Math.max(0, Math.min(1, (now - youngBorn.get(i)[0]) / (double) GROW_MS));
+    }
+
+    /** 이 종이 새끼를 더 낳을 수 있나 */
+    public boolean canBreed(int sp) {
+        return sp >= 0 && fish[sp] >= 1 && fish[sp] + youngOf(sp) < MAX_BRED
+                && youngCount() < MAX_YOUNG && fishCount() + youngCount() < FISH_CAP;
+    }
+
+    /**
+     * sp 물고기가 사료 한 알을 먹음. BREED_FEED 알마다 새끼가 태어난다:
+     * 먹은 물고기 종이 낳을 수 있으면 그 종, 아니면 낳을 수 있는 다른 종(같은 종이 둘 이상인 부모 우선).
+     * 태어난 새끼의 종 번호, 없으면 -1
+     */
+    public int eat(int sp, long now) {
+        fed++;
+        if (fed < BREED_FEED) return -1;
+        int pick = -1;
+        if (canBreed(sp)) pick = sp;
+        else {
+            for (int i = 0; i < SPECIES && pick < 0; i++) if (fish[i] >= 2 && canBreed(i)) pick = i;
+            for (int i = 0; i < SPECIES && pick < 0; i++) if (canBreed(i)) pick = i;
+        }
+        if (pick < 0) { fed = BREED_FEED; return -1; }   // 꽉 참: 다음 한 알에 다시 봄
+        fed = 0;
+        youngSp.add(new int[]{pick});
+        youngBorn.add(new long[]{now});
+        seen[pick] = true;
+        return pick;
+    }
+
+    /** 다 자란 새끼를 어른으로 옮긴다. 자란 새끼들의 종 번호(없으면 빈 배열) */
+    public int[] grow(long now) {
+        int n = 0;
+        for (int i = 0; i < youngSp.size(); i++) if (now - youngBorn.get(i)[0] >= GROW_MS) n++;
+        if (n == 0) return new int[0];
+        int[] out = new int[n];
+        int k = 0;
+        for (int i = youngSp.size() - 1; i >= 0; i--) {
+            if (now - youngBorn.get(i)[0] < GROW_MS) continue;
+            int sp = youngSp.get(i)[0];
+            out[k++] = sp;
+            fish[sp] = Math.min(MAX_BRED, fish[sp] + 1);
+            youngSp.remove(i);
+            youngBorn.remove(i);
+        }
+        return out;
+    }
     public int seenCount() { int n = 0; for (boolean b : seen) if (b) n++; return n + friendCount(); }
 
     public boolean canBuy(int sp) {
@@ -172,6 +242,9 @@ public final class Reef {
         moved++;
         stage = 0;
         java.util.Arrays.fill(fish, 0);
+        youngSp.clear();
+        youngBorn.clear();
+        fed = 0;
         glow = fishCost(sea * PER_SEA, 0) * 3; // 이삿날 선물: 첫 물고기 세 마리 값
         return true;
     }
@@ -250,11 +323,13 @@ public final class Reef {
         lastSeen = now;
         if (away < 60_000) return null;
         long eff = Math.min(away, OFFLINE_CAP_MS);
-        double got = rate() * eff / 1000.0 * OFFLINE_RATE;
-        if (got < 1) return null;
+        double got = rate() * eff / 1000.0 * OFFLINE_RATE;   // 자란 새끼는 돌아온 뒤부터 번다
+        int grown = grow(now).length;
+        if (got < 1 && grown == 0) return null;
         earn(got);
         String t = away >= 3600_000 ? (away / 3600_000) + "시간" : (away / 60_000) + "분";
-        String s = t + " 동안 물고기들이 물빛 " + fmt(got) + "을 모았어요";
+        String s = got >= 1 ? t + " 동안 물고기들이 물빛 " + fmt(got) + "을 모았어요" : t + " 지났어요";
+        if (grown > 0) s += " · 새끼 " + grown + "마리가 다 자랐어요";
         if (visitorDue(now)) s += " · 해류 손님이 근처에 있어요";
         return s;
     }
@@ -286,9 +361,11 @@ public final class Reef {
     public String save() {
         StringBuilder b = new StringBuilder();
         b.append("v=1;g=").append(glow).append(";gt=").append(glowTotal).append(";sea=").append(sea).append(";st=").append(stage)
-                .append(";mv=").append(moved).append(";ls=").append(lastSeen).append(";nv=").append(nextVisit).append(";tp=").append(taps);
+                .append(";mv=").append(moved).append(";ls=").append(lastSeen).append(";nv=").append(nextVisit).append(";tp=").append(taps).append(";fd=").append(fed);
         b.append(";f=");
         for (int i = 0; i < SPECIES; i++) { if (i > 0) b.append(','); b.append(fish[i]); }
+        b.append(";yg=");
+        for (int i = 0; i < youngSp.size(); i++) { if (i > 0) b.append(','); b.append(youngSp.get(i)[0]).append(':').append(youngBorn.get(i)[0]); }
         b.append(";sn=").append(bits(seen)).append(";fr=").append(bits(friend)).append(";dc=").append(bits(decor));
         return b.toString();
     }
@@ -310,9 +387,21 @@ public final class Reef {
                     case "ls": r.lastSeen = Long.parseLong(v); break;
                     case "nv": r.nextVisit = Long.parseLong(v); break;
                     case "tp": r.taps = Long.parseLong(v); break;
+                    case "fd": r.fed = Math.max(0, Integer.parseInt(v)); break;
+                    case "yg": {
+                        for (String y : v.split(",")) {
+                            int c = y.indexOf(':');
+                            if (c < 0 || r.youngSp.size() >= MAX_YOUNG) continue;
+                            int sp = Integer.parseInt(y.substring(0, c));
+                            if (sp < 0 || sp >= SPECIES) continue;
+                            r.youngSp.add(new int[]{sp});
+                            r.youngBorn.add(new long[]{Long.parseLong(y.substring(c + 1))});
+                        }
+                        break;
+                    }
                     case "f": {
                         String[] p = v.split(",");
-                        for (int i = 0; i < Math.min(p.length, SPECIES); i++) r.fish[i] = Math.max(0, Math.min(MAX_COPY, Integer.parseInt(p[i])));
+                        for (int i = 0; i < Math.min(p.length, SPECIES); i++) r.fish[i] = Math.max(0, Math.min(MAX_BRED, Integer.parseInt(p[i])));
                         break;
                     }
                     case "sn": unbits(v, r.seen); break;

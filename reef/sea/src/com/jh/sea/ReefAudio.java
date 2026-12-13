@@ -25,7 +25,8 @@ final class ReefAudio {
     private SoundPool pool;
     private final int[][] sTap = new int[ReefSound.TAP_LEVELS][ReefSound.TAP_VARIANTS];
     private final int[] sRelease = new int[4];
-    private int sChime, sTick, sFifth, sSub, sSparkle, sSea;
+    private int sChime, sTick, sFifth, sSub, sSparkle, sSea, sEat;
+    private long lastEatAt;
     private int seaStream, lastVariant = -1;
     private int seaUsers;
     private final java.util.Set<Integer> loaded = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
@@ -73,6 +74,7 @@ final class ReefAudio {
                 final int l = lv;
                 for (int v = 0; v < ReefSound.TAP_VARIANTS; v++) { final int vv = v; sTap[lv][v] = sp.load(file("tap" + lv + v, () -> ReefSound.tap(ReefSound.levelStrength(l), vv)), 1); }
             }
+            sEat = sp.load(file("eat", ReefSound::eat), 1);
             sChime = sp.load(file("chime", ReefSound::chime), 1);
             sTick = sp.load(file("tick", ReefSound::tick), 1);
             sFifth = sp.load(file("fifth", ReefSound::fifth), 1);
@@ -128,6 +130,25 @@ final class ReefAudio {
         if (layers >= 4) play(sSub, 0.25f, 0.5f, 1, note);
         if (layers >= 5) play(sSparkle, 0.2f, cp, 1, 1f);
         if (shower) play(sRelease[combo <= 0 ? 0 : ReefSound.releaseGrade(combo)], 0.6f, 0.5f, 2, 1f);
+    }
+
+    /** 물고기가 사료를 먹음: 작고 부드러운 '뽁'(겹치지 않게 90ms 간격, 높이·크기 조금씩 다르게) */
+    synchronized void eat(float pan) {
+        if (!sfxOn(app) || !audible()) return;
+        ensure();
+        long now = android.os.SystemClock.uptimeMillis();
+        if (now - lastEatAt < 90) return;
+        lastEatAt = now;
+        play(sEat, 0.16f + rnd.nextFloat() * 0.08f, Math.max(0, Math.min(1, pan)), 0, 0.85f + rnd.nextFloat() * 0.4f);
+    }
+
+    /** 새끼가 태어남·다 자람: 맑은 층 두 음(392 + 5도) */
+    synchronized void baby() {
+        if (!sfxOn(app) || !audible()) return;
+        ensure();
+        play(sChime, 0.3f, 0.5f, 1, 1.5f);
+        play(sFifth, 0.25f, 0.5f, 1, 1.5f);
+        play(sSparkle, 0.18f, 0.5f, 1, 1f);
     }
 
     /** 배경화면이 보이기 시작함 */

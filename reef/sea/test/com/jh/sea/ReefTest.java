@@ -38,6 +38,55 @@ public class ReefTest {
     }
 
     @Test
+    public void feedBreedAndGrow() {
+        Reef r = new Reef();
+        r.fish[0] = 2;
+        long t = 5_000_000L;
+        for (int i = 0; i < Reef.BREED_FEED - 1; i++) assertEquals(-1, r.eat(0, t));
+        assertEquals("사료를 다 먹으면 새끼", 0, r.eat(0, t));
+        assertEquals(1, r.youngCount());
+        assertEquals(0, r.fed);
+        assertEquals(0f, r.growth(0, t), 1e-6);
+        assertEquals(0.5f, r.growth(0, t + Reef.GROW_MS / 2), 1e-3);
+        assertEquals("아직 덜 자람", 0, r.grow(t + Reef.GROW_MS - 1).length);
+        // 저장·불러오기에도 새끼가 남음
+        Reef b = Reef.load(r.save());
+        assertEquals(1, b.youngCount());
+        assertEquals(t, b.youngBorn.get(0)[0]);
+        assertEquals(r.save(), b.save());
+        // 꺼 둔 동안 자람: 켤 때 정산이 어른으로 옮김
+        b.lastSeen = t;
+        String s = b.catchUp(t + Reef.GROW_MS + 60_000);
+        assertNotNull(s);
+        assertTrue(s, s.contains("새끼 1마리가 다 자랐어요"));
+        assertEquals(3, b.fish[0]);
+        assertEquals(0, b.youngCount());
+        assertFalse("낳은 물고기는 사서 늘리진 못함", b.canBuy(0));
+    }
+
+    @Test
+    public void breedingIsCapped() {
+        Reef r = new Reef();
+        r.fish[0] = Reef.MAX_BRED;
+        r.fish[1] = 1;
+        long t = 1L;
+        int born = -2;
+        for (int i = 0; i < Reef.BREED_FEED; i++) born = r.eat(0, t);
+        assertEquals("꽉 찬 종 대신 낳을 수 있는 다른 종", 1, born);
+        // 새끼 상한
+        r.fish[2] = 3; r.fish[3] = 3;
+        for (int k = 0; k < 20; k++) for (int i = 0; i < Reef.BREED_FEED; i++) r.eat(2, t);
+        assertTrue(r.youngCount() <= Reef.MAX_YOUNG);
+        assertTrue(r.fishCount() + r.youngCount() <= Reef.FISH_CAP);
+        for (int sp = 0; sp < Reef.SPECIES; sp++) assertTrue(r.fish[sp] + r.youngOf(sp) <= Reef.MAX_BRED);
+        // 이사하면 새끼도 비움
+        r.glow = 1e12;
+        while (!r.awake()) r.wake();
+        r.move();
+        assertEquals(0, r.youngCount());
+    }
+
+    @Test
     public void saveLoadRoundTrip() {
         Reef r = new Reef();
         r.glow = 123.5; r.glowTotal = 999; r.sea = 1; r.stage = 3; r.moved = 1; r.lastSeen = 42; r.nextVisit = 77; r.taps = 9;

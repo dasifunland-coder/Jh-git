@@ -39,6 +39,9 @@ final class ReefScene {
     boolean lastShower;
     /** 마지막 톡의 가로 위치 0~1(소리 좌우) */
     float lastPan = 0.5f;
+    /** 지난 step 뒤로 먹은 사료 수·새로 태어난 새끼 수(소리·저장용, 다리가 읽고 0으로) */
+    int eatenEvents, bornEvents, grownEvents;
+    float eatPan = 0.5f;
     /** 확인 모드: 화면 아래에 xOff·톡 경로·fps 한 줄 */
     String probe;
 
@@ -49,6 +52,8 @@ final class ReefScene {
     private final List<Fish> fish = new ArrayList<>();
     private Fish visitor;
     private final List<Fx> fx = new ArrayList<>();
+    private final List<Pellet> pellets = new ArrayList<>();
+    private float growCheck;
     private final float[] bubX = new float[18], bubY = new float[18], bubS = new float[18];
     private final float[] dotX = new float[46], dotY = new float[46], dotP = new float[46];
     private final RectF pill = new RectF();
@@ -63,7 +68,26 @@ final class ReefScene {
         Fish lead;
         int rank;
         boolean visitor;
+        /** 새끼: 태어난 시각(Reef.youngBorn과 짝), 자란 정도 0~1 */
+        boolean young;
+        long born;
+        float grow = 1;
+        /** 사료: 노리는 알, 다시 고를 때까지, 냠 움찔 */
+        Pellet food;
+        float foodScan, chomp;
     }
+
+    /** 사료 한 알: 찢은 종이 조각. 천천히 팔랑이며 가라앉고 모래에 닿으면 잠시 있다 사라진다 */
+    static final class Pellet {
+        float x, y, vx, vy, rot, spin, flip, size, ground, rest;
+        int col;
+        float[] shape = new float[8];
+        boolean eaten;
+    }
+
+    /** 사료 종이 색(버터·살구·분홍·민트, 살짝 바랜 종이) */
+    private static final int[] FOOD_COL = {0xFFFFE08A, 0xFFFFC79A, 0xFFF6A6B8, 0xFFFFF0C8, 0xFFB8E6C9};
+    static final int MAX_PELLETS = 30;
 
     static final class Fx {
         int kind; // 0 파문 1 글자 2 하트 3 반짝 4 거품 5 콤보 글자
@@ -135,15 +159,40 @@ final class ReefScene {
     // ── 물고기 맞추기 ──
     void sync(boolean hatch) {
         int[] have = new int[Reef.SPECIES];
-        for (Fish f : fish) have[f.sp]++;
+        for (Fish f : fish) if (!f.young) have[f.sp]++;
         for (int sp = 0; sp < Reef.SPECIES; sp++) {
             while (have[sp] > r.fish[sp]) {
-                for (int i = fish.size() - 1; i >= 0; i--) if (fish.get(i).sp == sp) { fish.remove(i); break; }
+                for (int i = fish.size() - 1; i >= 0; i--) if (fish.get(i).sp == sp && !fish.get(i).young) { fish.remove(i); break; }
                 have[sp]--;
             }
             while (have[sp] < r.fish[sp]) { fish.add(spawn(sp, hatch)); have[sp]++; }
         }
+        // 새끼: Reef의 목록(태어난 시각)과 맞춘다
+        for (int i = fish.size() - 1; i >= 0; i--) {
+            Fish f = fish.get(i);
+            if (f.young && youngIndex(f.born) < 0) fish.remove(i);
+        }
+        for (int i = 0; i < r.youngCount(); i++) {
+            long born = r.youngBorn.get(i)[0];
+            boolean shown = false;
+            for (Fish f : fish) if (f.young && f.born == born) { shown = true; break; }
+            if (!shown) {
+                Fish f = spawn(r.youngSp.get(i)[0], false);
+                f.young = true;
+                f.born = born;
+                fish.add(f);
+            }
+        }
+        for (Fish f : fish) if (f.young) f.grow = r.growth(Math.max(0, youngIndex(f.born)), clock);
     }
+
+    private int youngIndex(long born) {
+        for (int i = 0; i < r.youngCount(); i++) if (r.youngBorn.get(i)[0] == born) return i;
+        return -1;
+    }
+
+    /** 새끼 몸길이 배수: 갓 태어나면 0.38, 다 자라면 1 */
+    static float youngScale(float g) { return 0.38f + 0.62f * g; }
 
     float turtleX() { return w * 0.5f + (0.5f - xOff) * w * 0.22f; }
     float turtleY() { return h * 0.81f; }
@@ -187,9 +236,24 @@ final class ReefScene {
         t += dt;
         if (autoClock) clock = System.currentTimeMillis();
         if (economy) r.step(dt);
+        growCheck -= s;
+        if (growCheck <= 0) {
+            growCheck = 1;
+            for (int sp : r.grow(clock)) {
+                // 다 자란 새끼는 그 자리에서 어른이 된다(새로 태어나지 않게)
+                for (Fish f : fish) if (f.young && f.sp == sp && youngIndex(f.born) < 0) {
+                    f.young = false; f.grow = 1; f.heart = 1.4f;
+                    addFx(2, f.x, f.y - f.L * 0.4f, null, 0xFFF6A6B8, 1.4f);
+                    break;
+                }
+                grownEvents++;
+                showToast(Reef.NAME[sp] + " 새끼가 다 자랐어요");
+            }
+        }
         sync(true);
         school();
-        for (Fish f : fish) move(f, s);
+        stepPellets(s);
+        for (int i = 0; i < fish.size(); i++) move(fish.get(i), s);   // 먹다가 새끼가 태어나면 목록이 늘어남
         // 해류 손님
         if (visitor == null && !locked && r.visitorDue(clock)) {
             visitor = new Fish();
@@ -248,7 +312,10 @@ final class ReefScene {
         if (f.heart > 0) f.heart -= s;
         if (f.spin > 0) f.spin -= s;
         if (f.hatch > 0) f.hatch = Math.max(0, f.hatch - s * 0.8f);
-        boolean follow = f.lead != null && f.attract <= 0 && f.hatch <= 0;
+        if (f.chomp > 0) f.chomp = Math.max(0, f.chomp - s * 3.5f);
+        feed(f, s);
+        boolean eating = f.food != null;
+        boolean follow = f.lead != null && f.attract <= 0 && f.hatch <= 0 && !eating;
         if (follow) {
             // 대장 뒤 비스듬히 줄 서기(위아래 번갈아), 아주 천천히 흔들리며
             Fish ld = f.lead;
@@ -259,8 +326,10 @@ final class ReefScene {
         }
         float dx = f.tx - f.x, dy = f.ty - f.y;
         float dist = (float) Math.hypot(dx, dy);
-        if (!follow && (dist < f.L * 0.6f || f.retarget <= 0)) { if (f.attract <= 0) pick(f); }
+        if (!follow && !eating && (dist < f.L * 0.6f || f.retarget <= 0)) { if (f.attract <= 0) pick(f); }
         float speed = (f.shape == Reef.JELLY ? 9 : f.shape == Reef.RAY ? 19 : 24) * d * (f.attract > 0 ? 2.6f : 1) * (f.hatch > 0 ? 1.8f : 1);
+        if (eating) speed = (f.shape == Reef.RAY ? 40 : 52) * d * Math.min(1f, 0.35f + dist / (f.L * 1.2f));   // 서두르다 다가가면 살살
+        if (f.young) speed *= 0.85f;
         if (follow) speed *= Math.min(1.8f, 0.6f + dist / (f.L * 1.5f));   // 멀면 따라잡고 가까우면 느긋하게
         float ax = dist > 0 ? dx / dist * speed : 0, ay = dist > 0 ? dy / dist * speed * 0.6f : 0;
         // 서로 부딪치지 않게 살짝 밀어내기
@@ -329,21 +398,119 @@ final class ReefScene {
             for (Fish f : fish) { f.heart = 1.2f; addFx(2, f.x, f.y - f.L * 0.4f, null, 0xFFF6A6B8, 1.3f); }
             showToast("물빛 소나기! ×" + String.format(java.util.Locale.US, "%.2f", Reef.comboMul(combo)));
         }
-        float reach = w * 0.38f;
         for (Fish f : fish) {
             float dd = (float) Math.hypot(f.x - x, f.y - y);
             if (dd < f.L * 0.7f) { f.heart = 1.2f; f.spin = 0.6f; addFx(2, f.x, f.y - f.L * 0.4f, null, 0xFFF6A6B8, 1.3f); }
-            if (dd < reach) {
-                f.attract = 2.2f;
-                f.tx = x + (rnd.nextFloat() - 0.5f) * 40 * d;
-                f.ty = y + (rnd.nextFloat() - 0.5f) * 30 * d;
-            }
         }
+        // 톡 = 사료 주기: 그 자리에 종이 사료가 흩뿌려진다(콤보가 높으면 조금 더)
+        dropFood(x, y, 3 + Math.min(3, combo / 4) + (lastShower ? 4 : 0));
         float sw = shellW();
         if (Math.abs(x - turtleX()) < sw * 0.5f && y > turtleY() - sw * 0.4f && y < turtleY() + 10 * d) {
             for (int i = 0; i < 3; i++) addFx(4, turtleX() + sw * 0.66f, turtleY() - sw * 0.12f - i * 6 * d, null, 0xFFFFFFFF, 2.5f);
         }
         return TAP_ACT;
+    }
+
+    // ── 사료 ──
+    void dropFood(float x, float y, int n) {
+        float top = h * 0.12f;
+        y = Math.max(top, y);
+        for (int i = 0; i < n; i++) {
+            if (pellets.size() >= MAX_PELLETS) pellets.remove(0);   // 너무 많으면 오래된 것부터
+            Pellet q = new Pellet();
+            q.x = x + (rnd.nextFloat() - 0.5f) * 26 * d;
+            q.y = y + (rnd.nextFloat() - 0.5f) * 14 * d;
+            q.vx = (rnd.nextFloat() - 0.5f) * 40 * d;
+            q.vy = (-10 + rnd.nextFloat() * 14) * d;   // 살짝 튀었다 가라앉음
+            q.rot = rnd.nextFloat() * 6.28f;
+            q.spin = (rnd.nextFloat() - 0.5f) * 3;
+            q.flip = rnd.nextFloat() * 6.28f;
+            q.size = (4.2f + rnd.nextFloat() * 2.2f) * d;
+            q.col = FOOD_COL[rnd.nextInt(FOOD_COL.length)];
+            q.ground = h * (0.80f + rnd.nextFloat() * 0.05f);
+            // 찢은 네모: 꼭짓점 넷을 조금씩 어긋나게
+            float[] base = {-1, -0.8f, 1, -1, 0.9f, 0.9f, -0.9f, 1};
+            for (int k = 0; k < 8; k++) q.shape[k] = base[k] * (0.75f + rnd.nextFloat() * 0.45f);
+            pellets.add(q);
+        }
+    }
+
+    private void stepPellets(float s) {
+        for (int i = pellets.size() - 1; i >= 0; i--) {
+            Pellet q = pellets.get(i);
+            if (q.eaten) { pellets.remove(i); continue; }
+            if (q.y < q.ground) {
+                q.vy += (16 * d - q.vy) * Math.min(1, s * 1.6f);   // 물속이라 금방 느린 낙하 속도로
+                q.vx *= (float) Math.pow(0.25, s);
+                q.x += (q.vx + (float) Math.sin(q.flip * 0.7f) * 9 * d) * s;   // 팔랑팔랑 좌우
+                q.y += q.vy * s;
+                q.rot += q.spin * s;
+                q.flip += s * 3.2f;
+            } else {
+                q.y = q.ground;
+                q.rest += s;
+                if (q.rest > 9) pellets.remove(i);   // 모래 위에서 9초 뒤 녹아 사라짐
+            }
+        }
+    }
+
+    /** 물고기 입(앞쪽 끝) 위치 */
+    private float mouthX(Fish f) { return f.x + Math.signum(f.face == 0 ? 1 : f.face) * f.L * fishScale(f) * 0.45f; }
+    private float fishScale(Fish f) { return f.young ? youngScale(f.grow) : 1; }
+
+    /** 사료를 노리고 먹기. 해파리는 안 먹는다 */
+    private void feed(Fish f, float s) {
+        if (f.shape == Reef.JELLY) { f.food = null; return; }
+        if (f.food != null && (f.food.eaten || !pellets.contains(f.food))) f.food = null;
+        f.foodScan -= s;
+        if (pellets.isEmpty()) { f.food = null; return; }
+        if (f.foodScan <= 0) {
+            f.foodScan = 0.35f + rnd.nextFloat() * 0.3f;
+            Pellet best = null;
+            float bd = w * 0.75f;
+            for (Pellet q : pellets) {
+                if (q.eaten) continue;
+                float dd = (float) Math.hypot(q.x - f.x, q.y - f.y);
+                // 다른 물고기가 노리는 알은 조금 덜 끌림(골고루 흩어져 먹게)
+                for (Fish o : fish) if (o != f && o.food == q) { dd += f.L * 1.5f; break; }
+                if (dd < bd) { bd = dd; best = q; }
+            }
+            f.food = best;
+        }
+        Pellet q = f.food;
+        if (q == null) return;
+        f.tx = q.x - Math.signum(q.x - f.x + 0.01f) * f.L * fishScale(f) * 0.4f;
+        f.ty = q.y;
+        f.retarget = 3;
+        float mx = mouthX(f);
+        if (Math.hypot(mx - q.x, f.y - q.y) < Math.max(6 * d, f.L * fishScale(f) * 0.3f)) {
+            q.eaten = true;
+            f.food = null;
+            f.chomp = 1;
+            eatenEvents++;
+            eatPan = w > 0 ? q.x / w : 0.5f;
+            for (int k = 0; k < 3; k++) addFx(6, q.x, q.y, null, q.col, 0.5f + rnd.nextFloat() * 0.3f);
+            int baby = r.eat(f.sp, clock);
+            if (baby >= 0) born(baby, f);
+        }
+    }
+
+    /** 새끼가 태어남: 부모 곁에 작게, 하트와 거품 */
+    private void born(int sp, Fish parent) {
+        long b = r.youngBorn.get(r.youngCount() - 1)[0];
+        Fish ref = parent.sp == sp ? parent : null;
+        if (ref == null) for (Fish o : fish) if (o.sp == sp && !o.young) { ref = o; break; }
+        Fish f = spawn(sp, false);
+        f.young = true;
+        f.born = b;
+        f.grow = 0;
+        if (ref != null) { f.x = ref.x - ref.face * ref.L * 0.5f; f.y = ref.y + ref.L * 0.2f; f.face = ref.face; }
+        f.hatch = 0.6f;
+        fish.add(f);
+        burst(f.x, f.y, 10);
+        for (int i = 0; i < 4; i++) addFx(2, f.x + (rnd.nextFloat() - 0.5f) * f.L, f.y - f.L * 0.3f, null, 0xFFF6A6B8, 1.5f);
+        bornEvents++;
+        showToast(Reef.NAME[sp] + "가 새끼를 낳았어요!");
     }
 
     /** 콤보가 오를수록 민트 → 라벤더 → 분홍 → 버터 */
@@ -360,7 +527,8 @@ final class ReefScene {
     private void addFx(int kind, float x, float y, String s, int color, float life) {
         Fx e = new Fx();
         e.kind = kind; e.x = x; e.y = y; e.s = s; e.color = color; e.life = life;
-        e.vy = kind == 1 ? -30 * d : kind == 2 ? -24 * d : kind == 4 ? -40 * d : kind == 3 ? -6 * d : kind == 5 ? -14 * d : 0;
+        if (kind == 6) { e.vy = -8 * d; e.x += (rnd.nextFloat() - 0.5f) * 10 * d; }
+        else e.vy = kind == 1 ? -30 * d : kind == 2 ? -24 * d : kind == 4 ? -40 * d : kind == 3 ? -6 * d : kind == 5 ? -14 * d : 0;
         fx.add(e);
     }
 
@@ -379,9 +547,10 @@ final class ReefScene {
         art.foreground(c);
         art.caustics(c, l);
         float night = 1 - l;
+        drawPellets(c, l);
         for (Fish f : fish) {
             float glow = f.shape == Reef.JELLY ? 0.7f : r.sea == 2 ? 0.35f : night * 0.3f;
-            float L = f.L * (1 - f.hatch * 0.5f);
+            float L = f.L * (1 - f.hatch * 0.5f) * fishScale(f) * (1 + 0.08f * f.chomp);
             float dir = f.spin > 0 ? (float) Math.cos(f.spin * 10) : f.face;
             if (Math.abs(dir) < 0.15f) dir = dir < 0 ? -0.15f : 0.15f;
             FishArt.draw(c, p, f.shape, f.col, f.x, f.y, L, dir, f.ph, glow, f.tilt * Math.abs(f.face));
@@ -467,8 +636,38 @@ final class ReefScene {
                     c.drawText(e.s, e.x, e.y, tp);
                     break;
                 }
+                case 6: {   // 사료 부스러기
+                    p.setColor(Poly.alpha(e.color, a * 0.9f));
+                    float rr = 1.4f * d * (1 - k * 0.5f);
+                    c.drawRect(e.x - rr, e.y - rr, e.x + rr, e.y + rr, p);
+                    break;
+                }
                 default: break;
             }
+        }
+    }
+
+    /** 사료 그리기: 찢은 종이 네모, 아래 그림자, 위쪽 흰 섬유 테두리. 뒤집힐 때 납작해 보이게 */
+    private void drawPellets(Canvas c, float l) {
+        for (Pellet q : pellets) {
+            float fade = q.rest > 7 ? 1 - (q.rest - 7) / 2f : 1;
+            float sq = 0.35f + 0.65f * Math.abs((float) Math.cos(q.flip));
+            float cs = (float) Math.cos(q.rot), sn = (float) Math.sin(q.rot), sz = q.size;
+            float[] xy = new float[8];
+            for (int k = 0; k < 4; k++) {
+                float px = q.shape[k * 2] * sz, py = q.shape[k * 2 + 1] * sz * sq;
+                xy[k * 2] = q.x + px * cs - py * sn;
+                xy[k * 2 + 1] = q.y + px * sn + py * cs;
+            }
+            Poly.quad(c, p, xy[0] + 0.8f * d, xy[1] + 1.2f * d, xy[2] + 0.8f * d, xy[3] + 1.2f * d, xy[4] + 0.8f * d, xy[5] + 1.2f * d, xy[6] + 0.8f * d, xy[7] + 1.2f * d,
+                    Poly.alpha(0xFF1E3A5A, 0.22f * fade));
+            int col = Poly.shade(q.col, 0.75f + 0.25f * l);
+            Poly.quad(c, p, xy[0], xy[1], xy[2], xy[3], xy[4], xy[5], xy[6], xy[7], Poly.alpha(col, fade));
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(0.7f * d);
+            p.setColor(Poly.alpha(0xFFFFFFFF, 0.6f * fade * sq));
+            c.drawLine(xy[0], xy[1], xy[2], xy[3], p);
+            p.setStyle(Paint.Style.FILL);
         }
     }
 
@@ -518,6 +717,8 @@ final class ReefScene {
 
     // 시험용
     int fishOnScreen() { return fish.size(); }
+    int pelletCount() { return pellets.size(); }
+    int youngOnScreen() { int n = 0; for (Fish f : fish) if (f.young) n++; return n; }
     boolean visitorShown() { return visitor != null; }
     float visitorX() { return visitor == null ? -1 : visitor.x; }
     float visitorY() { return visitor == null ? -1 : visitor.y; }

@@ -54,6 +54,13 @@ public final class SeaBridge {
             if (active) s.locked = locked;
             s.economy = active;
             s.step(dt);
+            if (s.eatenEvents > 0) { ReefAudio.get(app).eat(s.eatPan); s.eatenEvents = 0; }
+            if (s.bornEvents > 0 || s.grownEvents > 0) {
+                ReefAudio.get(app).baby();
+                s.bornEvents = 0;
+                s.grownEvents = 0;
+                Store.save(app);   // 새끼는 바로 저장(앱이 꺼져도 남게)
+            }
         }
 
         @Override public void draw(Canvas c) { s.draw(c); }

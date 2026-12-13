@@ -123,6 +123,48 @@ public class ReefRenderTest {
         assertEquals(2, s.fishOnScreen());
     }
 
+    /** 톡 → 사료가 떨어지고 물고기들이 모여 먹음. 움직이는 시안용 프레임을 build/render/feed/ 에 저장 */
+    @Test
+    public void feedingDrawsFishAndBreeds() throws Exception {
+        ReefScene s = scene(0, 4, 2, 11f);
+        s.clock = 10_000_000L;
+        s.r.fed = Reef.BREED_FEED - 4;   // 시안에서 새끼가 태어나게
+        File dir = new File("build/render/feed");
+        dir.mkdirs();
+        int frame = 0, eaten = 0;
+        float[][] taps = {{0.32f, 0.38f}, {0.68f, 0.30f}, {0.5f, 0.5f}};
+        for (int i = 0; i < 190; i++) {
+            if (i == 4 || i == 70 || i == 120) {
+                float[] tp = taps[i == 4 ? 0 : i == 70 ? 1 : 2];
+                s.tap(W * tp[0], H * tp[1]);
+                if (i == 4) assertTrue("톡하면 사료가 떨어짐", s.pelletCount() >= 3);
+            }
+            s.clock += 50;
+            s.step(0.05);
+            eaten += s.eatenEvents;
+            s.eatenEvents = 0;
+            if (i % 2 == 0) frame(s, dir, frame++);
+        }
+        assertTrue("물고기가 사료를 먹음: " + eaten, eaten >= 6);
+        assertTrue("새끼가 태어남", s.r.youngCount() >= 1);
+        assertEquals(s.r.youngCount(), s.youngOnScreen());
+        // 시간이 흐르면 새끼가 자람(빨리 감기)
+        for (int i = 0; i < 90; i++) {
+            s.clock += Reef.GROW_MS / 60;
+            s.step(0.05);
+            if (i % 2 == 0) frame(s, dir, frame++);
+        }
+        assertEquals("다 자라서 어른이 됨", 0, s.r.youngCount());
+        assertEquals(0, s.youngOnScreen());
+        assertEquals(s.r.fishCount(), s.fishOnScreen());
+    }
+
+    private void frame(ReefScene s, File dir, int n) throws Exception {
+        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        s.draw(new Canvas(b));
+        save(Bitmap.createScaledBitmap(b, W / 2, H / 2, true), new File(dir, String.format("f%03d.png", n)).getPath());
+    }
+
     @Test
     public void fishGallery() throws Exception {
         int cols = 6, cw = 180, chh = 120;
