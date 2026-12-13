@@ -97,7 +97,7 @@ final class WallScene {
         field.battle = battle;
         field.scene = true;
         field.darkWall = true;
-        back = new WallBack(d);
+        back = new WallBack(c);
     }
 
     /** 화면 크기가 정해지거나 바뀌었을 때 */
@@ -139,7 +139,7 @@ final class WallScene {
             spots[i * 2] = (i + 0.3f + sr.nextFloat() * 0.4f) / n;
             spots[i * 2 + 1] = BAND_LO[band] + 0.01f + sr.nextFloat() * (BAND_HI[band] - BAND_LO[band]);
         }
-        if (w > 0) back.size(w, h, worldW, hz(), pillY + BattleView.PILL_H * pillU);
+        if (w > 0) back.size(w, h, worldW, hz(), pillY + BattleView.PILL_H * pillU, lo(), hi());
     }
 
     float camX() { return xOff * (worldW - w); }
@@ -249,7 +249,7 @@ final class WallScene {
         back.region = region();
         back.draw(c, cx, anim, lo(), hi(), spots, s.time);
         c.restore();
-        if (s.dark) battle.darkTone(c, w, h);   // 어두운 중세 색감 (사진 배경에도)
+        // 어두운 중세 색감은 v37부터 픽셀랩 배경 그림 자체와 WallBack.vignette가 맡는다 (MULTIPLY로 덮으면 뭉개짐)
         field.tint = back.tint();
         field.onDraw(c);
         ripples(c, cx);
