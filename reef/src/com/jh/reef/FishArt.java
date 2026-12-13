@@ -2,34 +2,41 @@ package com.jh.reef;
 
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
 
 /**
- * 물고기 로우폴리 그림(코드). 몸 모양 7가지 × 색 3개로 36종 + 손님 4종을 그린다.
+ * 물고기 그림(코드) — "종이 바다" 스타일.
+ * 오린 종이 한 장처럼 매끈한 곡선 몸, 가로로 접힌 선(위 밝음/아래 어두움), 머리 쪽 비스듬한 접힘,
+ * 펀치 구멍 같은 눈, 몸 아래로 살짝 떨어진 종이 그림자.
+ * 몸 모양 7가지는 그대로 쓰고, 꼬리·무늬·등 혹·코·등지느러미는 색 조합에서 나온 '유전자'로 정해서
+ * 같은 모양이라도 종마다 다르게 보이게 한다(그림 파일 없음, 매 프레임 할당 없음).
  * 기준: 오른쪽을 보고, 몸길이 L, 가운데가 (0,0). dir=-1이면 좌우 반전.
  */
 final class FishArt {
     private FishArt() { }
 
-    // 몸 단면: 꼬리 뿌리 → 코 순서 위치(u, 몸길이 비율)와 위/아래 반높이
-    private static final float[] U = {-0.42f, -0.25f, -0.05f, 0.15f, 0.32f, 0.5f};
-    private static final float[][] TOP = {
-            {.05f, .12f, .16f, .15f, .10f, 0},   // 날렵
-            {.09f, .22f, .29f, .27f, .17f, 0},   // 동글
-            {.09f, .26f, .34f, .30f, .17f, 0},   // 높은 지느러미
-            {.05f, .07f, .08f, .08f, .07f, 0},   // 장어
-            null, null,
-            {.11f, .28f, .35f, .33f, .23f, 0}};  // 복어
-    private static final float[][] BOT = {
-            {.04f, .10f, .13f, .12f, .08f, 0},
-            {.08f, .20f, .26f, .24f, .15f, 0},
-            {.08f, .24f, .31f, .28f, .15f, 0},
-            {.04f, .06f, .07f, .07f, .06f, 0},
-            null, null,
-            {.10f, .26f, .33f, .31f, .21f, 0}};
-    private static final float[] TAIL = {.24f, .20f, .20f, .10f, 0, 0, .14f};
+    static final int TAIL_FORK = 0, TAIL_ROUND = 1, TAIL_FAN = 2, TAIL_LYRE = 3;
+    static final int PAT_PLAIN = 0, PAT_STRIPE = 1, PAT_DOTS = 2, PAT_HALF = 3, PAT_BAND = 4, PAT_SCALE = 5;
 
-    private static final float[] X = new float[6], YT = new float[6], YB = new float[6], YM = new float[6];
+    private static final int N = 16;                     // 몸 윤곽 칸 수
+    private static final float[] X = new float[N + 1], YT = new float[N + 1], YB = new float[N + 1];
+    private static final Path BODY = new Path(), PART = new Path();
     private static final Paint GLOW = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final int SHADOW = 0x40061224, CREAM = 0xFFFFF4DE, INK = 0xFF22233A;
+    private static float sdx;                             // 그림자 가로 방향: 좌우 반전돼도 늘 오른쪽 아래
+
+    // 모양별 기본 몸 높이(몸길이 비율)
+    private static final float[] HEIGHT = {0.30f, 0.44f, 0.50f, 0.13f, 0, 0, 0.56f};
+
+    /** 종마다 고정된 유전자: 색과 모양에서 뽑는다(같은 종은 언제나 같은 모습). */
+    static int gene(int shape, int[] col) {
+        int h = shape * 0x9E3779B1 ^ col[0] * 31 ^ col[1] * 1_000_003 ^ col[2] * 7919;
+        h ^= h >>> 15; h *= 0x2C1B3C6D; h ^= h >>> 12; h *= 0x297A2D39; h ^= h >>> 15;
+        return h;
+    }
+    static int tailOf(int g) { return (g & 3); }
+    static int patternOf(int g) { return ((g >>> 2) & 0x7FFF) % 6; }
+    private static float unit(int g, int shift) { return ((g >>> shift) & 255) / 255f; }
 
     /**
      * @param ph   헤엄 위상(라디안, 시간에 따라 늘어남)
@@ -40,149 +47,320 @@ final class FishArt {
         c.translate(x, y);
         c.scale(dir, 1);
         if (glow > 0.01f) {
-            // 겹친 원 세 개로 부드러운 빛(그릴 때마다 셰이더를 만들지 않음)
             for (int i = 3; i >= 1; i--) {
                 GLOW.setColor(Poly.alpha(col[2], 0.10f * glow));
                 c.drawCircle(0, 0, L * (0.35f + 0.22f * i), GLOW);
             }
         }
+        int g = gene(shape, col);
+        sdx = 0.03f * L * (dir < 0 ? -1 : 1);
         switch (shape) {
             case Reef.JELLY: jelly(c, p, col, L, ph); break;
-            case Reef.RAY: ray(c, p, col, L, ph); break;
-            default: body(c, p, shape, col, L, ph); break;
+            case Reef.RAY: ray(c, p, col, L, ph, g); break;
+            default: body(c, p, shape, col, L, ph, g); break;
         }
         c.restore();
     }
 
-    private static void body(Canvas c, Paint p, int shape, int[] col, float L, float ph) {
-        float[] top = TOP[shape], bot = BOT[shape];
-        boolean eel = shape == Reef.EEL;
-        float sx = eel ? 1.25f : 1f;
-        for (int i = 0; i < 6; i++) {
-            float u = U[i];
-            // 꼬리 쪽일수록 크게 흔들림(장어는 몸 전체가 물결)
-            float k = eel ? 0.07f : 0.025f * (0.5f - u) * 2;
-            float wave = (float) Math.sin(ph - u * (eel ? 7 : 3)) * k * L;
-            X[i] = u * L * sx;
-            YT[i] = -top[i] * L + wave;
-            YB[i] = bot[i] * L + wave;
-            YM[i] = (YT[i] + YB[i]) * 0.5f - 0.02f * L;
-        }
-        int base = col[0], pat = col[1], fin = col[2];
-        int dark = Poly.shade(base, 0.78f), belly = Poly.mix(base, 0xFFFFF6E6, 0.55f);
+    // ---------------------------------------------------------------- 몸이 있는 물고기
 
-        // 꼬리 (두 갈래, 펄럭)
-        float tl = TAIL[shape] * L;
-        if (tl > 0) {
-            float flap = (float) Math.sin(ph) * 0.35f;
-            float bx = X[0], by = (YT[0] + YB[0]) / 2;
-            float tx = bx - tl, ty1 = by - tl * (0.85f - flap * 0.5f), ty2 = by + tl * (0.85f + flap * 0.5f);
-            float nx = bx - tl * 0.55f, ny = by + flap * tl * 0.4f;
-            Poly.tri(c, p, bx, by, tx, ty1 + flap * tl, nx, ny, Poly.shade(fin, 1.08f));
-            Poly.tri(c, p, bx, by, nx, ny, tx, ty2 + flap * tl, Poly.shade(fin, 0.86f));
+    private static void outline(int shape, float L, float ph, int g) {
+        boolean eel = shape == Reef.EEL;
+        float H = HEIGHT[shape] * (0.88f + 0.24f * unit(g, 8));
+        float nose = 0.3f + 0.7f * unit(g, 16);                // 클수록 뾰족
+        float hump = shape == Reef.PUFF ? 0 : (unit(g, 24) - 0.35f) * 0.5f;
+        float len = eel ? 1.3f : 1f;
+        for (int i = 0; i <= N; i++) {
+            float s = i / (float) N;                             // 0 꼬리 뿌리 → 1 코
+            double prof = Math.sin(Math.PI * (0.08 + 0.92 * s));
+            if (s > 0.5f) prof = Math.pow(prof, 0.6 + 0.6 * (1 - nose));
+            if (eel) prof = Math.pow(prof, 0.35);
+            prof *= 0.35 + 0.65 * Math.min(1, s * 2.2);
+            float hm = 1 + hump * (float) Math.sin(Math.PI * s);
+            float k = eel ? 0.06f : 0.035f * (1 - s);
+            float wave = (float) Math.sin(ph - s * (eel ? 7 : 3)) * k * L;
+            X[i] = (s - 0.45f) * L * len;
+            YT[i] = -H * L * 0.5f * (float) prof * hm + wave;
+            YB[i] = H * L * 0.5f * (float) prof * 0.92f + wave;
         }
-        // 등지느러미·배지느러미
-        if (shape == Reef.TALL) {
-            Poly.tri(c, p, X[1], YT[1], X[3], YT[3], X[1] - 0.12f * L, YT[2] - 0.30f * L, Poly.shade(fin, 1.05f));
-            Poly.tri(c, p, X[1], YB[1], X[3], YB[3], X[1] - 0.10f * L, YB[2] + 0.28f * L, Poly.shade(fin, 0.85f));
-        } else if (shape == Reef.PUFF) {
-            // 가시
-            for (int i = 1; i < 5; i++) {
-                Poly.tri(c, p, X[i] - 0.03f * L, YT[i] + 0.01f * L, X[i] + 0.03f * L, YT[i] + 0.01f * L, X[i], YT[i] - 0.07f * L, Poly.shade(pat, 0.9f));
-                Poly.tri(c, p, X[i] - 0.03f * L, YB[i] - 0.01f * L, X[i] + 0.03f * L, YB[i] - 0.01f * L, X[i], YB[i] + 0.06f * L, Poly.shade(pat, 0.8f));
-            }
-        } else {
-            float fh = eel ? 0.04f : 0.11f;
-            Poly.tri(c, p, X[1], YT[1], X[3], YT[3], X[2] - 0.04f * L, YT[2] - fh * L, Poly.shade(fin, 1.02f));
-            if (!eel) Poly.tri(c, p, X[1], YB[1], X[2] + 0.02f * L, YB[2], X[1] + 0.02f * L, YB[1] + 0.07f * L, Poly.shade(fin, 0.82f));
-        }
-        // 몸 면: 칸마다 위 2삼각형, 아래 2삼각형
-        for (int i = 0; i < 5; i++) {
-            boolean stripe = (i == 1 || i == 3) && pat != base;
-            int up = stripe ? Poly.mix(base, pat, 0.7f) : base;
-            float f1 = 1.10f + (i % 2) * 0.06f - i * 0.01f, f2 = 0.98f + (i % 2) * 0.05f;
-            Poly.tri(c, p, X[i], YT[i], X[i + 1], YT[i + 1], X[i], YM[i], Poly.shade(up, f1));
-            Poly.tri(c, p, X[i], YM[i], X[i + 1], YT[i + 1], X[i + 1], YM[i + 1], Poly.shade(up, f2));
-            int lo = stripe ? Poly.mix(dark, pat, 0.35f) : dark;
-            Poly.tri(c, p, X[i], YM[i], X[i + 1], YM[i + 1], X[i], YB[i], Poly.shade(lo, 1.0f + (i % 2) * 0.05f));
-            Poly.tri(c, p, X[i], YB[i], X[i + 1], YM[i + 1], X[i + 1], YB[i + 1], Poly.mix(lo, belly, 0.45f));
-        }
-        // 가슴지느러미 (반투명, 살랑)
-        float pf = (float) Math.sin(ph * 1.7f) * 0.03f * L;
-        Poly.tri(c, p, X[3], YM[3], X[2], YM[2] + 0.10f * L + pf, X[2] + 0.06f * L, YM[2] + 0.02f * L, Poly.alpha(Poly.shade(fin, 1.1f), 0.85f));
-        // 눈
-        float ex = X[4] - 0.02f * L, ey = YM[4] - 0.035f * L;
-        float er = (shape == Reef.PUFF ? 0.06f : 0.045f) * L;
-        p.setColor(0xFFFFFFFF);
-        c.drawCircle(ex, ey, er, p);
-        p.setColor(0xFF22233A);
-        c.drawCircle(ex + er * 0.15f, ey, er * 0.62f, p);
-        p.setColor(0xFFFFFFFF);
-        c.drawCircle(ex + er * 0.35f, ey - er * 0.3f, er * 0.22f, p);
-        // 볼 (분홍)
-        p.setColor(0x55F48FA8);
-        c.drawCircle(ex - er * 0.4f, ey + er * 1.4f, er * 0.6f, p);
     }
+
+    private static void bodyPath(Path path, float fold, boolean lowerOnly) {
+        path.rewind();
+        if (lowerOnly) {
+            path.moveTo(X[0], YT[0] + (YB[0] - YT[0]) * fold);
+            for (int i = 1; i <= N; i++) path.lineTo(X[i], YT[i] + (YB[i] - YT[i]) * fold);
+        } else {
+            path.moveTo(X[0], YT[0]);
+            for (int i = 1; i <= N; i++) path.lineTo(X[i], YT[i]);
+        }
+        for (int i = N; i >= 0; i--) path.lineTo(X[i], YB[i]);
+        path.close();
+    }
+
+    private static float midY(int i, float t) { return YT[i] + (YB[i] - YT[i]) * t; }
+
+    private static void body(Canvas c, Paint p, int shape, int[] col, float L, float ph, int g) {
+        outline(shape, L, ph, g);
+        int base = col[0], pat = col[1], fin = col[2];
+        int tail = shape == Reef.EEL ? -1 : tailOf(g);
+        int pattern = patternOf(g);
+        float dorsal = shape == Reef.TALL ? 1f : shape == Reef.EEL ? 0.15f : 0.2f + 0.6f * unit(g, 4);
+        float fold = 0.42f + 0.16f * unit(g, 20);
+        float H = YB[N / 2] - YT[N / 2];
+
+        // 1) 그림자: 몸 실루엣을 오른쪽 아래로 살짝 떨어뜨려 한 장
+        c.save();
+        c.translate(sdx, 0.07f * L);
+        bodyPath(BODY, 0, false);
+        p.setColor(SHADOW);
+        c.drawPath(BODY, p);
+        if (tail >= 0) {
+            tailPath(tail, L, ph, H);
+            c.drawPath(PART, p);
+        }
+        c.restore();
+
+        // 2) 뒤쪽 종이: 꼬리·등지느러미·배지느러미
+        if (tail >= 0) {
+            tailPath(tail, L, ph, H);
+            p.setColor(Poly.shade(fin, 0.95f));
+            c.drawPath(PART, p);
+            // 꼬리 위 반쪽(접힌 면)을 밝게
+            c.save();
+            c.clipRect(-L * 2, -L * 2, L * 2, (YT[0] + YB[0]) / 2);
+            p.setColor(Poly.shade(fin, 1.08f));
+            c.drawPath(PART, p);
+            c.restore();
+        }
+        if (dorsal > 0.15f) {
+            int a = N * 5 / 16, b = N * 11 / 16;
+            float dh = dorsal * H * 0.55f;
+            Poly.quad(c, p, X[a], YT[a] + 1, X[a + 2] - 0.04f * L, YT[a + 2] - dh, X[b] - 0.02f * L, YT[b] - dh * 0.3f, X[b], YT[b] + 1, Poly.shade(fin, 1.05f));
+            Poly.tri(c, p, X[a], YT[a] + 1, X[a + 2] - 0.04f * L, YT[a + 2] - dh, X[b], YT[b] + 1, Poly.shade(fin, 0.93f));
+        }
+        if (shape == Reef.TALL) {
+            int a = N * 5 / 16, b = N * 10 / 16;
+            Poly.tri(c, p, X[a], YB[a] - 1, X[b], YB[b] - 1, X[a] - 0.06f * L, YB[a + 1] + H * 0.45f, Poly.shade(fin, 0.85f));
+        } else if (shape != Reef.EEL) {
+            int a = N * 6 / 16, b = N * 8 / 16;
+            Poly.tri(c, p, X[a], YB[a] - 1, X[b], YB[b] - 1, X[a + 1] - 0.05f * L, YB[a + 1] + H * 0.18f, Poly.shade(fin, 0.85f));
+        }
+        if (shape == Reef.PUFF) {
+            // 가시: 종이를 뾰족하게 오린 조각
+            for (int i = 3; i < N - 2; i += 3) {
+                Poly.tri(c, p, X[i] - 0.03f * L, YT[i] + 2, X[i] + 0.03f * L, YT[i] + 2, X[i], YT[i] - 0.07f * L, Poly.shade(pat, 0.9f));
+                Poly.tri(c, p, X[i] - 0.03f * L, YB[i] - 2, X[i] + 0.03f * L, YB[i] - 2, X[i], YB[i] + 0.06f * L, Poly.shade(pat, 0.8f));
+            }
+        }
+
+        // 3) 몸: 위 면 → 접힌 아래 면 → 머리 접힘
+        bodyPath(BODY, 0, false);
+        p.setColor(base);
+        c.drawPath(BODY, p);
+        bodyPath(PART, fold, true);
+        p.setColor(Poly.shade(base, 0.84f));
+        c.drawPath(PART, p);
+        int hi = N * 12 / 16;
+        PART.rewind();
+        PART.moveTo(X[hi], YT[hi]);
+        for (int i = hi + 1; i <= N; i++) PART.lineTo(X[i], YT[i]);
+        for (int i = N; i >= hi; i--) PART.lineTo(X[i], YB[i]);
+        PART.close();
+        p.setColor(Poly.alpha(0xFFFFFAF0, 0.18f));
+        c.drawPath(PART, p);
+
+        // 4) 무늬: 몸 안으로만
+        if (pattern != PAT_PLAIN && pat != base) {
+            c.save();
+            c.clipPath(BODY);
+            int pc = Poly.alpha(pat, 0.8f);
+            switch (pattern) {
+                case PAT_STRIPE:
+                    for (int j = 0; j < 2; j++) {
+                        int k = j == 0 ? N * 5 / 16 : N * 8 / 16;
+                        float w = 0.05f * L;
+                        Poly.quad(c, p, X[k] - w, YT[k] - L, X[k] + w, YT[k] - L, X[k] - w * 0.4f, YB[k] + L, X[k] - w * 2.4f, YB[k] + L, pc);
+                    }
+                    break;
+                case PAT_DOTS:
+                    p.setColor(pc);
+                    for (int j = 0; j < 8; j++) {
+                        int i = 2 + ((g >>> (j * 3)) & 7) * (N - 5) / 7;
+                        float t = 0.15f + 0.5f * (((g >>> (j * 2 + 5)) & 3) / 3f);
+                        c.drawCircle(X[i], midY(i, t), L * (0.02f + 0.008f * (j % 3)), p);
+                    }
+                    break;
+                case PAT_HALF:
+                    Poly.quad(c, p, X[0] - L, -L, X[N * 7 / 16], -L, X[N * 7 / 16] - 0.06f * L, L, X[0] - L, L, pc);
+                    break;
+                case PAT_BAND:
+                    PART.rewind();
+                    PART.moveTo(X[0], midY(0, 0.30f));
+                    for (int i = 1; i <= N; i++) PART.lineTo(X[i], midY(i, 0.30f));
+                    for (int i = N; i >= 0; i--) PART.lineTo(X[i], midY(i, 0.46f));
+                    PART.close();
+                    p.setColor(pc);
+                    c.drawPath(PART, p);
+                    break;
+                case PAT_SCALE:
+                    p.setColor(pc);
+                    for (int i = 2; i < N - 3; i += 2)
+                        for (int t = 0; t < 2; t++) {
+                            float cx = X[i], cy = midY(i, 0.25f + 0.3f * t), r = 0.03f * L;
+                            c.drawArc(cx - r, cy - r, cx + r, cy + r, 90, 180, true, p);
+                        }
+                    break;
+                default: break;
+            }
+            c.restore();
+        }
+
+        // 5) 가슴지느러미: 반투명 종이 한 조각
+        int k = N * 11 / 16;
+        if (shape != Reef.EEL) {
+        float pf = (float) Math.sin(ph * 1.7f) * 0.03f * L, fy = midY(k, 0.6f);
+        Poly.tri(c, p, X[k], fy, X[k - 3], fy + 0.09f * L + pf, X[k - 2], fy + 0.01f * L, Poly.alpha(Poly.shade(fin, 1.05f), 0.85f));
+        }
+
+        // 6) 눈: 크림 고리 + 잉크 + 반짝
+        int e = N * 14 / 16;
+        float ex = X[e], ey = midY(e, 0.38f);
+        float er = (shape == Reef.PUFF ? 0.05f : 0.035f) * L * (0.85f + 0.4f * unit(g, 12));
+        if (shape == Reef.EEL) { ex = X[N - 1]; ey = midY(N - 1, 0.4f); er = 0.025f * L; }
+        p.setColor(CREAM);
+        c.drawCircle(ex, ey, er * 1.35f, p);
+        p.setColor(INK);
+        c.drawCircle(ex, ey, er, p);
+        p.setColor(0xFFFFFFFF);
+        c.drawCircle(ex + er * 0.3f, ey - er * 0.4f, er * 0.3f, p);
+    }
+
+    /** 꼬리 모양을 PART에 만든다. 꼬리 뿌리는 X[0]. */
+    private static void tailPath(int type, float L, float ph, float H) {
+        float bx = X[0] + 1, by = (YT[0] + YB[0]) / 2;
+        float tk = L * 0.2f * (0.8f + H / L), fl = (float) Math.sin(ph) * 0.25f;
+        PART.rewind();
+        PART.moveTo(bx, by);
+        switch (type) {
+            case TAIL_FORK:
+                PART.lineTo(bx - tk, by - tk * (0.9f - fl));
+                PART.lineTo(bx - tk * 0.55f, by + fl * tk * 0.3f);
+                PART.lineTo(bx - tk, by + tk * (0.9f + fl));
+                break;
+            case TAIL_ROUND:
+                PART.moveTo(bx, by - tk * 0.2f);
+                for (int i = 0; i <= 8; i++) {
+                    double a = -1.4 + 2.8 * i / 8;
+                    PART.lineTo(bx - tk * 0.2f - tk * 0.8f * (float) Math.cos(a), by + tk * 0.75f * (float) Math.sin(a) + fl * tk * 0.3f);
+                }
+                PART.lineTo(bx, by + tk * 0.2f);
+                break;
+            case TAIL_FAN:
+                for (int i = 0; i <= 6; i++) {
+                    double a = -0.9 + 1.8 * i / 6;
+                    PART.lineTo(bx - tk * 1.1f * (float) Math.cos(a), by + tk * 1.1f * (float) Math.sin(a) + fl * tk * 0.3f);
+                }
+                break;
+            default: // 리라
+                PART.lineTo(bx - tk * 1.3f, by - tk * 1.2f + fl * tk * 0.3f);
+                PART.lineTo(bx - tk * 0.7f, by - tk * 0.2f);
+                PART.lineTo(bx - tk * 0.6f, by);
+                PART.lineTo(bx - tk * 0.7f, by + tk * 0.2f);
+                PART.lineTo(bx - tk * 1.3f, by + tk * 1.2f + fl * tk * 0.3f);
+                break;
+        }
+        PART.close();
+    }
+
+    // ---------------------------------------------------------------- 해파리·가오리
 
     private static void jelly(Canvas c, Paint p, int[] col, float L, float ph) {
         float pulse = 1 + (float) Math.sin(ph * 0.6f) * 0.08f;
-        float bw = L * 0.42f * pulse, bh = L * 0.34f / pulse;
-        // 촉수
-        p.setStrokeWidth(Math.max(1, L * 0.025f));
+        float bw = L * 0.42f * pulse, bh = L * 0.36f / pulse;
+        // 리본 촉수: 얇은 종이띠
         p.setStyle(Paint.Style.STROKE);
-        for (int i = 0; i < 5; i++) {
-            float sx = (-0.7f + i * 0.35f) * bw;
-            float px = sx, py = 0;
-            for (int k = 1; k <= 5; k++) {
-                float ny = k * L * 0.12f, nx = sx + (float) Math.sin(ph * 0.9f + i + k * 0.9f) * L * 0.05f;
-                p.setColor(Poly.alpha(i % 2 == 0 ? col[2] : col[1], 0.75f - k * 0.1f));
-                c.drawLine(px, py, nx, ny, p);
-                px = nx; py = ny;
-            }
+        p.setStrokeCap(Paint.Cap.ROUND);
+        for (int i = 0; i < 4; i++) {
+            float sx = (-0.6f + i * 0.4f) * bw;
+            p.setStrokeWidth(Math.max(1, L * (i % 2 == 0 ? 0.045f : 0.025f)));
+            p.setColor(Poly.alpha(i % 2 == 0 ? col[2] : col[1], 0.85f));
+            PART.rewind();
+            PART.moveTo(sx, 0);
+            for (int k = 1; k <= 5; k++)
+                PART.lineTo(sx + (float) Math.sin(ph * 0.9f + i + k * 0.9f) * L * 0.05f, k * L * 0.12f);
+            c.drawPath(PART, p);
         }
         p.setStyle(Paint.Style.FILL);
-        // 갓: 반 팔각 부채꼴
-        int n = 6;
-        for (int i = 0; i < n; i++) {
-            double a1 = Math.PI + Math.PI * i / n, a2 = Math.PI + Math.PI * (i + 1) / n;
-            float x1 = (float) Math.cos(a1) * bw, y1 = (float) Math.sin(a1) * bh;
-            float x2 = (float) Math.cos(a2) * bw, y2 = (float) Math.sin(a2) * bh;
-            float f = 1.12f - i * 0.05f;
-            Poly.tri(c, p, 0, 0, x1, y1, x2, y2, Poly.alpha(Poly.shade(col[0], f), 0.88f));
+        p.setStrokeCap(Paint.Cap.BUTT);
+        // 그림자
+        c.save();
+        c.translate(sdx, 0.06f * L);
+        p.setColor(SHADOW);
+        c.drawArc(-bw, -bh, bw, bh, 180, 180, true, p);
+        c.restore();
+        // 갓: 반원 종이, 왼쪽 반이 밝은 접힌 면
+        p.setColor(Poly.alpha(col[0], 0.92f));
+        c.drawArc(-bw, -bh, bw, bh, 180, 180, true, p);
+        p.setColor(Poly.alpha(Poly.shade(col[0], 1.12f), 0.92f));
+        c.drawArc(-bw, -bh, bw, bh, 180, 90, true, p);
+        // 갓 가장자리 물결 띠
+        p.setColor(Poly.alpha(col[2], 0.85f));
+        for (int i = 0; i < 5; i++) {
+            float cx = -bw + bw * 0.2f + i * bw * 0.4f;
+            c.drawCircle(cx, 0, bw * 0.12f, p);
         }
-        // 갓 아래 주름
-        Poly.quad(c, p, -bw, 0, bw, 0, bw * 0.8f, bh * 0.18f, -bw * 0.8f, bh * 0.18f, Poly.alpha(col[2], 0.7f));
         // 속 무늬
-        Poly.tri(c, p, -bw * 0.35f, -bh * 0.2f, bw * 0.35f, -bh * 0.2f, 0, -bh * 0.7f, Poly.alpha(col[1], 0.6f));
-        // 눈 (작게)
-        p.setColor(0xFF22233A);
-        c.drawCircle(-bw * 0.25f, -bh * 0.25f, L * 0.025f, p);
-        c.drawCircle(bw * 0.25f, -bh * 0.25f, L * 0.025f, p);
+        p.setColor(Poly.alpha(col[1], 0.6f));
+        c.drawCircle(0, -bh * 0.45f, bw * 0.2f, p);
+        // 눈
+        p.setColor(INK);
+        c.drawCircle(-bw * 0.25f, -bh * 0.2f, L * 0.025f, p);
+        c.drawCircle(bw * 0.25f, -bh * 0.2f, L * 0.025f, p);
     }
 
-    private static void ray(Canvas c, Paint p, int[] col, float L, float ph) {
+    private static void ray(Canvas c, Paint p, int[] col, float L, float ph, int g) {
         float flap = (float) Math.sin(ph * 0.7f) * 0.18f;
-        float nose = L * 0.38f, back = -L * 0.22f, wing = L * 0.30f;
+        float nose = L * 0.38f, back = -L * 0.22f, wing = L * 0.30f, cx = L * 0.02f;
         float wy1 = -wing * (1 - flap), wy2 = wing * (1 + flap) * 0.55f;
-        // 꼬리
-        p.setStrokeWidth(Math.max(1, L * 0.02f));
+        // 꼬리 끈
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(Math.max(1, L * 0.025f));
         p.setColor(Poly.shade(col[0], 0.7f));
-        float tx = back - L * 0.5f, ty = (float) Math.sin(ph) * L * 0.06f;
-        c.drawLine(back, 0, tx, ty, p);
-        // 날개 (위에서 비스듬히 본 연 모양)
-        float cx = L * 0.02f;
-        Poly.tri(c, p, nose, 0, cx, wy1, cx, 0, Poly.shade(col[0], 1.15f));
-        Poly.tri(c, p, cx, wy1, back, 0, cx, 0, Poly.shade(col[0], 1.0f));
-        Poly.tri(c, p, nose, 0, cx, 0, cx, wy2, Poly.shade(col[0], 0.85f));
-        Poly.tri(c, p, cx, 0, back, 0, cx, wy2, Poly.shade(col[0], 0.75f));
-        // 등 무늬 점
+        c.drawLine(back, 0, back - L * 0.5f, (float) Math.sin(ph) * L * 0.06f, p);
+        p.setStyle(Paint.Style.FILL);
+        // 그림자 + 연 모양 종이 두 장(위 날개 밝게, 아래 날개 접힌 면)
+        PART.rewind();
+        PART.moveTo(nose, 0); PART.quadTo(cx + L * 0.12f, wy1 * 0.7f, cx, wy1);
+        PART.quadTo(back + L * 0.05f, wy1 * 0.4f, back, 0);
+        PART.quadTo(back + L * 0.05f, wy2 * 0.4f, cx, wy2);
+        PART.quadTo(cx + L * 0.12f, wy2 * 0.7f, nose, 0);
+        PART.close();
+        c.save(); c.translate(sdx, 0.07f * L);
+        p.setColor(SHADOW); c.drawPath(PART, p);
+        c.restore();
+        p.setColor(Poly.shade(col[0], 0.84f));
+        c.drawPath(PART, p);
+        c.save();
+        c.clipRect(-L, -L, L, 0);
+        p.setColor(col[0]);
+        c.drawPath(PART, p);
+        c.restore();
+        // 등 무늬: 유전자에 따라 점 또는 띠
         p.setColor(Poly.alpha(col[1], 0.85f));
-        c.drawCircle(cx - L * 0.02f, wy1 * 0.45f, L * 0.035f, p);
-        c.drawCircle(cx + L * 0.09f, wy1 * 0.3f, L * 0.025f, p);
-        // 날개 끝
-        Poly.tri(c, p, cx, wy1, cx + L * 0.07f, wy1 * 0.7f, cx - L * 0.06f, wy1 * 0.7f, Poly.alpha(col[2], 0.9f));
+        if ((g & 1) == 0) {
+            c.drawCircle(cx - L * 0.02f, wy1 * 0.45f, L * 0.035f, p);
+            c.drawCircle(cx + L * 0.09f, wy1 * 0.3f, L * 0.025f, p);
+            c.drawCircle(cx - L * 0.1f, wy1 * 0.25f, L * 0.02f, p);
+        } else {
+            Poly.quad(c, p, cx - L * 0.04f, wy1 * 0.9f, cx + L * 0.02f, wy1 * 0.9f, cx + L * 0.02f, 0, cx - L * 0.04f, 0, Poly.alpha(col[1], 0.7f));
+        }
+        // 날개 끝 조각
+        Poly.tri(c, p, cx, wy1, cx + L * 0.07f, wy1 * 0.72f, cx - L * 0.06f, wy1 * 0.72f, Poly.alpha(col[2], 0.9f));
         // 눈
-        p.setColor(0xFF22233A);
-        c.drawCircle(nose * 0.62f, -L * 0.04f, L * 0.025f, p);
+        p.setColor(CREAM);
+        c.drawCircle(nose * 0.6f, -L * 0.04f, L * 0.03f, p);
+        p.setColor(INK);
+        c.drawCircle(nose * 0.6f, -L * 0.04f, L * 0.02f, p);
     }
 }
