@@ -5,7 +5,6 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.os.Build;
 import android.provider.MediaStore;
-import android.widget.Toast;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -141,7 +140,7 @@ public class MainActivity extends Activity {
             try {
                 startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), REQ_PHOTO);
             } catch (ActivityNotFoundException e2) {
-                Toast.makeText(this, "사진 고르기 화면을 열 수 없어요", Toast.LENGTH_SHORT).show();
+                Font.toast(this, "사진 고르기 화면을 열 수 없어요");
             }
         }
     }
@@ -151,11 +150,11 @@ public class MainActivity extends Activity {
         super.onActivityResult(req, res, data);
         if (req != REQ_PHOTO || res != RESULT_OK || data == null || data.getData() == null) return;
         final android.net.Uri uri = data.getData();
-        Toast.makeText(this, "사진을 붙이는 중…", Toast.LENGTH_SHORT).show();
+        Font.toast(this, "사진을 붙이는 중…");
         new Thread(() -> {
             boolean ok = Photo.importFrom(getApplicationContext(), uri);
             runOnUiThread(() -> {
-                Toast.makeText(this, ok ? "사진을 붙였어요. 홈 화면에서 벽지를 찢어 보세요" : "사진을 읽지 못했어요", Toast.LENGTH_SHORT).show();
+                Font.toast(this, ok ? "사진을 붙였어요. 홈 화면에서 벽지를 찢어 보세요" : "사진을 읽지 못했어요");
                 if (!isFinishing()) build();
             });
         }).start();

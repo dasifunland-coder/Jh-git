@@ -124,4 +124,5 @@ reef/WALLPAPER_SPEC.md 기준. 모음 앱 '수족관 벽지'가 bricks/src를 �
 - 그대로 둠: 엔진 이름 BrickWall(규칙상 BricksWall이지만, 바꾸면 이미 지정한 배경화면이 풀려 다시 지정해야 해서 유지)
 - BricksBridge가 쓰는 API(BrickScene 필드 tornNow·hitNow·layerNow·lastCombo·lastPan·b.boatX, Photo.version/load, BrickAudio tap/tear/hit/layer/warm)를 바꾸면 모음 앱 빌드가 깨지니 주의
 - v5(versionCode 6, 0.5): 글꼴 주아체로 통일(사용자 결정 2026-12-13 '주아로 모든'). assets/bricks/font/jua.ttf(쓰는 글자만, 약 95KB, tools/subset_jua.py로 다시 만듦), licenses/Jua-OFL.md. Font.get(c)로 읽고 BrickScene은 Font.loaded()(엔진이 장면 만들기 전에 Font.get). 모음 앱에서도 주아로 보이려면 reef가 assets.srcDirs에 ../bricks/assets 추가 + BricksBridge에서 Font.get(app) 호출 필요(총괄 몫)
-- 다음 빌드는 versionCode 7부터
+- v6(versionCode 7, 0.6): Paper World v17 공통 종이 아트 적용. build.gradle java.srcDirs에 ../paperkit/src(복사·수정 금지, com.jh.paperkit.PaperKit 사용). 벽지 칸: Brush.texture/sheet로 염료 번짐·섬유·흰 종이 테두리, 찢긴 가장자리 흰 띠. 뒷층(옛 벽지)은 PaperKit.Focus로 흐림 + dream 색, Bokeh 12개. 무거운 그림은 캐시(wallBm·underBm·칸 시트 3장)를 다시 만들 때만, 매 프레임은 캐시 붙이기 + Bokeh만(매 프레임 grain 덮기 제거). 벗기기 애니는 옛 벽지 캐시(peelBm)를 비스듬히 잘라 씀. 시스템 토스트 3개 → Font.toast(주아 쪽지)
+- 다음 빌드는 versionCode 8부터

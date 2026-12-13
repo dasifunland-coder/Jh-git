@@ -31,6 +31,8 @@ final class Board {
 
     static final class Row {
         float y;
+        /** 이 줄 종이 질감(물감 번짐) 위치를 고르는 수 */
+        int seed;
         final Cell[] c = new Cell[COLS];
     }
 
@@ -168,6 +170,7 @@ final class Board {
     private Row newRow(float y) {
         Row r = new Row();
         r.y = y;
+        r.seed = rnd.nextInt(1 << 16);
         int lay = g.layer;
         // 처음 몇 겹은 빈칸을 많이, 특수 칸은 겹이 깊을수록 조금 더
         float empty = 0.18f;

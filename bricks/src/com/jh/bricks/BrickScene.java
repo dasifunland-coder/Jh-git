@@ -13,6 +13,8 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
 
+import com.jh.paperkit.PaperKit;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -75,6 +77,18 @@ final class BrickScene {
     private Bitmap photo;
     private BitmapShader photoS;
     private final Matrix pm = new Matrix();
+    // ── 종이 캐시(Paper World 공통 기법, paperkit). 무거운 그리기는 여기서만, 매 프레임은 붙이기만
+    private PaperKit.Brush brush;
+    private final PaperKit.Focus underFocus = new PaperKit.Focus();
+    private final PaperKit.Bokeh bokeh = new PaperKit.Bokeh(12, 23, 0, 0, 0);
+    /** 벽 전체(지금 겹), 겹 벗길 때 벗겨지는 옛 벽, 띠 밑바닥(다음 겹·사진) */
+    private Bitmap wallBm, peelBm, underBm;
+    private int wallLayer = -1, underKey = 0;
+    /** 칸 종이: 겹마다 무늬+물감 번짐+섬유를 구운 판(줄마다 다른 자리를 씀) */
+    private final int[] sheetLayer = {-1, -1, -1};
+    private final BitmapShader[] sheetS = new BitmapShader[3];
+    private int sheetNext;
+    private float sheetH;
     private final Matrix gm = new Matrix();
 
     static final class Fx {
@@ -110,6 +124,145 @@ final class BrickScene {
         fitPhoto();
         vignette = new RadialGradient(w * 0.35f, h * 0.25f, Math.max(w, h) * 0.95f,
                 new int[]{0x00000000, 0x00000000, 0x2E2A1A0A}, new float[]{0, 0.45f, 1}, Shader.TileMode.CLAMP);
+        wallBm = peelBm = underBm = null;
+        wallLayer = -1;
+        underKey = 0;
+        sheetLayer[0] = sheetLayer[1] = sheetLayer[2] = -1;
+    }
+
+    private PaperKit.Brush brush() {
+        if (brush == null) { brush = new PaperKit.Brush(d); brush.fiberAlpha(105); }
+        return brush;
+    }
+
+    private float wallPad() { return 10 * d; }
+
+    /** 벽 한 장: 은은한 빛 + 벽지 무늬 + 물감 번짐·섬유 + 두루마리 이음매 + 가장자리 그늘 + 티끌결 */
+    private Bitmap makeWall(int layer) {
+        int bw = (int) (w + wallPad() * 2), bh = h;
+        Bitmap bm = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bm);
+        PaperKit.Brush br = brush();
+        br.reset();
+        m.setTranslate(0, 0);
+        BitmapShader s = pat.shader(layer);
+        s.setLocalMatrix(m);
+        fill.setColor(0xFF000000);
+        fill.setShader(s);
+        c.drawRect(0, 0, bw, bh, fill);
+        fill.setShader(null);
+        path.rewind();
+        path.addRect(0, 0, bw, bh, Path.Direction.CW);
+        br.texture(c, path);
+        // 빛 쪽(왼쪽 위) 크림색 번짐 + 반대쪽 분홍·라벤더 노을
+        fill.setShader(new RadialGradient(bw * 0.18f, bh * 0.1f, bh * 0.55f, 0x38FFF4E0, 0x00FFF4E0, Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, bw, bh, fill);
+        fill.setShader(new RadialGradient(bw * 0.9f, bh * 0.92f, bh * 0.5f, 0x22E9A6C8, 0x00C9B8F0, Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, bw, bh, fill);
+        fill.setShader(null);
+        c.save();
+        c.translate(wallPad(), 0);
+        seams(c, 0);
+        c.restore();
+        shade.setShader(vignette);
+        c.save();
+        c.translate(wallPad(), 0);
+        c.drawRect(-wallPad(), 0, w + wallPad(), h, shade);
+        c.restore();
+        shade.setShader(null);
+        br.grainOver(c, 0, 0, bw, bh, false);
+        return bm;
+    }
+
+    /** 띠 밑바닥: 다음 겹 벽지(초점 흐림) 또는 사용자 사진 + 풀 자국·뒷종이 보풀 + 안쪽 그늘 + 바닥 선 */
+    private Bitmap makeUnder() {
+        int bw = Math.max(1, (int) Math.ceil(band.width())), bh = Math.max(1, (int) Math.ceil(band.height()));
+        Bitmap bm = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bm);
+        c.translate(-band.left, -band.top);
+        if (photoS != null) {
+            fill.setColor(0xFF000000);
+            fill.setShader(photoS);
+            c.drawRect(band, fill);
+            fill.setShader(null);
+            fill.setColor(0x0F7A5A30);
+            c.drawRect(band, fill);
+        } else {
+            // 뒤쪽 한 층: 작게 그려 늘린 초점 흐림(미니어처 디오라마의 얕은 심도)
+            PaperKit.Brush br = brush();
+            Canvas fc = underFocus.begin(bw, bh, 0.34f);
+            m.setTranslate(0, 0);
+            BitmapShader s = pat.shader(g.layer + 1);
+            s.setLocalMatrix(m);
+            fill.setColor(0xFF000000);
+            fill.setShader(s);
+            fc.drawRect(0, 0, bw, bh, fill);
+            fill.setShader(null);
+            path.rewind();
+            path.addRect(0, 0, bw, bh, Path.Direction.CW);
+            br.fiber(false);
+            br.texture(fc, path);
+            br.fiber(true);
+            underFocus.draw(c, band.left, band.top, 1);
+            fill.setColor(0x1A2A1A0A);
+            c.drawRect(band, fill);
+            Random g2 = new Random(g.layer * 7919L + 3);
+            for (int i = 0; i < 7; i++) {
+                float x = band.left + g2.nextFloat() * band.width(), y = band.top + g2.nextFloat() * band.height();
+                float rw = (14 + g2.nextFloat() * 30) * d, rh = rw * (0.4f + g2.nextFloat() * 0.5f);
+                fill.setColor(0x10C08A40);
+                c.drawOval(x - rw, y - rh, x + rw, y + rh, fill);
+                fill.setColor(0x0C8A5A20);
+                c.drawOval(x - rw * 0.6f, y - rh * 0.5f, x + rw * 0.7f, y + rh * 0.6f, fill);
+            }
+            for (int i = 0; i < 9; i++) {
+                float x = band.left + g2.nextFloat() * band.width(), y = band.top + g2.nextFloat() * band.height();
+                float q = (3 + g2.nextFloat() * 7) * d;
+                path.rewind();
+                path.moveTo(x - q, y - q * 0.3f);
+                path.lineTo(x - q * 0.2f, y - q * 0.8f);
+                path.lineTo(x + q, y - q * 0.4f);
+                path.lineTo(x + q * 0.6f, y + q * 0.5f);
+                path.lineTo(x - q * 0.4f, y + q * 0.7f);
+                path.close();
+                fill.setColor(0x66FBF6EA);
+                c.drawPath(path, fill);
+            }
+        }
+        underShade(c);
+        return bm;
+    }
+
+    /** 칸 종이 판(겹마다 한 번): 무늬 + 물감 번짐 + 섬유 + 티끌결. 세로로 줄 4개 높이, 줄마다 다른 자리를 씀 */
+    private BitmapShader sheet(int layer) {
+        for (int i = 0; i < 3; i++) if (sheetLayer[i] == layer && sheetS[i] != null) return sheetS[i];
+        int bw = Math.max(1, (int) Math.ceil(b.cellW * Board.COLS)), rowH = Math.max(1, (int) Math.ceil(b.cellH));
+        int bh = rowH * 4;
+        sheetH = rowH;
+        Bitmap bm = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bm);
+        PaperKit.Brush br = brush();
+        br.reset();
+        for (int r = 0; r < 4; r++) {
+            // 줄마다 무늬 시작점을 맞춰 두어 예전처럼 줄 안에서 무늬가 이어짐
+            m.setTranslate(0, r * rowH);
+            BitmapShader s = pat.shader(layer);
+            s.setLocalMatrix(m);
+            fill.setColor(0xFF000000);
+            fill.setShader(s);
+            c.drawRect(0, r * rowH, bw, (r + 1) * rowH, fill);
+        }
+        fill.setShader(null);
+        path.rewind();
+        path.addRect(0, 0, bw, bh, Path.Direction.CW);
+        br.texture(c, path);
+        br.grainOver(c, 0, 0, bw, bh, false);
+        BitmapShader sh = new BitmapShader(bm, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+        int i = sheetNext;
+        sheetNext = (sheetNext + 1) % 3;
+        sheetLayer[i] = layer;
+        sheetS[i] = sh;
+        return sh;
     }
 
     boolean lively() { return true; }
@@ -144,7 +297,7 @@ final class BrickScene {
         tornNow = 0;
         hitNow = 0;
         layerNow = false;
-        if (peelT >= 0) { peelT += (float) dt; if (peelT > PEEL_SEC + 0.1f) peelT = -1; }
+        if (peelT >= 0) { peelT += (float) dt; if (peelT > PEEL_SEC + 0.1f) { peelT = -1; peelBm = null; } }
         b.syncBalls();
         b.step(dt);
         for (Board.Ev e : b.events) onEvent(e);
@@ -302,6 +455,8 @@ final class BrickScene {
                 layerNow = true;
                 peelT = 0;
                 peelFrom = e.layer;
+                peelBm = wallLayer == e.layer ? wallBm : null;
+                wallBm = null;
                 bannerHead = Bricks.isBoss(e.layer) ? "낙서 대장을 찢었어요!" : "한 겹 벗겼어요!";
                 banner = Bricks.layerName(g.layer);
                 bannerT = 2.8f;
@@ -370,15 +525,10 @@ final class BrickScene {
         cutLines(c);
         peelSheet(c);
         scraps(c);
+        // 몽환 빛 알갱이(Paper World 공통)
+        bokeh.draw(c, w, h, t, d, (0.5f - xOff) * 22 * d, 0.5f, 1f);
         topTag(c);
         notes(c);
-        // 맨 위에 종이 결: 벽·칸·꼬리표 모두 같은 종이로 보이게
-        gm.setTranslate((0.5f - xOff) * 14 * d, 0);
-        pat.grain.setLocalMatrix(gm);
-        fill.setColor(0xFF000000);
-        fill.setShader(pat.grain);
-        c.drawRect(0, 0, w, h, fill);
-        fill.setShader(null);
         if (probe != null) {
             tp.setTextSize(11 * d);
             tp.setColor(0xCC000000);
@@ -387,19 +537,15 @@ final class BrickScene {
     }
 
     private void wall(Canvas c) {
-        // 벽 전체: 지금 겹의 벽지. 페이지 넘김에 아주 조금 따라감
-        m.setTranslate((0.5f - xOff) * 14 * d, 0);
-        BitmapShader s = pat.shader(g.layer);
-        s.setLocalMatrix(m);
-        fill.setColor(0xFF000000); // 셰이더도 칠 색의 알파를 따르므로 불투명하게
-        fill.setShader(s);
-        c.drawRect(0, 0, w, h, fill);
-        fill.setShader(null);
-        seams(c, (0.5f - xOff) * 14 * d);
-        shade.setShader(vignette);
-        c.drawRect(0, 0, w, h, shade);
-        shade.setShader(null);
+        // 벽 전체: 지금 겹의 벽지(캐시). 페이지 넘김에 아주 조금 따라감
+        if (wallBm == null || wallLayer != g.layer) {
+            wallBm = makeWall(g.layer);
+            wallLayer = g.layer;
+        }
+        c.drawBitmap(wallBm, wallX(), 0, null);
     }
+
+    private float wallX() { return -wallPad() + (0.5f - xOff) * 14 * d; }
 
     /** 벽지 두루마리 이음매: 폭마다 세로로 살짝 겹친 자국(그늘 + 밝은 턱) */
     private void seams(Canvas c, float ox) {
@@ -417,50 +563,12 @@ final class BrickScene {
 
     /** 띠 안 밑바닥: 다음 겹 벽지(조금 어둡게) + 위쪽 그늘 */
     private void under(Canvas c) {
-        if (photoS != null) {
-            // 사용자 사진: 벽지 밑에 붙어 있던 것처럼 아주 살짝 따뜻하게
-            fill.setColor(0xFF000000);
-            fill.setShader(photoS);
-            c.drawRect(band, fill);
-            fill.setShader(null);
-            fill.setColor(0x0F7A5A30);
-            c.drawRect(band, fill);
-            underShade(c);
-            return;
+        int key = 31 * (g.layer + 1) + (photo != null ? System.identityHashCode(photo) : 0) + 7;
+        if (underBm == null || underKey != key) {
+            underBm = makeUnder();
+            underKey = key;
         }
-        m.setTranslate(band.left, band.top);
-        BitmapShader s = pat.shader(g.layer + 1);
-        s.setLocalMatrix(m);
-        fill.setColor(0xFF000000); // 셰이더도 칠 색의 알파를 따르므로 불투명하게
-        fill.setShader(s);
-        c.drawRect(band, fill);
-        fill.setShader(null);
-        fill.setColor(0x1A2A1A0A);
-        c.drawRect(band, fill);
-        // 풀 자국과 덜 떨어진 뒷종이(흰 보풀): 겹마다 자리가 정해져 있음
-        Random g2 = new Random(g.layer * 7919L + 3);
-        for (int i = 0; i < 7; i++) {
-            float x = band.left + g2.nextFloat() * band.width(), y = band.top + g2.nextFloat() * band.height();
-            float rw = (14 + g2.nextFloat() * 30) * d, rh = rw * (0.4f + g2.nextFloat() * 0.5f);
-            fill.setColor(0x10C08A40);
-            c.drawOval(x - rw, y - rh, x + rw, y + rh, fill);
-            fill.setColor(0x0C8A5A20);
-            c.drawOval(x - rw * 0.6f, y - rh * 0.5f, x + rw * 0.7f, y + rh * 0.6f, fill);
-        }
-        for (int i = 0; i < 9; i++) {
-            float x = band.left + g2.nextFloat() * band.width(), y = band.top + g2.nextFloat() * band.height();
-            float q = (3 + g2.nextFloat() * 7) * d;
-            path.rewind();
-            path.moveTo(x - q, y - q * 0.3f);
-            path.lineTo(x - q * 0.2f, y - q * 0.8f);
-            path.lineTo(x + q, y - q * 0.4f);
-            path.lineTo(x + q * 0.6f, y + q * 0.5f);
-            path.lineTo(x - q * 0.4f, y + q * 0.7f);
-            path.close();
-            fill.setColor(0x66FBF6EA);
-            c.drawPath(path, fill);
-        }
-        underShade(c);
+        c.drawBitmap(underBm, band.left, band.top, null);
     }
 
     /** 오려 낸 자리라 둘레가 조금 꺼져 보이게: 네 변 안쪽 그늘(위가 가장 진함) + 바닥 연필 선 */
@@ -492,6 +600,15 @@ final class BrickScene {
                     float x0 = b.fx + k * cw;
                     c.drawRect(x0 + ox, r.y + oy, x0 + cw + ox, r.y + ch + oy, fill);
                 }
+            }
+        }
+        // 흰 종이 단면(두께): 위가 비어 있는 칸에서만 보임(위 칸이 덮음)
+        fill.setColor(0xFFFBF6EC);
+        for (Board.Row r : b.rows) {
+            if (r.y > band.bottom || r.y + ch < band.top) continue;
+            for (int k = 0; k < Board.COLS; k++) if (r.c[k] != null) {
+                float x0 = b.fx + k * cw;
+                c.drawRect(x0, r.y - 1.8f * d, x0 + cw, r.y + 2 * d, fill);
             }
         }
         // 2) 칸: 무늬는 줄과 함께 내려가게 줄마다 셰이더를 옮긴다
@@ -537,8 +654,8 @@ final class BrickScene {
         } else {
             path.addRect(x0, y0, x1, y1, Path.Direction.CW);
         }
-        m.setTranslate(b.fx, r.y);
-        BitmapShader s = pat.shader(cell.layer);
+        BitmapShader s = sheet(cell.layer);
+        m.setTranslate(b.fx, r.y - (r.seed & 3) * sheetH);
         s.setLocalMatrix(m);
         fill.setColor(0xFF000000); // 셰이더도 칠 색의 알파를 따르므로 불투명하게
         fill.setShader(s);
@@ -1086,16 +1203,22 @@ final class BrickScene {
         float l = -w * 0.1f, r = w * 1.1f;
         c.save();
         c.clipOutRect(band);
+        // 아직 붙어 있는 옛 벽지(벗기기 전 벽 캐시를 그대로, 비스듬한 선 아래만)
+        if (peelBm == null) peelBm = makeWall(peelFrom);
+        m.setRotate(-3f, w / 2f, edge);
+        float[] q = {l, edge, r, edge, r, h * 1.3f, l, h * 1.3f};
+        m.mapPoints(q);
+        path.rewind();
+        path.moveTo(q[0], q[1]);
+        path.lineTo(q[2], q[3]);
+        path.lineTo(q[4], q[5]);
+        path.lineTo(q[6], q[7]);
+        path.close();
+        c.save();
+        c.clipPath(path);
+        c.drawBitmap(peelBm, wallX(), 0, null);
+        c.restore();
         c.rotate(-3f, w / 2f, edge);
-        // 아직 붙어 있는 옛 벽지
-        m.setTranslate((0.5f - xOff) * 14 * d, 0);
-        BitmapShader s = pat.shader(peelFrom);
-        s.setLocalMatrix(m);
-        fill.setColor(0xFF000000);
-        fill.setShader(s);
-        c.drawRect(l, edge, r, h * 1.2f, fill);
-        fill.setShader(null);
-        seams(c, (0.5f - xOff) * 14 * d + 9 * d);
         // 말린 부분이 드리운 그늘(위: 새 벽 위로, 아래: 아직 붙은 종이 위로)
         shade.setShader(new LinearGradient(0, edge - curl - 26 * d, 0, edge - curl + 2 * d, 0x00201008, 0x46201008, Shader.TileMode.CLAMP));
         c.drawRect(l, edge - curl - 26 * d, r, edge - curl + 2 * d, shade);

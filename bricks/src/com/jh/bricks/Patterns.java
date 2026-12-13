@@ -91,7 +91,9 @@ final class Patterns {
         Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        int[] col = COL[kind];
+        int[] col = COL[kind].clone();
+        // 몽환 파스텔(Paper World 공통): 라벤더 쪽으로 살짝, 조금 밝게
+        for (int i = 0; i < col.length; i++) col[i] = com.jh.paperkit.PaperKit.dream(col[i], 1);
         c.drawColor(col[0]);
         float u = s / 44f;
         Random g = new Random(17 + kind);
