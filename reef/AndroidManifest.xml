@@ -20,6 +20,12 @@
             </intent-filter>
         </activity>
 
+        <!-- 풀단지 가게: 종이 조각 상점(PieceShop, reef/WORLD.md 15절) -->
+        <activity
+            android:name=".PieceShopActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
         <!-- 수족관 종이 바다(첫 벽지) 게임 화면: reef/sea/. 새 벽지를 붙이면 그 게임 화면도 여기 등록 -->
         <activity
             android:name="com.jh.sea.SeaActivity"

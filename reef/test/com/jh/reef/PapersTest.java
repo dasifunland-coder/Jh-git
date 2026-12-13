@@ -107,6 +107,61 @@ public class PapersTest {
         assertTrue("사료 주기로 조각: " + before + " → " + Pieces.balance(c), Pieces.balance(c) >= before + 2);
     }
 
+    /** 풀단지 가게: 꾸미기 사기·붙이기, 장소 선물(종이 바다 알·물빛, 종이 정원 씨앗·꽃잎)은 효과가 들어가고 하루 한 번 */
+    @Test
+    public void pieceShop() throws Exception {
+        PieceShop.Item tape = PieceShop.byId(c, "tape_sea");
+        assertEquals(PieceShop.NO_PIECES, PieceShop.buy(c, tape));
+        Pieces.earn(c, "reef", 30);
+        Pieces.earn(c, "garden", 30);
+        assertEquals(PieceShop.OK, PieceShop.buy(c, tape));
+        assertEquals(54, Pieces.balance(c));
+        assertArrayEquals(tape.look, PieceShop.tape(c));
+        assertEquals(PieceShop.ALREADY, PieceShop.buy(c, tape));
+        PieceShop.Item st = PieceShop.byId(c, "st_star");
+        assertEquals(PieceShop.OK, PieceShop.buy(c, st));
+        assertEquals(1, PieceShop.stickers(c).size());
+        PieceShop.toggle(c, st);
+        assertEquals(0, PieceShop.stickers(c).size());
+        // 종이 바다 알: 새끼가 하나 늘고 조각이 빠진다, 하루 한 번
+        java.lang.reflect.Method rm = Class.forName("com.jh.sea.Store").getDeclaredMethod("reef", Context.class);
+        rm.setAccessible(true);
+        com.jh.sea.Reef r = (com.jh.sea.Reef) rm.invoke(null, c);
+        int young = r.youngCount(), bal = Pieces.balance(c);
+        PieceShop.Item egg = PieceShop.byId(c, "reef_egg");
+        assertEquals(PieceShop.OK, PieceShop.buy(c, egg));
+        assertEquals(young + 1, r.youngCount());
+        assertEquals(bal - egg.price, Pieces.balance(c));
+        assertEquals(PieceShop.ALREADY, PieceShop.buy(c, egg));
+        double glow = r.glow;
+        assertEquals(PieceShop.OK, PieceShop.buy(c, PieceShop.byId(c, "reef_glow")));
+        assertTrue(r.glow > glow);
+        // 종이 정원 씨앗·꽃잎
+        com.jh.garden.Garden g = com.jh.garden.Store.garden(c);
+        double petals = g.petals;
+        assertEquals(PieceShop.OK, PieceShop.buy(c, PieceShop.byId(c, "garden_petals")));
+        assertTrue(g.petals > petals);
+        Pieces.earn(c, "bricks", 20);
+        assertEquals(PieceShop.OK, PieceShop.buy(c, PieceShop.byId(c, "garden_seed")));
+        // 다른 프로젝트 게임은 아직 선물 없음
+        for (PieceShop.Item i : PieceShop.gifts(c)) assertTrue(i.id, i.id.startsWith("reef_") || i.id.startsWith("garden_"));
+    }
+
+    /** 풀단지 가게 화면과 꾸민 지도(build/render/shop.png, shop_map.png) */
+    @Test
+    @Config(sdk = 34, qualifiers = "w360dp-h780dp-xxhdpi")
+    public void pieceShopRender() throws Exception {
+        Pieces.earn(c, "reef", 30);
+        Pieces.earn(c, "garden", 30);
+        Pieces.earn(c, "bricks", 20);
+        for (String id : new String[]{"tape_night", "st_shell", "st_star", "st_cloud", "st_clover", "frame_old"}) PieceShop.buy(c, PieceShop.byId(c, id));
+        PieceShop.buy(c, PieceShop.byId(c, "reef_egg"));
+        PieceShopActivity a = Robolectric.buildActivity(PieceShopActivity.class).setup().visible().get();
+        full(a, "build/render/shop.png");
+        MainActivity m = Robolectric.buildActivity(MainActivity.class).setup().visible().get();
+        full(m, "build/render/shop_map.png");
+    }
+
     @Test
     public void chooseAndFallback() {
         assertFalse(Papers.chosenOnce(c));

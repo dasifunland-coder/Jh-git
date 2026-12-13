@@ -227,7 +227,8 @@ public class MainActivity extends Activity {
         TextView how = text(sb.toString(), 12.5f, SUB, false);
         how.setPadding(0, (int) (6 * d), 0, (int) (6 * d));
         c.addView(how);
-        c.addView(text("모은 조각으로 지도의 접힌 땅을 펼쳐요. 장소마다 하루 " + Pieces.DAILY_CAP + "개까지 모여요.", 12, SUB, false));
+        c.addView(text("모은 조각으로 지도의 접힌 땅을 펼치고, 풀단지 가게에서 지도 꾸미기·장소 선물을 살 수 있어요. 장소마다 하루 " + Pieces.DAILY_CAP + "개까지 모여요.", 12, SUB, false));
+        c.addView(button("풀단지 가게", 0xFFFFE08A, v -> startActivity(new Intent(this, PieceShopActivity.class))));
         return c;
     }
 

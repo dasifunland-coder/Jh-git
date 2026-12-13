@@ -64,6 +64,23 @@ abstract class Paper {
     /** 이 장소에서 종이 조각을 버는 방법(지도 화면 안내 한 줄). 없으면 null */
     String earnHow() { return null; }
 
+    /**
+     * 풀단지 가게에서 이 장소로 보내는 선물(종이 조각으로 산다, 장소마다 하루 한 번씩). 효과는 게임 다리가 실제로 넣는다.
+     * 다른 프로젝트 게임은 WORLD.md 15절 규칙에 맞춰 총괄이 붙인다. 기본은 없음
+     */
+    java.util.List<Gift> gifts() { return java.util.Collections.emptyList(); }
+
+    /** 장소 선물 하나 */
+    static final class Gift {
+        interface Give { boolean give(Context c); }
+        final String id, name, desc;
+        final int price;
+        private final Give fn;
+        Gift(String id, String name, String desc, int price, Give fn) { this.id = id; this.name = name; this.desc = desc; this.price = price; this.fn = fn; }
+        /** 효과를 넣는다. 꽉 차서 못 넣으면 false(조각은 안 빠짐) */
+        boolean give(Context c) { return fn.give(c); }
+    }
+
     /** 게임 진행을 보고 종이 조각을 정산한다(지도를 열 때·배경화면이 숨을 때). 다리의 pieces(c)를 부른다 */
     void earnPieces(Context c) { }
 

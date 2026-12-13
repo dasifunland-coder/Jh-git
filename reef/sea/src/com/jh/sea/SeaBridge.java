@@ -35,6 +35,38 @@ public final class SeaBridge {
         com.jh.reef.Pieces.meter(c, id, "turtle", (long) r.moved * Reef.STAGES + r.stage, 3);
     }
 
+    // ── 풀단지 가게 선물(reef/WORLD.md 15절). 못 넣으면 false(조각 안 빠짐) ──
+
+    /** 물감 번짐 알: 지금 바다에서 들일 수 있는 종 중 못 본 종 먼저, 새끼로 태어나 3시간 자람. 새끼 자리(4)·전체(24)·종당(5) 상한을 지킨다 */
+    public static synchronized boolean giftEgg(Context c) {
+        Reef r = Store.reef(c);
+        if (r.youngCount() >= Reef.MAX_YOUNG || r.fishCount() + r.youngCount() >= Reef.FISH_CAP) return false;
+        int base = r.sea * Reef.PER_SEA, n = Math.min(Reef.PER_SEA, Math.max(1, Reef.unlockedSpecies(r.stage)));
+        java.util.List<Integer> fresh = new java.util.ArrayList<>(), any = new java.util.ArrayList<>();
+        for (int j = 0; j < n; j++) {
+            int sp = base + j;
+            if (r.fish[sp] + r.youngOf(sp) >= Reef.MAX_BRED) continue;
+            any.add(sp);
+            if (!r.seen[sp]) fresh.add(sp);
+        }
+        java.util.List<Integer> pool = fresh.isEmpty() ? any : fresh;
+        if (pool.isEmpty()) return false;
+        int sp = pool.get(r.rnd.nextInt(pool.size()));
+        r.youngSp.add(new int[]{sp});
+        r.youngBorn.add(new long[]{System.currentTimeMillis()});
+        r.seen[sp] = true;
+        Store.save(c);
+        return true;
+    }
+
+    /** 물빛 한 병: 초당 물빛 30분 몫 + 톡 30번 몫 */
+    public static synchronized boolean giftGlow(Context c) {
+        Reef r = Store.reef(c);
+        r.earn(r.rate() * 1800 + r.tapValue() * 30);
+        Store.save(c);
+        return true;
+    }
+
     /** 앱 화면 장식용 물고기 한 마리(sp = 물고기 종 번호, 범위 밖이면 끝으로 맞춤) */
     public static void drawFish(Canvas c, android.graphics.Paint p, int sp, float x, float y, float L, float dir) {
         int k = Math.max(0, Math.min(Reef.COL.length - 1, sp));

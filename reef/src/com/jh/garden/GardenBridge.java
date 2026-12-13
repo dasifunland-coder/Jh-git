@@ -28,6 +28,31 @@ public final class GardenBridge {
         com.jh.reef.Pieces.meter(c, "garden", "petal", (long) g.petals, 1 / 120.0);
     }
 
+    // ── 풀단지 가게 선물(reef/WORLD.md 15절). 못 넣으면 false(조각 안 빠짐) ──
+
+    /** 물감 방울 씨앗: 도감에 없는 품종 씨앗을 가장 덜 자란(활짝 피지 않은) 칸에 심는다 */
+    public static synchronized boolean giftSeed(Context c) {
+        Garden g = Store.garden(c);
+        int slot = -1;
+        for (int i = 0; i < Garden.SLOTS; i++)
+            if (!g.slots[i].full() && (slot < 0 || g.slots[i].grow < g.slots[slot].grow)) slot = i;
+        if (slot < 0) return false;
+        java.util.Random rnd = new java.util.Random();
+        Garden.Gene gene = Garden.Gene.random(rnd);
+        for (int k = 0; k < 60 && g.book.contains(gene.kind()); k++) gene = Garden.Gene.random(rnd);
+        g.slots[slot] = new Garden.Flower(gene, 0.12);
+        Store.save(c);
+        return true;
+    }
+
+    /** 꽃잎 바구니: 지금 핀 꽃(최소 2송이로 침)이 30분 동안 내는 꽃잎 + 30장 */
+    public static synchronized boolean giftPetals(Context c) {
+        Garden g = Store.garden(c);
+        g.petals += Math.max(2, g.blooming()) * Garden.PETAL_RATE * 1800 + 30;
+        Store.save(c);
+        return true;
+    }
+
     private static final class Scene implements PaperScene {
         private final Context app;
         private final boolean preview;

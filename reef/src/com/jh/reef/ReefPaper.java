@@ -29,6 +29,12 @@ final class ReefPaper extends Paper {
 
     @Override void drawPlace(Canvas c, Paint p, RectF r, float d) { WorldMap.seaIsland(c, p, r, d); }
 
+    @Override java.util.List<Gift> gifts() {
+        return java.util.Arrays.asList(
+                new Gift("egg", "물감 번짐 알", "아직 못 본 물고기가 접혀 나올지도 몰라요. 새끼로 태어나 3시간에 걸쳐 자라요", 18, SeaBridge::giftEgg),
+                new Gift("glow", "물빛 한 병", "바다 마을에 물빛 30분 몫을 부어 줘요", 10, SeaBridge::giftGlow));
+    }
+
     @Override String earnHow() { return "사료 주기·물고기 성장"; }
 
     @Override void earnPieces(Context c) { SeaBridge.pieces(c); }

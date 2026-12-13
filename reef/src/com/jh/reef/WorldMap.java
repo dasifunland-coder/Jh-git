@@ -31,6 +31,8 @@ final class WorldMap extends View {
             {0.54f, 0.75f, 0.96f, 0.98f},
             {0.21f, 0.82f, 0.53f, 0.99f},
     };
+    /** 스티커 자리(지도 종이 비율 x,y): 조개·별·구름·네잎 */
+    private static final float[][] STICKER_AT = {{0.50f, 0.56f}, {0.08f, 0.20f}, {0.46f, 0.235f}, {0.47f, 0.78f}};
     /** 펼치기 연출 길이(ms) */
     static final long UNFOLD_MS = 1500;
 
@@ -48,6 +50,10 @@ final class WorldMap extends View {
     private int unfolding = -1;
     private long unfoldAt;
     private int pieces, fresh;
+    /** 풀단지 가게에서 붙인 꾸미기: 테이프 색 4개, 스티커 [모양, 색], 옛 벽지 테두리 색(없으면 null) */
+    private int[] tapes = PieceShop.DECOR.get(0).look;
+    private java.util.List<int[]> stickers = new java.util.ArrayList<>();
+    private int[] frame;
     private com.jh.paperkit.PaperKit.Brush kit;
 
     WorldMap(Context c, List<Paper> papers, String current, OnPlace listener) {
@@ -67,6 +73,9 @@ final class WorldMap extends View {
     void refresh() {
         pieces = Pieces.balance(getContext());
         fresh = Pieces.unseen(getContext());
+        tapes = PieceShop.tape(getContext());
+        stickers = PieceShop.stickers(getContext());
+        frame = PieceShop.frame(getContext());
         invalidate();
     }
 
@@ -134,6 +143,11 @@ final class WorldMap extends View {
         }
         if (kit == null) kit = new com.jh.paperkit.PaperKit.Brush(d);
         PaperUi.finish(c, kit, sheet);   // 공용 종이 마감: 종이 섬유 + 은은한 빛
+        // 풀단지 가게 스티커: 모양마다 정한 자리(바다 앞·위쪽 여백·길 옆·꽃 언덕 옆)
+        for (int[] st : stickers) {
+            float[] at = STICKER_AT[st[0] % STICKER_AT.length];
+            sticker(c, p, st[0], st[1], sheet.left + sheet.width() * at[0], sheet.top + sheet.height() * at[1], 11 * d, d);
+        }
         compass(c, sheet.left + sheet.width() * 0.12f, sheet.top + sheet.height() * 0.90f, 20 * d);
         cartouche(c);
         badge(c);
@@ -250,8 +264,9 @@ final class WorldMap extends View {
         p.setAlpha(255);
         c.restore();
         // 귀퉁이 마스킹테이프
-        PaperUi.tape(c, p, path, d, sheet.left + 6 * d, sheet.top + 8 * d, 46 * d, 15 * d, -38, 0xB0F6A6B8);
-        PaperUi.tape(c, p, path, d, sheet.right - 6 * d, sheet.bottom - 8 * d, 46 * d, 15 * d, -38, 0xB09FE3CF);
+        if (frame != null) frameStrip(c, p, sheet, frame, d);
+        PaperUi.tape(c, p, path, d, sheet.left + 6 * d, sheet.top + 8 * d, 46 * d, 15 * d, -38, tapes[0]);
+        PaperUi.tape(c, p, path, d, sheet.right - 6 * d, sheet.bottom - 8 * d, 46 * d, 15 * d, -38, tapes[1]);
     }
 
     // ── 장소를 잇는 점선 길
@@ -367,8 +382,8 @@ final class WorldMap extends View {
         tp.setColor(0xFF6B7F8E);
         c.drawText("종이로 만든 작은 세계", cx, r.top + 61 * d, tp);
         c.restore();
-        PaperUi.tape(c, p, path, d, r.left + 8 * d, r.top + 2 * d, 40 * d, 14 * d, -30, 0xB0F3D9A4);
-        PaperUi.tape(c, p, path, d, r.right - 8 * d, r.top + 2 * d, 40 * d, 14 * d, 30, 0xB0B9A7E8);
+        PaperUi.tape(c, p, path, d, r.left + 8 * d, r.top + 2 * d, 40 * d, 14 * d, -30, tapes[2]);
+        PaperUi.tape(c, p, path, d, r.right - 8 * d, r.top + 2 * d, 40 * d, 14 * d, 30, tapes[3]);
     }
 
     // ───────── 장소 그림 도구(각 Paper.drawPlace가 부른다)
@@ -739,5 +754,106 @@ final class WorldMap extends View {
         tp.setTextSize(9.5f * d);
         tp.setColor(0xFFC2546E);
         c.drawText("곧 와요", sign.centerX(), sign.centerY() + 3.3f * d, tp);
+    }
+
+    // ───────── 풀단지 가게 꾸미기 그림(가게 아이콘도 같이 쓴다)
+
+    /** 스티커 한 장: 흰 테두리(오려 낸 스티커 여백) + 모양. kind = PieceShop.ST_* */
+    static void sticker(Canvas c, Paint p, int kind, int col, float x, float y, float R, float d) {
+        Path s = new Path();
+        switch (kind) {
+            case PieceShop.ST_SHELL: {
+                s.moveTo(x, y + R * 0.8f);
+                s.lineTo(x - R * 0.95f, y - R * 0.1f);
+                s.quadTo(x - R * 0.7f, y - R, x, y - R);
+                s.quadTo(x + R * 0.7f, y - R, x + R * 0.95f, y - R * 0.1f);
+                s.close();
+                break;
+            }
+            case PieceShop.ST_STAR: {
+                for (int k = 0; k < 10; k++) {
+                    double a = Math.PI * k / 5 - Math.PI / 2;
+                    float rr = k % 2 == 0 ? R : R * 0.45f;
+                    float px = x + (float) Math.cos(a) * rr, py = y + (float) Math.sin(a) * rr;
+                    if (k == 0) s.moveTo(px, py); else s.lineTo(px, py);
+                }
+                s.close();
+                break;
+            }
+            case PieceShop.ST_CLOUD: {
+                s.addCircle(x - R * 0.45f, y + R * 0.1f, R * 0.45f, Path.Direction.CW);
+                s.addCircle(x + R * 0.1f, y - R * 0.2f, R * 0.6f, Path.Direction.CW);
+                s.addCircle(x + R * 0.6f, y + R * 0.15f, R * 0.4f, Path.Direction.CW);
+                s.addRect(x - R * 0.45f, y + R * 0.1f, x + R * 0.6f, y + R * 0.55f, Path.Direction.CW);
+                break;
+            }
+            default: {
+                for (int k = 0; k < 4; k++) {
+                    double a = Math.PI / 2 * k + Math.PI / 4;
+                    s.addCircle(x + (float) Math.cos(a) * R * 0.42f, y + (float) Math.sin(a) * R * 0.42f, R * 0.42f, Path.Direction.CW);
+                }
+            }
+        }
+        // 흰 여백: 같은 모양을 굵은 흰 선으로 먼저
+        c.save();
+        c.translate(1.2f * d, 2 * d);
+        p.setStyle(Paint.Style.FILL_AND_STROKE);
+        p.setStrokeJoin(Paint.Join.ROUND);
+        p.setStrokeWidth(4.5f * d);
+        p.setColor(0x33000000);
+        c.drawPath(s, p);
+        c.restore();
+        p.setColor(0xFFFFFFFF);
+        c.drawPath(s, p);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(kind == PieceShop.ST_CLOUD ? 0xFFEAF4FB : col);
+        c.drawPath(s, p);
+        p.setStrokeWidth(1);
+        if (kind == PieceShop.ST_SHELL) {
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(1.1f * d);
+            p.setColor(0x88E0566F);
+            for (int k = -1; k <= 1; k++) c.drawLine(x, y + R * 0.7f, x + k * R * 0.55f, y - R * 0.75f, p);
+            p.setStyle(Paint.Style.FILL);
+        } else if (kind == PieceShop.ST_CLOVER) {
+            p.setColor(0xFF6FB07E);
+            c.drawRect(x - 0.8f * d, y, x + 0.8f * d, y + R * 1.05f, p);
+        }
+    }
+
+    /** 옛 벽지 테두리: r 둘레를 분홍 꽃무늬 띠로 두른다(벽지 골목에서 벗겨 낸 옛 무늬). col = [바탕, 점] */
+    static void frameStrip(Canvas c, Paint p, RectF r, int[] col, float d) {
+        float t = 7 * d;
+        c.save();
+        Path outer = new Path();
+        outer.addRoundRect(r, 6 * d, 6 * d, Path.Direction.CW);
+        c.clipPath(outer);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(t * 2);
+        p.setColor(col[0]);
+        c.drawRoundRect(r, 6 * d, 6 * d, p);
+        p.setStyle(Paint.Style.FILL);
+        float step = 9 * d;
+        for (float x = r.left + step / 2; x < r.right; x += step) {
+            dot(c, p, x, r.top + t / 2, col[1], d);
+            dot(c, p, x, r.bottom - t / 2, col[1], d);
+        }
+        for (float y = r.top + step * 1.5f; y < r.bottom - step; y += step) {
+            dot(c, p, r.left + t / 2, y, col[1], d);
+            dot(c, p, r.right - t / 2, y, col[1], d);
+        }
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(0.8f * d);
+        p.setColor(0x33000000);
+        c.drawRoundRect(r.left + t, r.top + t, r.right - t, r.bottom - t, 3 * d, 3 * d, p);
+        p.setStyle(Paint.Style.FILL);
+        c.restore();
+    }
+
+    private static void dot(Canvas c, Paint p, float x, float y, int col, float d) {
+        p.setColor(0xFFFFFFFF);
+        c.drawCircle(x, y, 1.9f * d, p);
+        p.setColor(col);
+        c.drawCircle(x, y, 0.9f * d, p);
     }
 }

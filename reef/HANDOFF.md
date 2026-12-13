@@ -37,6 +37,7 @@
 ## 세계관·종이 조각 (2026-12-13, versionCode 16)
 
 - 이야기·장소 역할·재화 규칙·다음 단계는 `reef/WORLD.md`. 재화 `Pieces.java`(meter/earn/spend/unfold, App.prefs `pc_*`·`unf_*`), 정산은 다리마다 `pieces(c)`, 지도 열 때 `Papers.settle`, 배경화면 숨을 때 지금 장소만
+- 풀단지 가게(v18): `PieceShop`(상품·구매·꾸미기 상태 `ps_*`)·`PieceShopActivity`, 장소 선물 = `Paper.gifts()` → 다리 `giftXxx`(SeaBridge·GardenBridge). 규칙 WORLD.md 15절
 - 지도 칸 6개(`WorldMap.SLOTS`), 끝 둘은 접힌 땅 `Paper.Soon("next",20)`·`("next2",45)`. 새 장소는 맨 앞 접힌 땅 id를 이어받는다(WORLD.md 4절)
 
 ## 사용자 규칙
