@@ -644,8 +644,9 @@ public class MenuPanel extends LinearLayout {
                     android.graphics.Bitmap b = Res.bitmap(getContext(), pxName);
                     if (b != null) {
                         px = new android.graphics.drawable.BitmapDrawable(getResources(), b);
-                        px.setFilterBitmap(false);   // 확대해도 칸이 번지지 않게
-                        px.setAntiAlias(false);
+                        boolean paper = Paper.ON && Kiri.can(pxName);   // 코드 종이 그림은 부드럽게 줄인다
+                        px.setFilterBitmap(paper);   // 도트는 확대해도 칸이 번지지 않게
+                        px.setAntiAlias(paper);
                     }
                 }
                 if (px != null) dr = px;

@@ -31,7 +31,7 @@ public final class Kiri {
 
     /** 이 이름을 종이 그림으로 그릴 수 있는지 */
     public static boolean can(String name) {
-        return heroLook(name) != null || monKey(name) != null;
+        return heroLook(name) != null || monKey(name) != null || KiriItem.can(name);
     }
 
     /** px_m_slime·px_mb_slime → 몬스터 이름(표에 있을 때만) */
@@ -44,7 +44,13 @@ public final class Kiri {
     /** 이름에 맞는 종이 그림(없으면 null). 한 번 만든 건 들고 있는다 */
     public static synchronized Bitmap bitmap(String name) {
         String look = heroLook(name), mon = look == null ? monKey(name) : null;
-        if (look == null && mon == null) return null;
+        if (look == null && mon == null) {
+            if (!KiriItem.can(name)) return null;
+            String ik = "i:" + (name.startsWith("px_") ? name.substring(3) : name);
+            Bitmap b = cache.get(ik);
+            if (b == null) cache.put(ik, b = KiriItem.draw(name));
+            return b;
+        }
         String ck = mon != null ? "m:" + mon : name;   // 보스 큰 판(px_mb_)도 같은 그림(종이라 키워도 또렷하다)
         Bitmap b = cache.get(ck);
         if (b == null) {

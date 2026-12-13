@@ -148,4 +148,27 @@ public class KiriTest {
             b.compress(Bitmap.CompressFormat.PNG, 100, o);
         }
     }
+
+    @Test
+    public void renderItems() throws Exception {
+        java.util.ArrayList<String> all = new java.util.ArrayList<>();
+        for (char t : new char[]{'w', 'a'}) for (int r = 0; r < 4; r++) for (int i = 0; i < 8; i++) all.add("px_it_" + t + r + "_" + i);
+        for (String ic : new String[]{"w0", "w1", "w2", "w3", "a0", "a1", "a2", "a3", "c0", "c1", "c2", "c3", "atk", "cheer", "crit", "gold", "hp", "meat", "rebirth", "soul", "spd"}) all.add("px_i_" + ic);
+        for (int i = 0; i < 7; i++) all.add("px_s_" + i);
+        int cell = 96, cols = 16, rows = (all.size() + cols - 1) / cols;
+        Bitmap out = Bitmap.createBitmap(cell * cols, cell * rows, Bitmap.Config.ARGB_8888);
+        Canvas oc = new Canvas(out);
+        oc.drawColor(0xFFF1E4CB);
+        Paint f = new Paint(Paint.FILTER_BITMAP_FLAG);
+        for (int i = 0; i < all.size(); i++) {
+            assertTrue(all.get(i), Kiri.can(all.get(i)));
+            Bitmap b = Kiri.bitmap(all.get(i));
+            int seen = 0;
+            for (int y = 0; y < b.getHeight(); y += 4) for (int x = 0; x < b.getWidth(); x += 4) if ((b.getPixel(x, y) >>> 24) > 200) seen++;
+            assertTrue(all.get(i) + " 비었음", seen > 20);
+            float x = (i % cols) * cell, y = (i / cols) * cell;
+            oc.drawBitmap(b, null, new RectF(x + 4, y + 4, x + cell - 4, y + cell - 4), f);
+        }
+        save(out, "kiri_items.png");
+    }
 }

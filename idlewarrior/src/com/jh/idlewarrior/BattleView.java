@@ -951,7 +951,7 @@ public class BattleView extends View {
         if (h[0] == 2) c.translate(5 * k, -4 * k);
         r.set(-gx * sz, -h[2] * sz, (1 - gx) * sz, (1 - h[2]) * sz);
         bmp.setColorFilter(null);
-        bmp.setFilterBitmap(pb == null);
+        bmp.setFilterBitmap(pb == null || Paper.ON);
         c.drawBitmap(b, null, r, bmp);
         bmp.setFilterBitmap(true);
         c.restore();
