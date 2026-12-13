@@ -11,7 +11,7 @@
 ## 지금 상태
 
 - 시제품 v1 완성, 실제 폰 확인은 아직 안 함
-- 2026-12-13 1주 차 코드: 톡 콤보·소리(왁뿌 느낌 기준 97ba70c)·실기 확인 모드·프레임 25/15, 종이 바다 전체(PaperArt), 몽환·부드러움(7a76322). jh-git 환경에서 gradle 빌드 성공, reef-proto-v5.apk(versionCode 5). v6(모음 구조), v7(이름·벽지 벗기기), v8(앱 화면 종이 디자인 PaperUi). **reef-proto-v9.apk(versionCode 9, 수족관 분리 + PaperUi 포함) 전달, 실기 확인 대기**. 다음 빌드는 versionCode 10
+- 2026-12-13 1주 차 코드: 톡 콤보·소리(왁뿌 느낌 기준 97ba70c)·실기 확인 모드·프레임 25/15, 종이 바다 전체(PaperArt), 몽환·부드러움(7a76322). jh-git 환경에서 gradle 빌드 성공, reef-proto-v5.apk(versionCode 5). v6(모음 구조), v7(이름·벽지 벗기기), v8(앱 화면 종이 디자인 PaperUi). reef-proto-v9.apk(수족관 분리 + PaperUi). **reef-proto-v10.apk(versionCode 10, v10 그림: 일렁이는 물빛·물고기 떼·디오라마 8abeda8 + bricks assets 포함) 전달, 실기 확인 대기**. 다음 빌드는 versionCode 11. bricks assets는 build.gradle assets.srcDirs로 함께 들어감
 - 저장소 `dasifunland-coder/jh-git`, 브랜치 `ccr-077fec4d-ffuwm2`, 폴더 `reef/` (커밋 f6a0074)
 - 패키지 `com.jh.reef`, versionCode 1, APK 135KB
 - 기획 문서(경쟁작 조사·재미 구조·아트·4주 계획): https://claude.ai/artifact/N2NNaTBRBXNYoa8Eng2CFP

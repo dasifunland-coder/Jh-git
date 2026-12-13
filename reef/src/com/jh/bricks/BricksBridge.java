@@ -33,6 +33,7 @@ public final class BricksBridge {
             this.preview = preview;
             Bricks g = Store.bricks(app);
             // 고르기 화면 미리보기는 진행을 복사해서 따로 돌린다(조각이 두 번 쌓이지 않게)
+            Font.get(app);  // 장면 글자에 주아체(assets/bricks/font)
             s = new BrickScene(preview ? Bricks.load(g.save()) : g, density);
         }
 

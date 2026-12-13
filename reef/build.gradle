@@ -11,8 +11,8 @@ android {
         applicationId 'com.jh.reef'
         minSdk 26
         targetSdk 34
-        versionCode 9
-        versionName '0.9'
+        versionCode 10
+        versionName '0.10'
     }
 
     sourceSets {
@@ -22,6 +22,8 @@ android {
             // ../bricks/src = 두 번째 벽지 '벽지 벗기기' 원본을 그대로 함께 컴파일(원본은 bricks/ 작업이 관리)
             java.srcDirs = ['src', 'sea/src', '../bricks/src']
             res.srcDirs = ['res', 'sea/res', 'build/generated/paperThumbs']
+            // 게임 assets는 게임 id 폴더(assets/<게임>/...)라 겹치지 않는다
+            assets.srcDirs = ['../bricks/assets']
         }
         test {
             java.srcDirs = ['test', 'sea/test']
