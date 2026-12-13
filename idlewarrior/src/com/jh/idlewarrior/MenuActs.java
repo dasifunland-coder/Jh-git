@@ -25,18 +25,10 @@ final class MenuActs {
             case MenuPanel.DOLL_DRAW: return s.drawDoll();
             case MenuPanel.SIEGE: return s.startSiege();
             case MenuPanel.RES_BUY: return s.buyRes();
-            case MenuPanel.MK_ENH: return s.mkEnhance();
-            case MenuPanel.MK_ASK: return s.mkAskCycle();
-            case MenuPanel.MK_SELL: return s.mkSell();
-            case MenuPanel.MK_NPC: return s.mkNpc();
-            case MenuPanel.MK_ROLL: return s.mkRefresh();
             default:
                 if (id >= MenuPanel.POLY0 && id < MenuPanel.POLY0 + Lin.POLY.length) return s.setPoly(id - MenuPanel.POLY0);
                 if (id >= MenuPanel.DOLL0 && id < MenuPanel.DOLL0 + Lin.DOLL.length) return s.setDoll(id - MenuPanel.DOLL0);
                 if (id >= MenuPanel.INS0 && id < MenuPanel.INS0 + 3) return s.reroll(id - MenuPanel.INS0);
-                if (id >= MenuPanel.MK_BUY0 && id < MenuPanel.MK_BUY0 + Trade.SHOP_N) return s.mkBuy(id - MenuPanel.MK_BUY0);
-                if (id >= MenuPanel.MK_BAG0 && id < MenuPanel.MK_BAG0 + Trade.BAG_MAX) return s.mkPick(id - MenuPanel.MK_BAG0);
-                if (id >= MenuPanel.MK_LIST0 && id < MenuPanel.MK_LIST0 + Trade.LIST_MAX) return s.mkCancel(id - MenuPanel.MK_LIST0);
                 if (id >= MenuPanel.HUNT0 && id < MenuPanel.HUNT0 + GameState.HUNT.length) return s.setHunt(id - MenuPanel.HUNT0);
                 if (id >= MenuPanel.ENH0 && id < MenuPanel.ENH0 + 3) return s.enhance(id - MenuPanel.ENH0);
                 if (id >= MenuPanel.JOB0 && id < MenuPanel.JOB0 + 4) return s.setJob(id - MenuPanel.JOB0);

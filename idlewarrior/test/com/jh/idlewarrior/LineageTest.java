@@ -92,7 +92,6 @@ public class LineageTest {
         reviveAndKill(s);
         assertEquals(before, s.exp, 1e-9);
         assertEquals(1, s.resScrolls);
-        assertTrue(s.journal.contains("부활 주문서"));
     }
 
     private void reviveAndKill(GameState s) {
@@ -159,15 +158,11 @@ public class LineageTest {
         assertFalse(s.siegeOpen());
         assertTrue(s.resScrolls > res);
         assertEquals(1, s.siegeWins);
-        assertTrue(s.journal.contains("공성전 승리"));
     }
 
     @Test
-    public void journalKeepsRecentAndSaves() {
+    public void linSaves() {
         GameState s = make(5);
-        for (int i = 0; i < 80; i++) s.log("기록 " + i);
-        assertEquals(Lin.LOG_MAX, s.journal.split("\n").length);
-        assertTrue(s.logRecent(3).get(0).endsWith("기록 79"));
         s.polyN = "1,0,2,0,0,0,0,1"; s.poly = 7; s.insA = 305; s.clanLv = 3; s.siegeWon = 99;
         HashMap<String, Object> m = new HashMap<>();
         s.save((k, v) -> m.put(k, v));
@@ -177,9 +172,8 @@ public class LineageTest {
         assertEquals("demon_lord", t.polyKey());
         assertEquals(305, t.insA);
         assertEquals(3, t.clanLv);
-        assertEquals(s.journal, t.journal);
         t.resetProgress();
-        assertEquals("", t.journal);
+        assertEquals(0, t.clanLv > 1 ? 1 : 0);
     }
 
     /** 변신 모습·인형·성향 이름표·혈맹원·공성전을 한 장에 */
@@ -235,12 +229,6 @@ public class LineageTest {
         s.load(sv);
         s.tabsOpen = GameState.TABS_ALL;
         s.gold = 5e7; s.wRar = 3; s.aRar = 3; s.cRar = 2; s.wLv = s.aLv = s.cLv = 44; s.insW = 108; s.insA = 203; s.insC = 702;
-        s.log("이전 기록");
-        s.log("💤 자리 비운 7시간 12분 동안 18,422마리 처치, 스테이지 41→45");
-        s.log("💤 영웅 피의 서약 득템! (각인: 공격력 +8%)");
-        s.log("은빛 장검 +8 강화 성공!");
-        s.log("공성전 「검은 성채의 성주」 후퇴 · 남은 성벽 46%");
-        s.log("변신 카드 [영웅] 흡혈 백작 새로 얻음!");
         int[] pages = {MenuPanel.LIN_TAB, 3, 2};
         for (int pg = 0; pg < pages.length; pg++) {
             m.show(pages[pg]);

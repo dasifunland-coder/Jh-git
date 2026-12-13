@@ -59,6 +59,20 @@ public class DietTest {
     }
 
     @Test
+    public void marketRefund() {
+        HashMap<String, Object> in = new HashMap<>();
+        in.put("level", "40"); in.put("diet", "2"); in.put("gold", "0");
+        in.put("bag", "0.2.10.0.0;1.3.20.4.101"); in.put("mkList", "2.4.30.0.0|99999|0|7");
+        GameState s = new GameState();
+        s.load(in);
+        double want = GameState.goldAt(10) * 3 * GameState.RARITY_MULT[2] + GameState.goldAt(20) * 3 * GameState.RARITY_MULT[3]
+                + GameState.goldAt(30) * 3 * GameState.RARITY_MULT[4];
+        assertEquals(want, s.gold, 1e-6);
+        assertEquals(GameState.DIET, s.diet);
+        assertTrue(GameState.tabGone(8));
+    }
+
+    @Test
     public void newGameIsNotConverted() {
         GameState s = new GameState();
         HashMap<String, Object> in = new HashMap<>();

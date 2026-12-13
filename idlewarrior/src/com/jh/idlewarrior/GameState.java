@@ -102,8 +102,8 @@ public class GameState {
 
     public transient ArrayList<Fx> fxs = new ArrayList<>();
     public transient ArrayList<Corpse> corpses = new ArrayList<>();
-    public transient double feverUntil = -1, flashAt = -9, hitStop;
-    public transient int fever, swing;
+    public transient double flashAt = -9, hitStop;
+    public transient int swing;
     // 이동: 남은 몬스터를 정리하면(travelWanted) 새 자리로 걸어간다(travel). 창을 옮기는 일은 서비스가 한다.
     public static final int SFX_HIT = 1, SFX_CRIT = 2, SFX_KILL = 4, SFX_COIN = 8, SFX_LEVEL = 16, SFX_SKILL = 32, SFX_BOSS = 64,
             SFX_FEVER = 128, SFX_DOWN = 256, SFX_SLAM = 512, SFX_GOAL = 1024, SFX_SHOT = 2048,
@@ -124,11 +124,9 @@ public class GameState {
     public transient int events;
     private transient double wT, mT, spawnT, reviveT;
     public transient ArrayList<Pop> pops = new ArrayList<>();
-    public transient String speech;
     public transient double[] skillT = {3, 5, 7, 9, 11, 13, 15};
     public transient double berserkUntil = -1, castAt = -9;
     public transient int castSkill = -1;
-    public transient double speechAt = -99, nextIdle = 8;
     transient Random rnd = new Random();
 
     public static class Pop {
@@ -234,7 +232,6 @@ public class GameState {
                 fx("fx_levelup", WX, GROUND - 34, 90, 0.9, true, false);
                 fx("fx_glitter", WX, GROUND - 24, 70, 0.8, false, false);
                 flashAt = time; sfx |= SFX_LEVEL;
-                say(Lines.RECORD);
             }
         } else {
             int b = 1 + stage / 50;
@@ -258,7 +255,6 @@ public class GameState {
         recordFrom = prevBest; recordHit = false;
         events |= EV_STAGE;
         if (ready && dashOn()) pop("질주! 스테이지 " + dashTo + "까지", 0xFF7CE0FF, WX, true);
-        log(rebirths + "번째 환생! 영혼석 +" + gain);
         // 환생할 때마다 인형 카드 한 장 (예전엔 펫이 합류했다)
         String doll = " " + gainDoll(0, false) + ".";
         return "환생 완료! 영혼석 +" + gain + "." + doll + (dashOn() ? " 스테이지 " + dashTo + "까지 질주!" : "");
@@ -326,7 +322,7 @@ public class GameState {
     }
 
     /** 기본 보정: 예전 배부름(공격 +20%)·사기(보상 +20%)를 늘 켜진 기본값으로 녹였다 (v34 기능 다이어트, 진행 속도는 그대로) */
-    static double BASE_POW = 1.2, BASE_LOOT = 1.3;
+    static double BASE_POW = 1.3, BASE_LOOT = 1.4;
 
     // ---------- 레벨 능력치 (다이어트 v35: 골드 훈련을 없애고 레벨로 옮김) ----------
     // 리니지처럼 힘은 레벨과 장비 강화에서 나온다. 예전 훈련(공격·체력 2단계/레벨 + 25단계마다 ×1.25)과 비슷한 곡선.
@@ -491,7 +487,6 @@ public class GameState {
                 fx("fx_glitter", WX, GROUND - 30, 56, 0.5, false, false);
                 if (e > SAFE_ENH) { flashAt = time; fx("fx_levelup", WX, GROUND - 34, 80, 0.9, true, false); pop(SLOT[slot] + " +" + e + "!", enhColor(e), WX, true); }
             }
-            if (e >= 8) log(nm + " +" + e + " 강화 성공!");
             return SLOT[slot] + " +" + e + " 강화 성공!" + (e == SAFE_ENH ? " 여기부터는 실패할 수 있어요" : e > SAFE_ENH ? " (" + SLOT[slot] + " 효과 ×" + String.format(java.util.Locale.US, "%.2f", enhMult(e)) + ")" : "");
         }
         enhPity++;
@@ -499,13 +494,11 @@ public class GameState {
             wards--;
             sfx |= SFX_WARD;
             if (ready) fx("fx_shock", WX, GROUND - 30, 50, 0.4, false, false);
-            log(nm + " +" + (enh(slot) + 1) + " 강화 실패 (수호 주문서가 막음)");
             return "강화 실패… 수호 주문서가 지켜 줬어요 (+" + enh(slot) + " 그대로 · 남은 주문서 " + wards + "장 · 다음 확률 +5%)";
         }
         if (rnd.nextBoolean()) { sfx |= SFX_ENH_FAIL; return "강화 실패… 다행히 +" + enh(slot) + " 그대로예요 (다음 확률 +5%)"; }
         sfx |= SFX_ENH_BREAK;
         int lost = enh(slot) - SAFE_ENH;
-        log(nm + " +" + (enh(slot) + 1) + " 강화 실패… +" + SAFE_ENH + "로 떨어짐");
         setEnh(slot, SAFE_ENH);
         if (ready) { shakeAt = time; fx("fx_poof", WX + 14, GROUND - 30, 60, 0.5, false, false); pop("강화 파괴! +" + SAFE_ENH, 0xFFFF6B6B, WX, true); }
         return "강화 실패! 힘이 흩어져 +" + SAFE_ENH + "로 떨어졌어요 (-" + lost + "단계) · 수호 주문서가 있으면 막아 줘요";
@@ -587,7 +580,6 @@ public class GameState {
         spawnT = 0.3;
     }
 
-    public static final int FEVER_HITS = 60;
 
     /** 스테이지가 오를수록 한 번에 몰려오는 수와 잡아야 하는 수가 늘어난다. */
     public void endTravel() {
@@ -624,7 +616,6 @@ public class GameState {
     double swarmScale() { return swarmScale(stage); }
     static double swarmScale(int st) { return Math.sqrt((double) KILLS_PER_STAGE / killsNeed(st)); }
 
-    public boolean feverOn() { return time < feverUntil; }
 
     private void spawnOne() {
         Mon m = new Mon();
@@ -658,7 +649,7 @@ public class GameState {
         m.tAtk = 0.7 + rnd.nextDouble() * 0.6;
         mons.add(m);
         if (boss) { bossLimit = bossSec(stage); bossUntil = m.born + bossLimit; }
-        if (boss) { sfx |= SFX_BOSS; say(Lines.BOSS_START); fx("fx_warning", WX, 46, 40, 1.1, false, false); }
+        if (boss) { sfx |= SFX_BOSS; fx("fx_warning", WX, 46, 40, 1.1, false, false); }
         if (boss && wallEase() < 1) pop("거듭된 도전에 보스가 지쳤다! 체력 -" + Math.round((1 - wallEase()) * 100) + "%", 0xFF9FD0FF, WX, true);
     }
 
@@ -686,10 +677,7 @@ public class GameState {
     }
 
     public void update(double dt) {
-        double g0 = gold;
         update0(dt);
-        if (gold > g0) huntAcc += gold - g0;
-        mkTick(dt);
     }
 
     private void update0(double dt) {
@@ -712,7 +700,6 @@ public class GameState {
             topLevel = level;
             if (tier() > before) { flashAt = time; pop(jobTitle() + " 승급!", 0xFF7CE0FF, WX, true); fx("fx_levelup", WX, GROUND - 34, 80, 0.9, true, false); }
         }
-        if (!dead && time >= nextIdle) say(Lines.IDLE);
         if (dead) {
             reviveT -= dt;
             if (reviveT <= 0) { dead = false; hp = maxHp(); resetBattle(); wT = 0.6; }
@@ -738,7 +725,6 @@ public class GameState {
             mons.clear(); target = null;
             boss = false; kills = 0; bossFails++;
             wallFail();
-            say(Lines.DEFEATED);
             if (++bossStreak >= 3) {
                 // 같은 보스에게 연달아 지면 잠깐 수련한다: 15% 강해지거나 3분이 지날 때까지 보스를 부르지 않는다
                 bossStreak = 0;
@@ -795,7 +781,7 @@ public class GameState {
             m.atkAt = time; hurtAnim = time + 0.12;
             pop(fmt(dmg), 0xFFFF6B6B, WX, false);
             if (hp <= 0) {
-                hp = 0; dead = true; reviveT = 4; combo = 0; travelWanted = false; travel = false; fever = 0; feverUntil = -1;
+                hp = 0; dead = true; reviveT = 4; combo = 0; travelWanted = false; travel = false;
                 if (boss) { boss = false; kills = 0; }
                 sfx |= SFX_DOWN;
                 // 가벼운 사망 패널티. 필드 보스·공성전·질주 중에 쓰러진 건 벌칙 없이 다시 도전한다 (보스 체력은 남는다)
@@ -814,7 +800,6 @@ public class GameState {
                 }
                 events |= EV_DOWN;
                 pop("쓰러졌다…", 0xFFFF6B6B, WX, true);
-                say(Lines.DEFEATED);
                 return;
             }
         }
@@ -828,7 +813,7 @@ public class GameState {
         if (t == null) { wT = Math.max(wT, 0.05); return; }
         if (frenzy) sweep();
         if (wT <= 0) {
-            wT = atkInterval() / (feverOn() ? 1.8 : 1);
+            wT = atkInterval();
             boolean crit = rnd.nextDouble() < critChance();
             double dmg = atk() * (0.9 + 0.2 * rnd.nextDouble()) * (crit ? critMult() : 1);
             atkAnim = time;
@@ -867,14 +852,6 @@ public class GameState {
         sfx |= crit || label != null ? SFX_CRIT : SFX_HIT;
         if (m.boss && m.hp > 0) bossPhase(m);
         if (crit) hitStop = Math.max(hitStop, 0.05);
-        if (!feverOn() && ++fever >= FEVER_HITS) {
-            fever = 0;
-            feverUntil = time + 8;
-            sfx |= SFX_FEVER;
-            flashAt = time;
-            fx("fx_feverburst", WX, GROUND - 36, 110, 0.8, false, false);
-            pop("FEVER!!", 0xFFFFE14D, WX, true);
-        }
         float ix = (float) (m.x - m.side * 6), iy = GROUND - (m.boss ? 34 : 22);
         fx(crit || label != null ? "fx_crit" : "fx_hit", ix, iy, crit || label != null ? 42 : 26, crit ? 0.35 : 0.25, false, false);
         if (crit || label != null) shakeAt = time;
@@ -1072,7 +1049,7 @@ public class GameState {
         linKill();
         mobKill(m);
         if (m.minion) { gold += goldAt(stage) * swarmScale(); return; }
-        double mm = BASE_LOOT * (m.swarm ? SWARM_LOOT : 1) * (feverOn() ? 2 : 1) * (time < buffGoldUntil ? 3 : 1) * (dashOn() ? DASH_LOOT : 1);
+        double mm = BASE_LOOT * (m.swarm ? SWARM_LOOT : 1) * (time < buffGoldUntil ? 3 : 1) * (dashOn() ? DASH_LOOT : 1);
         double sw = m.boss ? 1 : swarmScale();
         double g = goldAt(stage) * (m.zoneBoss && boss ? 40 : m.boss ? 10 : m.golden ? 12 : 1) * sw * mm * soulMult() * goldMult() * (m.boss ? 1 : huntGold()),
                 e = expAt(stage) * BASE_LOOT * (m.boss ? 8 : 1) * sw * (dashOn() ? DASH_LOOT : 1) * (m.boss ? 1 : huntExp()) * (m.swarm ? SWARM_EXP * mobBonus() : 1);
@@ -1097,7 +1074,6 @@ public class GameState {
             record();
             events |= EV_STAGE;
             pop("STAGE " + stage, 0xFF7CF29C, WX, true);
-            say(m.zoneBoss ? Lines.BOSS_WIN : Lines.STAGE_UP);
             if (m.zoneBoss) {
                 // 관문을 뚫으면 크게 터진다: 장비 확정, 골드 듬뿍, 수호 주문서
                 drop(true, true, (float) m.x, 0);
@@ -1105,8 +1081,7 @@ public class GameState {
                 pop("수호 주문서 +1", 0xFF9FD0FF, WX, false);
                 if (rnd.nextDouble() < 0.3) { addRes(1); pop("부활 주문서 +1", 0xFFFFF0A0, WX, false); }
                 if (rnd.nextDouble() < 0.15) { if (rnd.nextBoolean()) gainPoly(0, true); else gainDoll(0, true); }
-                log("지역 돌파! " + ZONE[zone()] + " (스테이지 " + stage + ")");
-                if (rnd.nextDouble() < 0.25) { blessScrolls = Math.min(SCROLL_MAX, blessScrolls + 1); log("축복받은 강화 주문서를 얻었다"); }
+                if (rnd.nextDouble() < 0.25) { blessScrolls = Math.min(SCROLL_MAX, blessScrolls + 1); }
                 pop("지역 돌파! " + ZONE[zone()], 0xFFFFE14D, WX, true);
                 if (stage > bestStage - 1 && !dashOn()) pop("새 지역 몬스터는 더 질기다! 힘을 길러 쓸어 버리자", 0xFFFFB38A, WX, false);
                 fx("fx_levelup", WX, GROUND - 34, 90, 0.9, true, false);
@@ -1142,9 +1117,8 @@ public class GameState {
         if (up) {
             events |= EV_LEVEL;
             sfx |= SFX_LEVEL;
-            if (ready) { hp = maxHp(); fx("fx_levelup", WX, GROUND - 34, 66, 0.9, true, false); pop("LEVEL UP!", 0xFF7CE0FF, WX, true); say(Lines.LEVEL_UP);
+            if (ready) { hp = maxHp(); fx("fx_levelup", WX, GROUND - 34, 66, 0.9, true, false); pop("LEVEL UP!", 0xFF7CE0FF, WX, true);
                 if (a0 > 0) pop("공격 " + fmt(a0) + " → " + fmt(permAtkRaw()), 0xFFB8F0FF, WX, false); }
-            if (level / 10 > before / 10) log("레벨 " + level / 10 * 10 + " 달성!");
         }
     }
 
@@ -1169,22 +1143,16 @@ public class GameState {
         int curLv = slot == 0 ? wLv : slot == 1 ? aLv : cLv, curRar = slot == 0 ? wRar : slot == 1 ? aRar : cRar;
         boolean better = itemBonus(stage, rar) > itemBonus(curLv, curRar);
         if (show && rar >= RARE) beam(x, rar, Items.NAME[slot][rar][stage % 8], !better);
-        // 희귀 이상인데 지금 것보다 못하면 가방에 넣어 거래소에 팔 수 있게 한다 (가방이 차면 예전처럼 골드로)
-        boolean keep = !better && rar >= RARE && bagAdd(new Trade.Item(slot, rar, stage, 0, rollIns(rar)));
         if (show) {
             lootDrop(x, slot, rar);
         }
-        if (keep) return false;
         if (better) {
-            // 벗은 희귀 이상 장비도 가방으로 (강화 수치는 부위에 남는다)
-            if (curRar >= RARE) bagAdd(new Trade.Item(slot, curRar, curLv, 0, ins(slot)));
             if (slot == 0) { wLv = stage; wRar = rar; } else if (slot == 1) { aLv = stage; aRar = rar; } else { cLv = stage; cRar = rar; }
             setIns(slot, rollIns(rar));
-            if (rar >= RARE) log((show ? "" : "💤 ") + RARITY[rar] + " " + Items.NAME[slot][rar][stage % 8] + " 득템!" + (insText(slot) != null ? " (" + insText(slot) + ")" : ""));
             events |= EV_ITEM;
             itemsGot++;
             if (rar >= EPIC) bigFinds++;
-            if (show) { pop(RARITY[rar] + " " + SLOT[slot] + "!", RARITY_COLOR[rar], WX, true); say(Lines.NEW_ITEM); }
+            if (show) { pop(RARITY[rar] + " " + SLOT[slot] + "!", RARITY_COLOR[rar], WX, true); }
             return true;
         }
         gold += goldAt(stage) * 3 * RARITY_MULT[rar];
@@ -1212,13 +1180,6 @@ public class GameState {
         if (rar >= LEGEND) { shakeAt = time; hitStop = Math.max(hitStop, 0.25); }
     }
 
-    /** 전사가 말풍선으로 한마디 한다. */
-    public void say(String[] set) {
-        speech = Lines.pick(set, rnd);
-        speechAt = time;
-        nextIdle = time + 25 + rnd.nextInt(20);
-    }
-
     private void pop(String t, int color, float x, boolean big) {
         Pop p = new Pop();
         p.text = t; p.color = color; p.x = x; p.big = big; p.born = time; p.dy = dyAt(x);
@@ -1242,7 +1203,6 @@ public class GameState {
         lastSeen = now;
         offTop = -1;
         fbCatchUp(prev, now);
-        mkSettle(now, gap >= 10);
         if (gap < 10) return;
         pendWards += wardTick(gap);
         int room = OFFLINE_CAP_SEC - bankSec;
@@ -1290,13 +1250,11 @@ public class GameState {
         }
         if (n <= 0) return;
         if (stage > startStage) { kills = 0; boss = false; record(); pendStages += stage - startStage; }
-        ledgerAdd(Trade.L_IDLE, g);
         gold += g; pendGold += g; pendExp += e; pendKills += n; totalKills += n; bossKills += bossN;
         int rolls = (int) Math.min(40, Math.round(n * 0.08 * 0.6 * huntDrop() * linDrop() + bossN * 0.35));
         for (int i = 0; i < rolls; i++) if (drop(false, false)) pendItems++;
         autoBuy(0.1);
         linAway(n, bossN);
-        if (sec >= 600) log("💤 자리 비운 " + (sec >= 3600 ? sec / 3600 + "시간 " : "") + sec % 3600 / 60 + "분 동안 " + n + "마리 처치" + (stage > startStage ? ", 스테이지 " + startStage + "→" + stage : ""));
     }
 
     // ---------- 다음 목표 ----------
@@ -1323,18 +1281,14 @@ public class GameState {
         lastSeen = now; bankSec = 0;
     }
 
-    public boolean hasPending() { return pendKills > 0 || pendSold > 0; }
+    public boolean hasPending() { return pendKills > 0; }
 
     public String takePending() {
         String s = "자리 비운 동안 " + pendKills + "마리 처치! +" + fmt(pendGold) + "G"
                 + (pendItems > 0 ? ", 새 장비 " + pendItems + "개" : "") + (pendStages > 0 ? ", 스테이지 +" + pendStages : "")
-                + (pendWards > 0 ? ", 수호 주문서 +" + pendWards : "") + (pendFb > 0 ? ", 필드 보스 원정 " + pendFb + "번" : "")
-                + (pendSold > 0 ? "\n💰 거래소에서 " + pendSold + "개 팔림 +" + fmt(pendSoldGold) + "G" : "");
-        if (pendKills <= 0 && pendSold > 0) s = "💰 자리 비운 동안 거래소에서 " + pendSold + "개 팔렸어요! +" + fmt(pendSoldGold) + "G";
-        pendSold = 0; pendSoldGold = 0;
+                + (pendWards > 0 ? ", 수호 주문서 +" + pendWards : "") + (pendFb > 0 ? ", 필드 보스 원정 " + pendFb + "번" : "");
         pendWards = 0; pendFb = 0;
         pendKills = 0; pendItems = 0; pendStages = 0; pendGold = 0; pendExp = 0;
-        say(Lines.WELCOME_BACK);
         return s;
     }
 
@@ -1376,22 +1330,22 @@ public class GameState {
 
     /** 메뉴 탭 이름 (MenuPanel 탭 순서와 같다) */
     /** 메뉴 탭. 번호는 저장(tabsOpen 비트)과 이어져 있어서 바꾸지 않는다. 1·4·5번은 기능 다이어트(v34)로 비운 탭이라 보이지 않는다 */
-    public static final String[] TAB = {"성장", "", "장비·환생", "사냥", "", "", "혈맹·공성", "변신·인형", "거래소"};
+    public static final String[] TAB = {"성장", "", "장비·환생", "사냥", "", "", "혈맹·공성", "변신·인형", ""};
     /** 탭이 열리는 차례 (앞에서부터) */
-    public static final int[] TAB_ORDER = {0, 2, 3, 8, 7, 6};
+    public static final int[] TAB_ORDER = {0, 2, 3, 7, 6};
     /** 비워서 숨긴 탭 */
-    public static boolean tabGone(int i) { return i == 1 || i == 4 || i == 5; }
+    public static boolean tabGone(int i) { return i == 1 || i == 4 || i == 5 || i == 8; }
     /** 탭이 열릴 때 한 줄 안내 */
     public static final String[] TAB_HELP = {
             "레벨이 오르면 저절로 세져요. 기술을 배우고, 레벨 " + JOB_LV + "에 직업을 골라요",
             "",
             "주운 장비를 강화해요. 스테이지 " + REBIRTH_STAGE + "부터는 환생하고 영혼석으로 엘릭서를 마셔요",
-            "사냥터와 물약·귀환을 정해요. 2시간마다 필드 보스, 사냥 일지도 여기에",
+            "사냥터와 물약·귀환을 정해요. 2시간마다 필드 보스도 여기에",
             "",
             "",
             "혈맹원이 사냥을 거들어요. 주 1회 공성전에 도전하고, 다른 사람과 기록을 겨뤄요",
             "변신·인형 카드를 모아요. 모은 종류만큼 도감 보너스가 붙어요",
-            "희귀 이상 장비는 가방에 모여요. 시세 보고 팔고, 싸게 사서 강화해 되팔아요"};
+            ""};
     public static final int TABS_ALL = (1 << TAB.length) - 1;
     /** 열린 탭(비트), 열렸지만 아직 안 눌러 본 탭(비트). 옛 저장은 load에서 전부 연다 */
     public int tabsOpen = 1, tabsNew;
@@ -1407,7 +1361,6 @@ public class GameState {
             case 1: return topLevel >= 15 || bestStage >= 18 || job >= 0;
             case 7: return bestStage >= 25 || polyOwned() > 0;
             case 6: return bestStage >= 30 || rebirths > 0;
-            case 8: return bestStage >= 12 || !bag.isEmpty();
         }
         return true;
     }
@@ -1422,7 +1375,6 @@ public class GameState {
             case 1: return "레벨 15 또는 스테이지 18";
             case 7: return "스테이지 25";
             case 6: return "스테이지 30";
-            case 8: return "스테이지 12 (또는 희귀 장비 줍기)";
         }
         return "";
     }
@@ -1768,7 +1720,6 @@ public class GameState {
         flashAt = time; shakeAt = time;
         fx("fx_warning", WX, 46, 44, 1.4, false, false);
         pop("필드 보스 「" + fbName(id) + "」 출현!", 0xFFFF7A4D, WX, true);
-        say(Lines.BOSS_START);
     }
 
     private void fbWin(Mon m) {
@@ -1789,8 +1740,6 @@ public class GameState {
         addRes(1);
         blessScrolls = Math.min(SCROLL_MAX, blessScrolls + 1);
         if (rnd.nextDouble() < 0.5) gainPoly(0, true); else gainDoll(0, true);
-        log("필드 보스 「" + m.title + "」 처치! +" + fmt(g) + "G");
-        say(Lines.BOSS_WIN);
         events |= EV_ITEM;
         spawnT = 1.2;
     }
@@ -1800,7 +1749,6 @@ public class GameState {
         gold += fbGold();
         addWards(1);
         fbAway++;
-        log((away ? "💤 " : "") + "원정대가 필드 보스를 대신 잡았다 (+" + fmt(fbGold()) + "G)");
         if (away) { pendGold += fbGold(); pendFb++; pendWards++; }
         if (drop(true, false, WX, RARE) && away) pendItems++;
     }
@@ -1844,7 +1792,7 @@ public class GameState {
     /** 처음부터 다시: 이 객체를 새로 만든 것과 같게 되돌린다 (설정은 남김).
      *  배경화면 엔진·떠 있는 창·메뉴가 모두 같은 객체를 들고 있으므로, 새 객체로 바꾸지 않고 그 자리에서 지운다. */
     public static final String[] KEEP_ON_RESET = {"sound", "haptic", "potKeep", "potAt", "backAt",
-            "scrollMode", "autoHaste", "autoBrave", "mkAsk"};
+            "scrollMode", "autoHaste", "autoBrave"};
 
     public void resetProgress() {
         GameState fresh = new GameState();
@@ -1913,6 +1861,8 @@ public class GameState {
             }
             // 2차 다이어트(v35) 전 저장: 골드 훈련은 레벨 능력치로 옮겼으니 훈련에 쓴 골드를 돌려준다
             if (dietWas < 2 && in.get("level") != null) gold += trainRefund(in);
+            // 5차 다이어트(v38) 전 저장: 거래소가 없어졌으니 가방·판매 목록의 장비는 상인 값으로 판다
+            if (dietWas < 3) gold += bagRefund(in.get("bag")) + bagRefund(in.get("mkList"));
             diet = DIET;
             pixel = true;
             dark = true;
@@ -1986,7 +1936,22 @@ public class GameState {
     public long attendDay;
     /** 1이면 기능 다이어트 뒤 저장 (옛 저장을 한 번만 바꾸려고) */
     public int diet = DIET;
-    static final int DIET = 2;
+
+    /** 옛 거래소 가방("부위.등급.레벨.강화.각인;", 판매 목록은 뒤에 "|값|..."이 붙음)을 상인 값으로 */
+    double bagRefund(Object raw) {
+        if (raw == null || raw.toString().isEmpty()) return 0;
+        double g = 0;
+        for (String p : raw.toString().split(";")) {
+            String[] f = p.split("\\|")[0].split("\\.");
+            if (f.length < 3) continue;
+            try {
+                int rar = Math.max(0, Math.min(RARITY_MULT.length - 1, Integer.parseInt(f[1])));
+                g += goldAt(Math.max(1, Integer.parseInt(f[2]))) * 3 * RARITY_MULT[rar];
+            } catch (NumberFormatException e) { /* 깨진 칸은 건너뛴다 */ }
+        }
+        return g;
+    }
+    static final int DIET = 3;
 
     /** 옛 훈련 7종에 쓴 골드 합 (값 = 기본 × 증가율^단계) */
     static double trainRefund(java.util.Map<String, ?> in) {
@@ -2013,7 +1978,6 @@ public class GameState {
         boolean week = attendN % 7 == 0;
         if (week) { addRes(1); buffGoldUntil = Math.max(buffGoldUntil, time + 600); }
         String m = "출석 " + attendN + "일째! 수호 주문서 +1 · 물약 +20" + (week ? " · 부활 주문서 +1 · 10분간 골드 ×3" : "");
-        log(m);
         if (ready) { pop(m, 0xFFFFE14D, WX, true); fx("fx_glitter", WX, GROUND - 40, 70, 0.8, false, false); sfx |= SFX_GOAL; }
         return m;
     }
@@ -2073,7 +2037,6 @@ public class GameState {
         addPoly(i);
         if (fresh && poly < 0) poly = i;
         String m = "변신 카드 [" + RARITY[Lin.POLY_RAR[i]] + "] " + Lin.POLY[i] + (fresh ? " 새로 얻음!" : polyCount(i) <= Lin.CARD_MAX ? " " + polyLv(i) + "단계!" : " (최대 단계)");
-        if (Lin.POLY_RAR[i] >= RARE || fresh) log(m);
         if (show && ready) { pop(m, RARITY_COLOR[Lin.POLY_RAR[i]], WX, true); fx("fx_glitter", WX, GROUND - 40, 70, 0.8, false, false); }
         return m;
     }
@@ -2084,7 +2047,6 @@ public class GameState {
         addDoll(i);
         if (fresh && doll < 0) doll = i;
         String m = "인형 [" + RARITY[Lin.DOLL_RAR[i]] + "] " + Lin.DOLL[i] + (fresh ? " 새로 얻음!" : dollCount(i) <= Lin.CARD_MAX ? " " + dollLv(i) + "단계!" : " (최대 단계)");
-        if (Lin.DOLL_RAR[i] >= RARE || fresh) log(m);
         if (show && ready) { pop(m, RARITY_COLOR[Lin.DOLL_RAR[i]], WX, true); fx("fx_glitter", WX - 20, GROUND - 50, 50, 0.8, false, false); }
         return m;
     }
@@ -2156,14 +2118,12 @@ public class GameState {
         if (resScrolls > 0) {
             resScrolls--; resUsed++;
             pop("부활 주문서가 지켜 줬다 (" + resScrolls + "장)", 0xFFFFF0A0, WX, false);
-            log("쓰러졌지만 부활 주문서로 무사히 일어났다");
             return;
         }
         double lose = Math.min(exp, expNeed() * 0.04);
         exp -= lose;
         String m = "경험치 -" + Math.round(lose / expNeed() * 1000) / 10.0 + "%";
         pop(m, 0xFFFF8A8A, WX, false);
-        log("쓰러졌다… " + m);
     }
 
     // ----- 장비 세트·각인 -----
@@ -2278,7 +2238,6 @@ public class GameState {
         clanExp += n;
         while (clanLv < Lin.CLAN_MAX_LV && clanExp >= clanNeed()) {
             clanExp -= clanNeed(); clanLv++;
-            log(clanTitle() + " " + clanLv + "레벨! (공격·경험치·골드 +" + 2 * (clanLv - 1) + "%)");
             if (ready) pop("혈맹 레벨 " + clanLv + "!", 0xFF8CF08C, WX, true);
         }
     }
@@ -2355,7 +2314,6 @@ public class GameState {
         siegeMon = null;
         for (int i = 0; i < Lin.CLAN.length; i++) clanUntil[i] = Math.min(clanUntil[i], time);
         pop("공성 후퇴… 남은 성벽 " + Math.round(siegeLeft * 100) + "%", 0xFFB0B0C0, WX, true);
-        log("공성전 「" + m.title + "」 후퇴 · 남은 성벽 " + Math.round(siegeLeft * 100) + "%");
         spawnT = 1;
     }
 
@@ -2376,8 +2334,6 @@ public class GameState {
         fx("fx_levelup", WX, GROUND - 34, 110, 1.1, true, false);
         fx("fx_coins", x, GROUND - 40, 80, 1.0, true, false);
         pop("공성 승리! 「" + m.title + "」 함락 · +" + fmt(g) + "G", 0xFFFFE14D, WX, true);
-        log("공성전 승리! 「" + m.title + "」 함락 (+" + fmt(g) + "G · 영웅 장비 · 변신 카드 · 인형)");
-        say(Lines.BOSS_WIN);
         events |= EV_ITEM;
         spawnT = 1.5;
     }
@@ -2401,24 +2357,6 @@ public class GameState {
         return b.toString();
     }
 
-    // ----- 사냥 일지 -----
-    public String journal = "";
-
-    public void log(String text) {
-        String line = (wallNow() / 60000L) + "|" + text.replace('\n', ' ');
-        journal = journal.isEmpty() ? line : line + "\n" + journal;
-        int cut = -1, n = 0;
-        for (int i = 0; i < journal.length(); i++) if (journal.charAt(i) == '\n' && ++n >= Lin.LOG_MAX) { cut = i; break; }
-        if (cut > 0) journal = journal.substring(0, cut);
-    }
-
-    /** 최근 n줄 (새것부터) */
-    public java.util.List<String> logRecent(int n) {
-        java.util.ArrayList<String> out = new java.util.ArrayList<>();
-        if (journal.isEmpty()) return out;
-        for (String l : journal.split("\n")) { if (out.size() >= n) break; out.add(Lin.logLine(l)); }
-        return out;
-    }
 
     /** 처치 한 번마다: 성향, 혈맹 기여 */
     private void linKill() {
@@ -2579,7 +2517,6 @@ public class GameState {
             if (!boss && kills >= killsNeed() && !holding()) { boss = true; spawnT = 0.6; }
             if (frenzyRun > 0) {
                 pop("폭젠 끝! " + frenzyRun + "마리", 0xFFFFD34D, WX, true);
-                log("폭젠 " + frenzyRun + "마리 몰이 (최고 콤보 " + mobBest + ")");
             }
         } else if (frenzy && !can && (fboss != null || siegeMon != null)) {
             frenzy = false;   // 필드 보스·공성이 끼어들면 그쪽이 먼저다
@@ -2615,7 +2552,7 @@ public class GameState {
         sweepAt = time; sweepN++;
         atkAnim = time;
         boolean crit = rnd.nextDouble() < critChance();
-        double dmg = atk() * 2.4 * (crit ? critMult() : 1) * (feverOn() ? 1.3 : 1);
+        double dmg = atk() * 2.4 * (crit ? critMult() : 1);
         fx("fx_whirl", WX, GROUND - 30, 150, 0.5, false, false);
         fx("fx_slam", WX, GROUND - 12, 120, 0.4, false, false);
         shakeAt = time; flashAt = time; hitStop = Math.max(hitStop, 0.09);
@@ -2653,285 +2590,4 @@ public class GameState {
         }
         if (mobCombo == 50 || mobCombo == 100 || mobCombo % 200 == 0) { sfx |= SFX_FEVER; flashAt = time; }
     }
-
-    // ---------- 거래소·수익 장부 (계산은 Trade, 시장은 Trade.market) ----------
-
-    /** 가방(거래용 장비), 내 판매 목록, 산 매물 번호, 상인 다시 부른 횟수, 장부 */
-    public String bag = "", mkList = "", mkBought = "", ledger = "";
-    public int mkRoll, mkAsk = 1;
-    /** 자리 비운 동안 팔린 물건 수와 골드 */
-    public int pendSold;
-    public double pendSoldGold;
-    /** 거래로 번 골드 합(판매-구입 원가), 판매 수 */
-    public double mkProfit;
-    public long mkSales;
-    /** 가방에서 고른 칸, 사려고 한 번 누른 매물(4초 안에 다시 누르면 산다) */
-    public transient int mkSel = -1;
-    transient long mkArm = -1, mkArmAt;
-    private transient double mkT, ledgerT;
-
-    boolean mkBoughtHas(long id) {
-        for (String p : mkBought.split(",")) if (p.equals(String.valueOf(id))) return true;
-        return false;
-    }
-
-    public java.util.List<Trade.Item> bagItems() { return Trade.items(bag); }
-    public java.util.List<Trade.Listing> myListings() { return Trade.listings(mkList); }
-
-    boolean bagAdd(Trade.Item it) {
-        java.util.List<Trade.Item> b = bagItems();
-        if (b.size() >= Trade.BAG_MAX) return false;
-        b.add(it);
-        bag = Trade.itemsEnc(b);
-        return true;
-    }
-
-    /** 오늘 장부에 골드를 적는다 */
-    void ledgerAdd(int k, double g) {
-        if (g == 0) return;
-        long d = Trade.day(wallNow());
-        java.util.List<Trade.Day> l = Trade.days(ledger);
-        Trade.Day t = l.isEmpty() ? null : l.get(l.size() - 1);
-        if (t == null || t.day != d) {
-            t = new Trade.Day(); t.day = d; l.add(t);
-            while (l.size() > 8) l.remove(0);
-        }
-        t.v[k] += g;
-        ledger = Trade.daysEnc(l);
-    }
-
-    /** 총자산: 골드 + 가방·판매 목록·입은 장비를 지금 시세로 */
-    public double worth() {
-        long now = wallNow();
-        double w = gold;
-        for (Trade.Item it : bagItems()) w += Trade.fair(it, now);
-        for (Trade.Listing l : myListings()) w += l.price * (1 - Trade.FEE);
-        for (int i = 0; i < 3; i++) if (itemRarity(i) >= 0) w += Trade.fair(new Trade.Item(i, itemRarity(i), itemLv(i), enh(i), ins(i)), now);
-        return w;
-    }
-
-    /** 매물 i를 산다 (한 번 누르면 확인, 4초 안에 또 누르면 구입) */
-    public String mkBuy(int i) {
-        long now = wallNow();
-        java.util.List<Trade.Listing> sh = Trade.market.shop(this, now);
-        if (i < 0 || i >= sh.size()) return "그 매물은 이미 팔렸어요";
-        Trade.Listing l = sh.get(i);
-        if (gold < l.price) return "골드가 부족해요 (" + fmt(l.price) + "G 필요)";
-        if (bagItems().size() >= Trade.BAG_MAX) return "가방이 가득 찼어요 (" + Trade.BAG_MAX + "칸). 먼저 팔아 주세요";
-        if (mkArm != l.id || System.currentTimeMillis() - mkArmAt > 4000) {
-            mkArm = l.id; mkArmAt = System.currentTimeMillis();
-            double f = Trade.fair(l.it, now);
-            return "「" + l.it.title() + "」 " + fmt(l.price) + "G · 시세 " + fmt(f) + "G (" + pct(l.price / f - 1) + ")\n한 번 더 누르면 사요";
-        }
-        mkArm = -1;
-        if (!Trade.market.take(this, l, now)) return "한발 늦었어요. 다른 사람이 먼저 샀어요";
-        gold -= l.price;
-        bagAdd(l.it);
-        String[] old = mkBought.isEmpty() ? new String[0] : mkBought.split(",");
-        StringBuilder b = new StringBuilder();
-        for (int k = Math.max(0, old.length - 23); k < old.length; k++) b.append(old[k]).append(',');
-        mkBought = b.append(l.id).toString();
-        ledgerAdd(Trade.L_BUY, l.price);
-        mkProfit -= l.price;
-        mkSel = bagItems().size() - 1;
-        sfx |= SFX_COIN;
-        return "샀어요! 가방에 넣었어요. 강화해서 비싸게 되팔 수도 있어요";
-    }
-
-    static String pct(double r) {
-        long p = Math.round(r * 100);
-        return p == 0 ? "시세 그대로" : p > 0 ? "시세보다 +" + p + "%" : "시세보다 " + p + "%";
-    }
-
-    public String mkPick(int i) {
-        java.util.List<Trade.Item> b = bagItems();
-        if (i < 0 || i >= b.size()) return null;
-        mkSel = mkSel == i ? -1 : i;
-        if (mkSel < 0) return "고르기를 풀었어요";
-        Trade.Item it = b.get(i);
-        long now = wallNow();
-        return RARITY[it.rar] + " 「" + it.title() + "」 시세 " + fmt(Trade.fair(it, now)) + "G · 상인 " + fmt(Trade.npcPrice(it, now)) + "G";
-    }
-
-    private Trade.Item selItem() {
-        java.util.List<Trade.Item> b = bagItems();
-        return mkSel >= 0 && mkSel < b.size() ? b.get(mkSel) : null;
-    }
-
-    private void bagSet(Trade.Item it) {
-        java.util.List<Trade.Item> b = bagItems();
-        if (mkSel < 0 || mkSel >= b.size()) return;
-        if (it == null) { b.remove(mkSel); mkSel = -1; } else b.set(mkSel, it);
-        bag = Trade.itemsEnc(b);
-    }
-
-    public static double mkEnhCost(Trade.Item it) { return Math.ceil(it.base() * Trade.RAR_PREM[it.rar] * 0.03 * (it.enh + 1)); }
-    public static double mkEnhRate(Trade.Item it) { return it.enh < SAFE_ENH ? 1 : Math.max(0.2, 0.75 - 0.08 * (it.enh - SAFE_ENH)); }
-
-    /** 가방에서 고른 물건을 강화한다 (되팔기용). 안전선 위에서 실패하면 수호 주문서가 막고, 없으면 반반 +7로 떨어진다 */
-    public String mkEnhance() {
-        Trade.Item it = selItem();
-        if (it == null) return "가방에서 강화할 물건을 먼저 골라 주세요";
-        if (it.enh >= 15) return "+15가 끝이에요";
-        double c = mkEnhCost(it);
-        if (gold < c) return "골드가 부족해요 (" + fmt(c) + "G 필요)";
-        gold -= c;
-        mkProfit -= c;
-        double before = Trade.fair(it, wallNow());
-        if (rnd.nextDouble() < mkEnhRate(it)) {
-            it.enh++;
-            bagSet(it);
-            sfx |= it.enh > SAFE_ENH ? SFX_ENH_BIG : SFX_ENH_OK;
-            return "강화 성공! +" + it.enh + " · 시세 " + fmt(before) + " → " + fmt(Trade.fair(it, wallNow())) + "G";
-        }
-        if (wards > 0) { wards--; sfx |= SFX_WARD; return "강화 실패… 수호 주문서가 막아 줬어요 (+" + it.enh + " 그대로, " + wards + "장 남음)"; }
-        sfx |= SFX_ENH_FAIL;
-        if (rnd.nextBoolean()) return "강화 실패… 다행히 +" + it.enh + " 그대로예요";
-        it.enh = SAFE_ENH;
-        bagSet(it);
-        sfx |= SFX_ENH_BREAK;
-        return "강화 실패! +" + SAFE_ENH + "로 떨어졌어요";
-    }
-
-    public String mkAskCycle() {
-        mkAsk = (mkAsk + 1) % Trade.ASK.length;
-        return "올릴 값: " + Trade.ASK_NAME[mkAsk] + (mkAsk == 0 ? " (금방 팔려요)" : mkAsk >= 3 ? " (오래 걸릴 수 있어요)" : "");
-    }
-
-    /** 고른 물건을 거래소에 올린다 */
-    public String mkSell() {
-        Trade.Item it = selItem();
-        if (it == null) return "가방에서 팔 물건을 먼저 골라 주세요";
-        java.util.List<Trade.Listing> ls = myListings();
-        if (ls.size() >= Trade.LIST_MAX) return "한 번에 " + Trade.LIST_MAX + "개까지 올릴 수 있어요";
-        long now = wallNow();
-        Trade.Listing l = new Trade.Listing();
-        l.it = it;
-        l.price = Math.ceil(Trade.fair(it, now) * Trade.ASK[mkAsk]);
-        l.id = now;
-        l.saleAt = Trade.market.saleAt(this, l, now);
-        ls.add(l);
-        mkList = Trade.listingsEnc(ls);
-        bagSet(null);
-        return "「" + it.title() + "」을(를) " + fmt(l.price) + "G에 올렸어요. 사는 사람이 나타나면 알려 줄게요 (수수료 " + Math.round(Trade.FEE * 100) + "%)";
-    }
-
-    /** 고른 물건을 상인에게 바로 판다 */
-    public String mkNpc() {
-        Trade.Item it = selItem();
-        if (it == null) return "가방에서 팔 물건을 먼저 골라 주세요";
-        double g = Trade.npcPrice(it, wallNow());
-        gold += g;
-        mkProfit += g;
-        ledgerAdd(Trade.L_SELL, g);
-        bagSet(null);
-        sfx |= SFX_COIN;
-        return "상인에게 바로 팔았어요 +" + fmt(g) + "G (거래소에 올리면 더 받을 수 있어요)";
-    }
-
-    /** 내 판매 목록 i를 내린다 (가방으로) */
-    public String mkCancel(int i) {
-        java.util.List<Trade.Listing> ls = myListings();
-        if (i < 0 || i >= ls.size()) return null;
-        if (bagItems().size() >= Trade.BAG_MAX) return "가방이 가득 차서 내릴 수 없어요";
-        Trade.Listing l = ls.remove(i);
-        mkList = Trade.listingsEnc(ls);
-        bagAdd(l.it);
-        return "「" + l.it.title() + "」을(를) 내려서 가방에 넣었어요";
-    }
-
-    public double mkRollCost() { return Math.ceil(goldAt(Math.max(1, bestStage)) * 15); }
-
-    /** 상인을 다시 불러 매물을 바꾼다 */
-    public String mkRefresh() {
-        double c = mkRollCost();
-        if (gold < c) return "골드가 부족해요 (" + fmt(c) + "G 필요)";
-        gold -= c;
-        mkRoll++;
-        return "새 매물이 올라왔어요! (15분마다 저절로도 바뀌어요)";
-    }
-
-    /** 올려 둔 물건 가운데 살 사람이 나타난 것을 판다. away면 방치 중 (켤 때 요약에 모은다) */
-    public int mkSettle(long now, boolean away) {
-        if (mkList.isEmpty()) return 0;
-        java.util.List<Trade.Listing> ls = myListings();
-        int n = 0;
-        for (int i = ls.size() - 1; i >= 0; i--) {
-            Trade.Listing l = ls.get(i);
-            if (l.saleAt > now) continue;
-            ls.remove(i);
-            double g = l.price * (1 - Trade.FEE);
-            gold += g; mkProfit += g; mkSales++;
-            ledgerAdd(Trade.L_SELL, g);
-            String who = Trade.market.buyer(l);
-            log((away ? "💤 " : "") + "💰 " + l.it.title() + " 판매 +" + fmt(g) + "G (" + who + ")");
-            if (away) { pendSold++; pendSoldGold += g; }
-            else {
-                if (ready) pop("💰 판매 완료 +" + fmt(g) + "G", 0xFFFFE14D, WX, true);
-                sfx |= l.it.rar >= EPIC ? SFX_EPIC : SFX_COIN;
-            }
-            n++;
-        }
-        if (n > 0) mkList = Trade.listingsEnc(ls);
-        return n;
-    }
-
-    /** 1초마다: 팔린 물건 정리, 장부의 오늘 총자산 기록 */
-    void mkTick(double dt) {
-        mkT -= dt;
-        if (mkT <= 0) { mkT = 1; mkSettle(wallNow(), false); }
-        ledgerT -= dt;
-        if (ledgerT <= 0) { ledgerT = 20; ledgerFlush(); ledgerWorth(); }
-    }
-
-    /** 사냥으로 번 골드는 프레임마다 모았다가 가끔 장부에 옮긴다 */
-    private transient double huntAcc;
-
-    void ledgerFlush() { double h = huntAcc; huntAcc = 0; ledgerAdd(Trade.L_HUNT, h); }
-
-    void ledgerWorth() {
-        ledgerAdd(Trade.L_HUNT, 1e-9);   // 오늘 줄이 없으면 만든다
-        java.util.List<Trade.Day> l = Trade.days(ledger);
-        if (l.isEmpty()) return;
-        l.get(l.size() - 1).v[Trade.L_WORTH] = worth();
-        ledger = Trade.daysEnc(l);
-    }
-
-    /** 장부 몇 줄 (오늘부터 거꾸로) */
-    public String ledgerText(int max) {
-        ledgerFlush();
-        java.util.List<Trade.Day> l = Trade.days(ledger);
-        if (l.isEmpty()) return "아직 적힌 게 없어요. 사냥하고 팔면 날마다 적혀요";
-        long today = Trade.day(wallNow());
-        StringBuilder b = new StringBuilder();
-        for (int i = l.size() - 1, k = 0; i >= 0 && k < max; i--, k++) {
-            Trade.Day d = l.get(i);
-            long ago = today - d.day;
-            String when = ago == 0 ? "오늘" : ago == 1 ? "어제" : ago + "일 전";
-            double in = d.v[Trade.L_HUNT] + d.v[Trade.L_IDLE] + d.v[Trade.L_SELL];
-            if (b.length() > 0) b.append('\n');
-            b.append(when).append("  수입 ").append(fmt(in)).append(" G")
-                    .append("  (사냥 ").append(fmt(d.v[Trade.L_HUNT])).append(" · 방치 ").append(fmt(d.v[Trade.L_IDLE]))
-                    .append(" · 판매 ").append(fmt(d.v[Trade.L_SELL])).append(")")
-                    .append(d.v[Trade.L_BUY] > 0 ? "  구입 -" + fmt(d.v[Trade.L_BUY]) : "");
-        }
-        return b.toString();
-    }
-
-    /** 총자산 한 줄: 어제 마지막보다 얼마나 늘었는지 */
-    public String worthText() {
-        double w = worth();
-        java.util.List<Trade.Day> l = Trade.days(ledger);
-        long today = Trade.day(wallNow());
-        Trade.Day y = null;
-        for (Trade.Day d : l) if (d.day < today && d.v[Trade.L_WORTH] > 0) y = d;
-        String s = "총자산 " + fmt(w) + " G";
-        if (y != null) {
-            double r = w / y.v[Trade.L_WORTH] - 1;
-            s += r >= 0 ? "  ▲ " + Math.round(r * 100) + "%" : "  ▼ " + Math.round(-r * 100) + "%";
-            s += " (어제보다)";
-        }
-        return s + "\n거래 손익 " + (mkProfit >= 0 ? "+" : "") + fmt(mkProfit) + " G · 판매 " + mkSales + "번";
-    }
 }
-

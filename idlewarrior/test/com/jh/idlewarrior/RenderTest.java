@@ -59,10 +59,9 @@ public class RenderTest {
         pt.rebirths = 4; pt.souls = 12;
         cell(c, ctx, pt, 1, 0);
         GameState h = make(47, false, 9.3);
-        h.say(Lines.IDLE);
         cell(c, ctx, h, 2, 0);
         GameState d = make(4, true, 1.65);
-        d.hp = 0; d.dead = true; d.say(Lines.DEFEATED);
+        d.hp = 0; d.dead = true;
         cell(c, ctx, d, 0, 1);
         GameState bz = make(15, true, 2.6);
         cell(c, ctx, bz, 1, 1);
@@ -193,7 +192,7 @@ public class RenderTest {
         s.touch(1796980000000L); s.totalKills = 4321; s.touch(1796980001000L);
         s.rebirths = 2; s.souls = 9; s.soulsTotal = 60;
         s.elix = "4,3,2,1,2"; s.load(new java.util.HashMap<String, Object>());
-        s.attendN = 3; s.journal = "29949000|출석 3일째! 수호 주문서 +1 · 물약 +20\n29948990|💤 자리 비운 2시간 5분 동안 812마리 처치, 스테이지 30→32";
+        s.attendN = 3;
         s.tabsOpen = GameState.TABS_ALL;
         s.gold = 15300; s.wLv = 11; s.wRar = 3; s.aLv = 9; s.aRar = 1; s.cLv = 12; s.cRar = 4;
         s.enhW = 9; s.enhA = 7; s.enhC = 3; s.wards = 4; s.enhPity = 1; s.potions = 27; s.hunt = 2; s.fbWins = 3; s.fbAway = 5; s.potUsed = 112; s.recalls = 2;
@@ -233,13 +232,13 @@ public class RenderTest {
         save(sb, "menu_soft.png");
         s.pixel = true;
 
-        // 상태 막대 네 가지: 보통·보스·피버·질주
+        // 상태 막대 네 가지: 보통·보스·폭젠·질주
         Bitmap pl = Bitmap.createBitmap(480, 300, Bitmap.Config.ARGB_8888);
         Canvas plc = new Canvas(pl);
         plc.drawColor(0xFF5A7A9A);
         for (int k = 0; k < 4; k++) {
             GameState ps = make(18, k == 1, 1);
-            if (k == 2) { ps.fever = GameState.FEVER_HITS; ps.feverUntil = ps.time + 5; }
+            if (k == 2) { ps.frenzyForce = 1; }
             if (k == 3) { ps.dashTo = ps.stage + 20; }
             ps.hp = ps.maxHp() * (k == 1 ? 0.3 : 0.8);
             plc.save(); plc.translate(0, k * 70 - 30);

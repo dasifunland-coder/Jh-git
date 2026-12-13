@@ -81,18 +81,4 @@ public final class Lin {
         return monName.get(key);
     }
 
-    // ----- 사냥 일지 -----
-    public static final int LOG_MAX = 60;
-
-    /** "분|글" 한 줄을 "12/13 03:20 글"로 */
-    public static String logLine(String raw) {
-        int bar = raw.indexOf('|');
-        if (bar < 0) return raw;
-        long min;
-        try { min = Long.parseLong(raw.substring(0, bar)); } catch (NumberFormatException e) { return raw.substring(bar + 1); }
-        java.util.Calendar c = java.util.Calendar.getInstance();
-        c.setTimeInMillis(min * 60000L);
-        return String.format(java.util.Locale.US, "%d/%d %02d:%02d  ", c.get(java.util.Calendar.MONTH) + 1, c.get(java.util.Calendar.DAY_OF_MONTH),
-                c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE)) + raw.substring(bar + 1);
-    }
 }

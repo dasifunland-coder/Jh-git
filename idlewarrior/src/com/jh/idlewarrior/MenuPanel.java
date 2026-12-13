@@ -24,12 +24,11 @@ public class MenuPanel extends LinearLayout {
             ELIX0 = 60,
             HUNT0 = 100, POT_BUY = 110, POT_KEEP = 111, POT_AT = 112, BACK_AT = 113,
             POLY0 = 160, POLY_DRAW = 170, DOLL0 = 180, DOLL_DRAW = 190, SIEGE = 191, RES_BUY = 193, INS0 = 194,
-            MK_BUY0 = 220, MK_BAG0 = 230, MK_LIST0 = 244, MK_ENH = 250, MK_ASK = 251, MK_SELL = 252, MK_NPC = 253, MK_ROLL = 254,
             HASTE = 200, BRAVE = 201, AUTO_HASTE = 202, AUTO_BRAVE = 203, SCROLL = 204;
     private TextView hasteBtn, braveBtn, autoHasteBtn, autoBraveBtn, buffInfo, scrollBtn;
-    static final int TABS = 9, NET_TAB = 6, LIN_TAB = 7, MK_TAB = 8;
+    static final int TABS = 9, NET_TAB = 6, LIN_TAB = 7;
     private final TextView[] polyBtn = new TextView[Lin.POLY.length], dollBtn = new TextView[Lin.DOLL.length], insBtn = new TextView[3];
-    private TextView polyHead, dollHead, polyDrawBtn, dollDrawBtn, clanInfo, siegeInfo, siegeBtn, logList, resInfo, resBtn, setInfo;
+    private TextView polyHead, dollHead, polyDrawBtn, dollDrawBtn, clanInfo, siegeInfo, siegeBtn, resInfo, resBtn, setInfo;
 
     private final Host host;
     private final float d;
@@ -122,7 +121,6 @@ public class MenuPanel extends LinearLayout {
                     show(n);
                     helpTab = fresh ? n : -1;
                     if (fresh) { last.tabSeen(n); refresh(last, null); }
-                    if (n == MK_TAB && last != null) refresh(last, null);
                 }
             });
             LayoutParams tl = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1);
@@ -295,15 +293,6 @@ public class MenuPanel extends LinearLayout {
         resBtn.setPadding(dp(2), dp(7), dp(2), dp(7));
         pg.addView(rrs, top(4));
 
-        buildMarket(c);
-
-        // 사냥 일지는 사냥 탭 맨 아래
-        pg.addView(section("사냥 일지 (자는 동안 있었던 일도 남아요 · 💤은 방치 중)"), top(10));
-        logList = label(11, Ui.INK2, false);
-        logList.setBackground(new Ui.Frame(Ui.CARD, Ui.PARCH_LT, dp(2)));
-        logList.setPadding(dp(10), dp(8), dp(10), dp(8));
-        logList.setLineSpacing(dp(2), 1f);
-        pg.addView(logList, top(4));
 
         // 변신·인형 수집과 도감
         pg = page[LIN_TAB];
@@ -429,7 +418,6 @@ public class MenuPanel extends LinearLayout {
                 + "\n마신 물약 " + s.potUsed + "개 · 귀환 " + s.recalls + "번 · 귀환은 쓰러짐으로 치지 않아요");
         refreshLin(s);
         goal.setText("다음 목표 · " + s.nextGoal());
-        refreshMarket(s);
         soundBtn.setText(s.sound ? "효과음 켬" : "효과음 끔");
         soundBtn.setAlpha(s.sound ? 1f : 0.55f);
         hapticBtn.setText(s.haptic ? "진동 켬" : "진동 끔");
@@ -528,8 +516,6 @@ public class MenuPanel extends LinearLayout {
         siegeInfo.setText(s.siegeInfo());
         siegeBtn.setText(s.siegeMon != null ? "공성 중!" : s.siegeOpen() ? "공성전\n도전" : "이번 주\n함락");
         siegeBtn.setAlpha(s.siegeOpen() && s.siegeMon == null ? 1f : 0.45f);
-        java.util.List<String> lg = s.logRecent(14);
-        logList.setText(lg.isEmpty() ? "아직 기록이 없어요. 희귀 득템·강화·보스·자는 동안 있었던 일이 여기 쌓여요" : android.text.TextUtils.join("\n", lg));
     }
 
 
@@ -609,219 +595,6 @@ public class MenuPanel extends LinearLayout {
     @Override protected void onDetachedFromWindow() {
         stopHold();
         super.onDetachedFromWindow();
-    }
-
-    // ---------- 거래소·수익 장부 ----------
-
-    private final TextView[] mkShop = new TextView[Trade.SHOP_N], mkBag = new TextView[Trade.BAG_MAX], mkMine = new TextView[Trade.LIST_MAX];
-    private TextView mkIdx, mkRollBtn, mkBagHead, mkSelInfo, mkEnhBtn, mkAskBtn, mkSellBtn, mkNpcBtn, mkMineHead, mkWorth, mkLedger;
-    private PriceChart mkChart;
-    private LinearLayout mkSelRow;
-
-    /** 최근 48시간 등급별 시세 꺾은선 (희귀·영웅·전설) */
-    static final class PriceChart extends View {
-        static final int[] RARS = {GameState.RARE, GameState.EPIC, GameState.LEGEND};
-        static final int HOURS = 48;
-        long now;
-        private final android.graphics.Paint pt = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        private final android.graphics.Path path = new android.graphics.Path();
-
-        PriceChart(Context c) { super(c); }
-
-        @Override protected void onDraw(android.graphics.Canvas cv) {
-            float w = getWidth(), h = getHeight(), dd = getResources().getDisplayMetrics().density;
-            float padL = 6 * dd, padR = 6 * dd, padT = 8 * dd, padB = 14 * dd;
-            pt.setStyle(android.graphics.Paint.Style.FILL);
-            pt.setColor(0xFF2A2018);
-            cv.drawRect(0, 0, w, h, pt);
-            float lo = 0.55f, hi = 1.8f;
-            float[][] v = new float[RARS.length][];
-            for (int i = 0; i < RARS.length; i++) v[i] = Trade.history(RARS[i], now, HOURS);
-            // 1.0(평소) 기준선과 하루 경계
-            pt.setStrokeWidth(dd);
-            pt.setColor(0x55FFE6B0);
-            float y1 = padT + (h - padT - padB) * (float) (1 - (Math.log(1) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)));
-            cv.drawLine(padL, y1, w - padR, y1, pt);
-            pt.setColor(0x33FFE6B0);
-            float xm = padL + (w - padL - padR) * 0.5f;
-            cv.drawLine(xm, padT, xm, h - padB, pt);
-            pt.setTextSize(9 * dd);
-            pt.setColor(0xAAEAD7AE);
-            cv.drawText("이틀 전", padL, h - 3 * dd, pt);
-            cv.drawText("어제 이맘때", xm - 22 * dd, h - 3 * dd, pt);
-            cv.drawText("지금", w - padR - 20 * dd, h - 3 * dd, pt);
-            pt.setStyle(android.graphics.Paint.Style.STROKE);
-            pt.setStrokeWidth(2 * dd);
-            pt.setStrokeJoin(android.graphics.Paint.Join.ROUND);
-            for (int i = 0; i < RARS.length; i++) {
-                path.reset();
-                for (int k = 0; k <= HOURS; k++) {
-                    float x = padL + (w - padL - padR) * k / HOURS;
-                    double lv = Math.max(lo, Math.min(hi, v[i][k]));
-                    float y = padT + (h - padT - padB) * (float) (1 - (Math.log(lv) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)));
-                    if (k == 0) path.moveTo(x, y); else path.lineTo(x, y);
-                }
-                pt.setColor(GameState.RARITY_COLOR[RARS[i]]);
-                cv.drawPath(path, pt);
-            }
-            pt.setStyle(android.graphics.Paint.Style.FILL);
-        }
-    }
-
-    private void buildMarket(Context c) {
-        LinearLayout pg = page[MK_TAB];
-        pg.addView(section("시세 (연습 모드 · 가상 모험가와 게임 골드로만 사고팔아요)"), top(2));
-        mkChart = new PriceChart(c);
-        mkChart.setBackground(new Ui.Frame(Ui.SLOT, SLOT_COL, dp(2)));
-        mkChart.setPadding(dp(4), dp(4), dp(4), dp(4));
-        pg.addView(mkChart, new LayoutParams(LayoutParams.MATCH_PARENT, dp(96)));
-        mkIdx = infoBox();
-        pg.addView(mkIdx, top(4));
-
-        pg.addView(section("매물 (15분마다 바뀌어요 · 두 번 누르면 사요)"), top(10));
-        for (int i = 0; i < Trade.SHOP_N; i++) {
-            LinearLayout r = row();
-            mkShop[i] = button(r, MK_BUY0 + i, Ui.BTN);
-            mkShop[i].setTextSize(11);
-            mkShop[i].setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-            mkShop[i].setPadding(dp(10), dp(6), dp(8), dp(6));
-            pg.addView(r, top(3));
-        }
-        LinearLayout rr = row();
-        TextView rl = label(11, Ui.MUTED, false);
-        rl.setText("급처 매물을 잡아 강화해서 되팔면 남아요");
-        rr.addView(rl, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.6f));
-        mkRollBtn = button(rr, MK_ROLL, Ui.BTN_SKY);
-        mkRollBtn.setTextSize(11);
-        mkRollBtn.setPadding(dp(2), dp(6), dp(2), dp(6));
-        pg.addView(rr, top(4));
-
-        mkBagHead = section("");
-        pg.addView(mkBagHead, top(10));
-        for (int r0 = 0; r0 < Trade.BAG_MAX; r0 += 4) {
-            LinearLayout r = row();
-            for (int i = r0; i < r0 + 4; i++) {
-                mkBag[i] = button(r, MK_BAG0 + i, Ui.BTN_STEEL);
-                mkBag[i].setTextSize(10);
-                mkBag[i].setPadding(dp(2), dp(5), dp(2), dp(5));
-                mkBag[i].setMinLines(2);
-            }
-            pg.addView(r, top(3));
-        }
-        mkSelInfo = infoBox();
-        pg.addView(mkSelInfo, top(4));
-        mkSelRow = row();
-        mkEnhBtn = button(mkSelRow, MK_ENH, Ui.BTN_EMBER);
-        mkAskBtn = button(mkSelRow, MK_ASK, Ui.BTN);
-        mkSellBtn = button(mkSelRow, MK_SELL, Ui.BTN_GOLD);
-        mkNpcBtn = button(mkSelRow, MK_NPC, Ui.BTN_MOSS);
-        for (TextView b : new TextView[]{mkEnhBtn, mkAskBtn, mkSellBtn, mkNpcBtn}) { b.setTextSize(11); b.setPadding(dp(2), dp(6), dp(2), dp(6)); }
-        pg.addView(mkSelRow, top(4));
-
-        mkMineHead = section("");
-        pg.addView(mkMineHead, top(10));
-        for (int i = 0; i < Trade.LIST_MAX; i++) {
-            LinearLayout r = row();
-            mkMine[i] = button(r, MK_LIST0 + i, Ui.BTN_GOLD);
-            mkMine[i].setTextSize(11);
-            mkMine[i].setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-            mkMine[i].setPadding(dp(10), dp(6), dp(8), dp(6));
-            pg.addView(r, top(3));
-        }
-
-        pg.addView(section("수익 장부 (사냥·방치·판매로 번 골드가 날마다 적혀요)"), top(10));
-        mkWorth = label(13, Ui.INK, true);
-        mkWorth.setBackground(new Ui.Frame(Ui.RIBBON, 0xFFF6DC93, dp(2)));
-        mkWorth.setPadding(dp(14), dp(7), dp(14), dp(7));
-        pg.addView(mkWorth, top(4));
-        mkLedger = label(11, Ui.INK2, false);
-        mkLedger.setBackground(new Ui.Frame(Ui.CARD, Ui.PARCH_LT, dp(2)));
-        mkLedger.setPadding(dp(10), dp(8), dp(10), dp(8));
-        mkLedger.setLineSpacing(dp(2), 1f);
-        pg.addView(mkLedger, top(4));
-    }
-
-    private static String chg(double r) {
-        long p = Math.round(r * 100);
-        return p > 0 ? "▲" + p + "%" : p < 0 ? "▼" + (-p) + "%" : "−0%";
-    }
-
-    private void refreshMarket(GameState s) {
-        if (curTab != MK_TAB) return;   // 무거운 계산은 거래소 탭을 볼 때만
-        long now = GameState.wallNow();
-        mkChart.now = now;
-        mkChart.invalidate();
-        StringBuilder ix = new StringBuilder();
-        for (int r : PriceChart.RARS) {
-            if (ix.length() > 0) ix.append("   ");
-            ix.append(GameState.RARITY[r]).append(" ×").append(String.format(java.util.Locale.US, "%.2f", Trade.index(r, now))).append(" ").append(chg(Trade.change(r, now)));
-        }
-        mkIdx.setText(ix + "  (하루 전 대비)\n" + Trade.news(now));
-
-        java.util.List<Trade.Listing> sh = Trade.market.shop(s, now);
-        for (int i = 0; i < Trade.SHOP_N; i++) {
-            TextView b = mkShop[i];
-            if (i >= sh.size()) { b.setText("— 팔렸어요 —"); b.setTextColor(Ui.MUTED); b.setAlpha(0.5f); continue; }
-            Trade.Listing l = sh.get(i);
-            double f = Trade.fair(l.it, now), r = l.price / f - 1;
-            String ins = l.it.insText();
-            String tag = r <= -0.2 ? "  🔥급처!" : r >= 0.2 ? "  바가지" : "";
-            b.setText("[" + GameState.RARITY[l.it.rar] + "] " + l.it.title() + (ins != null ? " · " + ins : "")
-                    + "\n" + GameState.fmt(l.price) + " G  " + GameState.pct(r) + tag + "  · " + l.who
-                    + (s.mkArm == l.id ? "  ← 한 번 더!" : ""));
-            b.setTextColor(Ui.mix(Ui.INK, GameState.RARITY_COLOR[l.it.rar], 0.45f));
-            b.setAlpha(s.gold >= l.price ? 1f : 0.5f);
-        }
-        mkRollBtn.setText("상인 다시 부르기\n" + GameState.fmt(s.mkRollCost()) + " G");
-        mkRollBtn.setAlpha(s.gold >= s.mkRollCost() ? 1f : 0.45f);
-
-        java.util.List<Trade.Item> bag = s.bagItems();
-        if (s.mkSel >= bag.size()) s.mkSel = -1;
-        mkBagHead.setText("가방 " + bag.size() + "/" + Trade.BAG_MAX + " (안 입는 희귀 이상 장비가 모여요 · 눌러서 골라요)");
-        String[] sl = {"무기", "방어구", "장신구"};
-        for (int i = 0; i < Trade.BAG_MAX; i++) {
-            TextView b = mkBag[i];
-            if (i >= bag.size()) { b.setText("빈 칸"); b.setTextColor(Ui.MUTED); b.setAlpha(0.4f); continue; }
-            Trade.Item it = bag.get(i);
-            b.setText((i == s.mkSel ? "✓ " : "") + (it.enh > 0 ? "+" + it.enh + " " : "") + GameState.RARITY[it.rar] + "\n" + sl[it.slot] + " " + GameState.fmt(Trade.fair(it, now)));
-            b.setTextColor(Ui.mix(Ui.INK, GameState.RARITY_COLOR[it.rar], 0.5f));
-            b.setAlpha(i == s.mkSel ? 1f : 0.8f);
-        }
-        Trade.Item sel = s.mkSel >= 0 ? bag.get(s.mkSel) : null;
-        if (sel == null) {
-            mkSelInfo.setText(bag.isEmpty() ? "희귀 이상 장비를 주웠는데 지금 것보다 못하면 여기로 와요. 매물을 사도 여기에 들어와요"
-                    : "가방에서 하나 고르면 강화하거나 팔 수 있어요");
-            mkSelRow.setVisibility(GONE);
-        } else {
-            String ins = sel.insText();
-            mkSelInfo.setText(GameState.RARITY[sel.rar] + " 「" + sel.title() + "」 Lv." + sel.lv + (ins != null ? " · " + ins : "")
-                    + "\n시세 " + GameState.fmt(Trade.fair(sel, now)) + " G · 상인에게 바로 " + GameState.fmt(Trade.npcPrice(sel, now)) + " G"
-                    + " · 강화하면 " + GameState.fmt(Trade.fair(new Trade.Item(sel.slot, sel.rar, sel.lv, sel.enh + 1, sel.ins), now)) + " G");
-            mkSelRow.setVisibility(VISIBLE);
-            double ec = GameState.mkEnhCost(sel);
-            mkEnhBtn.setText(sel.enh >= 15 ? "강화\n최대" : (sel.enh >= GameState.SAFE_ENH ? "⚠ " : "") + "강화 +" + (sel.enh + 1) + "\n" + GameState.fmt(ec) + " G " + Math.round(GameState.mkEnhRate(sel) * 100) + "%");
-            mkEnhBtn.setAlpha(s.gold >= ec && sel.enh < 15 ? 1f : 0.45f);
-            mkAskBtn.setText("올릴 값\n" + Trade.ASK_NAME[s.mkAsk]);
-            boolean full = s.myListings().size() >= Trade.LIST_MAX;
-            mkSellBtn.setText("거래소에\n" + GameState.fmt(Math.ceil(Trade.fair(sel, now) * Trade.ASK[s.mkAsk])) + " G");
-            mkSellBtn.setAlpha(full ? 0.45f : 1f);
-            mkNpcBtn.setText("상인에게\n" + GameState.fmt(Trade.npcPrice(sel, now)) + " G");
-        }
-
-        java.util.List<Trade.Listing> mine = s.myListings();
-        mkMineHead.setText("내 판매 목록 " + mine.size() + "/" + Trade.LIST_MAX + " (가상 모험가가 사 가요 · 누르면 내려요 · 수수료 " + Math.round(Trade.FEE * 100) + "%)");
-        for (int i = 0; i < Trade.LIST_MAX; i++) {
-            TextView b = mkMine[i];
-            b.setVisibility(i < Math.max(1, mine.size()) ? VISIBLE : GONE);
-            if (i >= mine.size()) { b.setText("올린 물건이 없어요. 가방에서 골라 거래소에 올려 보세요"); b.setTextColor(Ui.MUTED); b.setAlpha(0.6f); continue; }
-            Trade.Listing l = mine.get(i);
-            double r = l.price / Trade.fair(l.it, now) - 1;
-            b.setText("[" + GameState.RARITY[l.it.rar] + "] " + l.it.title() + "\n" + GameState.fmt(l.price) + " G  (지금 " + GameState.pct(r) + ")  · 살 사람 찾는 중…");
-            b.setTextColor(Ui.mix(Ui.INK, GameState.RARITY_COLOR[l.it.rar], 0.45f));
-            b.setAlpha(1f);
-        }
-        mkWorth.setText(s.worthText());
-        mkLedger.setText(s.ledgerText(7));
     }
 
     // ---------- 뷰 만들기 ----------
