@@ -45,6 +45,46 @@ public class KiriTest {
         assertNotNull(Res.bitmap(c, "px_c11_idle"));
     }
 
+    /** 지역 몬스터·보스는 전부 종이 그림이 있고, 발이 판 아래쪽에 닿는다 */
+    @Test
+    public void everyMonsterIsPaper() {
+        java.util.ArrayList<String> all = new java.util.ArrayList<>();
+        for (String[] z : GameState.ZONE_MON) java.util.Collections.addAll(all, z);
+        java.util.Collections.addAll(all, GameState.ZONE_BOSS);
+        for (String k : all) {
+            assertTrue(k, Kiri.can("px_m_" + k));
+            assertTrue(k, Kiri.can("px_mb_" + k));
+            Bitmap b = Kiri.bitmap("px_m_" + k);
+            int bottom = -1;
+            for (int y = b.getHeight() - 1; y >= 0 && bottom < 0; y--)
+                for (int x = 0; x < b.getWidth(); x += 2) if ((b.getPixel(x, y) >>> 24) > 40) { bottom = y; break; }
+            assertTrue(k + " 바닥 " + bottom, bottom > b.getHeight() * 0.8f);
+        }
+    }
+
+    @Test
+    public void renderMonsters() throws Exception {
+        java.util.ArrayList<String> all = new java.util.ArrayList<>();
+        for (String[] z : GameState.ZONE_MON) java.util.Collections.addAll(all, z);
+        java.util.Collections.addAll(all, GameState.ZONE_BOSS);
+        int cell = 120, cols = 12, rows = (all.size() + cols - 1) / cols;
+        Bitmap out = Bitmap.createBitmap(cell * cols, (cell + 18) * rows, Bitmap.Config.ARGB_8888);
+        Canvas oc = new Canvas(out);
+        oc.drawColor(0xFFF1E4CB);
+        Paint lb = new Paint(Paint.ANTI_ALIAS_FLAG);
+        lb.setTextSize(11);
+        lb.setColor(0xFF5B4B3A);
+        lb.setTextAlign(Paint.Align.CENTER);
+        Paint f = new Paint(Paint.FILTER_BITMAP_FLAG);
+        for (int i = 0; i < all.size(); i++) {
+            float x = (i % cols) * cell, y = (i / cols) * (cell + 18);
+            oc.drawBitmap(Kiri.bitmap("px_m_" + all.get(i)), null, new RectF(x, y, x + cell, y + cell), f);
+            String nm = Lin.monName(all.get(i));
+            oc.drawText(nm == null ? all.get(i) : nm, x + cell / 2f, y + cell + 13, lb);
+        }
+        save(out, "kiri_monsters.png");
+    }
+
     @Test
     public void feetSitWhereDotsDid() {
         for (String l : LOOKS) {

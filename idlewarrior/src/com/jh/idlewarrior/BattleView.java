@@ -218,7 +218,7 @@ public class BattleView extends View {
             if (b == null) b = sprite("m_" + k.key + "_h");
             if (b == null) b = sprite("m_" + k.key);
             if (b == null) continue;
-            bmp.setFilterBitmap(!pixel);
+            bmp.setFilterBitmap(!pixel || Paper.ON);
             c.save();
             c.rotate(k.side * age * 900 * k.spin, cx, cy);
             c.scale(k.side < 0 != facesRight(pixel, k.key) ? -1 : 1, 1, cx, cy);
@@ -654,7 +654,7 @@ public class BattleView extends View {
         c.scale(1 - br, 1 + br, WX, GROUND + 2);
         if (!facesRight(pixel, key)) c.scale(-1, 1, WX, 0);   // 몬스터 그림은 왼쪽을 보므로 싸우는 쪽(오른쪽)으로 뒤집는다
         r.set(WX - size / 2, GROUND + 3 - size, WX + size / 2, GROUND + 3);
-        bmp.setFilterBitmap(!pixel);
+        bmp.setFilterBitmap(!pixel || Paper.ON);
         if (!s.dead) {
             float glow = 0.55f + 0.3f * (float) Math.sin(t * 4);
             bmp.setColorFilter(solid(GameState.RARITY_COLOR[rar]));
@@ -693,7 +693,7 @@ public class BattleView extends View {
         if (!facesRight(pixel, key)) c.scale(-1, 1, x, 0);
         c.rotate((float) Math.sin(t * 1.9) * 6, x, y);
         r.set(x - sz / 2, y - sz + bob, x + sz / 2, y + bob);
-        bmp.setFilterBitmap(!pixel);
+        bmp.setFilterBitmap(!pixel || Paper.ON);
         bmp.setColorFilter(solid(0xFFFFFF));
         bmp.setAlpha(200);
         for (int i = 0; i < 4; i++) { c.save(); c.translate(i == 0 ? 0.8f : i == 1 ? -0.8f : 0, i == 2 ? 0.8f : i == 3 ? -0.8f : 0); c.drawBitmap(b, null, r, bmp); c.restore(); }
@@ -998,7 +998,7 @@ public class BattleView extends View {
             "6_3", "8", "8_2", "8_3", "10_3", "12_2"));
 
     static boolean facesRight(boolean pixel, String key) {
-        return pixel && PX_FACES_RIGHT.contains(key);
+        return pixel && PX_FACES_RIGHT.contains(key) && !(Paper.ON && Kiri.can("px_m_" + key));   // 코드 종이 몬스터는 늘 왼쪽을 본다
     }
 
     private final android.graphics.PorterDuffColorFilter[] tintF = new android.graphics.PorterDuffColorFilter[1];
@@ -1013,7 +1013,7 @@ public class BattleView extends View {
         c.save();
         c.rotate(Paper.jit(s.time, (float) m.born), at.centerX(), at.bottom);
         if (flip != facesRight(pixel, m.key)) c.scale(-1, 1, at.centerX(), 0);
-        bmp.setFilterBitmap(!pixel);
+        bmp.setFilterBitmap(!pixel || Paper.ON);
         bmp.setAlpha(255);
         bmp.setColorFilter(m.golden ? GOLD : null);
         c.drawBitmap(b, null, at, bmp);
@@ -1083,7 +1083,7 @@ public class BattleView extends View {
         boolean charging = m.chargeAt >= 0 && Math.sin((t - m.chargeAt) * 30) > 0;
         bmp.setColorFilter(hit > 0.25f ? FLASH : charging ? CHARGE : m.rage ? RAGE : m.golden ? GOLD : null);
         if (t < m.stunUntil) bmp.setColorFilter(STUN);
-        bmp.setFilterBitmap(!pixel);
+        bmp.setFilterBitmap(!pixel || Paper.ON);
         if (b != null) c.drawBitmap(b, null, r, bmp);
         bmp.setFilterBitmap(true);
         bmp.setColorFilter(null);
