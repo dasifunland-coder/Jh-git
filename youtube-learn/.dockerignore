@@ -1,4 +1,0 @@
-server/.env
-server/.venv
-**/__pycache__
-server/tests
